@@ -10,8 +10,8 @@ import {
 } from './types';
 import {
   initialSiteConfig, ledProducts, ledSolutions, ledCaseStudies,
-  sampleLEDInquiries, sampleMaintenanceRequests, blogPosts as initialBlogPosts,
-  initialAlertSettings, sampleAlertNotifications
+  blogPosts as initialBlogPosts,
+  initialAlertSettings
 } from './data/mockData';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -39,8 +39,13 @@ import { LEDAdminStudioDrawer } from './components/LEDAdminStudioDrawer';
 import { LEDClientPortal } from './components/LEDClientPortal';
 import { SearchModal } from './components/SearchModal';
 import { BellRing, X, ArrowRight, MessageSquare, Smartphone, Mail, Sparkles } from 'lucide-react';
-import { db, collection, onSnapshot, setDoc, doc } from './lib/firebase';
+import { auth, db, collection, onSnapshot, setDoc, updateDoc, deleteDoc, doc, query, where } from './lib/firebase';
+import { onAuthStateChanged } from 'firebase/auth';
+import { isAdminUser } from './lib/adminAccess';
 import { syncMarketTrendsToFirestore } from './services/realtimeSyncService';
+
+const seededBlogPostIds = new Set(initialBlogPosts.map((post) => post.id));
+const seededCaseStudyIds = new Set(ledCaseStudies.map((study) => study.id));
 
 export default function App() {
   // 1. Config State
@@ -53,22 +58,10 @@ export default function App() {
   });
 
   // 2. Inquiries & RFQs State
-  const [inquiries, setInquiries] = useState<LEDInquiry[]>(() => {
-    const saved = localStorage.getItem('demaq_led_inquiries_v3');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) { /* fallback */ }
-    }
-    return sampleLEDInquiries;
-  });
+  const [inquiries, setInquiries] = useState<LEDInquiry[]>([]);
 
   // 3. Maintenance Requests State
-  const [maintenanceRequests, setMaintenanceRequests] = useState<MaintenanceRequest[]>(() => {
-    const saved = localStorage.getItem('demaq_led_maintenance_v3');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) { /* fallback */ }
-    }
-    return sampleMaintenanceRequests;
-  });
+  const [maintenanceRequests, setMaintenanceRequests] = useState<MaintenanceRequest[]>([]);
 
   // Helper to ensure realistic non-person images for legacy cached items
   const migrateImagePath = (imgPath?: string): string => {
@@ -85,11 +78,16 @@ export default function App() {
 
   // 4. Blog Posts CMS State
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>(() => {
-    const saved = localStorage.getItem('demaq_blog_posts_v4') || localStorage.getItem('demaq_blog_posts_v3');
+    const currentSaved = localStorage.getItem('demaq_blog_posts_v5');
+    const saved = currentSaved || localStorage.getItem('demaq_blog_posts_v4') || localStorage.getItem('demaq_blog_posts_v3');
     if (saved) {
       try {
         const parsed: BlogPost[] = JSON.parse(saved);
-        return parsed.map(p => ({ ...p, image: migrateImagePath(p.image) }));
+        return parsed.map(p => ({
+          ...p,
+          ...(!currentSaved && seededBlogPostIds.has(p.id) ? { published: false } : {}),
+          image: migrateImagePath(p.image)
+        }));
       } catch (e) { /* fallback */ }
     }
     return initialBlogPosts;
@@ -97,11 +95,16 @@ export default function App() {
 
   // 5. Case Studies CMS State
   const [caseStudies, setCaseStudies] = useState<LEDCaseStudy[]>(() => {
-    const saved = localStorage.getItem('demaq_case_studies_v4') || localStorage.getItem('demaq_case_studies_v3');
+    const currentSaved = localStorage.getItem('demaq_case_studies_v5');
+    const saved = currentSaved || localStorage.getItem('demaq_case_studies_v4') || localStorage.getItem('demaq_case_studies_v3');
     if (saved) {
       try {
         const parsed: LEDCaseStudy[] = JSON.parse(saved);
-        return parsed.map(cs => ({ ...cs, image: migrateImagePath(cs.image) }));
+        return parsed.map(cs => ({
+          ...cs,
+          ...(!currentSaved && seededCaseStudyIds.has(cs.id) ? { published: false } : {}),
+          image: migrateImagePath(cs.image)
+        }));
       } catch (e) { /* fallback */ }
     }
     return ledCaseStudies;
@@ -118,34 +121,24 @@ export default function App() {
 
   // 7. Alert Logs State
   const [alertLogs, setAlertLogs] = useState<AlertNotification[]>(() => {
-    const saved = localStorage.getItem('demaq_alert_logs_v3');
+    const saved = localStorage.getItem('demaq_alert_logs_v4');
     if (saved) {
       try { return JSON.parse(saved); } catch (e) { /* fallback */ }
     }
-    return sampleAlertNotifications;
+    return [];
   });
 
   // UI Modals & Active Toast
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isPortalOpen, setIsPortalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
-    return sessionStorage.getItem('demaq_studio_admin_authenticated') === 'true';
-  });
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
 
   useEffect(() => {
-    const checkAuth = () => {
-      const isAuth = sessionStorage.getItem('demaq_studio_admin_authenticated') === 'true';
-      setIsAdminAuthenticated(isAuth);
-    };
-    checkAuth();
-    window.addEventListener('storage', checkAuth);
-    const interval = setInterval(checkAuth, 1000);
-    return () => {
-      window.removeEventListener('storage', checkAuth);
-      clearInterval(interval);
-    };
-  }, [isAdminOpen]);
+    return onAuthStateChanged(auth, (user) => {
+      setIsAdminAuthenticated(isAdminUser(user));
+    });
+  }, []);
 
   const [prefilledSeries, setPrefilledSeries] = useState<string>('');
   const [activeToastAlert, setActiveToastAlert] = useState<{
@@ -188,92 +181,35 @@ export default function App() {
   }, [config]);
 
   useEffect(() => {
-    localStorage.setItem('demaq_led_inquiries_v3', JSON.stringify(inquiries));
-  }, [inquiries]);
-
-  useEffect(() => {
-    localStorage.setItem('demaq_led_maintenance_v3', JSON.stringify(maintenanceRequests));
-  }, [maintenanceRequests]);
-
-  useEffect(() => {
-    localStorage.setItem('demaq_blog_posts_v3', JSON.stringify(blogPosts));
+    localStorage.setItem('demaq_blog_posts_v5', JSON.stringify(blogPosts));
   }, [blogPosts]);
 
-  // Auto-generate fresh technical blog post once a day with distinct images
   useEffect(() => {
-    const LAST_BLOG_AUTOGEN_KEY = 'demaq_last_blog_autogen_date';
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const lastDate = localStorage.getItem(LAST_BLOG_AUTOGEN_KEY);
-
-    if (lastDate !== todayStr) {
-      const dailyArticles = [
-        {
-          title: "Direct 320×160mm Modular Wall Assembly Without Heavy Cabinets",
-          category: "Technical" as const,
-          readTime: "4 min read",
-          excerpt: "How DemaQ uses precision magnetic sub-frames to install ultra-slim 45mm video walls directly on interior masonry walls.",
-          content: `Cabinet-less magnetic installations eliminate the bulk and weight of traditional die-cast housings:\n- Ultra-Slim Depth: Only 45mm total profile including magnetic standoffs, fully ADA hallway egress compliant.\n- Weight Reduction: Cuts wall load by 45%, allowing mounting on lightweight gypsum and partition studs.\n- Front Service: 100% magnetic front vacuum tool servicing in under 5 seconds per module.`,
-          tags: ["Modular Frame", "Magnetic Front Service", "Slim Profile", "Addis Ababa"],
-          image: "/src/assets/images/led_retail_flexible_real_1790853123520.jpg"
-        },
-        {
-          title: "High-Altitude Thermodynamics: Thermal Dissipation at 2,355m in Addis Ababa",
-          category: "Technical" as const,
-          readTime: "5 min read",
-          excerpt: "How common-cathode 2.8V/3.8V rail splits keep junction temperatures 12.4°C cooler in thin mountain atmosphere.",
-          content: `At 2,355 meters elevation, Addis Ababa's reduced air density lowers convective airflow efficiency:\n- Common-Cathode Split: Providing separate 2.8V power for red diodes and 3.8V for green/blue diodes stops passive heat generation.\n- Fanless Quiet Cabinets: Die-cast aluminum acts as a massive thermal heatsink with 0 dB acoustic noise for church sanctuaries.\n- MTBF: Operating temperatures below 55°C extend diode half-life past 100,000 continuous hours.`,
-          tags: ["Altitude 2355m", "Thermodynamics", "Common-Cathode", "Energy Saving"],
-          image: "/src/assets/images/led_control_room_cob_realistic_1790852833333.jpg"
-        },
-        {
-          title: "Ethiopian Media Authority Nocturnal Dimming Standards for Commercial Billboards",
-          category: "Industry News" as const,
-          readTime: "3 min read",
-          excerpt: "Mandatory photodiode automation reducing daylight luminance from 8,500 nits to 1,200 nits after 19:00.",
-          content: `Municipal advertising regulations along Bole Road, Meskel Square, and Mexico Square enforce strict environmental guidelines:\n- Photodiode Sensors: Continuous ambient illumination sensing adjusts screen output across 256 brightness steps.\n- Wind Load Compliance: Reinforced steel trusses engineered for 120 km/h wind shear forces.\n- 4G Cloud Telemetry: Remote emergency override broadcasting capability.`,
-          tags: ["DOOH", "City Regulations", "Addis Ababa", "Photodiode"],
-          image: "/src/assets/images/led_commercial_dooh_realistic_1790852780180.jpg"
-        },
-        {
-          title: "NovaStar VX1000 vs VX400: Selecting the Correct Processor for Your Video Canvas",
-          category: "Technical" as const,
-          readTime: "4 min read",
-          excerpt: "Port bandwidth limits, optical fiber backup loops, and low-latency scaling for sanctuary broadcasts.",
-          content: `Calculating Gigabit Ethernet port budgets ensures zero dropped frames during live events:\n- NovaStar VX400: 4 Gigabit output ports driving up to 2.6 million pixels. Ideal for screens up to 20 m² at P2.5.\n- NovaStar VX1000: 10 Gigabit output ports driving up to 6.5 million pixels with dual optical transceiver redundancy.\n- Genlock Shutter: Low-latency ingest eliminates audio-visual lag in live worship streaming.`,
-          tags: ["NovaStar", "VX1000", "Video Processing", "Fiber Loop"],
-          image: "/src/assets/images/led_concert_staging_realistic_1790852811038.jpg"
-        }
-      ];
-
-      const dayIndex = Math.floor(Date.now() / 86400000) % dailyArticles.length;
-      const chosen = dailyArticles[dayIndex];
-
-      const dailyPost: BlogPost = {
-        id: `blog-daily-${todayStr}`,
-        title: chosen.title,
-        category: chosen.category,
-        readTime: chosen.readTime,
-        date: new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
-        excerpt: chosen.excerpt,
-        content: chosen.content,
-        tags: chosen.tags,
-        image: chosen.image,
-        automated: true,
-        published: true,
-        author: 'DemaQ Daily Engineering Intelligence'
-      };
-
-      setBlogPosts(prev => {
-        if (prev.some(p => p.id === dailyPost.id || p.title === dailyPost.title)) return prev;
-        return [dailyPost, ...prev];
-      });
-
-      localStorage.setItem(LAST_BLOG_AUTOGEN_KEY, todayStr);
+    if (!isAdminAuthenticated) {
+      setInquiries([]);
+      setMaintenanceRequests([]);
+      return;
     }
-  }, []);
+
+    const unsubscribeInquiries = onSnapshot(collection(db, 'inquiries'), (snapshot) => {
+      setInquiries(snapshot.docs.map((item) => ({ ...item.data(), id: item.id } as LEDInquiry)));
+    }, (error) => {
+      console.error('Unable to load Firestore inquiries:', error);
+    });
+    const unsubscribeMaintenance = onSnapshot(collection(db, 'maintenanceRequests'), (snapshot) => {
+      setMaintenanceRequests(snapshot.docs.map((item) => ({ ...item.data(), id: item.id } as MaintenanceRequest)));
+    }, (error) => {
+      console.error('Unable to load Firestore maintenance requests:', error);
+    });
+
+    return () => {
+      unsubscribeInquiries();
+      unsubscribeMaintenance();
+    };
+  }, [isAdminAuthenticated]);
 
   useEffect(() => {
-    localStorage.setItem('demaq_case_studies_v3', JSON.stringify(caseStudies));
+    localStorage.setItem('demaq_case_studies_v5', JSON.stringify(caseStudies));
   }, [caseStudies]);
 
   useEffect(() => {
@@ -281,13 +217,21 @@ export default function App() {
   }, [alertSettings]);
 
   useEffect(() => {
-    localStorage.setItem('demaq_alert_logs_v3', JSON.stringify(alertLogs));
+    localStorage.setItem('demaq_alert_logs_v4', JSON.stringify(alertLogs));
   }, [alertLogs]);
 
   // Real-time Firestore Sync Listeners
   useEffect(() => {
     try {
-      const unsubBlogs = onSnapshot(collection(db, 'blogs'), (snap) => {
+      const blogsCollection = collection(db, 'blogs');
+      const blogsQuery = isAdminAuthenticated
+        ? blogsCollection
+        : query(
+            blogsCollection,
+            where('published', '==', true),
+            where('verifiedForPublication', '==', true)
+          );
+      const unsubBlogs = onSnapshot(blogsQuery, (snap) => {
         if (!snap.empty) {
           const cloudBlogs: BlogPost[] = [];
           snap.forEach((d) => cloudBlogs.push({ id: d.id, ...d.data() } as BlogPost));
@@ -303,7 +247,15 @@ export default function App() {
         }
       }, (err) => console.warn('Firestore blogs listener notice:', err));
 
-      const unsubCases = onSnapshot(collection(db, 'caseStudies'), (snap) => {
+      const casesCollection = collection(db, 'caseStudies');
+      const casesQuery = isAdminAuthenticated
+        ? casesCollection
+        : query(
+            casesCollection,
+            where('published', '==', true),
+            where('verifiedForPublication', '==', true)
+          );
+      const unsubCases = onSnapshot(casesQuery, (snap) => {
         if (!snap.empty) {
           const cloudCases: LEDCaseStudy[] = [];
           snap.forEach((d) => cloudCases.push({ id: d.id, ...d.data() } as LEDCaseStudy));
@@ -326,11 +278,13 @@ export default function App() {
     } catch (e) {
       console.warn('Firestore listener initialization fallback:', e);
     }
-  }, []);
+  }, [isAdminAuthenticated]);
 
   // Once-a-Day Automated Blog & Market Trends Generation (24-hour interval check)
   const { language } = useApp();
   useEffect(() => {
+    if (!isAdminAuthenticated) return;
+
     const checkAndAutoGenerateDaily = async () => {
       try {
         const lastSyncKey = 'demaq_last_daily_auto_sync_v1';
@@ -352,97 +306,16 @@ export default function App() {
     };
 
     checkAndAutoGenerateDaily();
-  }, [language]);
-
-  // Audio Chime Synthesizer
-  const playAlertChime = () => {
-    try {
-      const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(587.33, ctx.currentTime);
-      osc.frequency.setValueAtTime(880, ctx.currentTime + 0.1);
-      osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.2);
-      gain.gain.setValueAtTime(0.25, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.5);
-    } catch (e) {
-      // Ignore if autoplay restricted
-    }
-  };
+  }, [language, isAdminAuthenticated]);
 
   // Trigger Real-Time Proforma Alert Dispatcher
   const dispatchAlert = (inquiry: LEDInquiry) => {
-    const newLogs: AlertNotification[] = [];
-    const timestamp = 'Just now';
-
-    if (alertSettings.enableWhatsapp) {
-      newLogs.push({
-        id: `alert-wa-${Date.now()}`,
-        timestamp,
-        title: 'New RFQ & Proforma Request',
-        channel: 'WhatsApp',
-        recipient: alertSettings.adminWhatsapp,
-        status: 'delivered',
-        inquiryType: 'RFQ / Proforma',
-        clientName: `${inquiry.clientName} (${inquiry.company})`,
-        clientPhone: inquiry.phone,
-        summary: `${inquiry.dimensionsWidthM}m × ${inquiry.dimensionsHeightM}m ${inquiry.pixelPitch} · ${inquiry.projectLocation}`,
-        payloadText: `🚨 [DEMAQ PROFORMA ALERT]\nClient: ${inquiry.clientName} (${inquiry.company})\nPhone: ${inquiry.phone}\nSpec: ${inquiry.dimensionsWidthM}m × ${inquiry.dimensionsHeightM}m ${inquiry.pixelPitch}\nLocation: ${inquiry.projectLocation}\nRequirement: ${inquiry.availabilityRequirement}\nBudget: ${inquiry.budgetRange}`
-      });
-    }
-
-    if (alertSettings.enableSms) {
-      newLogs.push({
-        id: `alert-sms-${Date.now()}`,
-        timestamp,
-        title: 'New Proforma SMS Alert',
-        channel: 'SMS',
-        recipient: alertSettings.adminPhone,
-        status: 'delivered',
-        inquiryType: 'RFQ / Proforma',
-        clientName: inquiry.clientName,
-        clientPhone: inquiry.phone,
-        summary: `${inquiry.pixelPitch} inquiry from ${inquiry.clientName}`,
-        payloadText: `[DEMAQ-SMS] New Proforma Request from ${inquiry.clientName} (${inquiry.phone}). Spec: ${inquiry.dimensionsWidthM}x${inquiry.dimensionsHeightM}m ${inquiry.pixelPitch}. Location: ${inquiry.projectLocation}.`
-      });
-    }
-
-    if (alertSettings.enableEmail) {
-      newLogs.push({
-        id: `alert-mail-${Date.now()}`,
-        timestamp,
-        title: 'Proforma Request Notification Email',
-        channel: 'Email',
-        recipient: alertSettings.adminEmail,
-        status: 'delivered',
-        inquiryType: 'RFQ / Proforma',
-        clientName: inquiry.clientName,
-        clientPhone: inquiry.phone,
-        summary: `Proforma quote requested for ${inquiry.dimensionsWidthM}m × ${inquiry.dimensionsHeightM}m ${inquiry.seriesInterest}`,
-        payloadText: `Subject: New LED Display Proforma Request - ${inquiry.clientName}\nClient: ${inquiry.clientName}\nCompany: ${inquiry.company}\nPhone: ${inquiry.phone}\nDimensions: ${inquiry.dimensionsWidthM}m x ${inquiry.dimensionsHeightM}m\nPitch: ${inquiry.pixelPitch}`
-      });
-    }
-
-    if (newLogs.length > 0) {
-      setAlertLogs((prev) => [...newLogs, ...prev]);
-    }
-
-    if (alertSettings.soundAlert) {
-      playAlertChime();
-    }
-
+    if (!isAdminAuthenticated) return;
     setActiveToastAlert({
-      title: '🚨 New Proforma Request Alert!',
+      title: 'New quote request received',
       clientName: `${inquiry.clientName} (${inquiry.phone})`,
-      summary: `${inquiry.dimensionsWidthM}m × ${inquiry.dimensionsHeightM}m ${inquiry.pixelPitch} · Dispatched to WhatsApp & SMS`,
-      channel: 'WhatsApp + SMS + Email'
+      summary: `${inquiry.dimensionsWidthM}m × ${inquiry.dimensionsHeightM}m ${inquiry.pixelPitch}`,
+      channel: 'Saved to Firestore'
     });
 
     // Auto-dismiss toast after 7s
@@ -452,28 +325,13 @@ export default function App() {
   };
 
   // Test Alert Trigger Handler for Admin Studio
-  const handleTriggerTestAlert = (channel: 'All' | 'SMS' | 'WhatsApp' | 'Email') => {
-    const mockInquiry: LEDInquiry = {
-      id: `test-rfq-${Date.now()}`,
-      clientName: 'Dr. Fitsum Abate',
-      company: 'Addis Care Medical Pavilion',
-      phone: '+251 911 778 899',
-      email: 'fitsum@addiscare.et',
-      application: 'Medical Conference & Auditorium',
-      seriesInterest: 'DEMAQ Nova-Pitch COB Series',
-      pixelPitch: 'P1.25 COB',
-      availabilityRequirement: 'Custom Import by Order (<P2.5 / COB)',
-      dimensionsWidthM: 7.2,
-      dimensionsHeightM: 4.05,
-      installationType: 'Wall Mounted',
-      projectLocation: 'Sarbet, Addis Ababa',
-      budgetRange: '$40,000 - $60,000',
-      details: 'Test simulated proforma inquiry from live alert gateway.',
-      timestamp: 'Just now',
-      status: 'new'
-    };
-
-    dispatchAlert(mockInquiry);
+  const handleTriggerTestAlert = (_channel: 'All' | 'SMS' | 'WhatsApp' | 'Email') => {
+    setActiveToastAlert({
+      title: 'Notification preview',
+      clientName: 'Test alert',
+      summary: 'Preview only. No WhatsApp, SMS, or email was sent.',
+      channel: 'Preview only'
+    });
   };
 
   const handleNavigate = (sectionId: string) => {
@@ -483,76 +341,98 @@ export default function App() {
     }
   };
 
-  const handleCaptureInquiry = (data: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => {
+  const handleCaptureInquiry = async (data: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => {
     const newInquiry: LEDInquiry = {
       ...data,
-      id: `rfq-${Date.now()}`,
-      timestamp: 'Just now',
+      id: `rfq-${crypto.randomUUID()}`,
+      email: data.email.trim().toLowerCase(),
+      timestamp: new Date().toISOString(),
       status: 'new'
     };
 
+    await setDoc(doc(db, 'inquiries', newInquiry.id), {
+      ...newInquiry,
+      ownerUid: auth.currentUser?.uid ?? null
+    });
     setInquiries((prev) => [newInquiry, ...prev]);
     dispatchAlert(newInquiry);
   };
 
   const handleUpdateInquiryStatus = (id: string, status: LEDInquiry['status']) => {
-    setInquiries((prev) =>
-      prev.map((i) => (i.id === id ? { ...i, status } : i))
-    );
-  };
-
-  const handleDeleteInquiry = (id: string) => {
-    setInquiries((prev) => prev.filter((i) => i.id !== id));
-  };
-
-  const handleCaptureMaintenanceRequest = (data: Omit<MaintenanceRequest, 'id' | 'timestamp' | 'status'>) => {
-    const newRequest: MaintenanceRequest = {
-      ...data,
-      id: `MAINT-${Math.floor(1000 + Math.random() * 9000)}`,
-      timestamp: 'Just now',
-      status: 'pending_quote'
-    };
-
-    setMaintenanceRequests((prev) => [newRequest, ...prev]);
-
-    // Dispatch emergency maintenance alert
-    if (alertSettings.enableWhatsapp || alertSettings.enableSms) {
-      const maintAlert: AlertNotification = {
-        id: `alert-maint-${Date.now()}`,
-        timestamp: 'Just now',
-        title: `🚨 Emergency Repair Ticket: ${newRequest.issueType}`,
-        channel: 'WhatsApp',
-        recipient: alertSettings.adminWhatsapp,
-        status: 'delivered',
-        inquiryType: 'Maintenance Urgent Ticket',
-        clientName: newRequest.clientName,
-        clientPhone: newRequest.phone,
-        summary: `${newRequest.urgency} · ${newRequest.screenLocation} (${newRequest.pixelPitch})`,
-        payloadText: `🚨 [DEMAQ MAINTENANCE ALERT]\nTicket: ${newRequest.id}\nClient: ${newRequest.clientName} (${newRequest.phone})\nLocation: ${newRequest.screenLocation}\nIssue: ${newRequest.issueType}\nUrgency: ${newRequest.urgency}\nController: ${newRequest.controllerBrand}`
-      };
-      setAlertLogs((prev) => [maintAlert, ...prev]);
-    }
-
-    if (alertSettings.soundAlert) {
-      playAlertChime();
-    }
-
-    setActiveToastAlert({
-      title: '🚨 Emergency Maintenance Alert!',
-      clientName: `${newRequest.clientName} (${newRequest.phone})`,
-      summary: `${newRequest.issueType} · ${newRequest.screenLocation} (${newRequest.urgency})`,
-      channel: 'SMS + WhatsApp'
+    void updateDoc(doc(db, 'inquiries', id), { status }).catch((error) => {
+      console.error(`Unable to update inquiry ${id}:`, error);
+      setActiveToastAlert({
+        title: 'Quote update failed',
+        clientName: id,
+        summary: 'The change was not saved. Check your connection and try again.',
+        channel: 'Save failed'
+      });
     });
   };
 
+  const handleDeleteInquiry = (id: string) => {
+    void deleteDoc(doc(db, 'inquiries', id)).catch((error) => {
+      console.error(`Unable to delete inquiry ${id}:`, error);
+      setActiveToastAlert({
+        title: 'Quote deletion failed',
+        clientName: id,
+        summary: 'The record was not deleted. Check your connection and try again.',
+        channel: 'Save failed'
+      });
+    });
+  };
+
+  const handleCaptureMaintenanceRequest = async (data: Omit<MaintenanceRequest, 'id' | 'timestamp' | 'status'>) => {
+    const newRequest: MaintenanceRequest = {
+      ...data,
+      id: `MAINT-${crypto.randomUUID()}`,
+      email: data.email.trim().toLowerCase(),
+      timestamp: new Date().toISOString(),
+      status: 'pending_quote'
+    };
+
+    const { imageAttachment, ...requestFields } = newRequest;
+    const firestoreRequest = {
+      ...requestFields,
+      ...(imageAttachment ? { imageAttachment } : {}),
+      ownerUid: auth.currentUser?.uid ?? null
+    };
+    await setDoc(doc(db, 'maintenanceRequests', newRequest.id), firestoreRequest);
+    setMaintenanceRequests((prev) => [newRequest, ...prev]);
+
+    if (isAdminAuthenticated) {
+      setActiveToastAlert({
+        title: 'Maintenance request received',
+        clientName: `${newRequest.clientName} (${newRequest.phone})`,
+        summary: `${newRequest.issueType} · ${newRequest.screenLocation} (${newRequest.urgency})`,
+        channel: 'Saved to Firestore'
+      });
+    }
+    return newRequest.id;
+  };
+
   const handleUpdateMaintenanceStatus = (id: string, status: MaintenanceRequest['status']) => {
-    setMaintenanceRequests((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, status } : m))
-    );
+    void updateDoc(doc(db, 'maintenanceRequests', id), { status }).catch((error) => {
+      console.error(`Unable to update maintenance request ${id}:`, error);
+      setActiveToastAlert({
+        title: 'Repair update failed',
+        clientName: id,
+        summary: 'The change was not saved. Check your connection and try again.',
+        channel: 'Save failed'
+      });
+    });
   };
 
   const handleDeleteMaintenanceRequest = (id: string) => {
-    setMaintenanceRequests((prev) => prev.filter((m) => m.id !== id));
+    void deleteDoc(doc(db, 'maintenanceRequests', id)).catch((error) => {
+      console.error(`Unable to delete maintenance request ${id}:`, error);
+      setActiveToastAlert({
+        title: 'Repair deletion failed',
+        clientName: id,
+        summary: 'The record was not deleted. Check your connection and try again.',
+        channel: 'Save failed'
+      });
+    });
   };
 
   // Blog Handlers
@@ -565,7 +445,11 @@ export default function App() {
   };
 
   const handleDeleteBlogPost = (id: string) => {
-    setBlogPosts((prev) => prev.filter((p) => p.id !== id));
+    void deleteDoc(doc(db, 'blogs', id)).then(() => {
+      setBlogPosts((prev) => prev.filter((p) => p.id !== id));
+    }).catch((error) => {
+      console.error(`Unable to delete blog post ${id}:`, error);
+    });
   };
 
   // Case Studies Handlers
@@ -578,10 +462,22 @@ export default function App() {
   };
 
   const handleDeleteCaseStudy = (id: string) => {
-    setCaseStudies((prev) => prev.filter((c) => c.id !== id));
+    void deleteDoc(doc(db, 'caseStudies', id)).then(() => {
+      setCaseStudies((prev) => prev.filter((c) => c.id !== id));
+    }).catch((error) => {
+      console.error(`Unable to delete case study ${id}:`, error);
+    });
   };
 
-  const handleSelectForCalculator = (seriesId: string) => {
+  const [calculatorSelection, setCalculatorSelection] = useState<{
+    series?: string;
+    widthM?: number;
+    heightM?: number;
+    pitch?: string;
+  }>();
+
+  const handleSelectForCalculator = (series: string) => {
+    setCalculatorSelection({ series });
     handleNavigate('calculator');
   };
 
@@ -591,6 +487,14 @@ export default function App() {
   };
 
   const handleSelectPortfolioForCalc = (portfolio: PortfolioItem) => {
+    const dimensions = portfolio.screenSize.match(/(\d+(?:\.\d+)?)\s*m\b[^×]*×\s*(\d+(?:\.\d+)?)\s*m/i);
+    const pitch = portfolio.pitch.match(/P\s*\d+(?:\.\d+)?/i)?.[0];
+    setCalculatorSelection({
+      series: portfolio.pitch,
+      widthM: dimensions ? Number(dimensions[1]) : undefined,
+      heightM: dimensions ? Number(dimensions[2]) : undefined,
+      pitch
+    });
     handleNavigate('calculator');
   };
 
@@ -656,6 +560,7 @@ export default function App() {
         {/* 01. DemaQ Display Venue Architect & Screen Planner */}
         <AILEDStudioArchitect
           onLoadIntoCalculator={(w, h, pitch) => {
+            setCalculatorSelection({ series: pitch, widthM: w, heightM: h, pitch });
             handleNavigate('calculator');
           }}
           onNavigateToRFQ={(details) => {
@@ -667,6 +572,7 @@ export default function App() {
         {/* 02. Interactive Side-by-Side Model Spec Comparison Matrix */}
         <LEDDisplayComparisonTool
           onSelectForCalculator={(series) => {
+            setCalculatorSelection({ series });
             handleNavigate('calculator');
           }}
           onNavigateToRFQ={(series) => {
@@ -677,6 +583,7 @@ export default function App() {
 
         {/* 03. Interactive LED Video Wall Configurator & Pixel Calculator */}
         <LEDWallCalculator
+          initialSelection={calculatorSelection}
           onCaptureInquiry={handleCaptureInquiry}
           onNavigateToRFQ={() => handleNavigate('rfq')}
         />
@@ -736,11 +643,13 @@ export default function App() {
         {/* 11. Global Benchmark Deployments & Real Case Studies */}
         <LEDCaseStudies
           caseStudies={caseStudies}
+          isAdmin={isAdminAuthenticated}
         />
 
         {/* 12. Engineering Blog & Technical Knowledge Base */}
         <DemaqBlogSection
           posts={blogPosts}
+          isAdmin={isAdminAuthenticated}
         />
 
         {/* 12B. Real-Time Proforma & Multi-Currency Engine (ETB / USD) */}
@@ -816,7 +725,7 @@ export default function App() {
           <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
             <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-              Pushed to WhatsApp & SMS
+              {activeToastAlert.channel === 'Preview only' ? 'No message was sent' : activeToastAlert.channel === 'Save failed' ? 'Please retry the change' : 'Saved to Firestore'}
             </span>
             <button
               onClick={() => { setActiveToastAlert(null); setIsAdminOpen(true); }}

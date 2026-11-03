@@ -29,6 +29,9 @@ import { LEDAdminAnalyticsChart } from './LEDAdminAnalyticsChart';
 import { useApp } from '../context/AppContext';
 import { DemaqLogo } from './DemaqLogo';
 import { syncMarketTrendsToFirestore, SyncResult } from '../services/realtimeSyncService';
+import { isAdminUser } from '../lib/adminAccess';
+import { fetchAdminApi } from '../services/adminApi';
+import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 
 interface LEDAdminStudioDrawerProps {
   isOpen: boolean;
@@ -81,7 +84,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   onTriggerTestAlert,
   onClearAlertLogs
 }) => {
-  const { theme, language, logoUrl, setLogoUrl } = useApp();
+  const { theme, language, logoUrl, setLogoUrl, resetLogo } = useApp();
   const isLight = theme === 'light';
   const [activeTab, setActiveTab] = useState<'overview' | 'rfqs' | 'alerts' | 'blogs' | 'case_studies' | 'maintenance' | 'automation' | 'settings'>('overview');
   const [formData, setFormData] = useState<SiteConfig>(config);
@@ -98,31 +101,16 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
 
   // External Market Trends Sync State
   const [isSyncingTrends, setIsSyncingTrends] = useState(false);
   const [syncResultNotice, setSyncResultNotice] = useState<string | null>(null);
 
-  // Admin verification with specific administrative password and authorized accounts
-  const ADMIN_EMAILS = ['makbelcj@gmail.com', 'admin@demaqdigital.com', 'admin@demaq.com'];
-  const ADMIN_PASSWORDS = ['demaq2026', 'DemaqStudio2026!', 'demaq799', 'Admin@Demaq2026'];
-
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(() => {
-    return sessionStorage.getItem('demaq_studio_admin_authenticated') === 'true';
-  });
-
-  const isUserAdmin = Boolean(
-    isAdminAuthenticated ||
-    (currentUser?.email && ADMIN_EMAILS.includes(currentUser.email.toLowerCase().trim()))
-  );
-
-  // Ensure currentUser has a fallback object when authenticated via password so UI controls show
-  const activeUser = currentUser || (isAdminAuthenticated ? {
-    uid: 'admin-master',
-    email: 'admin@demaqdigital.com',
-    displayName: 'Demaq Administrator',
-    photoURL: null
-  } as User : null);
+  const isAdminAuthenticated = isAdminUser(currentUser);
+  const isUserAdmin = isAdminAuthenticated;
+  const activeUser = currentUser;
 
   // Form states for login
   const [adminUsername, setAdminUsername] = useState('');
@@ -132,58 +120,34 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     e.preventDefault();
     setAuthError(null);
     const normalizedUser = adminUsername.trim().toLowerCase();
-    const enteredPassword = adminPassword.trim();
+    const enteredPassword = adminPassword;
 
-    if (!normalizedUser) {
-      setAuthError('Please enter your administrator username or email.');
+    if (!normalizedUser || !normalizedUser.includes('@')) {
+      setAuthError('Enter the email address of an authorized Firebase administrator.');
       return;
     }
 
     if (!enteredPassword) {
-      setAuthError('Administrative password is required. Access to Demaq Studio is protected.');
+      setAuthError('Enter the password for your Firebase administrator account.');
       return;
     }
 
-    // Verify against specific administrative security passwords
-    if (ADMIN_PASSWORDS.includes(enteredPassword)) {
-      sessionStorage.setItem('demaq_studio_admin_authenticated', 'true');
-      setIsAdminAuthenticated(true);
-      setCurrentUser({
-        uid: 'admin-master',
-        email: normalizedUser.includes('@') ? normalizedUser : 'makbelcj@gmail.com',
-        displayName: 'Demaq Administrator',
-        photoURL: null,
-        emailVerified: true
-      } as User);
-      setAdminUsername('');
-      setAdminPassword('');
-      return;
-    }
-
-    // Try standard email authentication if valid email format with Firebase Auth
-    if (normalizedUser.includes('@')) {
-      setAuthLoading(true);
-      try {
-        const cred = await signInWithEmail(normalizedUser, enteredPassword);
-        if (cred?.user?.email && ADMIN_EMAILS.includes(cred.user.email.toLowerCase().trim())) {
-          sessionStorage.setItem('demaq_studio_admin_authenticated', 'true');
-          setIsAdminAuthenticated(true);
-          setCurrentUser(cred.user);
-          setAdminUsername('');
-          setAdminPassword('');
-        } else {
-          await logoutUser();
-          setAuthError('Unauthorized Account: This user does not possess administrative clearance for Demaq Studio.');
-        }
-      } catch (err: any) {
-        setAuthError(err?.message || 'Access denied: Invalid administrative password or credentials.');
-      } finally {
-        setAuthLoading(false);
+    setAuthLoading(true);
+    try {
+      const cred = await signInWithEmail(normalizedUser, enteredPassword);
+      if (isAdminUser(cred.user)) {
+        setCurrentUser(cred.user);
+        setAdminUsername('');
+        setAdminPassword('');
+      } else {
+        await logoutUser();
+        setAuthError('This verified Firebase account is not authorized to access DemaQ Studio.');
       }
-      return;
+    } catch (err: any) {
+      setAuthError(err?.message || 'Access denied. Check your Firebase administrator credentials.');
+    } finally {
+      setAuthLoading(false);
     }
-
-    setAuthError('Access denied: Incorrect administrative password.');
   };
   // Proforma Invoice Generator state
   const [activeProformaInquiry, setActiveProformaInquiry] = useState<LEDInquiry | null>(null);
@@ -201,42 +165,51 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   const [blogDate, setBlogDate] = useState('October 2026');
   const [blogExcerpt, setBlogExcerpt] = useState('');
   const [blogContent, setBlogContent] = useState('');
-  const [blogImage, setBlogImage] = useState('/src/assets/images/led_hero_stage_real_1790853027067.jpg');
+  const [blogImage, setBlogImage] = useState('');
   const [blogTags, setBlogTags] = useState('Technical, GOB LED, Addis Ababa');
+  const [blogVerifiedForPublication, setBlogVerifiedForPublication] = useState(false);
   const [isAutoGeneratingBlog, setIsAutoGeneratingBlog] = useState(false);
 
   // Automation Generator State
   const [autoBlogTopic, setAutoBlogTopic] = useState('');
   const [autoBlogCategory, setAutoBlogCategory] = useState<BlogCategory>('Technical');
-  const [autoCasePreset, setAutoCasePreset] = useState<'worship' | 'control_room' | 'arena' | 'billboard' | 'custom'>('worship');
+  const [autoCasePreset, setAutoCasePreset] = useState<'worship' | 'control_room' | 'arena' | 'billboard' | 'custom'>('custom');
   const [autoCustomCaseProject, setAutoCustomCaseProject] = useState('');
   const [autoCustomCaseClient, setAutoCustomCaseClient] = useState('');
-  const [autoCustomCaseLocation, setAutoCustomCaseLocation] = useState('Addis Ababa, Ethiopia');
+  const [autoCustomCaseLocation, setAutoCustomCaseLocation] = useState('');
   const [autoCustomCaseCategory, setAutoCustomCaseCategory] = useState('Projects');
-  const [autoCustomCasePitch, setAutoCustomCasePitch] = useState('P2.5 Shield-GOB');
+  const [autoCustomCasePitch, setAutoCustomCasePitch] = useState('');
+  const [autoCustomCaseDimensions, setAutoCustomCaseDimensions] = useState('');
+  const [autoCustomCaseChallenge, setAutoCustomCaseChallenge] = useState('');
+  const [autoCustomCaseSolution, setAutoCustomCaseSolution] = useState('');
+  const [autoCustomCaseMetric1, setAutoCustomCaseMetric1] = useState('');
+  const [autoCustomCaseMetric2, setAutoCustomCaseMetric2] = useState('');
+  const [autoCustomCaseSources, setAutoCustomCaseSources] = useState('');
   const [isAutoGeneratingCase, setIsAutoGeneratingCase] = useState(false);
   const [autoSuccessNotice, setAutoSuccessNotice] = useState<string | null>(null);
+  const [autoErrorNotice, setAutoErrorNotice] = useState<string | null>(null);
 
   // Case Study Editor State
   const [isEditingCaseStudy, setIsEditingCaseStudy] = useState(false);
   const [caseEditId, setCaseEditId] = useState<string | null>(null);
   const [caseClient, setCaseClient] = useState('');
   const [caseProjectName, setCaseProjectName] = useState('');
-  const [caseLocation, setCaseLocation] = useState('Addis Ababa, Ethiopia');
+  const [caseLocation, setCaseLocation] = useState('');
   const [caseCategory, setCaseCategory] = useState('Projects');
-  const [casePitch, setCasePitch] = useState('P2.5 Shield-GOB');
-  const [casePackaging, setCasePackaging] = useState('Glue-On-Board Epoxy Armor');
-  const [caseDimensions, setCaseDimensions] = useState('8m × 4m');
-  const [caseTotalArea, setCaseTotalArea] = useState('32 m²');
-  const [caseResolution, setCaseResolution] = useState('3200 × 1600 px');
+  const [casePitch, setCasePitch] = useState('');
+  const [casePackaging, setCasePackaging] = useState('');
+  const [caseDimensions, setCaseDimensions] = useState('');
+  const [caseTotalArea, setCaseTotalArea] = useState('');
+  const [caseResolution, setCaseResolution] = useState('');
   const [caseChallenge, setCaseChallenge] = useState('');
   const [caseSolution, setCaseSolution] = useState('');
-  const [caseImage, setCaseImage] = useState('/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg');
-  const [caseMetric1Label, setCaseMetric1Label] = useState('Surface Durability');
-  const [caseMetric1Value, setCaseMetric1Value] = useState('100% Anti-Collision');
-  const [caseMetric2Label, setCaseMetric2Label] = useState('Energy Saving');
-  const [caseMetric2Value, setCaseMetric2Value] = useState('35% Common-Cathode');
-  const [caseTechs, setCaseTechs] = useState('NovaStar VX1000, MeanWell 5V60A, GOB Coating');
+  const [caseImage, setCaseImage] = useState('');
+  const [caseMetric1Label, setCaseMetric1Label] = useState('');
+  const [caseMetric1Value, setCaseMetric1Value] = useState('');
+  const [caseMetric2Label, setCaseMetric2Label] = useState('');
+  const [caseMetric2Value, setCaseMetric2Value] = useState('');
+  const [caseTechs, setCaseTechs] = useState('');
+  const [caseVerifiedForPublication, setCaseVerifiedForPublication] = useState(false);
 
   // Track Firebase Auth state & 30-Minute Inactivity Auto-Logout Mechanism
   useEffect(() => {
@@ -255,8 +228,6 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
       if (inactivityTimer) clearTimeout(inactivityTimer);
       // 30 minutes = 30 * 60 * 1000 ms
       inactivityTimer = setTimeout(() => {
-        sessionStorage.removeItem('demaq_studio_admin_authenticated');
-        setIsAdminAuthenticated(false);
         setCurrentUser(null);
         try {
           logoutUser();
@@ -304,9 +275,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     setAuthError(null);
     try {
       const loggedInUser = await signInWithGoogle();
-      if (loggedInUser?.email && ADMIN_EMAILS.includes(loggedInUser.email.toLowerCase().trim())) {
-        sessionStorage.setItem('demaq_studio_admin_authenticated', 'true');
-        setIsAdminAuthenticated(true);
+      if (isAdminUser(loggedInUser)) {
         setCurrentUser(loggedInUser);
       } else {
         await logoutUser();
@@ -314,15 +283,13 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
       }
     } catch (err: any) {
       console.warn('Google sign-in error:', err);
-      setAuthError(err?.message || 'Google Sign-In failed. Please use your administrator password.');
+      setAuthError(err?.message || 'Google sign-in failed. Please try again.');
     } finally {
       setAuthLoading(false);
     }
   };
 
   const handleSignOut = async () => {
-    sessionStorage.removeItem('demaq_studio_admin_authenticated');
-    setIsAdminAuthenticated(false);
     setCurrentUser(null);
     try {
       await logoutUser();
@@ -374,8 +341,9 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     setBlogDate(new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }));
     setBlogExcerpt('');
     setBlogContent('');
-    setBlogImage('/src/assets/images/led_hero_stage_real_1790853027067.jpg');
+    setBlogImage('');
     setBlogTags('Technical, Hardware, Ethiopia');
+    setBlogVerifiedForPublication(false);
     setIsEditingBlog(true);
   };
 
@@ -389,6 +357,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     setBlogContent(post.content || post.excerpt);
     setBlogImage(post.image);
     setBlogTags((post.tags || []).join(', '));
+    setBlogVerifiedForPublication(post.verifiedForPublication === true);
     setIsEditingBlog(true);
   };
 
@@ -397,7 +366,9 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     if (!blogTitle.trim()) return;
 
     const tagsArray = blogTags.split(',').map(t => t.trim()).filter(Boolean);
+    const existingPost = blogEditId ? blogPosts.find(post => post.id === blogEditId) : undefined;
     const postData: BlogPost = {
+      ...existingPost,
       id: blogEditId || `blog-${Date.now()}`,
       title: blogTitle,
       category: blogCategory,
@@ -407,39 +378,40 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
       content: blogContent,
       image: blogImage,
       tags: tagsArray,
-      published: true,
-      author: currentUser?.displayName || 'DemaQ Lead Systems Engineer'
+      published: blogVerifiedForPublication,
+      verifiedForPublication: blogVerifiedForPublication,
+      automated: false,
+      author: currentUser?.displayName || 'DemaQ Editorial Team'
     };
 
-    if (blogEditId) {
-      onUpdateBlogPost(postData);
-    } else {
-      onAddBlogPost(postData);
-    }
-
-    // Sync to Firestore
     try {
       await setDoc(doc(db, 'blogs', postData.id), {
         ...postData,
         updatedAt: new Date().toISOString()
       });
+      if (blogEditId) {
+        onUpdateBlogPost(postData);
+      } else {
+        onAddBlogPost(postData);
+      }
+      setIsEditingBlog(false);
     } catch (err) {
-      console.warn('Firestore sync note:', err);
+      console.error('Unable to save blog post to Firestore:', err);
+      setAutoErrorNotice('Could not save this article to Firestore. Your changes were not published; please try again.');
     }
-
-    setIsEditingBlog(false);
   };
 
   // Automation Feature: Real-Time AI Blog Generation
   const handleAutomateGenerateBlog = async (presetTopic?: string, presetCat?: BlogCategory) => {
     setIsAutoGeneratingBlog(true);
-    const rawTopic = presetTopic || autoBlogTopic.trim() || 'Why Flip-Chip COB Micro-LEDs Run 12°C Cooler Than Traditional SMD';
+    setAutoErrorNotice(null);
+    const rawTopic = presetTopic || autoBlogTopic.trim() || 'How LED module packaging can affect thermal performance';
     const cat = presetCat || autoBlogCategory || 'Technical';
 
     setRealtimeGenStep('🔍 Gathering real-time LED industry datasets & market parameters...');
 
     try {
-      const resp = await fetch('/api/generate-realtime-blog', {
+      const resp = await fetchAdminApi('/api/generate-realtime-blog', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -449,160 +421,47 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
         })
       });
 
-      if (resp.ok) {
-        const data = await resp.json();
-        if (data.post) {
-          setRealtimeGenStep('⚡ Publishing search-grounded technical post to live database...');
-          onAddBlogPost(data.post);
-          try {
-            await setDoc(doc(db, 'blogs', data.post.id), {
-              ...data.post,
-              createdAt: new Date().toISOString()
-            });
-          } catch (e) {
-            console.warn('Firestore sync note:', e);
-          }
-
-          setIsAutoGeneratingBlog(false);
-          setRealtimeGenStep(null);
-          setAutoBlogTopic('');
-          setAutoSuccessNotice(`✨ Published Real-Time Article: "${data.post.title}"`);
-          setTimeout(() => setAutoSuccessNotice(null), 6000);
-          setActiveTab('blogs');
-          return;
-        }
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data?.error || `Article generation failed (${resp.status}).`);
       }
-    } catch (apiErr) {
-      console.warn('Real-time blog API network error, applying local dataset engine:', apiErr);
-    }
+      if (!data.post || typeof data.post.title !== 'string') {
+        throw new Error('Article generation returned an invalid response.');
+      }
 
-    // High-fidelity fallback
-    await new Promise(r => setTimeout(r, 600));
-
-    let title = '';
-    let excerpt = '';
-    let content = '';
-    let tags: string[] = [];
-    let image = '/src/assets/images/led_hero_stage_real_1790853027067.jpg';
-
-    const lower = rawTopic.toLowerCase();
-    if (lower.includes('worship') || lower.includes('church') || lower.includes('sanctuary')) {
-      image = '/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg';
-    } else if (lower.includes('control') || lower.includes('soc') || lower.includes('noc') || lower.includes('cob') || lower.includes('flip-chip')) {
-      image = '/src/assets/images/led_control_room_real_1790853095603.jpg';
-    } else if (lower.includes('boardroom') || lower.includes('conference') || lower.includes('corporate')) {
-      image = '/src/assets/images/led_boardroom_real_1790853068703.jpg';
-    } else if (lower.includes('outdoor') || lower.includes('dooh') || lower.includes('billboard') || lower.includes('3d') || lower.includes('anamorphic')) {
-      image = '/src/assets/images/led_outdoor_dooh_real_1790853056151.jpg';
-    } else if (lower.includes('concert') || lower.includes('arena') || lower.includes('staging') || lower.includes('rental') || lower.includes('millennium')) {
-      image = '/src/assets/images/led_concert_stage_real_1790853083477.jpg';
-    } else if (lower.includes('xr') || lower.includes('virtual') || lower.includes('cinema') || lower.includes('studio')) {
-      image = '/src/assets/images/led_virtual_xr_real_1790853110437.jpg';
-    } else if (lower.includes('retail') || lower.includes('curved') || lower.includes('mall') || lower.includes('flexible')) {
-      image = '/src/assets/images/led_retail_flexible_real_1790853123520.jpg';
-    }
-
-    if (cat === 'Technical') {
-      title = rawTopic.startsWith('Why') || rawTopic.startsWith('How') || rawTopic.startsWith('Engineering') ? rawTopic : `Engineering Deep-Dive: ${rawTopic}`;
-      excerpt = `A comprehensive technical analysis on diode packaging, refresh rates, thermal distribution, and power reliability in commercial Ethiopian LED installations.`;
-      content = `When specifying LED display hardware in East Africa, thermal management and power stability directly dictate diode lifespan and optical color fidelity.
-
-1. Common-Cathode vs Common-Anode Architecture:
-Common-cathode power distribution supplies separate voltages to Red (2.8V) and Green/Blue (3.8V) diodes, saving up to 35% electrical consumption and lowering screen surface temperature by 12°C to 15°C.
-
-2. Flip-Chip COB vs Surface Mount (SMD):
-By removing gold bonding wires and mounting chips directly onto the PCB substrate with optical resin encapsulation, Flip-Chip COB achieves 10,000:1 contrast ratios, 170° viewing angles, and zero physical wire bonding failures.
-
-3. Voltage Protection & MeanWell Power Modules:
-All DemaQ installations include MeanWell 5V 60A redundant power modules with integrated spike suppression designed specifically for municipal grid fluctuations across Addis Ababa.
-
-4. Calibration & Signal Ingest:
-Using NovaStar NovaLCT and SmartLCT calibration, white balance ΔE is maintained below 1.5 with full 16-bit grayscale precision.`;
-      tags = ['Technical', 'Engineering', 'Hardware', 'Thermal Management', 'Addis Ababa'];
-    } else if (cat === 'Industry News') {
-      title = rawTopic.includes('Report') || rawTopic.includes('Standards') || rawTopic.includes('Regulations') ? rawTopic : `Industry Bulletin: ${rawTopic}`;
-      excerpt = `Recent developments in the Ethiopian commercial display market, municipal compliance standards, daylight sensor dimming, and digital billboard installations.`;
-      content = `The outdoor advertising and architectural LED market across Addis Ababa and regional commercial corridors is witnessing rapid modern upgrades in 2026.
-
-Key Industry Drivers:
-- Transition from static billboards to anamorphic 3D curved DOOH displays along major traffic arteries (Bole Road, Meskel Square, Sarbet, Kazanchis).
-- Municipal mandates requiring automatic photodiode day/night brightness sensors and certified wind-load structural engineering.
-- Increasing demand for local in-stock inventory with 24 to 48-hour event deployments to eliminate multi-month import delays.
-
-DemaQ Digital Solution continues to lead the market with turnkey engineering, certified structural frames, and immediate warehouse availability.`;
-      tags = ['Industry News', 'DOOH', 'Market Report', 'Addis Ababa', 'Ethiopian Media Authority'];
-    } else if (cat === 'Projects') {
-      title = rawTopic.includes('Inside') || rawTopic.includes('Project') || rawTopic.includes('Spotlight') ? rawTopic : `Project Case Study: ${rawTopic}`;
-      excerpt = `Engineering documentation covering structural sub-framing, cabinet rigging, NovaStar calibration, and turnkey delivery.`;
-      content = `Executing large-scale video wall projects in corporate boardrooms, auditoriums, and event venues requires synchronized multi-cabinet engineering:
-
-Engineering Execution:
-- Display Surface: Ultra-flat seamless cabinet array engineered with sub-millimeter precision tolerances.
-- Signal Processing: Redundant Gigabit Ethernet loops driven by NovaStar VX-Series processors with optical fiber isolation to eliminate ground loop artifacts.
-- Post-Installation Tuning: On-site photometer calibration ensuring uniform luminance and chromaticity across all seating perspectives.`;
-      tags = ['Projects', 'Installation', 'Turnkey Staging', 'Addis Ababa', 'NovaStar'];
-    } else {
-      title = rawTopic.includes('Guide') || rawTopic.includes('Buyer') ? rawTopic : `Buyer & Engineering Guide: ${rawTopic}`;
-      excerpt = `Essential criteria for evaluating pixel pitch, viewing distance, GOB surface protection, and total cost of ownership.`;
-      content = `Selecting the right LED video wall specification requires balancing viewing distance, ambient illumination, and mechanical durability:
-
-1. Pixel Pitch vs Viewing Distance:
-A minimum viewing distance of 2.5 meters pairs perfectly with P2.5 GOB panels, while executive boardrooms (<1.5m) benefit from sub-P1.5 COB ultra-fine pitch.
-
-2. Packaging Durability (GOB vs SMD):
-For high-traffic spaces, worship sanctuaries, and schools, Glue-On-Board (GOB) provides essential waterproof, dustproof, and anti-collision surface armor.
-
-3. Total Cost of Ownership:
-Investing in energy-efficient ICs and locally available spare modules reduces long-term maintenance overhead by over 40%.`;
-      tags = ['Buyer Guide', 'Pixel Pitch', 'GOB Armor', 'Commercial LED'];
-    }
-
-    const autoPost: BlogPost = {
-      id: `blog-auto-${Date.now()}`,
-      title,
-      category: cat,
-      readTime: '5 min read',
-      date: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
-      excerpt,
-      content,
-      image,
-      tags,
-      automated: true,
-      published: true,
-      author: 'DemaQ Real-Time Research Engine',
-      realtimeDataPoints: [
-        'MeanWell 5V 60A redundant dual-rail surge suppression',
-        'Common-Cathode 35% thermal dissipation optimization (-12°C)',
-        'NovaStar 16-bit grayscale calibration (ΔE < 1.5)'
-      ],
-      sources: ['DemaQ Hardware Lab & Addis Ababa Municipal Records']
-    };
-
-    onAddBlogPost(autoPost);
-    try {
-      await setDoc(doc(db, 'blogs', autoPost.id), {
-        ...autoPost,
+      setRealtimeGenStep('Saving article as an unpublished draft for review...');
+      await setDoc(doc(db, 'blogs', data.post.id), {
+        ...data.post,
+        published: false,
         createdAt: new Date().toISOString()
       });
-    } catch (e) {
-      console.warn('Firestore sync note:', e);
+      onAddBlogPost({ ...data.post, published: false });
+      setIsAutoGeneratingBlog(false);
+      setRealtimeGenStep(null);
+      setAutoBlogTopic('');
+      setAutoErrorNotice(null);
+      setAutoSuccessNotice(`Saved draft: "${data.post.title}". Review its sources before publishing.`);
+      setTimeout(() => setAutoSuccessNotice(null), 8000);
+      setActiveTab('blogs');
+      return;
+    } catch (apiErr) {
+      console.error('Unable to generate or save article draft:', apiErr);
+      setAutoErrorNotice(apiErr instanceof Error ? apiErr.message : 'Unable to generate the article draft.');
+      setIsAutoGeneratingBlog(false);
+      setRealtimeGenStep(null);
+      return;
     }
 
-    setIsAutoGeneratingBlog(false);
-    setRealtimeGenStep(null);
-    setAutoBlogTopic('');
-    setAutoSuccessNotice(`✨ Published AI Article: "${title}"`);
-    setTimeout(() => setAutoSuccessNotice(null), 6000);
-    setActiveTab('blogs');
   };
 
   // Automation Feature: Real-Time AI Case Study Generation
   const handleAutomateGenerateCaseStudy = async () => {
     setIsAutoGeneratingCase(true);
-    setRealtimeGenStep('📐 Calculating display geometry, power draw, and real benchmarks...');
+    setAutoErrorNotice(null);
+    setRealtimeGenStep('Preparing an evidence-based case-study draft...');
 
     try {
-      const resp = await fetch('/api/generate-realtime-case-study', {
+      const resp = await fetchAdminApi('/api/generate-realtime-case-study', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -612,184 +471,58 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
           customLocation: autoCustomCaseLocation,
           customPitch: autoCustomCasePitch,
           customCategory: autoCustomCaseCategory,
+          customDimensions: autoCustomCaseDimensions,
+          customChallenge: autoCustomCaseChallenge,
+          customSolution: autoCustomCaseSolution,
+          customMetric1: autoCustomCaseMetric1,
+          customMetric2: autoCustomCaseMetric2,
+          customSources: autoCustomCaseSources,
           language: language
         })
       });
 
-      if (resp.ok) {
-        const data = await resp.json();
-        if (data.caseStudy) {
-          setRealtimeGenStep('✨ Publishing verified benchmark case study...');
-          onAddCaseStudy(data.caseStudy);
-          try {
-            await setDoc(doc(db, 'caseStudies', data.caseStudy.id), {
-              ...data.caseStudy,
-              createdAt: new Date().toISOString()
-            });
-          } catch (e) {
-            console.warn('Firestore sync note:', e);
-          }
-
-          setIsAutoGeneratingCase(false);
-          setRealtimeGenStep(null);
-          setAutoSuccessNotice(`✨ Published Real-Time Case Study: "${data.caseStudy.projectName}"`);
-          setTimeout(() => setAutoSuccessNotice(null), 6000);
-          setActiveTab('case_studies');
-          return;
-        }
+      const data = await resp.json();
+      if (!resp.ok) {
+        throw new Error(data?.error || `Case-study generation failed (${resp.status}).`);
       }
-    } catch (apiErr) {
-      console.warn('Real-time case study API error, applying local dataset engine:', apiErr);
-    }
+      if (!data.caseStudy || typeof data.caseStudy.projectName !== 'string') {
+        throw new Error('Case-study generation returned an invalid response.');
+      }
 
-    await new Promise(r => setTimeout(r, 600));
-
-    let newStudy: LEDCaseStudy;
-    if (autoCasePreset === 'worship') {
-      newStudy = {
-        id: `case-auto-${Date.now()}`,
-        client: 'Addis Christian Center',
-        projectName: 'Main Auditorium Sanctuary Armored Video Wall',
-        location: 'Sarbet, Addis Ababa',
-        category: 'House of Worship',
-        pitch: 'P2.5 Shield-GOB Armored',
-        packaging: 'Glue-On-Board Epoxy Resin Encapsulation',
-        screenDimensions: '9.6m (W) × 3.84m (H)',
-        totalArea: '36.86 m²',
-        resolution: '3840 × 1536 px (Ultra-Wide HD)',
-        challenge: 'Worship stage required an ultra-durable screen that would not suffer dead pixels from choir contact, instrument bumps, or cleaning wipe-downs.',
-        solution: 'Deployed DEMAQ in-stock P2.5 GOB displays with 100% anti-collision surface armor, paired with NovaStar VX1000 processing and redundant MeanWell 5V 60A power supplies.',
-        metrics: [
-          { label: 'Surface Impact Resistance', value: '100% Collision-Proof GOB' },
-          { label: 'White Uniformity', value: 'ΔE < 1.5 Color Calibrated' }
-        ],
-        technologies: ['NovaStar VX1000', 'Shield-GOB Armored', 'MeanWell 5V60A', 'Precision Steel Sub-frame'],
-        image: '/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg',
-        automated: true
-      };
-    } else if (autoCasePreset === 'control_room') {
-      newStudy = {
-        id: `case-auto-${Date.now()}`,
-        client: 'National Financial Headquarters',
-        projectName: 'Executive Security Operations Center (SOC) Video Wall',
-        location: 'Kazanchis Financial District, Addis Ababa',
-        category: 'Control Room SOC',
-        pitch: 'P0.93 Nova-Pitch Flip-Chip COB',
-        packaging: 'Flip-Chip Chip-On-Board (Zero Wire Bonding)',
-        screenDimensions: '8.4m (W) × 2.7m (H)',
-        totalArea: '22.68 m²',
-        resolution: '9032 × 2903 px (True 8K Master Canvas)',
-        challenge: 'Operators sit less than 1.5 meters from the display 24/7. High thermal dissipation and visible pixel grids were unacceptable.',
-        solution: 'Custom air-imported sub-P2.5 Flip-Chip COB running cold-screen technology (12°C cooler) with 10,000:1 deep black contrast and 170° ultra-wide viewing angles.',
-        metrics: [
-          { label: 'Contrast Ratio', value: '10,000:1 True Black' },
-          { label: 'Operating Temp', value: 'Runs 12°C Cooler' }
-        ],
-        technologies: ['Flip-Chip COB', 'NovaPro UHD Jr', 'Common-Cathode ICs', 'Redundant Fiber Loop'],
-        image: '/src/assets/images/led_control_room_real_1790853095603.jpg',
-        automated: true
-      };
-    } else if (autoCasePreset === 'arena') {
-      newStudy = {
-        id: `case-auto-${Date.now()}`,
-        client: 'East Africa Summit Events',
-        projectName: 'Millennium Hall Main Staging Screen',
-        location: 'Bole, Addis Ababa',
-        category: 'Concert & Event Staging',
-        pitch: 'P2.6 Apex-Rental Touring',
-        packaging: 'Die-Cast Magnesium Curved Fast-Lock Cabinets',
-        screenDimensions: '16m (W) × 5m (H)',
-        totalArea: '80 m²',
-        resolution: '6144 × 1920 px',
-        challenge: 'Rapid 4-hour assembly and strike schedule with broadcast cameras requiring complete flicker-free operation.',
-        solution: 'Supplied in-stock Apex-Rental P2.6 cabinets with -10° to +10° curve locks, flight cases, dual NovaStar processors, and 7,680Hz ultra-high refresh rate.',
-        metrics: [
-          { label: 'Camera Shutter Sync', value: '7,680Hz Refresh Rate' },
-          { label: 'Rigging Time', value: '4-Hour Fast Lock Setup' }
-        ],
-        technologies: ['NovaStar VX1000', 'Die-Cast Magnesium', 'Touring Flight Cases', 'Optical Fiber Link'],
-        image: '/src/assets/images/led_concert_stage_real_1790853083477.jpg',
-        automated: true
-      };
-    } else if (autoCasePreset === 'billboard') {
-      newStudy = {
-        id: `case-auto-${Date.now()}`,
-        client: 'Addis Prime Landmark Tower',
-        projectName: 'Bole Road 3D Anamorphic Curved Landmark DOOH',
-        location: 'Bole Road, Addis Ababa',
-        category: 'Outdoor 3D Billboard',
-        pitch: 'P4.81 Horizon Outdoor DOOH',
-        packaging: 'IP65 Die-Cast Aluminum Modules with Gold Wire SMD',
-        screenDimensions: '18m (W) × 8m (H)',
-        totalArea: '144 m²',
-        resolution: '3742 × 1663 px',
-        challenge: 'Direct equatorial sunlight visibility and extreme thunderstorm/dust environmental resilience on a curved facade.',
-        solution: 'Installed 9,500 nits high-brightness common-cathode modules with Huidu 4G cloud clustering and integrated automatic brightness sensor.',
-        metrics: [
-          { label: 'Daylight Brightness', value: '9,500 Nits Direct Sun' },
-          { label: 'Weather Rating', value: 'IP65 Front & Rear Sealed' }
-        ],
-        technologies: ['Huidu 4G Cloud', '9,500 Nits High Brightness', 'Anamorphic 3D Corner', 'Photodiode Dimming'],
-        image: '/src/assets/images/led_outdoor_dooh_real_1790853056151.jpg',
-        automated: true
-      };
-    } else {
-      // Dynamic Custom Case Study
-      const projName = autoCustomCaseProject.trim() || 'Executive Corporate Boardroom Ultra-HD LED Wall';
-      const clientName = autoCustomCaseClient.trim() || 'Premier Commercial Enterprise';
-      const loc = autoCustomCaseLocation.trim() || 'Addis Ababa, Ethiopia';
-      const cat = autoCustomCaseCategory || 'Projects';
-      const pitch = autoCustomCasePitch || 'P1.86 Shield-GOB';
-
-      newStudy = {
-        id: `case-custom-auto-${Date.now()}`,
-        client: clientName,
-        projectName: projName,
-        location: loc,
-        category: cat,
-        pitch: pitch,
-        packaging: pitch.includes('COB') ? 'Flip-Chip COB Resin Encapsulation' : 'Shield-GOB Armored Epoxy Layer',
-        screenDimensions: '7.2m (W) × 3.6m (H)',
-        totalArea: '25.92 m²',
-        resolution: '3840 × 1920 px (4K Extended Master)',
-        challenge: `Custom technical implementation required for ${clientName} in ${loc} demanding seamless surface alignment, zero acoustic noise, and redundant signal processing.`,
-        solution: `Engineered and deployed DEMAQ ${pitch} displays with NovaStar VX-series video controllers, silent fanless power supplies, and turnkey on-site calibration.`,
-        metrics: [
-          { label: 'Pixel Uniformity', value: '100% Calibrated' },
-          { label: 'Surface Protection', value: 'IP54 Wipe-Clean' }
-        ],
-        technologies: ['NovaStar Processing', 'MeanWell PSUs', 'Sub-millimeter Sub-frame', 'Optical Photometer Calibration'],
-        image: '/src/assets/images/led_boardroom_real_1790853068703.jpg',
-        automated: true
-      };
-    }
-
-    onAddCaseStudy(newStudy);
-    try {
-      await setDoc(doc(db, 'caseStudies', newStudy.id), {
-        ...newStudy,
+      setRealtimeGenStep('Saving as an unpublished draft for review...');
+      await setDoc(doc(db, 'caseStudies', data.caseStudy.id), {
+        ...data.caseStudy,
+        published: false,
         createdAt: new Date().toISOString()
       });
-    } catch (e) {
-      console.warn('Firestore sync note:', e);
+      onAddCaseStudy({ ...data.caseStudy, published: false });
+      setIsAutoGeneratingCase(false);
+      setRealtimeGenStep(null);
+      setAutoErrorNotice(null);
+      setAutoSuccessNotice(`Saved draft: "${data.caseStudy.projectName}". Verify project records and sources before publishing.`);
+      setTimeout(() => setAutoSuccessNotice(null), 8000);
+      setActiveTab('case_studies');
+      return;
+    } catch (apiErr) {
+      console.error('Unable to generate or save case-study draft:', apiErr);
+      setAutoErrorNotice(apiErr instanceof Error ? apiErr.message : 'Unable to generate the case-study draft.');
+      setIsAutoGeneratingCase(false);
+      setRealtimeGenStep(null);
+      return;
     }
 
-    setIsAutoGeneratingCase(false);
-    setRealtimeGenStep(null);
-    setAutoSuccessNotice(`✨ Published AI Case Study: "${newStudy.projectName}"`);
-    setTimeout(() => setAutoSuccessNotice(null), 6000);
-    setActiveTab('case_studies');
   };
 
   // 1-Click Convert RFQ Inquiry to Case Study
   const handleGenerateCaseStudyFromRFQ = async (inq: LEDInquiry) => {
     setIsAutoGeneratingCase(true);
-    await new Promise(r => setTimeout(r, 500));
+    setAutoErrorNotice(null);
+    setRealtimeGenStep('Saving the inquiry as an unpublished project draft...');
 
-    const width = inq.dimensionsWidthM || 6.4;
-    const height = inq.dimensionsHeightM || 3.6;
-    const area = (width * height).toFixed(2);
-    const pitch = inq.pixelPitch || 'P2.5';
+    const width = inq.dimensionsWidthM;
+    const height = inq.dimensionsHeightM;
+    const area = width && height ? (width * height).toFixed(2) : null;
+    const pitch = inq.pixelPitch?.trim() || 'Not specified';
     
     let img = '/src/assets/images/led_hero_stage_real_1790853027067.jpg';
     if (inq.application?.toLowerCase().includes('church') || inq.application?.toLowerCase().includes('worship')) {
@@ -807,39 +540,40 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
     const rfqCaseStudy: LEDCaseStudy = {
       id: `case-rfq-${Date.now()}`,
       client: inq.company ? `${inq.company} (${inq.clientName})` : inq.clientName,
-      projectName: `${inq.company || inq.clientName} ${inq.application || 'Display'} Video Wall`,
-      location: inq.projectLocation || 'Addis Ababa, Ethiopia',
+      projectName: `${inq.company || inq.clientName} ${inq.application || 'LED display'} inquiry draft`,
+      location: inq.projectLocation || 'Not specified',
       category: inq.application || 'Projects',
-      pitch: `${pitch} (${inq.seriesInterest || 'Commercial Series'})`,
-      packaging: pitch.includes('GOB') ? 'Glue-On-Board Epoxy Armor' : pitch.includes('COB') ? 'Flip-Chip COB' : 'Standard SMD Sealed',
-      screenDimensions: `${width}m (W) × ${height}m (H)`,
-      totalArea: `${area} m²`,
-      resolution: `${Math.round(width * 1000 / 2.5)} × ${Math.round(height * 1000 / 2.5)} px`,
-      challenge: inq.details || `Turnkey ${inq.installationType} installation in ${inq.projectLocation} requiring high brightness and reliable 24/7 commercial operation.`,
-      solution: `Supplied and installed DEMAQ ${inq.seriesInterest} display with NovaStar video controller, custom steel mounting frame, and local warranty support.`,
-      metrics: [
-        { label: 'Surface Area', value: `${area} m² Active Area` },
-        { label: 'Installation Type', value: inq.installationType || 'Wall Mounted' }
-      ],
-      technologies: ['NovaStar Controller', 'MeanWell 5V PSUs', 'DEMAQ Sub-frame', 'Front Service Modules'],
+      pitch: `${pitch}${inq.seriesInterest ? ` (${inq.seriesInterest})` : ''}`,
+      packaging: 'Not specified',
+      screenDimensions: width && height ? `Requested: ${width}m × ${height}m` : 'Not specified',
+      totalArea: area ? `${area} m² (calculated from requested dimensions)` : 'Not specified',
+      resolution: 'Not specified',
+      challenge: inq.details?.trim() || 'Project requirements not documented in this inquiry.',
+      solution: 'This is an inquiry, not a completed installation. Add documented project details before publication.',
+      metrics: [],
+      technologies: [],
       image: img,
-      automated: true
+      automated: true,
+      published: false,
+      grounded: false
     };
 
-    onAddCaseStudy(rfqCaseStudy);
     try {
       await setDoc(doc(db, 'caseStudies', rfqCaseStudy.id), {
         ...rfqCaseStudy,
         createdAt: new Date().toISOString()
       });
-    } catch (e) {
-      console.warn('Firestore sync note:', e);
+      onAddCaseStudy(rfqCaseStudy);
+      setAutoSuccessNotice(`Saved inquiry draft: "${rfqCaseStudy.projectName}". Add completed-project evidence before publishing.`);
+      setTimeout(() => setAutoSuccessNotice(null), 8000);
+      setActiveTab('case_studies');
+    } catch (error) {
+      console.error('Unable to save inquiry as a case-study draft:', error);
+      setAutoErrorNotice('Could not save this inquiry draft to Firestore. No draft was added; please try again.');
+    } finally {
+      setIsAutoGeneratingCase(false);
+      setRealtimeGenStep(null);
     }
-
-    setIsAutoGeneratingCase(false);
-    setAutoSuccessNotice(`✨ Converted RFQ into Case Study: "${rfqCaseStudy.projectName}"`);
-    setTimeout(() => setAutoSuccessNotice(null), 6000);
-    setActiveTab('case_studies');
   };
 
   // Case Study Handlers
@@ -847,21 +581,22 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
     setCaseEditId(null);
     setCaseClient('');
     setCaseProjectName('');
-    setCaseLocation('Addis Ababa, Ethiopia');
-    setCaseCategory('Projects');
-    setCasePitch('P2.5 Shield-GOB');
-    setCasePackaging('Glue-On-Board Epoxy Armor');
-    setCaseDimensions('6.4m × 3.6m');
-    setCaseTotalArea('23.04 m²');
-    setCaseResolution('2560 × 1440 px');
-    setCaseChallenge('High humidity and direct stage contact risking diode damage.');
-    setCaseSolution('Installed DEMAQ P2.5 GOB display with NovaStar VX1000 and 5V MeanWell redundant supplies.');
-    setCaseImage('/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg');
-    setCaseMetric1Label('Impact Resistance');
-    setCaseMetric1Value('100% Anti-Collision');
-    setCaseMetric2Label('Brightness');
-    setCaseMetric2Value('1,200 Nits Balanced');
-    setCaseTechs('NovaStar, MeanWell, GOB Armored Modules');
+    setCaseLocation('');
+    setCaseCategory('');
+    setCasePitch('');
+    setCasePackaging('');
+    setCaseDimensions('');
+    setCaseTotalArea('');
+    setCaseResolution('');
+    setCaseChallenge('');
+    setCaseSolution('');
+    setCaseImage('');
+    setCaseMetric1Label('');
+    setCaseMetric1Value('');
+    setCaseMetric2Label('');
+    setCaseMetric2Value('');
+    setCaseTechs('');
+    setCaseVerifiedForPublication(false);
     setIsEditingCaseStudy(true);
   };
 
@@ -884,12 +619,30 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
     setCaseMetric2Label(study.metrics[1]?.label || 'Metric 2');
     setCaseMetric2Value(study.metrics[1]?.value || '35%');
     setCaseTechs((study.technologies || []).join(', '));
+    setCaseVerifiedForPublication(study.verifiedForPublication === true);
     setIsEditingCaseStudy(true);
   };
 
   const handleSaveCaseStudy = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!caseProjectName.trim() || !caseClient.trim()) return;
+    const requiredProjectDetails = [
+      caseProjectName,
+      caseClient,
+      caseLocation,
+      caseCategory,
+      casePitch,
+      caseDimensions,
+      caseChallenge,
+      caseSolution
+    ];
+    if (requiredProjectDetails.some(value => !value.trim())) {
+      setAutoErrorNotice('Complete the actual project name, client, location, product, dimensions, challenge, and completed work before publishing.');
+      return;
+    }
+    if (caseVerifiedForPublication && !caseImage.trim()) {
+      setAutoErrorNotice('Add the actual project photo and confirm permission to publish it before marking this case study verified.');
+      return;
+    }
 
     const techArray = caseTechs.split(',').map(t => t.trim()).filter(Boolean);
     const metricsArray = [
@@ -897,7 +650,9 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
       { label: caseMetric2Label, value: caseMetric2Value }
     ];
 
+    const existingStudy = caseEditId ? caseStudies.find(study => study.id === caseEditId) : undefined;
     const studyData: LEDCaseStudy = {
+      ...existingStudy,
       id: caseEditId || `case-${Date.now()}`,
       client: caseClient,
       projectName: caseProjectName,
@@ -912,25 +667,29 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
       solution: caseSolution,
       image: caseImage,
       metrics: metricsArray,
-      technologies: techArray
+      technologies: techArray,
+      automated: false,
+      grounded: false,
+      published: caseVerifiedForPublication,
+      verifiedForPublication: caseVerifiedForPublication
     };
-
-    if (caseEditId) {
-      onUpdateCaseStudy(studyData);
-    } else {
-      onAddCaseStudy(studyData);
-    }
 
     try {
       await setDoc(doc(db, 'caseStudies', studyData.id), {
         ...studyData,
         updatedAt: new Date().toISOString()
       });
+      if (caseEditId) {
+        onUpdateCaseStudy(studyData);
+      } else {
+        onAddCaseStudy(studyData);
+      }
+      setAutoErrorNotice(null);
+      setIsEditingCaseStudy(false);
     } catch (e) {
-      console.warn('Firestore sync note:', e);
+      console.error('Unable to save case study to Firestore:', e);
+      setAutoErrorNotice('Could not save this case study to Firestore. It was not published; please try again.');
     }
-
-    setIsEditingCaseStudy(false);
   };
 
   // Filtered Inquiries
@@ -1134,7 +893,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                     Demaq Studio Protected Access
                   </h2>
                   <p className={`text-xs mt-1.5 leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                    Enter administrative credentials or security password to access Demaq Studio.
+                    Sign in with an authorized, verified Firebase administrator account.
                   </p>
                 </div>
 
@@ -1166,20 +925,20 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                   </div>
                 )}
 
-                {/* Secure Admin Password Login Form */}
+                {/* Firebase administrator sign-in */}
                 <form onSubmit={handleAdminLoginSubmit} className="space-y-4 text-left">
                   <div>
                     <label className={`text-xs font-semibold block mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                      Administrator Username or Email
+                      Administrator Email
                     </label>
                     <div className="relative">
                       <UserIcon className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
-                        type="text"
+                        type="email"
                         required
                         value={adminUsername}
                         onChange={(e) => setAdminUsername(e.target.value)}
-                        placeholder="Enter administrator username or email"
+                        placeholder="Enter authorized administrator email"
                         className={`w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl border transition-colors outline-hidden focus:ring-2 focus:ring-cyan-500 ${
                           isLight
                             ? 'bg-slate-50 border-slate-300 text-slate-900 focus:bg-white'
@@ -1191,7 +950,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
 
                   <div>
                     <label className={`text-xs font-semibold block mb-1.5 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                      Administrative Password <span className="text-rose-500">*</span>
+                      Firebase Password <span className="text-rose-500">*</span>
                     </label>
                     <div className="relative">
                       <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -1200,7 +959,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                         required
                         value={adminPassword}
                         onChange={(e) => setAdminPassword(e.target.value)}
-                        placeholder="Enter administrative password"
+                        placeholder="Enter Firebase account password"
                         className={`w-full pl-10 pr-3.5 py-2.5 text-xs rounded-xl border transition-colors outline-hidden focus:ring-2 focus:ring-cyan-500 ${
                           isLight
                             ? 'bg-slate-50 border-slate-300 text-slate-900 focus:bg-white'
@@ -1216,7 +975,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                     className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-500 hover:from-cyan-500 hover:to-teal-400 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
                   >
                     <LogIn className="w-4 h-4" />
-                    <span>{authLoading ? 'Verifying Credentials...' : 'Unlock Demaq Studio'}</span>
+                    <span>{authLoading ? 'Signing in...' : 'Sign in to DemaQ Studio'}</span>
                   </button>
 
                   <div className="relative my-3">
@@ -1225,7 +984,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                     </div>
                     <div className="relative flex justify-center text-[10px] uppercase">
                       <span className={`px-2 font-mono ${isLight ? 'bg-white text-slate-400' : 'bg-slate-900 text-slate-500'}`}>
-                        or authenticate with Firebase
+                        or sign in with Google
                       </span>
                     </div>
                   </div>
@@ -1243,7 +1002,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                     <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                       <path d="M12.24 10.285V14.4h6.806c-.275 1.765-2.056 5.174-6.806 5.174-4.095 0-7.439-3.389-7.439-7.574s3.345-7.574 7.439-7.574c2.33 0 3.891.989 4.785 1.849l3.254-3.138C18.189 1.186 15.479 0 12.24 0c-6.635 0-12 5.365-12 12s5.365 12 12 12c6.926 0 11.52-4.869 11.52-11.726 0-.788-.085-1.39-.189-1.989H12.24z"/>
                     </svg>
-                    <span>Sign In with Admin Google Account</span>
+                    <span>Sign in with authorized Google account</span>
                   </button>
                 </form>
 
@@ -2084,27 +1843,28 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                           placeholder="Technical, GOB LED, In-Stock P2.5, Addis Ababa"
                         />
                       </div>
+                      <label className={`md:col-span-2 flex items-start gap-2 rounded-xl border p-3 text-xs ${
+                        isLight ? 'border-amber-200 bg-amber-50 text-amber-950' : 'border-amber-800/60 bg-amber-950/20 text-amber-200'
+                      }`}>
+                        <input
+                          type="checkbox"
+                          checked={blogVerifiedForPublication}
+                          onChange={(event) => setBlogVerifiedForPublication(event.target.checked)}
+                          className="mt-0.5 accent-cyan-600"
+                        />
+                        <span>I checked factual claims against cited sources and confirmed this article is ready for public release. Saving without this keeps it unpublished.</span>
+                      </label>
                     </div>
                   </form>
                 ) : (
                   /* Blog List with Category Filter */
                   <div className="space-y-4">
-                    {autoSuccessNotice && (
-                      <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs flex items-center justify-between font-mono animate-in fade-in">
-                        <div className="flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span>{autoSuccessNotice}</span>
-                        </div>
-                        <span className="text-[10px] bg-emerald-500/20 px-2 py-0.5 rounded font-bold uppercase">Live on Site</span>
-                      </div>
-                    )}
-
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                       <div>
                         <h4 className={`text-sm font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                          Published Blog Posts ({filteredBlogs.length})
+                          Blog Posts ({filteredBlogs.length})
                         </h4>
-                        <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Filtered by category and synced to Firestore</p>
+                        <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Unpublished AI drafts stay hidden from public visitors until reviewed and saved.</p>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
@@ -2160,7 +1920,14 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                               }`}>
                                 {post.category}
                               </span>
-                              <span>{post.date}</span>
+                              <span className="flex items-center gap-1.5">
+                                {post.date}
+                                {(post.published !== true || post.verifiedForPublication !== true || (post.automated && post.grounded !== true)) && (
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                    Draft · review required
+                                  </span>
+                                )}
+                              </span>
                             </div>
                             <h5 className={`text-sm font-bold mb-2 line-clamp-2 ${isLight ? 'text-slate-900' : 'text-white'}`}>{post.title}</h5>
                             <p className={`text-xs line-clamp-2 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{post.excerpt}</p>
@@ -2231,6 +1998,12 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                       </div>
                     </div>
 
+                    {autoErrorNotice && (
+                      <div role="alert" className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-sm">
+                        {autoErrorNotice}
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
                         <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Project Name *</label>
@@ -2242,7 +2015,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                           className={`w-full border rounded-xl px-3.5 py-2 text-xs transition-colors ${
                             isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
                           }`}
-                          placeholder="e.g. Millennium Hall Event Staging Screen"
+                          placeholder="Enter the documented project name"
                         />
                       </div>
 
@@ -2256,7 +2029,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                           className={`w-full border rounded-xl px-3.5 py-2 text-xs transition-colors ${
                             isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
                           }`}
-                          placeholder="e.g. Millennium Hall Arena"
+                          placeholder="Enter the client or venue name"
                         />
                       </div>
 
@@ -2270,7 +2043,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                             className={`border rounded-xl px-3 py-2 text-xs ${
                               isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
                             }`}
-                            placeholder="Bole, Addis Ababa"
+                            placeholder="Project location"
                           />
                           <input
                             type="text"
@@ -2394,7 +2167,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                             className={`border rounded-xl px-3 py-2 text-xs ${
                               isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
                             }`}
-                            placeholder="Refresh Rate"
+                            placeholder="Measured metric label (optional)"
                           />
                           <input
                             type="text"
@@ -2403,7 +2176,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                             className={`border rounded-xl px-3 py-2 text-xs ${
                               isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
                             }`}
-                            placeholder="7,680Hz Shutter"
+                            placeholder="Recorded value and unit (optional)"
                           />
                         </div>
                       </div>
@@ -2418,7 +2191,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                             className={`border rounded-xl px-3 py-2 text-xs ${
                               isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
                             }`}
-                            placeholder="Viewing Distance"
+                            placeholder="Measured metric label (optional)"
                           />
                           <input
                             type="text"
@@ -2427,10 +2200,21 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                             className={`border rounded-xl px-3 py-2 text-xs ${
                               isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
                             }`}
-                            placeholder="2.5m+ Retina"
+                            placeholder="Recorded value and unit (optional)"
                           />
                         </div>
                       </div>
+                      <label className={`md:col-span-2 flex items-start gap-2 rounded-xl border p-3 text-xs ${
+                        isLight ? 'border-amber-200 bg-amber-50 text-amber-950' : 'border-amber-800/60 bg-amber-950/20 text-amber-200'
+                      }`}>
+                        <input
+                          type="checkbox"
+                          checked={caseVerifiedForPublication}
+                          onChange={(event) => setCaseVerifiedForPublication(event.target.checked)}
+                          className="mt-0.5 accent-cyan-600"
+                        />
+                        <span>I verified completed project details against project records, confirmed this is an actual photo from that project and have permission to publish it, and checked every published metric. Saving without this keeps the case study unpublished.</span>
+                      </label>
                     </div>
                   </form>
                 ) : (
@@ -2439,9 +2223,9 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                     <div className="flex items-center justify-between">
                       <div>
                         <h4 className={`text-sm font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                          Published Benchmark Case Studies ({caseStudies.length})
+                          Case-Study Drafts & Published Stories ({caseStudies.length})
                         </h4>
-                        <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Live on the Case Studies & Portfolio section</p>
+                        <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Drafts remain private until reviewed and published.</p>
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -2464,6 +2248,17 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                       </div>
                     </div>
 
+                    {autoSuccessNotice && (
+                      <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-sm">
+                        {autoSuccessNotice}
+                      </div>
+                    )}
+                    {autoErrorNotice && (
+                      <div role="alert" className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-sm">
+                        {autoErrorNotice}
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {caseStudies.map((study) => (
                         <div
@@ -2483,7 +2278,14 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                               }`}>
                                 {study.category}
                               </span>
-                              <span>{study.location}</span>
+                              <span className="flex items-center gap-1.5">
+                                {study.location}
+                                {(study.published !== true || study.verifiedForPublication !== true || (study.automated && study.grounded !== true)) && (
+                                  <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                    {'AI-generated draft'}
+                                  </span>
+                                )}
+                              </span>
                             </div>
                             <h5 className={`text-sm font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>{study.projectName}</h5>
                             <div className={`text-xs font-mono mb-2 ${isLight ? 'text-cyan-700 font-bold' : 'text-cyan-400'}`}>
@@ -2575,7 +2377,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                           </span>
                         </div>
                         <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
-                          Actively fetches latest 2026 LED industry news, currency/tariff impacts, and verified deployment benchmarks from external search-grounded APIs and syncs them directly into Firestore.
+                          Searches current public sources and saves up to two article drafts for editorial review. It does not create case studies or verify DemaQ deployments.
                         </p>
                       </div>
                     </div>
@@ -2611,6 +2413,17 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                     </div>
                   </div>
                 )}
+                {autoSuccessNotice && (
+                  <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-sm flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>{autoSuccessNotice}</span>
+                  </div>
+                )}
+                {autoErrorNotice && (
+                  <div role="alert" className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-sm">
+                    {autoErrorNotice}
+                  </div>
+                )}
 
                 {/* Section A: One-Click Blog Post Automation */}
                 <div className={`p-6 rounded-2xl border space-y-4 transition-colors ${
@@ -2629,12 +2442,12 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                   </div>
 
                   <p className={`text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                    Select a preset technical topic or enter a keyword. The automation engine fetches real-time 2025/2026 specs, Ethiopian municipal directives, MeanWell power loads, and Flip-Chip COB vs GOB thermodynamic datasets.
+                    Choose a topic to search for source-backed information. Unsupported local rules, product specifications, measurements, and company claims must be excluded or flagged for review.
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button
-                      onClick={() => handleAutomateGenerateBlog('Why Flip-Chip COB Micro-LEDs Run 12°C Cooler Than SMD', 'Technical')}
+                      onClick={() => handleAutomateGenerateBlog('How LED module packaging can affect thermal performance', 'Technical')}
                       disabled={isAutoGeneratingBlog}
                       className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer group ${
                         isLight
@@ -2651,12 +2464,12 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                         }`}>Technical</span>
                       </div>
                       <p className={`text-[11px] mt-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                        Why Flip-Chip COB runs 12°C cooler than SMD for SOC control rooms.
+                        Compare documented thermal design information without assuming a fixed temperature difference.
                       </p>
                     </button>
 
                     <button
-                      onClick={() => handleAutomateGenerateBlog('Addis Ababa 3D Curved Outdoor LED Signage Regulations', 'Industry News')}
+                      onClick={() => handleAutomateGenerateBlog('What to verify when planning outdoor LED signage in Addis Ababa', 'Industry News')}
                       disabled={isAutoGeneratingBlog}
                       className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer group ${
                         isLight
@@ -2673,12 +2486,12 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                         }`}>Industry News</span>
                       </div>
                       <p className={`text-[11px] mt-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                        Ethiopian Media Authority standards for daylight brightness dimming.
+                        Research applicable official requirements without assuming local rules.
                       </p>
                     </button>
 
                     <button
-                      onClick={() => handleAutomateGenerateBlog('Turnkey 80 m² P2.6 Rental Staging at Millennium Hall Arena', 'Projects')}
+                      onClick={() => handleAutomateGenerateBlog('Planning LED staging for a large event venue: requirements to verify', 'Projects')}
                       disabled={isAutoGeneratingBlog}
                       className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer group ${
                         isLight
@@ -2689,13 +2502,13 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                       <div className={`text-xs font-bold flex items-center justify-between ${
                         isLight ? 'text-slate-900 group-hover:text-purple-800' : 'text-white group-hover:text-teal-300'
                       }`}>
-                        <span>Millennium Hall Rigging</span>
+                        <span>Event Venue Planning</span>
                         <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
                           isLight ? 'bg-purple-100 text-purple-800' : 'text-purple-400 bg-purple-950'
                         }`}>Projects</span>
                       </div>
                       <p className={`text-[11px] mt-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                        7,680Hz broadcast camera sync and die-cast curved cabinet rigging.
+                        Review camera compatibility and cabinet rigging requirements using product documentation.
                       </p>
                     </button>
 
@@ -2763,66 +2576,66 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                   <div className={`flex items-center justify-between border-b pb-3 ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
                     <div className="flex items-center gap-2">
                       <Layers className="w-4 h-4 text-purple-500" />
-                      <h5 className={`text-sm font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>Auto-Generate Benchmark Case Studies</h5>
+                      <h5 className={`text-sm font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>Create Evidence-Based Case-Study Draft</h5>
                     </div>
                     <span className={`text-[10px] font-mono px-2 py-0.5 rounded border font-bold ${
                       isLight ? 'bg-purple-50 text-purple-800 border-purple-200' : 'bg-purple-950 text-purple-300 border-purple-800'
                     }`}>
-                      Preset Specs & Metrics
+                      Project-record inputs required
                     </span>
                   </div>
 
                   <p className={`text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                    Select a project blueprint below to automatically compute active area, resolution, power load, engineering challenges, solutions, and quantitative metrics.
+                    Preset scenarios are illustrative and cannot be published as real projects. Use a completed project’s actual details and source links below. The generated record is saved as a draft for review.
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div
-                      onClick={() => setAutoCasePreset('worship')}
+                      onClick={() => { setAutoCasePreset('custom'); setAutoCustomCaseCategory('House of Worship'); }}
                       className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                         autoCasePreset === 'worship'
                           ? isLight ? 'bg-purple-50 border-purple-500 text-slate-900' : 'bg-purple-950/30 border-purple-500 text-white'
                           : isLight ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-purple-300' : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700'
                       }`}
                     >
-                      <div className={`text-xs font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>House of Worship 36.8m² GOB Wall</div>
-                      <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700 font-semibold' : 'text-cyan-400'}`}>P2.5 Shield-GOB · NovaStar VX1000 · 100% Anti-Collision</div>
+                      <div className={`text-xs font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>House of worship</div>
+                      <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700 font-semibold' : 'text-cyan-400'}`}>Venue category · enter actual project records</div>
                     </div>
 
                     <div
-                      onClick={() => setAutoCasePreset('control_room')}
+                      onClick={() => { setAutoCasePreset('custom'); setAutoCustomCaseCategory('Control Room'); }}
                       className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                         autoCasePreset === 'control_room'
                           ? isLight ? 'bg-purple-50 border-purple-500 text-slate-900' : 'bg-purple-950/30 border-purple-500 text-white'
                           : isLight ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-purple-300' : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700'
                       }`}
                     >
-                      <div className={`text-xs font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>Financial SOC 22.68m² 8K Control Wall</div>
-                      <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700 font-semibold' : 'text-cyan-400'}`}>P0.93 Flip-Chip COB · NovaPro UHD Jr · 10,000:1 True Black</div>
+                      <div className={`text-xs font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>Control room</div>
+                      <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700 font-semibold' : 'text-cyan-400'}`}>Venue category · enter actual project records</div>
                     </div>
 
                     <div
-                      onClick={() => setAutoCasePreset('arena')}
+                      onClick={() => { setAutoCasePreset('custom'); setAutoCustomCaseCategory('Concert & Event Staging'); }}
                       className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                         autoCasePreset === 'arena'
                           ? isLight ? 'bg-purple-50 border-purple-500 text-slate-900' : 'bg-purple-950/30 border-purple-500 text-white'
                           : isLight ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-purple-300' : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700'
                       }`}
                     >
-                      <div className={`text-xs font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>Concert Arena 80m² Fast-Lock Staging</div>
-                      <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700 font-semibold' : 'text-cyan-400'}`}>P2.6 Apex-Rental · 7,680Hz Camera Sync · Magnesium Frame</div>
+                      <div className={`text-xs font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>Concert & event staging</div>
+                      <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700 font-semibold' : 'text-cyan-400'}`}>Venue category · enter actual project records</div>
                     </div>
 
                     <div
-                      onClick={() => setAutoCasePreset('billboard')}
+                      onClick={() => { setAutoCasePreset('custom'); setAutoCustomCaseCategory('Outdoor DOOH'); }}
                       className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                         autoCasePreset === 'billboard'
                           ? isLight ? 'bg-purple-50 border-purple-500 text-slate-900' : 'bg-purple-950/30 border-purple-500 text-white'
                           : isLight ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-purple-300' : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700'
                       }`}
                     >
-                      <div className={`text-xs font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>Outdoor 144m² 3D Curved Billboard</div>
-                      <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700 font-semibold' : 'text-cyan-400'}`}>P4.81 Horizon Outdoor · 9,500 Nits Sun · Huidu 4G Cloud</div>
+                      <div className={`text-xs font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>Outdoor display</div>
+                      <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700 font-semibold' : 'text-cyan-400'}`}>Venue category · enter actual project records</div>
                     </div>
 
                     <div
@@ -2835,9 +2648,9 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                     >
                       <div className={`text-xs font-bold mb-1 flex items-center gap-1.5 ${isLight ? 'text-slate-900' : 'text-white'}`}>
                         <Sparkles className="w-3.5 h-3.5 text-purple-500" />
-                        <span>Custom Project Case Study</span>
+                        <span>Documented project</span>
                       </div>
-                      <div className={`text-[11px] font-mono ${isLight ? 'text-purple-700 font-semibold' : 'text-purple-400'}`}>AI Auto-Synthesizes Specs, Challenges & Solutions</div>
+                      <div className={`text-[11px] font-mono ${isLight ? 'text-purple-700 font-semibold' : 'text-purple-400'}`}>Use facts from project records and sources</div>
                     </div>
                   </div>
 
@@ -2846,11 +2659,12 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                       isLight ? 'bg-purple-50/50 border-purple-200' : 'bg-purple-950/20 border-purple-800/40'
                     }`}>
                       <div className="text-xs font-bold text-purple-600 dark:text-purple-400">
-                        Custom AI Case Study Parameters
+                        Documented project details
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <input
                           type="text"
+                          required
                           placeholder="Project Name (e.g., Commercial Bank HQ Video Wall)..."
                           value={autoCustomCaseProject}
                           onChange={(e) => setAutoCustomCaseProject(e.target.value)}
@@ -2860,6 +2674,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                         />
                         <input
                           type="text"
+                          required
                           placeholder="Client / Venue (e.g., CBE Head Office)..."
                           value={autoCustomCaseClient}
                           onChange={(e) => setAutoCustomCaseClient(e.target.value)}
@@ -2869,7 +2684,8 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                         />
                         <input
                           type="text"
-                          placeholder="Location (e.g., Kazanchis, Addis Ababa)..."
+                          required
+                          placeholder="Actual project location..."
                           value={autoCustomCaseLocation}
                           onChange={(e) => setAutoCustomCaseLocation(e.target.value)}
                           className={`border rounded-lg px-3 py-1.5 text-xs ${
@@ -2877,18 +2693,96 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                           }`}
                         />
                         <select
+                          required
                           value={autoCustomCasePitch}
                           onChange={(e) => setAutoCustomCasePitch(e.target.value)}
                           className={`border rounded-lg px-3 py-1.5 text-xs ${
                             isLight ? 'bg-white border-slate-300 text-slate-800' : 'bg-slate-900 border-slate-800 text-slate-300'
                           }`}
                         >
-                          <option value="P2.5 Shield-GOB">P2.5 Shield-GOB (In-Stock)</option>
-                          <option value="P1.86 Shield-GOB">P1.86 Shield-GOB (High Res)</option>
-                          <option value="P0.93 Nova-Pitch COB">P0.93 Flip-Chip COB (8K Control)</option>
-                          <option value="P2.6 Apex-Rental">P2.6 Apex-Rental (Concert Staging)</option>
-                          <option value="P4.81 Horizon DOOH">P4.81 Horizon Outdoor (3D Billboard)</option>
+                          <option value="" disabled>Select the actual pixel pitch</option>
+                          <option value="P2.5">P2.5</option>
+                          <option value="P1.86">P1.86</option>
+                          <option value="P0.93">P0.93</option>
+                          <option value="P2.6">P2.6</option>
+                          <option value="P4.81">P4.81</option>
                         </select>
+                        <select
+                          required
+                          value={autoCustomCaseCategory}
+                          onChange={(e) => setAutoCustomCaseCategory(e.target.value)}
+                          className={`border rounded-lg px-3 py-1.5 text-xs ${
+                            isLight ? 'bg-white border-slate-300 text-slate-800' : 'bg-slate-900 border-slate-800 text-slate-300'
+                          }`}
+                        >
+                          <option value="Projects">Projects</option>
+                          <option value="House of Worship">House of Worship</option>
+                          <option value="Control Room">Control Room</option>
+                          <option value="Concert & Event Staging">Concert &amp; Event Staging</option>
+                          <option value="Outdoor DOOH">Outdoor DOOH</option>
+                          <option value="Retail">Retail</option>
+                          <option value="Corporate">Corporate</option>
+                        </select>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Actual screen dimensions (e.g. 6.4 m x 3.6 m)"
+                          value={autoCustomCaseDimensions}
+                          onChange={(e) => setAutoCustomCaseDimensions(e.target.value)}
+                          className={`border rounded-lg px-3 py-1.5 text-xs ${
+                            isLight ? 'bg-white border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
+                          }`}
+                        />
+                        <input
+                          type="text"
+                          required
+                          placeholder="Measured metric 1 (e.g. Luminance: 1,200 cd/m²)"
+                          value={autoCustomCaseMetric1}
+                          onChange={(e) => setAutoCustomCaseMetric1(e.target.value)}
+                          className={`border rounded-lg px-3 py-1.5 text-xs ${
+                            isLight ? 'bg-white border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
+                          }`}
+                        />
+                        <input
+                          type="text"
+                          required
+                          placeholder="Measured metric 2 (label: value)"
+                          value={autoCustomCaseMetric2}
+                          onChange={(e) => setAutoCustomCaseMetric2(e.target.value)}
+                          className={`border rounded-lg px-3 py-1.5 text-xs ${
+                            isLight ? 'bg-white border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
+                          }`}
+                        />
+                        <textarea
+                          required
+                          rows={2}
+                          placeholder="Documented project challenge (facts only)"
+                          value={autoCustomCaseChallenge}
+                          onChange={(e) => setAutoCustomCaseChallenge(e.target.value)}
+                          className={`border rounded-lg px-3 py-2 text-xs ${
+                            isLight ? 'bg-white border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
+                          }`}
+                        />
+                        <textarea
+                          required
+                          rows={2}
+                          placeholder="Work actually completed / solution provided"
+                          value={autoCustomCaseSolution}
+                          onChange={(e) => setAutoCustomCaseSolution(e.target.value)}
+                          className={`border rounded-lg px-3 py-2 text-xs ${
+                            isLight ? 'bg-white border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
+                          }`}
+                        />
+                        <textarea
+                          required
+                          rows={2}
+                          placeholder="Project evidence URLs (HTTPS, comma-separated)"
+                          value={autoCustomCaseSources}
+                          onChange={(e) => setAutoCustomCaseSources(e.target.value)}
+                          className={`sm:col-span-2 border rounded-lg px-3 py-2 text-xs ${
+                            isLight ? 'bg-white border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
+                          }`}
+                        />
                       </div>
                     </div>
                   )}
@@ -2900,7 +2794,7 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                       className="px-5 py-2.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-xs"
                     >
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>{isAutoGeneratingCase ? 'Compiling Case Study...' : autoCasePreset === 'custom' ? 'Auto-Generate & Publish Custom Case Study' : 'Auto-Publish Selected Case Study'}</span>
+                      <span>{isAutoGeneratingCase ? 'Preparing Draft...' : 'Generate Case-Study Draft'}</span>
                     </button>
                   </div>
                 </div>
@@ -3302,36 +3196,59 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                       <span>Upload DEMAQ LOGO</span>
                       <input
                         type="file"
-                        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                        accept="image/png,image/jpeg,image/webp"
                         className="hidden"
                         onChange={async (e) => {
                           const file = e.target.files?.[0];
                           if (!file) return;
-                          const reader = new FileReader();
-                          reader.onload = async (ev) => {
-                            const b64 = ev.target?.result as string;
-                            if (b64) {
-                              setLogoUrl(b64);
-                              try {
-                                await fetch('/api/upload-logo', {
-                                  method: 'POST',
-                                  headers: { 'Content-Type': 'application/json' },
-                                  body: JSON.stringify({ imageBase64: b64 })
-                                });
-                              } catch (err) {
-                                console.warn('Could not persist to server:', err);
-                              }
-                            }
-                          };
-                          reader.readAsDataURL(file);
+                          if (file.size > 2 * 1024 * 1024) {
+                            setLogoUploadError('Choose a logo smaller than 2 MB.');
+                            return;
+                          }
+
+                          setIsUploadingLogo(true);
+                          setLogoUploadError(null);
+                          try {
+                            const logoRef = ref(getStorage(auth.app), 'public-logos/demaq-logo');
+                            await uploadBytes(logoRef, file, {
+                              contentType: file.type,
+                              cacheControl: 'public,max-age=3600'
+                            });
+                            const uploadedUrl = await getDownloadURL(logoRef);
+                            await setDoc(doc(db, 'siteSettings', 'brand'), {
+                              logoUrl: uploadedUrl,
+                              updatedAt: new Date().toISOString(),
+                              updatedBy: currentUser?.uid
+                            }, { merge: true });
+                            setLogoUrl(uploadedUrl);
+                          } catch (error) {
+                            console.error('Logo upload failed:', error);
+                            setLogoUploadError('Logo upload failed. Verify Firebase Storage is enabled and its rules are deployed.');
+                          } finally {
+                            setIsUploadingLogo(false);
+                            e.target.value = '';
+                          }
                         }}
                       />
                     </label>
 
-                    {logoUrl !== '/demaq-official-logo.png' && (
+                    {logoUrl && (
                       <button
                         type="button"
-                        onClick={() => setLogoUrl('/demaq-official-logo.png')}
+                        onClick={async () => {
+                          setLogoUploadError(null);
+                          try {
+                            await setDoc(doc(db, 'siteSettings', 'brand'), {
+                              logoUrl: null,
+                              updatedAt: new Date().toISOString(),
+                              updatedBy: currentUser?.uid
+                            }, { merge: true });
+                            resetLogo();
+                          } catch (error) {
+                            console.error('Unable to reset the company logo:', error);
+                            setLogoUploadError('Could not reset the logo. Check your connection and try again.');
+                          }
+                        }}
                         className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
                           isLight ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100' : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'
                         }`}
@@ -3340,6 +3257,8 @@ Investing in energy-efficient ICs and locally available spare modules reduces lo
                       </button>
                     )}
                   </div>
+                  {isUploadingLogo && <p className="mt-2 text-xs text-cyan-500">Uploading logo…</p>}
+                  {logoUploadError && <p role="alert" className="mt-2 text-xs text-red-500">{logoUploadError}</p>}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -4,6 +4,10 @@ dist/
 coverage/
 .DS_Store
 .aistudio/
+.firebase/
 *.log
 .env*
 !.env.example
+.runtimeconfig.json
+*.pem
+*service-account*.json

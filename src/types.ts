@@ -92,6 +92,9 @@ export interface LEDCaseStudy {
   metrics: { label: string; value: string }[];
   technologies: string[];
   automated?: boolean;
+  published?: boolean;
+  verifiedForPublication?: boolean;
+  grounded?: boolean;
   engineeringStandard?: string;
   scientificFormulas?: ScientificFormula[];
   directLinks?: DirectCitationLink[];
@@ -131,6 +134,7 @@ export interface BlogPost {
   automated?: boolean;
   author?: string;
   published?: boolean;
+  verifiedForPublication?: boolean;
   realtimeDataPoints?: string[];
   sources?: string[];
   grounded?: boolean;

@@ -7,28 +7,37 @@ import { LazyImage } from './common/LazyImage';
 
 interface LEDCaseStudiesProps {
   caseStudies: LEDCaseStudy[];
+  isAdmin?: boolean;
 }
 
-export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies }) => {
+export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies, isAdmin = false }) => {
   const { theme, t, language } = useApp();
   const isLight = theme === 'light';
   const [activeModalCase, setActiveModalCase] = useState<LEDCaseStudy | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
+  const visibleCaseStudies = caseStudies.filter(study =>
+    isAdmin || (
+      study.published === true &&
+      study.verifiedForPublication === true &&
+      (!study.automated || study.grounded === true)
+    )
+  );
 
   const handleSyncBenchmarks = async () => {
     setIsSyncing(true);
     setSyncNotice(null);
     try {
       const res = await syncMarketTrendsToFirestore(language);
-      if (res.success) {
-        setSyncNotice(`✓ Synced latest market benchmarks and articles into Firestore (${res.casesCount} case studies updated)`);
-      } else {
-        setSyncNotice('Verified deployment benchmark data refreshed from local laboratory telemetry.');
+      if (!res.success) {
+        throw new Error(res.error || res.message || 'Research synchronization failed.');
       }
+      setSyncNotice(`Saved ${res.blogsCount} article draft(s) for review. No case studies were generated without project records.`);
       setTimeout(() => setSyncNotice(null), 6000);
-    } catch (e: any) {
-      console.warn('Case study sync note:', e);
+    } catch (error) {
+      console.error('Unable to synchronize research drafts:', error);
+      setSyncNotice(error instanceof Error ? error.message : 'Unable to synchronize research drafts.');
+      setTimeout(() => setSyncNotice(null), 6000);
     } finally {
       setIsSyncing(false);
     }
@@ -47,37 +56,39 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies }) =
             <div className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 mb-2 uppercase tracking-wider flex items-center gap-2">
               <span>06. {t.caseStudies.tag}</span>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-500 border border-cyan-500/20">
-                <ShieldCheck className="w-3 h-3 text-cyan-500" />
-                VERIFIED REAL DATASETS
+                <Layers className="w-3 h-3 text-cyan-500" />
+                {t.caseStudies?.liveBadge || 'Project examples'}
               </span>
             </div>
-            <h2 className={`text-lg sm:text-xl lg:text-2xl font-bold font-display tracking-tight [text-wrap:balance] ${
+            <h2 className={`text-2xl sm:text-3xl lg:text-4xl font-bold font-display tracking-tight [text-wrap:balance] ${
               isLight ? 'text-slate-900' : 'text-white'
             }`}>
               {t.caseStudies.title}
             </h2>
-            <p className={`mt-3 text-sm sm:text-base leading-relaxed ${
+            <p className={`mt-3 text-base sm:text-lg leading-relaxed ${
               isLight ? 'text-slate-600' : 'text-slate-300'
             }`}>
               {t.caseStudies.subtitle}
             </p>
           </div>
 
-          <div className="shrink-0">
-            <button
-              onClick={handleSyncBenchmarks}
-              disabled={isSyncing}
-              title="Sync latest deployment benchmarks with live Firestore"
-              className={`h-9 px-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
-                isLight
-                  ? 'bg-white hover:bg-slate-100 border-slate-300 text-slate-700 shadow-xs'
-                  : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300'
-              }`}
-            >
-              <RefreshCw className={`w-3.5 h-3.5 text-cyan-400 ${isSyncing ? 'animate-spin' : ''}`} />
-              <span className="font-mono text-[11px]">{isSyncing ? 'Syncing...' : 'Sync Benchmarks'}</span>
-            </button>
-          </div>
+          {isAdmin && (
+            <div className="shrink-0">
+              <button
+                onClick={handleSyncBenchmarks}
+                disabled={isSyncing}
+                title="Save search-grounded article drafts for editorial review"
+                className={`h-9 px-3.5 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
+                  isLight
+                    ? 'bg-white hover:bg-slate-100 border-slate-300 text-slate-700 shadow-xs'
+                    : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300'
+                }`}
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-cyan-400 ${isSyncing ? 'animate-spin' : ''}`} />
+                <span className="font-mono text-[11px]">{isSyncing ? 'Saving drafts...' : 'Save research drafts'}</span>
+              </button>
+            </div>
+          )}
         </div>
 
         {syncNotice && (
@@ -88,8 +99,15 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies }) =
         )}
 
         {/* Case Studies Grid */}
+        {visibleCaseStudies.length === 0 ? (
+          <div className={`rounded-2xl border border-dashed p-8 text-center text-sm ${
+            isLight ? 'border-slate-300 text-slate-600' : 'border-slate-700 text-slate-400'
+          }`}>
+            {t.caseStudies?.emptyState || 'Verified project case studies will be published here once details and image permissions are confirmed.'}
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          {caseStudies.map((cs) => (
+          {visibleCaseStudies.map((cs) => (
             <div
               key={cs.id}
               className={`rounded-2xl overflow-hidden flex flex-col justify-between transition-all border group ${
@@ -120,7 +138,7 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies }) =
                   {cs.automated && (
                     <div className="absolute top-3 right-3 text-[10px] font-mono text-emerald-300 px-2 py-0.5 bg-emerald-950/85 backdrop-blur-md rounded-lg border border-emerald-800 flex items-center gap-1 shadow-xs">
                       <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
-                      <span>{t.caseStudies?.liveBadge || 'Verified Benchmark'}</span>
+                      <span>{t.caseStudies?.autoBadge || 'AI-generated draft'}</span>
                     </div>
                   )}
                   <div className="absolute bottom-3 left-3 flex items-center gap-1.5 text-xs text-slate-100 font-mono font-medium drop-shadow-md">
@@ -130,36 +148,36 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies }) =
                 </div>
 
                 <div className="p-6">
-                  <div className={`text-xs font-mono mb-1 ${isLight ? 'text-slate-600 font-semibold' : 'text-slate-400'}`}>
+                  <div className={`text-sm font-mono mb-1 ${isLight ? 'text-slate-600 font-semibold' : 'text-slate-400'}`}>
                     {cs.client}
                   </div>
-                  <h3 className={`text-lg font-bold font-display mb-2 transition-colors line-clamp-2 ${
+                  <h3 className={`text-xl font-bold font-display mb-2 transition-colors line-clamp-2 ${
                     isLight ? 'text-slate-900 group-hover:text-cyan-700' : 'text-white group-hover:text-cyan-300'
                   }`}>
                     {cs.projectName}
                   </h3>
-                  <div className="text-xs text-cyan-600 dark:text-cyan-400 font-mono mb-3 font-semibold">
-                    Pitch: {cs.pitch} · Area: {cs.totalArea}
+                  <div className="text-sm text-cyan-600 dark:text-cyan-400 font-mono mb-3 font-semibold">
+                    {t.caseStudies?.pitchLabel || 'Pixel pitch'}: {cs.pitch} · {t.caseStudies?.surfaceLabel || 'Area'}: {cs.totalArea}
                   </div>
 
                   {/* Engineering Standard & Citations Badges */}
                   <div className="flex flex-wrap gap-1.5 mb-3">
-                    {cs.engineeringStandard && (
+                    {cs.grounded === true && cs.engineeringStandard && (
                       <span className="inline-flex items-center gap-1 text-[10px] font-mono text-cyan-700 dark:text-cyan-300 bg-cyan-500/10 dark:bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-500/20 dark:border-cyan-800/50">
                         <ShieldCheck className="w-2.5 h-2.5 text-cyan-500" />
                         <span className="truncate max-w-[190px]">{cs.engineeringStandard}</span>
                       </span>
                     )}
-                    {cs.scientificFormulas && cs.scientificFormulas.length > 0 && (
+                    {cs.grounded === true && cs.scientificFormulas && cs.scientificFormulas.length > 0 && (
                       <span className="inline-flex items-center gap-1 text-[10px] font-mono text-amber-600 dark:text-amber-300 bg-amber-500/10 dark:bg-amber-950/50 px-2 py-0.5 rounded border border-amber-500/20 dark:border-amber-800/40">
                         <FlaskConical className="w-2.5 h-2.5 text-amber-500" />
-                        <span>Formulas</span>
+                        <span>{t.caseStudies?.formulaBadge || 'Formulas'}</span>
                       </span>
                     )}
                     {cs.directLinks && cs.directLinks.length > 0 && (
                       <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-500/20 dark:border-emerald-800/40">
                         <ExternalLink className="w-2.5 h-2.5" />
-                        <span>{cs.directLinks.length} Citations</span>
+                        <span>{cs.directLinks.length} {t.caseStudies?.referenceCountLabel || 'references'}</span>
                       </span>
                     )}
                   </div>
@@ -179,7 +197,7 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies }) =
                     ))}
                   </div>
 
-                  <p className={`text-xs leading-relaxed line-clamp-3 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                  <p className={`text-sm leading-relaxed line-clamp-3 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                     {cs.challenge}
                   </p>
                 </div>
@@ -202,6 +220,7 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies }) =
             </div>
           ))}
         </div>
+        )}
       </div>
 
       {/* Case Study Modal */}
@@ -223,10 +242,10 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies }) =
               <span className="text-xs font-mono text-cyan-500 uppercase font-bold">{activeModalCase.category}</span>
               {activeModalCase.automated && (
                 <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
-                  {t.caseStudies?.liveBadge || 'Verified Benchmark Dataset'}
+                  {t.caseStudies?.autoBadge || 'AI-generated draft'}
                 </span>
               )}
-              {activeModalCase.engineeringStandard && (
+              {activeModalCase.grounded === true && activeModalCase.engineeringStandard && (
                 <span className="text-[10px] font-mono text-cyan-300 bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-800 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3 text-cyan-400" />
                   <span>{activeModalCase.engineeringStandard}</span>
@@ -296,17 +315,17 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies }) =
             </div>
 
             {/* Scientific Formulations & Physical Laws */}
-            {activeModalCase.scientificFormulas && activeModalCase.scientificFormulas.length > 0 && (
+            {activeModalCase.grounded === true && activeModalCase.scientificFormulas && activeModalCase.scientificFormulas.length > 0 && (
               <div className={`p-4 sm:p-5 rounded-xl border mb-6 ${
                 isLight ? 'bg-amber-50/70 border-amber-200' : 'bg-[#0b162e] border-cyan-800/40'
               }`}>
                 <div className="flex items-center justify-between gap-2 text-xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-cyan-300 mb-3">
                   <div className="flex items-center gap-2">
                     <FlaskConical className="w-4 h-4 text-cyan-500" />
-                    <span>Scientific Formulations & Optical Physics</span>
+                    <span>{t.caseStudies?.formulaSectionTitle || 'Formulas & calculations'}</span>
                   </div>
                   <span className="text-[10px] px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono">
-                    PHYSICS GROUNDED
+                    {t.caseStudies?.reviewNotice || 'Review required'}
                   </span>
                 </div>
                 <div className="space-y-3">
@@ -337,10 +356,10 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies }) =
                 <div className="flex items-center justify-between gap-2 text-xs font-mono font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-3">
                   <div className="flex items-center gap-2">
                     <ExternalLink className="w-4 h-4 text-cyan-500" />
-                    <span>Quoted Direct Manufacturer & Standards Links</span>
+                    <span>{t.caseStudies?.sourcesTitle || 'Reference links'}</span>
                   </div>
                   <span className="text-[10px] text-emerald-500 font-mono">
-                    VERIFIED LINKS
+                    {t.caseStudies?.referenceNotice || 'References · not independently verified'}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -368,7 +387,7 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies }) =
                       {link.standardCode && (
                         <div className="mt-2 text-[10px] font-mono text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800/80 pt-1.5 flex items-center justify-between">
                           <span>{link.standardCode}</span>
-                          <span className="text-emerald-500 font-bold">✓ Verified</span>
+                          <span className="text-slate-500">{t.caseStudies?.referenceNotice || 'Reference link'}</span>
                         </div>
                       )}
                     </a>

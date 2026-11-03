@@ -5,6 +5,7 @@ import { BookOpen, Calendar, Clock, ArrowUpRight, X, Tag, Sparkles, Filter, Sear
 import { useApp } from '../context/AppContext';
 import { syncMarketTrendsToFirestore } from '../services/realtimeSyncService';
 import { LazyImage } from './common/LazyImage';
+import { resolveImageSrc } from '../lib/imageAssets';
 
 // Helper to render markdown links [text](url) and bold text within article bodies
 const renderFormattedContent = (content: string) => {
@@ -46,9 +47,10 @@ const renderFormattedContent = (content: string) => {
 
 interface DemaqBlogSectionProps {
   posts?: BlogPost[];
+  isAdmin?: boolean;
 }
 
-export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defaultBlogPosts }) => {
+export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defaultBlogPosts, isAdmin = false }) => {
   const { theme, t, language } = useApp();
   const isLight = theme === 'light';
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
@@ -56,17 +58,25 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
   const [searchQuery, setSearchQuery] = useState('');
   const [isRefreshingLive, setIsRefreshingLive] = useState(false);
   const [liveRefreshNotice, setLiveRefreshNotice] = useState<string | null>(null);
+  const visiblePosts = useMemo(
+    () => isAdmin ? posts : posts.filter(post =>
+      post.published === true &&
+      post.verifiedForPublication === true &&
+      (!post.automated || post.grounded === true)
+    ),
+    [isAdmin, posts]
+  );
 
   // Extract unique categories plus standard ones
   const categories = useMemo(() => {
     const list = ['All', 'Technical', 'Industry News', 'Projects', 'Buyer Guide'];
-    posts.forEach(p => {
+    visiblePosts.forEach(p => {
       if (p.category && !list.includes(p.category)) {
         list.push(p.category);
       }
     });
     return list;
-  }, [posts]);
+  }, [visiblePosts]);
 
   // Translate category label
   const getCategoryLabel = (cat: string) => {
@@ -80,7 +90,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
 
   // Filter posts
   const filteredPosts = useMemo(() => {
-    return posts.filter(post => {
+    return visiblePosts.filter(post => {
       const matchesCategory =
         selectedCategory === 'All' ||
         post.category?.toLowerCase() === selectedCategory.toLowerCase() ||
@@ -94,37 +104,22 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
 
       return matchesCategory && matchesSearch;
     });
-  }, [posts, selectedCategory, searchQuery]);
+  }, [visiblePosts, selectedCategory, searchQuery]);
 
   const handleRefreshLiveDatasets = async () => {
     setIsRefreshingLive(true);
     setLiveRefreshNotice(null);
     try {
-      // Actively fetch and synchronize latest industry news and market trends from external APIs into Firestore
       const res = await syncMarketTrendsToFirestore(language);
-      if (res.success) {
-        setLiveRefreshNotice(`✓ Synchronized with External Market APIs: dynamic update pushed to Firestore (${res.blogsCount} articles, ${res.casesCount} case studies)`);
-      } else {
-        // Fallback to single blog generation
-        const resp = await fetch('/api/generate-realtime-blog', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            topic: 'Addis Ababa Commercial LED Displays 2026 Grid Stability and Altitude Thermodynamics',
-            category: 'Technical',
-            language
-          })
-        });
-        if (resp.ok) {
-          const data = await resp.json();
-          setLiveRefreshNotice(`✓ ${t.blog?.realtimeBadge || 'Live Data Grounded'}: ${data.post?.title || 'Updated'}`);
-        }
+      if (!res.success) {
+        throw new Error(res.error || res.message || 'Research synchronization failed.');
       }
+      setLiveRefreshNotice(`Saved ${res.blogsCount} article draft(s) for review. No case studies were generated without project records.`);
       setTimeout(() => setLiveRefreshNotice(null), 7000);
-    } catch (e: any) {
-      console.warn('Real-time feed update note:', e);
-      setLiveRefreshNotice('Real-time dataset sync note: using local high-fidelity telemetry cache.');
-      setTimeout(() => setLiveRefreshNotice(null), 4000);
+    } catch (error) {
+      console.error('Unable to refresh research drafts:', error);
+      setLiveRefreshNotice(error instanceof Error ? error.message : 'Unable to refresh research drafts.');
+      setTimeout(() => setLiveRefreshNotice(null), 7000);
     } finally {
       setIsRefreshingLive(false);
     }
@@ -139,15 +134,15 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
             <span>08. {t.blog?.tag || 'Engineering Knowledge Base & Insights'}</span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              LIVE DATASETS
+              {t.blog?.realtimeBadge || 'Research drafts require review'}
             </span>
           </div>
-          <h2 className={`text-lg sm:text-xl lg:text-2xl font-bold font-display tracking-tight [text-wrap:balance] ${
+          <h2 className={`text-2xl sm:text-3xl lg:text-4xl font-bold font-display tracking-tight [text-wrap:balance] ${
             isLight ? 'text-slate-900' : 'text-white'
           }`}>
             {t.blog?.title || 'LED Display Engineering & Industry Articles'}
           </h2>
-          <p className={`mt-3 text-sm sm:text-base leading-relaxed ${
+          <p className={`mt-3 text-base sm:text-lg leading-relaxed ${
             isLight ? 'text-slate-600' : 'text-slate-300'
           }`}>
             {t.blog?.subtitle || 'Expert guides on GOB/COB packaging, NovaStar calibration, viewing distance calculations, and Ethiopian commercial LED installation case studies.'}
@@ -179,19 +174,21 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
             )}
           </div>
 
-          <button
-            onClick={handleRefreshLiveDatasets}
-            disabled={isRefreshingLive}
-            title="Fetch real-time data from Ethiopian hardware lab & live datasets"
-            className={`h-9 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
-              isLight
-                ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'
-                : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300'
-            }`}
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-cyan-400 ${isRefreshingLive ? 'animate-spin' : ''}`} />
-            <span className="hidden sm:inline font-mono text-[11px]">{t.blog?.fetchRealtimeBtn || 'Live Data'}</span>
-          </button>
+          {isAdmin && (
+            <button
+              onClick={handleRefreshLiveDatasets}
+              disabled={isRefreshingLive}
+              title={t.blog?.fetchRealtimeBtn || 'Generate search-grounded article drafts'}
+              className={`h-9 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
+                isLight
+                  ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'
+                  : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300'
+              }`}
+            >
+              <RefreshCw className={`w-3.5 h-3.5 text-cyan-400 ${isRefreshingLive ? 'animate-spin' : ''}`} />
+              <span className="hidden sm:inline font-mono text-[11px]">{t.blog?.fetchRealtimeBtn || 'Live Data'}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -211,8 +208,8 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
         {categories.map((cat) => {
           const isSelected = selectedCategory === cat;
           const count = cat === 'All'
-            ? posts.length
-            : posts.filter(p => p.category?.toLowerCase() === cat.toLowerCase() || (cat === 'Technical' && (p.category === 'Technology & Hardware' || p.category === 'Processors & Systems'))).length;
+            ? visiblePosts.length
+            : visiblePosts.filter(p => p.category?.toLowerCase() === cat.toLowerCase() || (cat === 'Technical' && (p.category === 'Technology & Hardware' || p.category === 'Processors & Systems'))).length;
 
           return (
             <button
@@ -247,7 +244,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
           {filteredPosts.map((post) => {
-            const hasRealtime = post.automated || (post.realtimeDataPoints && post.realtimeDataPoints.length > 0) || post.grounded;
+            const hasRealtime = post.grounded === true;
 
             return (
               <article
@@ -264,7 +261,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
                   }`}>
                     <LazyImage
                       src={post.image}
-                      alt={post.title}
+                      alt={`Illustrative image for ${post.title}`}
                       aspectRatio="16/9"
                       imgClassName="group-hover:scale-105 transition-transform duration-500"
                     />
@@ -276,6 +273,14 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
                     <span className="absolute top-3 left-3 text-[10px] font-mono text-cyan-300 bg-slate-950/85 backdrop-blur-md px-2.5 py-0.5 rounded-lg border border-slate-800">
                       {getCategoryLabel(post.category)}
                     </span>
+                    <span className="absolute bottom-3 left-3 text-[10px] font-mono text-slate-100 bg-slate-950/85 px-2 py-0.5 rounded-lg border border-slate-700">
+                      {t.blog?.imageDisclosure || 'Illustrative image · not project evidence'}
+                    </span>
+                    {isAdmin && (post.published === false || (post.automated && post.grounded !== true)) && (
+                      <span className="absolute top-10 left-3 text-[10px] font-mono text-amber-200 bg-amber-950/90 px-2.5 py-0.5 rounded-lg border border-amber-800">
+                        {t.blog?.draftBadge || 'Draft · review required'}
+                      </span>
+                    )}
                     {hasRealtime && (
                       <span className="absolute top-3 right-3 text-[10px] font-mono text-emerald-300 bg-emerald-950/85 backdrop-blur-md px-2 py-0.5 rounded-lg border border-emerald-800 flex items-center gap-1.5 shadow-xs">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -297,18 +302,18 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
                       </span>
                     </div>
 
-                    <h3 className={`text-lg font-bold font-display mb-3 transition-colors line-clamp-2 ${
+                    <h3 className={`text-xl font-bold font-display mb-3 transition-colors line-clamp-2 ${
                       isLight ? 'text-slate-900 group-hover:text-cyan-700' : 'text-white group-hover:text-cyan-300'
                     }`}>
                       {post.title}
                     </h3>
 
-                    <p className={`text-xs leading-relaxed mb-3 line-clamp-3 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <p className={`text-sm leading-relaxed mb-3 line-clamp-3 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {post.excerpt}
                     </p>
 
                     {/* Real-time telemetry chip on card */}
-                    {post.realtimeDataPoints && post.realtimeDataPoints.length > 0 && (
+                    {post.grounded === true && post.realtimeDataPoints && post.realtimeDataPoints.length > 0 && (
                       <div className={`p-2 rounded-xl mb-3 border text-[11px] font-mono flex items-center gap-2 ${
                         isLight ? 'bg-cyan-50/70 border-cyan-200 text-cyan-900' : 'bg-cyan-950/30 border-cyan-800/40 text-cyan-300'
                       }`}>
@@ -319,16 +324,16 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
 
                     {/* Scientific & Direct Citation Badges */}
                     <div className="flex flex-wrap gap-1.5 mb-2.5">
-                      {post.scientificFormulas && post.scientificFormulas.length > 0 && (
+                      {post.grounded === true && post.scientificFormulas && post.scientificFormulas.length > 0 && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-mono text-amber-600 dark:text-cyan-300 bg-amber-500/10 dark:bg-cyan-950/50 px-2 py-0.5 rounded border border-amber-500/20 dark:border-cyan-800/40">
                           <FlaskConical className="w-2.5 h-2.5 text-cyan-500" />
-                          <span>Physics Formulations</span>
+                          <span>{t.blog?.formulaBadge || 'Formulas'}</span>
                         </span>
                       )}
                       {post.directLinks && post.directLinks.length > 0 && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 dark:bg-emerald-950/50 px-2 py-0.5 rounded border border-emerald-500/20 dark:border-emerald-800/40">
                           <ExternalLink className="w-2.5 h-2.5" />
-                          <span>{post.directLinks.length} Quoted Citations</span>
+                          <span>{post.directLinks.length} {t.blog?.referenceCountLabel || 'references'}</span>
                         </span>
                       )}
                     </div>
@@ -389,7 +394,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
 
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="text-xs font-mono text-cyan-500 font-bold uppercase">{getCategoryLabel(selectedPost.category)}</span>
-              {(selectedPost.automated || selectedPost.realtimeDataPoints) && (
+              {selectedPost.grounded === true && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   {t.blog?.realtimeBadge || 'Live Telemetry & Real-Time Data'}
@@ -402,7 +407,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
             </h3>
 
             <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400 font-mono mb-4">
-              <span>{t.blog?.publishedBy || 'Published by'}: <strong className="text-slate-300">{selectedPost.author || t.blog?.author || 'DemaQ Real-Time Research Engine'}</strong></span>
+              <span>{t.blog?.publishedBy || 'Published by'}: <strong className="text-slate-300">{selectedPost.author || 'DemaQ Editorial Team'}</strong></span>
               <span>·</span>
               <span>{selectedPost.date}</span>
               <span>·</span>
@@ -410,11 +415,14 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
             </div>
 
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl mb-6 bg-slate-900 border border-slate-800">
-              <img src={selectedPost.image} alt={selectedPost.title} className="w-full h-full object-cover" />
+              <img src={resolveImageSrc(selectedPost.image)} alt={`Illustrative image for ${selectedPost.title}`} className="w-full h-full object-cover" />
+              <span className="absolute bottom-3 left-3 text-[10px] font-mono text-slate-100 bg-slate-950/85 px-2 py-0.5 rounded-lg border border-slate-700">
+                {t.blog?.imageDisclosure || 'Illustrative image · not project evidence'}
+              </span>
             </div>
 
             {/* Verified Real-time Telemetry Section */}
-            {selectedPost.realtimeDataPoints && selectedPost.realtimeDataPoints.length > 0 && (
+            {selectedPost.grounded === true && selectedPost.realtimeDataPoints && selectedPost.realtimeDataPoints.length > 0 && (
               <div className={`p-4 rounded-xl border mb-6 ${
                 isLight ? 'bg-cyan-50/80 border-cyan-200' : 'bg-cyan-950/40 border-cyan-800/60'
               }`}>
@@ -439,17 +447,17 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
             )}
 
             {/* Scientific Formulations & Physical Laws */}
-            {selectedPost.scientificFormulas && selectedPost.scientificFormulas.length > 0 && (
+            {selectedPost.grounded === true && selectedPost.scientificFormulas && selectedPost.scientificFormulas.length > 0 && (
               <div className={`p-4 sm:p-5 rounded-xl border mb-6 ${
                 isLight ? 'bg-amber-50/70 border-amber-200' : 'bg-[#0b162e] border-cyan-800/40 shadow-inner'
               }`}>
                 <div className="flex items-center justify-between gap-2 text-xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-cyan-300 mb-3">
                   <div className="flex items-center gap-2">
                     <FlaskConical className="w-4 h-4 text-cyan-500" />
-                    <span>Scientific Formulations & Physical Laws</span>
+                    <span>{t.blog?.formulaSectionTitle || 'Formulas & calculations'}</span>
                   </div>
                   <span className="text-[10px] px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono">
-                    PHYSICS GROUNDED
+                    {t.blog?.reviewNotice || 'Search-grounded draft · review required'}
                   </span>
                 </div>
                 <div className="space-y-3">
@@ -473,13 +481,13 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
             )}
 
             {/* Empirical Hardware Telemetry & Benchmarks */}
-            {selectedPost.empiricalMetrics && selectedPost.empiricalMetrics.length > 0 && (
+            {selectedPost.grounded === true && selectedPost.empiricalMetrics && selectedPost.empiricalMetrics.length > 0 && (
               <div className={`p-4 sm:p-5 rounded-xl border mb-6 ${
                 isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#0b162e] border-slate-800'
               }`}>
                 <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-3">
                   <Activity className="w-4 h-4 text-cyan-500" />
-                  <span>Empirical Hardware Telemetry & Benchmarks</span>
+                  <span>{t.blog?.hardwareLabTitle || 'Research data'}</span>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs font-mono">
@@ -516,10 +524,10 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
                 <div className="flex items-center justify-between gap-2 text-xs font-mono font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-3">
                   <div className="flex items-center gap-2">
                     <ExternalLink className="w-4 h-4 text-cyan-500" />
-                    <span>Quoted Authoritative Direct Citations</span>
+                    <span>{t.blog?.sourcesTitle || 'Reference links'}</span>
                   </div>
                   <span className="text-[10px] text-emerald-500 font-mono">
-                    VERIFIED EXTERNAL LINKS
+                    {t.blog?.referenceNotice || 'External links · review sources'}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -547,7 +555,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
                       {link.standardCode && (
                         <div className="mt-2 text-[10px] font-mono text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800/80 pt-1.5 flex items-center justify-between">
                           <span>{link.standardCode}</span>
-                          <span className="text-emerald-500 font-bold">✓ Verified</span>
+                          <span className="text-slate-500">{t.blog?.referenceNotice || 'Reference link'}</span>
                         </div>
                       )}
                     </a>
@@ -570,7 +578,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
               }`}>
                 <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-slate-400 mb-2">
                   <Database className="w-3.5 h-3.5 text-cyan-500" />
-                  <span>{t.blog?.sourcesTitle || 'Verified Reference Sources & Technical Citations'}</span>
+                  <span>{t.blog?.sourcesTitle || 'Reference links'}</span>
                 </div>
                 <ul className="space-y-1.5 text-xs font-mono">
                   {selectedPost.sources.map((src, idx) => (

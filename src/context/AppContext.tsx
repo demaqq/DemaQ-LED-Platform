@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Language, SUPPORTED_LANGUAGES, translations } from '../i18n/translations';
+import { db, doc, onSnapshot } from '../lib/firebase';
 
 export type Theme = 'dark' | 'light';
 
@@ -101,6 +102,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     root.setAttribute('data-theme', theme);
   }, []);
+
+  useEffect(() => onSnapshot(
+    doc(db, 'siteSettings', 'brand'),
+    (snapshot) => {
+      if (!snapshot.exists()) return;
+      const savedLogo = snapshot.get('logoUrl');
+      if (typeof savedLogo === 'string') {
+        setLogoUrlState(savedLogo);
+        localStorage.setItem('demaq_custom_logo', savedLogo);
+      } else {
+        setLogoUrlState('');
+        localStorage.removeItem('demaq_custom_logo');
+      }
+    },
+    (error) => console.error('Unable to load public brand settings:', error)
+  ), []);
 
   // Sync lang attribute
   useEffect(() => {

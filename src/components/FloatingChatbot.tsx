@@ -58,7 +58,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
     if (lang === 'ar') {
       return "مرحباً بك في ديماك (DemaQ Digital Solution) في أديس أبابا. اكتب أبعاد الشاشة (مثال: '4x3m') أو اسأل عن أي تفاصيل تقنية.";
     }
-    return "ሰላም! Welcome to DemaQ Digital Solution in Addis Ababa. Enter screen dimensions (e.g. '4x3m') for instant engineering specs, or ask any technical question.";
+    return "Hello! I can help plan an LED display, compare product information, and prepare a quote request. Share the venue, dimensions, viewing distance, and indoor/outdoor use. Estimates are not electrical or structural designs.";
   };
 
   const getInitialChips = (lang: string): ChatActionChip[] => {
@@ -95,6 +95,15 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
         { label: '📐 Xisaabi 4x3m', actionType: 'prompt', target: 'Calculate 4x3m wall' },
         { label: '⛪ Shaashadda Kaniisadda', actionType: 'prompt', target: 'Church Sanctuary Screen' },
         { label: '⚡ Korontada & Jeneraalka', actionType: 'prompt', target: 'Power and generator sizing' },
+        { label: `WhatsApp: ${config.phone}`, actionType: 'external', target: config.whatsappUrl }
+      ];
+    }
+    if (lang === 'ar') {
+      return [
+        { label: '📐 حساب شاشة 4×3 م', actionType: 'prompt', target: 'Calculate 4x3m wall' },
+        { label: '⛪ شاشة قاعة أو كنيسة', actionType: 'prompt', target: 'Church Sanctuary Screen' },
+        { label: '⚡ متطلبات الطاقة', actionType: 'prompt', target: 'Power and generator sizing' },
+        { label: '🔧 صيانة آمنة', actionType: 'prompt', target: 'Troubleshoot dark module' },
         { label: `WhatsApp: ${config.phone}`, actionType: 'external', target: config.whatsappUrl }
       ];
     }

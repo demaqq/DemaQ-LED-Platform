@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { LEDInquiry, AvailabilityStatus } from '../types';
 import {
   Calculator, Check, Download, Layers, ShieldCheck,
@@ -8,8 +8,14 @@ import {
 import { useApp } from '../context/AppContext';
 
 interface LEDWallCalculatorProps {
-  onCaptureInquiry: (inquiry: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => void;
+  onCaptureInquiry: (inquiry: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => Promise<void>;
   onNavigateToRFQ: () => void;
+  initialSelection?: {
+    series?: string;
+    widthM?: number;
+    heightM?: number;
+    pitch?: string;
+  };
 }
 
 interface CabinetPreset {
@@ -239,7 +245,7 @@ const MODULAR_PITCH_OPTIONS: ModularPitchOption[] = [
   }
 ];
 
-export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureInquiry, onNavigateToRFQ }) => {
+export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureInquiry, onNavigateToRFQ, initialSelection }) => {
   const { theme, t } = useApp();
   const isLight = theme === 'light';
 
@@ -264,6 +270,39 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
   const [company, setCompany] = useState('');
   const [projectLocation, setProjectLocation] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!initialSelection) return;
+
+    if (initialSelection.widthM && initialSelection.widthM > 0) setTargetWidthM(initialSelection.widthM);
+    if (initialSelection.heightM && initialSelection.heightM > 0) setTargetHeightM(initialSelection.heightM);
+
+    const series = initialSelection.series?.toLowerCase() ?? '';
+    const presetId = series.includes('outdoor') || series.includes('horizon') || series.includes('billboard')
+      ? 'horizon-dooh'
+      : series.includes('apex') || series.includes('rental') || series.includes('concert') || series.includes('staging')
+      ? 'apex-rental'
+      : series.includes('nova') || series.includes('cob') || series.includes('micro-led') || series.includes('control')
+      ? 'nova-pitch-cob'
+      : series.includes('flex') || series.includes('xr')
+      ? 'apex-rental'
+      : series.includes('shield') || series.includes('gob')
+      ? 'shield-gob'
+      : series;
+    const matchedPreset = CABINET_PRESETS.find((preset) => preset.id === presetId);
+    if (matchedPreset) {
+      setCalcMode('cabinet');
+      setSelectedPresetId(matchedPreset.id);
+
+      const pitchValue = initialSelection.pitch?.match(/p\s*(\d+(?:\.\d+)?)/i)?.[1];
+      const pitchIndex = pitchValue
+        ? matchedPreset.availablePitches.findIndex((option) => Number(pitchValue) === option.mm)
+        : -1;
+      setSelectedPitchIdx(pitchIndex >= 0 ? pitchIndex : 0);
+    }
+  }, [initialSelection?.series, initialSelection?.widthM, initialSelection?.heightM, initialSelection?.pitch]);
 
   const activePreset = useMemo(() => {
     return CABINET_PRESETS.find(p => p.id === selectedPresetId) || CABINET_PRESETS[0];
@@ -453,28 +492,36 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
     setTargetHeightM(h);
   };
 
-  const handleRfqSubmit = (e: React.FormEvent) => {
+  const handleRfqSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!clientName || !clientEmail) return;
 
-    onCaptureInquiry({
-      clientName,
-      company: company || 'Commercial Client',
-      email: clientEmail,
-      phone: '',
-      application: calc.mode === 'cabinet' ? activePreset.category : 'Frameless Magnetic 32×16cm Module Installation',
-      seriesInterest: calc.seriesName,
-      pixelPitch: calc.pitchLabel,
-      availabilityRequirement: calc.availability === 'in_stock' ? 'In-Stock Immediate (P2.5+)' : 'Custom Import by Order (<P2.5 / COB)',
-      dimensionsWidthM: calc.actualWidthM,
-      dimensionsHeightM: calc.actualHeightM,
-      installationType: 'Wall Mounted',
-      projectLocation: projectLocation || 'Worldwide Delivery',
-      budgetRange: 'Engineering Quote Requested',
-      details: `Calculated Configuration: ${calc.actualWidthM}m × ${calc.actualHeightM}m (${calc.actualAreaM2}m²), Resolution: ${calc.resolutionW}×${calc.resolutionH}px (${(calc.totalPixels / 1000000).toFixed(2)} MP), Array: ${calc.unitsWide}W × ${calc.unitsHigh}H (${calc.totalUnits} ${calc.unitLabel}). Controller: ${calc.recommendedController}, Power: ${calc.powerMaxKW}kW Max. Lead Time: ${calc.leadTime}`
-    });
-
-    setSubmitted(true);
+    setIsSubmitting(true);
+    setSubmitError(null);
+    try {
+      await onCaptureInquiry({
+        clientName,
+        company: company || 'Commercial Client',
+        email: clientEmail.trim().toLowerCase(),
+        phone: '',
+        application: calc.mode === 'cabinet' ? activePreset.category : 'Frameless Magnetic 32×16cm Module Installation',
+        seriesInterest: calc.seriesName,
+        pixelPitch: calc.pitchLabel,
+        availabilityRequirement: calc.availability === 'in_stock' ? 'In-Stock Immediate (P2.5+)' : 'Custom Import by Order (<P2.5 / COB)',
+        dimensionsWidthM: calc.actualWidthM,
+        dimensionsHeightM: calc.actualHeightM,
+        installationType: 'Wall Mounted',
+        projectLocation: projectLocation || 'Worldwide Delivery',
+        budgetRange: 'Engineering Quote Requested',
+        details: `Calculated Configuration: ${calc.actualWidthM}m × ${calc.actualHeightM}m (${calc.actualAreaM2}m²), Resolution: ${calc.resolutionW}×${calc.resolutionH}px (${(calc.totalPixels / 1000000).toFixed(2)} MP), Array: ${calc.unitsWide}W × ${calc.unitsHigh}H (${calc.totalUnits} ${calc.unitLabel}). Controller: ${calc.recommendedController}, Power: ${calc.powerMaxKW}kW Max. Lead Time: ${calc.leadTime}`
+      });
+      setSubmitted(true);
+    } catch (error) {
+      console.error('Unable to submit calculator quote request:', error);
+      setSubmitError('We could not submit your request. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleDownloadSpecSheet = () => {
@@ -1008,11 +1055,13 @@ Generated by DEMAQ Video Wall Engineering Configurator.
 
                   <button
                     type="submit"
+                    disabled={isSubmitting}
                     className="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs transition-colors cursor-pointer"
                   >
-                    Submit Configuration for Official Quote
+                    {isSubmitting ? 'Submitting…' : 'Submit Configuration for Official Quote'}
                   </button>
 
+                  {submitError && <p role="alert" className="text-sm text-rose-500">{submitError}</p>}
                   {submitted && (
                     <div className="p-3 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center gap-1.5">
                       <CheckCircle2 className="w-4 h-4" />

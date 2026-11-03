@@ -1,4 +1,5 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
+import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 import {
   getAuth,
   GoogleAuthProvider,
@@ -32,6 +33,13 @@ import firebaseConfig from '../../firebase-applet-config.json';
 
 // Initialize Firebase safely
 const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+const appCheckSiteKey = firebaseConfig.recaptchaSiteKey || import.meta.env.VITE_RECAPTCHA_V3_SITE_KEY;
+if (appCheckSiteKey) {
+  initializeAppCheck(app, {
+    provider: new ReCaptchaV3Provider(appCheckSiteKey),
+    isTokenAutoRefreshEnabled: true
+  });
+}
 export const auth = getAuth(app);
 
 // Use the provisioned named databaseId specified in firebase-applet-config.json

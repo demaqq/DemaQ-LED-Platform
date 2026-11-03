@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { resolveImageSrc } from '../../lib/imageAssets';
 
 export interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
@@ -74,7 +75,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
     setHasError(false);
   }, [src]);
 
-  const currentSrc = hasError ? fallbackSrc : src;
+  const currentSrc = resolveImageSrc(hasError ? fallbackSrc : src);
   const imgRef = useRef<HTMLImageElement>(null);
 
   // Check if image is already cached/complete

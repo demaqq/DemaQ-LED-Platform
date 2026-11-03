@@ -1,51 +1,182 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    function isAuthenticated() {
-      return request.auth != null;
-    }
-    
     function isAdmin() {
-      return isAuthenticated() && 
-        (request.auth.token.email == 'makbelcj@gmail.com' ||
-         request.auth.token.email.matches('.*@demaqdigital\\.com$') ||
-         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'makbelcj@gmail.com',
+          'admin@demaqdigital.com',
+          'admin@demaq.com'
+        ];
     }
 
-    // Users collection
+    function validOwner() {
+      return request.resource.data.ownerUid == null
+        || (request.auth != null
+          && request.resource.data.ownerUid == request.auth.uid);
+    }
+
     match /users/{userId} {
-      allow read: if isAuthenticated();
-      allow write: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == userId);
+      allow create: if isAdmin()
+        || (request.auth != null
+          && request.auth.uid == userId
+          && !request.resource.data.keys().hasAny(['role', 'admin']));
+      allow update: if isAdmin()
+        || (request.auth != null
+          && request.auth.uid == userId
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'admin']));
+      allow delete: if isAdmin();
     }
 
-    // Blogs collection - Public read, authenticated/admin write
+    match /client_profiles/{userId} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == userId);
+      allow create, update: if isAdmin()
+        || (request.auth != null
+          && request.auth.uid == userId
+          && !request.resource.data.keys().hasAny(['role', 'admin']));
+      allow delete: if isAdmin();
+    }
+
     match /blogs/{blogId} {
-      allow read: if true;
-      allow write: if isAuthenticated() || isAdmin() || true;
+      allow read: if isAdmin()
+        || (resource.data.published == true
+          && resource.data.verifiedForPublication == true);
+      allow create, update, delete: if isAdmin();
     }
 
-    // Case Studies collection - Public read, authenticated/admin write
     match /caseStudies/{caseId} {
+      allow read: if isAdmin()
+        || (resource.data.published == true
+          && resource.data.verifiedForPublication == true);
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /siteSettings/{settingId} {
       allow read: if true;
-      allow write: if isAuthenticated() || isAdmin() || true;
+      allow create, update, delete: if isAdmin();
     }
 
-    // Inquiries / Quotes / Proformas - Public submit, admin manage
     match /inquiries/{inquiryId} {
-      allow create: if true;
-      allow read, update, delete: if true;
+      allow create: if request.app != null
+        && validOwner()
+        && request.resource.data.keys().hasAll([
+          'id', 'ownerUid', 'clientName', 'company', 'email', 'phone',
+          'application', 'seriesInterest', 'pixelPitch', 'availabilityRequirement',
+          'dimensionsWidthM', 'dimensionsHeightM', 'installationType',
+          'projectLocation', 'budgetRange', 'details', 'timestamp', 'status'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'id', 'ownerUid', 'clientName', 'company', 'email', 'phone',
+          'application', 'seriesInterest', 'pixelPitch', 'availabilityRequirement',
+          'dimensionsWidthM', 'dimensionsHeightM', 'installationType',
+          'projectLocation', 'budgetRange', 'details', 'timestamp', 'status'
+        ])
+        && request.resource.data.id == inquiryId
+        && request.resource.data.status == 'new'
+        && request.resource.data.clientName is string
+        && request.resource.data.clientName.size() > 0
+        && request.resource.data.clientName.size() <= 120
+        && request.resource.data.company is string
+        && request.resource.data.company.size() <= 160
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 40
+        && request.resource.data.application is string
+        && request.resource.data.application.size() <= 160
+        && request.resource.data.seriesInterest is string
+        && request.resource.data.seriesInterest.size() <= 160
+        && request.resource.data.pixelPitch is string
+        && request.resource.data.pixelPitch.size() <= 40
+        && request.resource.data.availabilityRequirement in [
+          'In-Stock Immediate (P2.5+)',
+          'Custom Import by Order (<P2.5 / COB)'
+        ]
+        && request.resource.data.installationType in [
+          'Wall Mounted', 'Hanging Rig / Truss', 'Ground Stack',
+          'Curved / Architectural', 'Pole Mount'
+        ]
+        && request.resource.data.projectLocation is string
+        && request.resource.data.projectLocation.size() <= 200
+        && request.resource.data.budgetRange is string
+        && request.resource.data.budgetRange.size() <= 100
+        && request.resource.data.details is string
+        && request.resource.data.details.size() <= 4000
+        && request.resource.data.dimensionsWidthM is number
+        && request.resource.data.dimensionsWidthM > 0
+        && request.resource.data.dimensionsWidthM <= 100
+        && request.resource.data.dimensionsHeightM is number
+        && request.resource.data.dimensionsHeightM > 0
+        && request.resource.data.dimensionsHeightM <= 100
+        && request.resource.data.timestamp is string
+        && request.resource.data.timestamp.size() <= 40;
+      allow read: if isAdmin()
+        || (request.auth != null
+          && (resource.data.ownerUid == request.auth.uid
+            || resource.data.email == request.auth.token.email));
+      allow update, delete: if isAdmin();
     }
 
-    // Maintenance requests - Public submit, admin manage
     match /maintenanceRequests/{requestId} {
-      allow create: if true;
-      allow read, update, delete: if true;
+      allow create: if request.app != null
+        && validOwner()
+        && request.resource.data.keys().hasAll([
+          'id', 'ownerUid', 'clientName', 'company', 'phone', 'email',
+          'screenLocation', 'pixelPitch', 'controllerBrand', 'issueType',
+          'description', 'urgency', 'timestamp', 'status'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'id', 'ownerUid', 'clientName', 'company', 'phone', 'email',
+          'screenLocation', 'pixelPitch', 'controllerBrand', 'issueType',
+          'description', 'urgency', 'timestamp', 'status', 'imageAttachment'
+        ])
+        && request.resource.data.id == requestId
+        && request.resource.data.status == 'pending_quote'
+        && request.resource.data.clientName is string
+        && request.resource.data.clientName.size() > 0
+        && request.resource.data.clientName.size() <= 120
+        && request.resource.data.company is string
+        && request.resource.data.company.size() <= 160
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() > 0
+        && request.resource.data.phone.size() <= 40
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.screenLocation is string
+        && request.resource.data.screenLocation.size() <= 200
+        && request.resource.data.pixelPitch is string
+        && request.resource.data.pixelPitch.size() <= 40
+        && request.resource.data.controllerBrand in [
+          'NovaStar', 'Huidu', 'Colorlight', 'Linsn',
+          'Brompton', 'Other / Not Sure', 'Unknown'
+        ]
+        && request.resource.data.issueType is string
+        && request.resource.data.issueType.size() <= 80
+        && request.resource.data.urgency in [
+          'Emergency (Within 4h)', 'Urgent (Same Day)', 'Standard (24-48h)'
+        ]
+        && request.resource.data.description is string
+        && request.resource.data.description.size() <= 4000
+        && request.resource.data.timestamp is string
+        && request.resource.data.timestamp.size() <= 40
+        && (!('imageAttachment' in request.resource.data)
+          || (request.resource.data.imageAttachment is string
+            && request.resource.data.imageAttachment.size() <= 750000));
+      allow read: if isAdmin()
+        || (request.auth != null
+          && (resource.data.ownerUid == request.auth.uid
+            || resource.data.email == request.auth.token.email));
+      allow update, delete: if isAdmin();
     }
 
-    // Default catch-all
+    match /system_sync/{syncId} {
+      allow read, write: if isAdmin();
+    }
+
     match /{document=**} {
-      allow read, write: if isAuthenticated();
+      allow read, write: if false;
     }
   }
 }

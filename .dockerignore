@@ -1,7 +1,11 @@
 .git
 .aistudio
+.firebase
 node_modules
 dist
 coverage
 .env*
 !.env.example
+.runtimeconfig.json
+**/*.pem
+**/*service-account*.json

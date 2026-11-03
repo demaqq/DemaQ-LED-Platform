@@ -40,8 +40,8 @@ interface LEDClientPortalProps {
   initialTab?: 'quotes' | 'maintenance' | 'profile' | 'new_ticket';
   onNavigateToRFQ?: () => void;
   onNavigateToMaintenance?: () => void;
-  onRequestNewQuote?: (inq: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => void;
-  onRequestNewMaintenance?: (req: Omit<MaintenanceRequest, 'id' | 'timestamp' | 'status'>) => void;
+  onRequestNewQuote?: (inq: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => Promise<void>;
+  onRequestNewMaintenance?: (req: Omit<MaintenanceRequest, 'id' | 'timestamp' | 'status'>) => Promise<string>;
 }
 
 export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
@@ -90,6 +90,10 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
   const [activeTab, setActiveTab] = useState<'quotes' | 'maintenance' | 'profile' | 'new_ticket'>(initialTab);
   const [selectedQuote, setSelectedQuote] = useState<LEDInquiry | null>(null);
   const [selectedTicket, setSelectedTicket] = useState<MaintenanceRequest | null>(null);
+  const [ownedInquiries, setOwnedInquiries] = useState<LEDInquiry[]>([]);
+  const [ownedMaintenanceRequests, setOwnedMaintenanceRequests] = useState<MaintenanceRequest[]>([]);
+  const [ticketError, setTicketError] = useState<string | null>(null);
+  const [ticketSubmitting, setTicketSubmitting] = useState(false);
 
   useEffect(() => {
     if (initialTab && isOpen) {
@@ -164,6 +168,73 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
     return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (!currentUser) {
+      setOwnedInquiries([]);
+      setOwnedMaintenanceRequests([]);
+      return;
+    }
+
+    let inquiriesByOwner: LEDInquiry[] = [];
+    let inquiriesByEmail: LEDInquiry[] = [];
+    const updateInquiries = () => {
+      const byId = new Map<string, LEDInquiry>();
+      [...inquiriesByOwner, ...inquiriesByEmail].forEach((item) => byId.set(item.id, item));
+      setOwnedInquiries([...byId.values()]);
+    };
+    const unsubscribeInquiriesByOwner = onSnapshot(
+      query(collection(db, 'inquiries'), where('ownerUid', '==', currentUser.uid)),
+      (snapshot) => {
+        inquiriesByOwner = snapshot.docs.map((item) => ({ ...item.data(), id: item.id } as LEDInquiry));
+        updateInquiries();
+      },
+      (error) => console.error('Unable to load your quote requests:', error)
+    );
+    const unsubscribeInquiriesByEmail = currentUser.email
+      ? onSnapshot(
+        query(collection(db, 'inquiries'), where('email', '==', currentUser.email.trim().toLowerCase())),
+        (snapshot) => {
+          inquiriesByEmail = snapshot.docs.map((item) => ({ ...item.data(), id: item.id } as LEDInquiry));
+          updateInquiries();
+        },
+        (error) => console.error('Unable to load quote requests for your email:', error)
+      )
+      : () => {};
+
+    let maintenanceByOwner: MaintenanceRequest[] = [];
+    let maintenanceByEmail: MaintenanceRequest[] = [];
+    const updateMaintenanceRequests = () => {
+      const byId = new Map<string, MaintenanceRequest>();
+      [...maintenanceByOwner, ...maintenanceByEmail].forEach((item) => byId.set(item.id, item));
+      setOwnedMaintenanceRequests([...byId.values()]);
+    };
+    const unsubscribeMaintenanceByOwner = onSnapshot(
+      query(collection(db, 'maintenanceRequests'), where('ownerUid', '==', currentUser.uid)),
+      (snapshot) => {
+        maintenanceByOwner = snapshot.docs.map((item) => ({ ...item.data(), id: item.id } as MaintenanceRequest));
+        updateMaintenanceRequests();
+      },
+      (error) => console.error('Unable to load your maintenance requests:', error)
+    );
+    const unsubscribeMaintenanceByEmail = currentUser.email
+      ? onSnapshot(
+        query(collection(db, 'maintenanceRequests'), where('email', '==', currentUser.email.trim().toLowerCase())),
+        (snapshot) => {
+          maintenanceByEmail = snapshot.docs.map((item) => ({ ...item.data(), id: item.id } as MaintenanceRequest));
+          updateMaintenanceRequests();
+        },
+        (error) => console.error('Unable to load maintenance requests for your email:', error)
+      )
+      : () => {};
+
+    return () => {
+      unsubscribeInquiriesByOwner();
+      unsubscribeInquiriesByEmail();
+      unsubscribeMaintenanceByOwner();
+      unsubscribeMaintenanceByEmail();
+    };
+  }, [currentUser?.uid, currentUser?.email]);
+
   // Handlers for Authentication
   const handleGoogleSignIn = async () => {
     setAuthLoading(true);
@@ -225,35 +296,34 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
 
   // Filter User-Specific Quotes & Maintenance Tickets
   const userEmail = currentUser?.email?.toLowerCase();
-  const userName = currentUser?.displayName?.toLowerCase();
+  const allInquiries = new Map([...inquiries, ...ownedInquiries].map((item) => [item.id, item]));
+  const allMaintenanceRequests = new Map([...maintenanceRequests, ...ownedMaintenanceRequests].map((item) => [item.id, item]));
+  const userQuotes = [...allInquiries.values()].filter((item) =>
+    Boolean(currentUser && (
+      (item as LEDInquiry & { ownerUid?: string }).ownerUid === currentUser.uid
+      || (userEmail && item.email?.toLowerCase() === userEmail)
+    ))
+  );
+  const userTickets = [...allMaintenanceRequests.values()].filter((item) =>
+    Boolean(currentUser && (
+      (item as MaintenanceRequest & { ownerUid?: string }).ownerUid === currentUser.uid
+      || (userEmail && item.email?.toLowerCase() === userEmail)
+    ))
+  );
 
-  // If logged in, filter items matching the user's email/name, or show all if in demo mode/empty
-  const userQuotes = inquiries.filter((inq) => {
-    if (!currentUser) return false;
-    if (currentUser.isAnonymous) return true; // Show sample/active for guest
-    if (userEmail && inq.email?.toLowerCase().includes(userEmail)) return true;
-    if (userName && inq.clientName?.toLowerCase().includes(userName)) return true;
-    return true; // Fallback to accessible quotes
-  });
-
-  const userTickets = maintenanceRequests.filter((req) => {
-    if (!currentUser) return false;
-    if (currentUser.isAnonymous) return true;
-    if (userEmail && req.email?.toLowerCase().includes(userEmail)) return true;
-    if (userName && req.clientName?.toLowerCase().includes(userName)) return true;
-    return true;
-  });
-
-  const handleCreateTicket = (e: React.FormEvent) => {
+  const handleCreateTicket = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTicketDesc.trim()) return;
+    if (!onRequestNewMaintenance) return;
 
-    if (onRequestNewMaintenance) {
-      onRequestNewMaintenance({
-        clientName: currentUser?.displayName || nameInput || 'Client Portal User',
-        company: 'Private / Enterprise',
-        phone: config.phone,
-        email: currentUser?.email || emailInput || 'client@demaq.com',
+    setTicketError(null);
+    setTicketSubmitting(true);
+    try {
+      await onRequestNewMaintenance({
+        clientName: currentUser?.displayName || profileData.fullName || nameInput || 'Client Portal User',
+        company: profileData.company || 'Private / Enterprise',
+        phone: profileData.phone || '',
+        email: currentUser?.email?.toLowerCase() || emailInput.trim().toLowerCase(),
         screenLocation: newTicketLocation || 'Addis Ababa',
         pixelPitch: newTicketPitch,
         controllerBrand: newTicketController,
@@ -261,15 +331,19 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
         description: newTicketDesc,
         urgency: newTicketUrgency
       });
+      setTicketSubmitted(true);
+      setTimeout(() => {
+        setTicketSubmitted(false);
+        setActiveTab('maintenance');
+        setNewTicketDesc('');
+        setNewTicketLocation('');
+      }, 1500);
+    } catch (error) {
+      console.error('Unable to create portal maintenance request:', error);
+      setTicketError('We could not submit your repair request. Please try again or call our service line.');
+    } finally {
+      setTicketSubmitting(false);
     }
-
-    setTicketSubmitted(true);
-    setTimeout(() => {
-      setTicketSubmitted(false);
-      setActiveTab('maintenance');
-      setNewTicketDesc('');
-      setNewTicketLocation('');
-    }, 1500);
   };
 
   const handleSaveProfile = async (e?: React.FormEvent) => {
@@ -997,8 +1071,8 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                   {ticketSubmitted ? (
                     <div className="py-8 text-center space-y-2">
                       <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto animate-bounce" />
-                      <h5 className="text-base font-bold text-white">Ticket Dispatched Successfully!</h5>
-                      <p className="text-xs text-slate-400">Our engineering lead is reviewing your diagnostic report.</p>
+                      <h5 className="text-base font-bold text-white">Repair request submitted</h5>
+                      <p className="text-xs text-slate-400">Your request was saved. Our team can now review it in the client portal.</p>
                     </div>
                   ) : (
                     <form onSubmit={handleCreateTicket} className="space-y-3">
@@ -1096,11 +1170,13 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                         </button>
                         <button
                           type="submit"
+                          disabled={ticketSubmitting}
                           className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
                         >
-                          Dispatch Service Ticket
+                          {ticketSubmitting ? 'Submitting…' : 'Submit Service Ticket'}
                         </button>
                       </div>
+                      {ticketError && <p role="alert" className="text-sm text-rose-500">{ticketError}</p>}
                     </form>
                   )}
                 </div>

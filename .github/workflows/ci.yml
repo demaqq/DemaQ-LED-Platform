@@ -19,7 +19,7 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.4
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -29,6 +29,34 @@ jobs:
 
       - name: Build
         run: bun run build
+
+      - name: Build production container
+        run: docker build --tag demaq-led-platform:ci .
+
+      - name: Smoke-test production container
+        shell: bash
+        run: |
+          docker run --detach --name demaq-led-smoke --publish 8080:8080 demaq-led-platform:ci
+          cleanup() {
+            docker logs demaq-led-smoke
+            docker rm --force demaq-led-smoke
+          }
+          trap cleanup EXIT
+
+          for attempt in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:8080/api/health >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+
+          curl --fail --silent http://127.0.0.1:8080/ >/dev/null
+          curl --fail --silent http://127.0.0.1:8080/api/health
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --request POST --header 'Content-Type: application/json' \
+            --data '{"topic":"smoke test"}' \
+            http://127.0.0.1:8080/api/generate-realtime-blog)
+          test "$status" = "401"
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -44,6 +72,7 @@ jobs:
       CLOUD_RUN_SERVICE: ${{ vars.CLOUD_RUN_SERVICE }}
       CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT: ${{ vars.CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT }}
       GEMINI_SECRET_NAME: ${{ vars.GEMINI_SECRET_NAME }}
+      VITE_RECAPTCHA_V3_SITE_KEY: ${{ vars.VITE_RECAPTCHA_V3_SITE_KEY }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -60,7 +89,7 @@ jobs:
       - name: Validate deployment settings
         shell: bash
         run: |
-          for name in GCP_PROJECT_ID GCP_REGION ARTIFACT_REGISTRY_REPOSITORY CLOUD_RUN_SERVICE CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT GEMINI_SECRET_NAME; do
+          for name in GCP_PROJECT_ID GCP_REGION ARTIFACT_REGISTRY_REPOSITORY CLOUD_RUN_SERVICE CLOUD_RUN_RUNTIME_SERVICE_ACCOUNT GEMINI_SECRET_NAME VITE_RECAPTCHA_V3_SITE_KEY; do
             if [ -z "${!name}" ]; then
               echo "::error::Set the GitHub Actions variable $name before deploying."
               exit 1
@@ -72,7 +101,9 @@ jobs:
         run: |
           gcloud auth configure-docker "${GCP_REGION}-docker.pkg.dev" --quiet
           image="${GCP_REGION}-docker.pkg.dev/${GCP_PROJECT_ID}/${ARTIFACT_REGISTRY_REPOSITORY}/${CLOUD_RUN_SERVICE}:${GITHUB_SHA}"
-          docker build --tag "$image" .
+          docker build \
+            --build-arg "VITE_RECAPTCHA_V3_SITE_KEY=${VITE_RECAPTCHA_V3_SITE_KEY}" \
+            --tag "$image" .
           docker push "$image"
           echo "IMAGE=$image" >> "$GITHUB_ENV"
 

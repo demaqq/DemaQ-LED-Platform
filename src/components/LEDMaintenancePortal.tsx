@@ -4,7 +4,7 @@ import { Wrench, Upload, Check, AlertCircle, Phone, Clock, ShieldAlert, FileText
 import { useApp } from '../context/AppContext';
 
 interface LEDMaintenancePortalProps {
-  onCaptureMaintenanceRequest: (request: Omit<MaintenanceRequest, 'id' | 'timestamp' | 'status'>) => void;
+  onCaptureMaintenanceRequest: (request: Omit<MaintenanceRequest, 'id' | 'timestamp' | 'status'>) => Promise<string>;
 }
 
 export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
@@ -25,39 +25,59 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
   const [urgency, setUrgency] = useState<MaintenanceRequest['urgency']>('Urgent (Same Day)');
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [ticketId, setTicketId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (file.size > 500 * 1024) {
+        setSubmitError('Choose an image smaller than 500 KB so it can be attached to your request.');
+        e.target.value = '';
+        return;
+      }
+
       const reader = new FileReader();
       reader.onloadend = () => {
-        setImagePreview(reader.result as string);
+        if (typeof reader.result === 'string') {
+          setSubmitError(null);
+          setImagePreview(reader.result);
+        } else {
+          setSubmitError('We could not read that image. Please choose another file.');
+        }
       };
+      reader.onerror = () => setSubmitError('We could not read that image. Please choose another file.');
       reader.readAsDataURL(file);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!clientName || !phone) return;
 
-    const newTicketId = `MAINT-${Math.floor(1000 + Math.random() * 9000)}`;
-
-    onCaptureMaintenanceRequest({
-      clientName,
-      company: company || 'Commercial Venue',
-      phone,
-      email: email || 'contact@client.com',
-      screenLocation: screenLocation || 'Addis Ababa',
-      pixelPitch,
-      controllerBrand,
-      issueType,
-      description: description || `Reported ${issueType} on ${pixelPitch} screen with ${controllerBrand} processor.`,
-      urgency,
-      imageAttachment: imagePreview || undefined
-    });
-
-    setTicketId(newTicketId);
+    setIsSubmitting(true);
+    setSubmitError(null);
+    try {
+      const id = await onCaptureMaintenanceRequest({
+        clientName,
+        company: company || 'Commercial Venue',
+        phone,
+        email: email.trim().toLowerCase(),
+        screenLocation: screenLocation || 'Addis Ababa',
+        pixelPitch,
+        controllerBrand,
+        issueType,
+        description: description || `Reported ${issueType} on ${pixelPitch} screen with ${controllerBrand} processor.`,
+        urgency,
+        ...(imagePreview ? { imageAttachment: imagePreview } : {})
+      });
+      setTicketId(id);
+    } catch (error) {
+      console.error('Unable to submit maintenance request:', error);
+      setSubmitError('We could not submit your repair request. Please try again or call our service line.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -242,12 +262,12 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                           : 'bg-slate-900 border-slate-800 text-white'
                       }`}
                     >
-                      <option>{t.maintenance.issueDeadPixels}</option>
-                      <option>{t.maintenance.issueSignal}</option>
-                      <option>{t.maintenance.issuePower}</option>
-                      <option>{t.maintenance.issueFlicker}</option>
-                      <option>{t.maintenance.issueSetup}</option>
-                      <option>{t.maintenance.issuePhysical}</option>
+                      <option value="Dead Pixels / Dark Modules">{t.maintenance.issueDeadPixels}</option>
+                      <option value="Sending Card / Signal Loss">{t.maintenance.issueSignal}</option>
+                      <option value="Power Supply Failure">{t.maintenance.issuePower}</option>
+                      <option value="Flickering / Scan Lines">{t.maintenance.issueFlicker}</option>
+                      <option value="Configuration / Software Setup">{t.maintenance.issueSetup}</option>
+                      <option value="Physical Damage">{t.maintenance.issuePhysical}</option>
                     </select>
                   </div>
                   <div>
@@ -284,9 +304,9 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                           : 'bg-slate-900 border-slate-800 text-white'
                       }`}
                     >
-                      <option>{t.maintenance.urgency4h}</option>
-                      <option>{t.maintenance.urgencySameDay}</option>
-                      <option>{t.maintenance.urgencyStandard}</option>
+                      <option value="Emergency (Within 4h)">{t.maintenance.urgency4h}</option>
+                      <option value="Urgent (Same Day)">{t.maintenance.urgencySameDay}</option>
+                      <option value="Standard (24-48h)">{t.maintenance.urgencyStandard}</option>
                     </select>
                   </div>
                 </div>
@@ -322,14 +342,14 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                         <div className={`text-xs font-semibold ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
                           {t.maintenance.choosePhoto}
                         </div>
-                        <div className="text-[10px] text-slate-500">JPG, PNG, WebP up to 10MB</div>
+                        <div className="text-[10px] text-slate-500">JPG, PNG, WebP up to 500 KB</div>
                       </div>
                     </div>
                     <label className="px-3.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:opacity-80 text-xs font-semibold cursor-pointer transition-opacity">
                       <span>Browse Photo</span>
                       <input
                         type="file"
-                        accept="image/*"
+                            accept="image/jpeg,image/png,image/webp"
                         onChange={handleImageChange}
                         className="hidden"
                       />
@@ -345,11 +365,13 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
 
                 <button
                   type="submit"
+                  disabled={isSubmitting}
                   className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-cyan-500 to-blue-600 hover:opacity-95 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all"
                 >
                   <Send className="w-4 h-4" />
-                  <span>{t.maintenance.submitBtn}</span>
+                  <span>{isSubmitting ? 'Submitting…' : t.maintenance.submitBtn}</span>
                 </button>
+                {submitError && <p role="alert" className="text-sm text-rose-500">{submitError}</p>}
               </form>
             ) : (
               <div className="text-center py-8 space-y-4">

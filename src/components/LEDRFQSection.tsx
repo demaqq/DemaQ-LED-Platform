@@ -5,7 +5,7 @@ import { useApp } from '../context/AppContext';
 
 interface LEDRFQSectionProps {
   config: SiteConfig;
-  onCaptureInquiry: (inquiry: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => void;
+  onCaptureInquiry: (inquiry: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => Promise<void>;
   prefilledSeries?: string;
   onOpenProfile?: () => void;
 }
@@ -29,6 +29,8 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
   const [budgetRange, setBudgetRange] = useState('Official Quotation upon Request');
   const [details, setDetails] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [hasProfileLoaded, setHasProfileLoaded] = useState(false);
 
   // Automatically load saved company details and installation address from My Profile
@@ -64,28 +66,36 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
     }
   }, [prefilledSeries]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!clientName || !phone) return;
 
-    onCaptureInquiry({
-      clientName,
-      company: company || 'Commercial Client',
-      email: email || 'contact@client.com',
-      phone,
-      application,
-      seriesInterest,
-      pixelPitch,
-      availabilityRequirement,
-      dimensionsWidthM: widthM,
-      dimensionsHeightM: heightM,
-      installationType,
-      projectLocation: projectLocation || 'Addis Ababa',
-      budgetRange,
-      details: details || `Quotation for ${widthM}m x ${heightM}m ${seriesInterest} (${pixelPitch}). Installation Site: ${projectLocation || 'Addis Ababa'}. Mount: ${installationType}. Requirement: ${availabilityRequirement}.`
-    });
-
-    setSubmitted(true);
+    setIsSubmitting(true);
+    setSubmitError(null);
+    try {
+      await onCaptureInquiry({
+        clientName,
+        company: company || 'Commercial Client',
+        email: email.trim().toLowerCase(),
+        phone,
+        application,
+        seriesInterest,
+        pixelPitch,
+        availabilityRequirement,
+        dimensionsWidthM: widthM,
+        dimensionsHeightM: heightM,
+        installationType,
+        projectLocation: projectLocation || 'Addis Ababa',
+        budgetRange,
+        details: details || `Quotation for ${widthM}m x ${heightM}m ${seriesInterest} (${pixelPitch}). Installation Site: ${projectLocation || 'Addis Ababa'}. Mount: ${installationType}. Requirement: ${availabilityRequirement}.`
+      });
+      setSubmitted(true);
+    } catch (error) {
+      console.error('Unable to submit quote request:', error);
+      setSubmitError('We could not submit your request. Please try again or contact us directly.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -394,11 +404,13 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
 
                 <button
                   type="submit"
+                  disabled={isSubmitting}
                   className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-cyan-500 to-blue-600 hover:opacity-95 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all"
                 >
                   <Send className="w-4 h-4" />
-                  <span>{t.rfq.submitBtn}</span>
+                  <span>{isSubmitting ? 'Submitting…' : t.rfq.submitBtn}</span>
                 </button>
+                {submitError && <p role="alert" className="text-sm text-rose-500">{submitError}</p>}
               </form>
             ) : (
               <div className="text-center py-8 space-y-4">

@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          'makbelcj@gmail.com',
+          'admin@demaqdigital.com',
+          'admin@demaq.com'
+        ];
+    }
+
+    match /public-logos/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && (request.resource == null
+          || (request.resource.size <= 2097152
+            && request.resource.contentType.matches('image/(png|jpeg|webp)')));
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

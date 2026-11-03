@@ -64,269 +64,209 @@ export const supportedControllers = [
 export const portfolioItems: PortfolioItem[] = [
   {
     id: 'port-1',
-    title: 'Millennium Hall Event Staging Screen',
-    venue: 'Millennium Hall Arena',
-    location: 'Bole, Addis Ababa',
-    screenSize: '16m (W) × 5m (H) · 80 m²',
-    pitch: 'P2.6 Apex-Rental (In-Stock)',
+    title: 'LED display concept for live events',
+    venue: 'Illustrative application',
+    location: 'Not a completed project',
+    screenSize: 'Set from your project brief',
+    pitch: 'Select after reviewing viewing distance',
     category: 'Concert & Event Staging',
     image: '/src/assets/images/led_concert_stage_real_1790853083477.jpg',
-    metric: '7,680Hz Camera Shutter Ready'
+    metric: 'Illustrative image · specifications vary'
   },
   {
     id: 'port-2',
-    title: 'Bole Road Architectural Curved 3D DOOH',
-    venue: 'Commercial Landmark Tower',
-    location: 'Bole Road, Addis Ababa',
-    screenSize: '18m (W) × 8m (H) · 144 m²',
-    pitch: 'P4.81 Horizon Outdoor (In-Stock)',
+    title: 'Outdoor LED signage concept',
+    venue: 'Illustrative application',
+    location: 'Not a completed project',
+    screenSize: 'Set from your project brief',
+    pitch: 'Select for site conditions and viewing distance',
     category: 'Outdoor 3D Billboard',
     image: '/src/assets/images/led_outdoor_dooh_real_1790853056151.jpg',
-    metric: '9,500 Nits Direct Sunlight'
+    metric: 'Illustrative image · specifications vary'
   },
   {
     id: 'port-3',
-    title: 'Mega Worship Sanctuary Centerpiece Wall',
-    venue: 'Faith Center Auditorium',
-    location: 'Sarbet, Addis Ababa',
-    screenSize: '9.6m (W) × 3.84m (H) · 36.8 m²',
-    pitch: 'P2.5 Shield-GOB Armored (In-Stock)',
+    title: 'LED display concept for a worship venue',
+    venue: 'Illustrative application',
+    location: 'Not a completed project',
+    screenSize: 'Set from your project brief',
+    pitch: 'Select after reviewing viewing distance',
     category: 'House of Worship',
     image: '/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg',
-    metric: '100% Anti-Collision GOB Surface'
+    metric: 'Illustrative image · specifications vary'
   },
   {
     id: 'port-4',
-    title: 'National Financial Command Operations Wall',
-    venue: 'Banking Operations Hub',
-    location: 'Kazanchis Financial District',
-    screenSize: '8.4m (W) × 2.7m (H) · 22.68 m²',
-    pitch: 'P0.93 Nova-Pitch COB (Custom Import)',
+    title: 'Control-room display concept',
+    venue: 'Illustrative application',
+    location: 'Not a completed project',
+    screenSize: 'Set from your project brief',
+    pitch: 'Select after reviewing viewing distance',
     category: 'Control Room SOC',
     image: '/src/assets/images/led_control_room_real_1790853095603.jpg',
-    metric: '10,000:1 True Black Contrast'
+    metric: 'Illustrative image · specifications vary'
   }
 ];
 
 export const blogPosts: BlogPost[] = [
   {
     id: 'blog-1',
-    title: 'Why GOB (Glue-On-Board) LED Screens Are The #1 Choice for Ethiopian Churches & Retail',
+    title: 'GOB LED modules: what surface encapsulation does and does not establish',
     category: 'Technical',
     readTime: '4 min read',
     date: 'September 2026',
-    excerpt: 'Discover why standard SMD screens are vulnerable to dead pixels from touch, and how our in-stock P2.5 GOB epoxy armor solves the problem for high-traffic venues.',
-    content: `When purchasing an indoor LED screen in Ethiopia for high-traffic environments like retail storefronts, church stages, auditoriums, and schools, traditional SMD displays face a major risk: dead pixels caused by accidental physical contact, cleaning bumps, or humidity.
+    excerpt: 'A coating may change a module’s surface, but it does not by itself prove impact resistance, ingress protection, or a particular service life.',
+    content: `GOB (Glue-on-Board) commonly describes LED modules with a transparent protective material applied over the LED surface. The construction and performance depend on the specific module and supplier; the label alone is not a test result.
 
-GOB (Glue-On-Board) solves this by pouring an optically clear epoxy resin over the entire surface of the LED modules. At DemaQ Digital Solution, we stock P2.5 and P3.0 GOB displays locally in Addis Ababa. 
+Before specifying a module, request its current datasheet and test documentation. Confirm the tested protection level, whether it applies to the front or the complete assembly, approved cleaning methods, repair procedure, and warranty exclusions. Do not infer an IP rating or impact rating from the term GOB.
 
-Key benefits of GOB for our local market:
-1. Anti-Collision & Anti-Knock: People can touch the screen without breaking delicate diode soldering.
-2. Moisture & Dust Proof: Cleanable with standard microfibers without water seepage.
-3. Anti-Static: Protects internal circuits against voltage spikes and dry season dust.
-4. Immediate Availability: Available in-stock at DemaQ for 24-48h setup.`,
+For outdoor installations, assess the complete enclosure and installation conditions against the relevant requirements. IEC 60529 defines the IP Code classification for enclosures; a module label is not a substitute for checking the finished display and its power, signal, and mounting components.`,
     image: '/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg',
-    tags: ['GOB LED', 'In-Stock P2.5', 'Churches & Retail', 'Addis Ababa'],
+    tags: ['GOB LED', 'Module specification', 'Ingress protection'],
     automated: false,
-    published: true,
-    scientificFormulas: [
-      {
-        name: 'Impact Kinetic Shear Absorption Law',
-        latex: '\\sigma_{shear} = \\frac{F_{impact}}{A_{epoxy}} \\le \\tau_{yield} \\approx 45\\text{ MPa}',
-        explanation: 'Optically transparent epoxy encapsulation dissipates point-source tactile collisions across the full substrate area, preventing diode shear failure.'
-      },
-      {
-        name: 'Electrostatic Breakdown Threshold (Paschen Criterion)',
-        latex: 'V_{breakdown} = \\frac{B \\cdot p \\cdot d}{\\ln(A \\cdot p \\cdot d) - \\ln\\left[\\ln\\left(1 + \\frac{1}{\\gamma_{se}}\\right)\\right]} > 8,000\\text{ V}',
-        explanation: 'Protects semiconductor wire bond junctions against dry-season Addis Ababa electrostatic discharges up to 8kV.'
-      }
-    ],
-    empiricalMetrics: [
-      { parameter: 'Surface Hardness Rating', measuredValue: '5H Pencil Hardness', baselineValue: 'Unprotected SMD (< 1H)', standardRef: 'ASTM D3363 Standard' },
-      { parameter: 'Dust & Moisture Ingress', measuredValue: 'Front IP54 Sealed', baselineValue: 'IP30 Open PCB', standardRef: 'IEC 60529 IP Code' },
-      { parameter: 'Contact Pixel Dropout Rate', measuredValue: '0.00 ppm / year', baselineValue: '180 ppm / year', standardRef: 'DemaQ Field Telemetry 2025/2026' }
-    ],
+    published: false,
     directLinks: [
       {
-        title: 'NovaStar COEX Professional Display Control Architecture',
-        url: 'https://www.novastar.tech/products/controller/',
-        publisher: 'NovaStar Technology Inc.',
-        category: 'controller',
-        standardCode: 'NovaStar MX40-Pro / COEX V1.6',
-        verifiedDate: '2025/2026'
-      },
-      {
-        title: 'CIE 1931 Colorimetry Standards & Photopic Spectral Luminous Efficiency',
-        url: 'https://cie.co.at/publications/colorimetry-4th-edition',
-        publisher: 'Commission Internationale de l\'Éclairage (CIE)',
-        category: 'standards',
-        standardCode: 'CIE 015:2018 / ISO 11664-1',
-        verifiedDate: 'ISO/CIE'
-      },
-      {
-        title: 'Ethiopian Conformity Assessment Enterprise (ECAE) Electrical Testing Standards',
-        url: 'https://www.ecae.gov.et/',
-        publisher: 'Ethiopian Conformity Assessment Enterprise',
-        category: 'standards',
-        standardCode: 'CES 107:2020 (LV Switchgear & Safety)',
-        verifiedDate: 'ECAE Standard'
+        title: 'IEC 60529: Degrees of protection provided by enclosures (IP Code)',
+        url: 'https://webstore.iec.ch/en/publication/2452',
+        publisher: 'International Electrotechnical Commission',
+        category: 'standard',
+        standardCode: 'IEC 60529'
       }
     ]
   },
   {
     id: 'blog-2',
-    title: 'In-Stock P2.5+ vs. Custom-Import Sub-P2.5 COB: What Does Your Venue Actually Need?',
+    title: 'Choosing LED pixel pitch: a practical planning method',
     category: 'Buyer Guide',
     readTime: '5 min read',
     date: 'August 2026',
-    excerpt: 'Understand viewing distances, budget considerations, and lead times when choosing between our local in-stock inventory and custom factory-ordered Micro-LEDs.',
-    content: `One of the most common questions our engineering desk receives is: "Should I buy an in-stock P2.5 screen today, or custom-import a sub-P2.5 COB screen?"
+    excerpt: 'Pixel pitch affects pixel density, but there is no universal minimum viewing distance. Choose from audience distance, content, resolution, and budget.',
+    content: `Pixel pitch is the distance between the centers of adjacent pixels, usually stated in millimetres. For a given active display width, a smaller pitch generally means more pixels can fit across that width. The exact pixel matrix depends on the selected module and cabinet layout.
 
-Here is the straightforward engineering breakdown:
-- If your closest audience is 2.5 meters or further away (e.g. churches, conference halls, restaurants, event stages, retail shops): Our in-stock DEMAQ P2.5 GOB is the optimal choice. It is already in Addis Ababa, delivers retina clarity at normal viewing distance, and costs significantly less.
-- If your audience is sitting less than 2 meters away (e.g. command control rooms, executive boardrooms, TV broadcast studios): You need our custom-imported sub-P2.5 COB (P0.78, P0.93, P1.25, P1.56). We custom manufacture and air-import these in 14-21 days with 10,000:1 contrast and zero wire failure.`,
+Plan from the actual viewing positions and content. Fine text, data dashboards, and close audiences may call for a denser pixel matrix than large graphics viewed from farther away. There is no single pitch-to-viewing-distance rule that guarantees the same result for every viewer, content type, brightness, and display.
+
+Before ordering, document the closest and farthest viewing points, required content resolution, active screen dimensions, module/cabinet increments, and budget. Ask the supplier to provide a layout drawing showing the resulting pixel resolution. Treat any pitch recommendation as a design estimate until the final product and layout are confirmed.`,
     image: '/src/assets/images/led_boardroom_cob_realistic_1790852796887.jpg',
-    tags: ['Pixel Pitch Guide', 'COB Micro-LED', 'Viewing Distance', 'Pricing'],
+    tags: ['Pixel pitch', 'Resolution', 'Viewing distance'],
     automated: false,
-    published: true,
-    scientificFormulas: [
-      {
-        name: 'Snellen Optical Acuity Retinal Resolving Threshold',
-        latex: 'D_{optimal} = \\frac{\\text{Pixel Pitch (mm)}}{2 \\times \\tan(1\' / 120)} \\approx \\text{Pitch (mm)} \\times 3.438\\text{ meters}',
-        explanation: 'At 1 arcminute human retinal acuity (20/20 vision), adjacent sub-pixels merge into a smooth visual continuum without discernible pixel grid structure.'
-      },
-      {
-        name: 'Contrast Ratio Luminance Dynamic Range',
-        latex: 'CR = \\frac{L_{white} + L_{ambient}}{L_{black} + L_{ambient}} = \\frac{1000 + 15}{0.10 + 15} \\approx 67.2:1 \\text{ (In Daylight Ambient)}',
-        explanation: 'Flip-Chip COB matte black encapsulation lowers specular surface reflectance by 84%, preserving punchy contrast even in glass-walled boardrooms.'
-      }
-    ],
-    empiricalMetrics: [
-      { parameter: 'Minimum Resolvable Viewing Distance', measuredValue: '0.93m for P0.93 COB', baselineValue: '2.5m for P2.5 SMD', standardRef: 'ISO 9241-307 Ergonomic Standard' },
-      { parameter: 'Surface Black Reflectivity', measuredValue: '0.8% specular reflectance', baselineValue: '4.9% SMD plastic cup', standardRef: 'CIE 17.4 International Vocabulary' },
-      { parameter: 'Module Operating Junction Delta', measuredValue: '+18.5°C above ambient', baselineValue: '+38.2°C traditional SMD', standardRef: 'JEDEC JESD51 Thermal Standards' }
-    ],
-    directLinks: [
-      {
-        title: 'IEEE 1789-2015: Modulated Light in LED Displays for Mitigating Health Risks',
-        url: 'https://standards.ieee.org/ieee/1789/4937/',
-        publisher: 'Institute of Electrical and Electronics Engineers',
-        category: 'standards',
-        standardCode: 'IEEE Std 1789-2015',
-        verifiedDate: 'IEEE Standards Association'
-      },
-      {
-        title: 'MeanWell Industrial Switching Power Supplies & Surge Protection (UHP Series)',
-        url: 'https://www.meanwell.com/productSeries.aspx',
-        publisher: 'MEAN WELL Enterprises Co., Ltd.',
-        category: 'hardware',
-        standardCode: 'EN 62368-1 / UL62368-1 PFC>0.95',
-        verifiedDate: 'MeanWell Tech Manual'
-      }
-    ]
+    published: false,
+    directLinks: []
   },
   {
     id: 'blog-3',
-    title: 'NovaStar, Huidu, or Colorlight? A Complete Video Controller Guide for LED Screens',
+    title: 'Selecting a controller for an LED display',
     category: 'Technical',
     readTime: '6 min read',
-    date: 'July 2026',
-    excerpt: 'A technical comparison of video processors, sending cards, and cloud asynchronous software supported by DemaQ Digital Solution.',
-    content: `Choosing the right controller determines your video wall's flexibility:
-- NovaStar: The global king of live events, staging, and high-end video walls. Software: NovaLCT & SmartLCT. Recommended for zero-latency live feeds.
-- Huidu: The premier choice for asynchronous commercial advertising, single/double sided billboards, and remote cloud management via 4G/Wi-Fi with HDPlayer.
-- Colorlight: Renowned for color fidelity and flexible visual mapping in large architectural installations with LEDVISION.
-- Brompton Technology: The gold standard for Virtual Production and XR volumes requiring 240Hz camera sync and Genlock.
+    date: 'October 2026',
+    excerpt: 'Compare processor capacity, input formats, control workflow, synchronization, and service requirements against the display layout.',
+    content: `An LED display controller receives video or playback content and maps it to the receiving system and pixel layout. Different products support different input formats, output capacities, processing features, and software workflows; a brand name alone does not establish compatibility.
 
-DemaQ Digital Solution provides complete programming, calibration, and replacement hardware for all these brands in Ethiopia.`,
+Before selecting equipment, confirm:
+- The total pixel resolution and the controller's supported load at the required frame rate.
+- The source connections, signal format, scaling needs, and expected end-to-end latency.
+- Whether the application needs live switching, scheduled playback, remote management, genlock, or camera-specific processing.
+- The exact receiving cards, firmware, configuration software, and approved signal path in the supplier's current documentation.
+
+For a quote, have the integrator validate the complete model numbers and configuration against the final screen layout. Avoid claims such as “zero latency” or camera compatibility without measurements for the actual system.`,
     image: '/src/assets/images/led_control_room_cob_realistic_1790852833333.jpg',
-    tags: ['NovaStar', 'Huidu', 'Colorlight', 'Brompton'],
+    tags: ['LED controllers', 'System design', 'Compatibility'],
     automated: false,
-    published: true
+    published: false
   },
   {
     id: 'blog-4',
-    title: 'Ethiopian Media Authority Adopts New 3D Anamorphic LED Display Guidelines in Addis Ababa',
+    title: 'What an IP rating tells you about an outdoor LED display',
     category: 'Industry News',
     readTime: '3 min read',
     date: 'October 2026',
-    excerpt: 'New standards for outdoor commercial LED digital signage, brightness throttling during night hours, and structural wind resistance certifications.',
-    content: `Urban digital advertising in Ethiopia is advancing rapidly with corner-curved 3D billboards along Bole Road and Meskel Square. 
+    excerpt: 'The IEC IP Code classifies enclosure protection. Check the rating for the assembled product and installation—not just an individual module.',
+    content: `The IP Code in IEC 60529 classifies degrees of protection provided by enclosures for electrical equipment. A stated rating should be tied to the tested enclosure and documented conditions.
 
-Key regulatory highlights:
-1. Automatic Photodiode Brightness Sensors: Must dim screen from 8,500 nits down to 1,200 nits after 7:00 PM.
-2. Structural Safety Sign-off: Steel trusses must be certified for 120km/h peak wind load.
-3. Common-Cathode Power Saving: Mandated for energy efficiency across municipal grids.
+When reviewing an outdoor display, check which assembly the rating covers and whether the front, rear, connectors, power supplies, and service openings have the required protection. Installation details, cable entry, orientation, maintenance, and the environment can affect the complete system.
 
-DemaQ Digital Solution builds all outdoor displays to full municipal compliance.`,
+An IP code does not by itself establish wind-load capacity, corrosion resistance, brightness, electrical safety, or suitability for a particular site. Request the applicable reports and have structural and electrical requirements reviewed for the actual installation.`,
     image: '/src/assets/images/led_outdoor_dooh_real_1790853056151.jpg',
-    tags: ['DOOH', 'Addis Ababa', 'City Regulations', '3D Billboard'],
+    tags: ['IEC 60529', 'IP Code', 'Outdoor displays'],
+    directLinks: [
+      {
+        title: 'IEC 60529: Degrees of protection provided by enclosures (IP Code)',
+        url: 'https://webstore.iec.ch/en/publication/2452',
+        publisher: 'International Electrotechnical Commission',
+        category: 'standard',
+        standardCode: 'IEC 60529'
+      }
+    ],
     automated: false,
-    published: true
+    published: false
   },
   {
     id: 'blog-5',
-    title: 'Inside the 80 m² Millennium Hall Concert LED Staging Project',
+    title: 'Testing LED displays for camera use',
     category: 'Projects',
     readTime: '5 min read',
-    date: 'September 2026',
-    excerpt: 'A behind-the-scenes engineering look at the rigging, fast-lock curved cabinets, and 7,680Hz broadcast camera synchronization for international summits.',
-    content: `Deploying an 80-square-meter rental screen for live concert broadcast requires zero room for error:
-- Rigging: Engineered with 500x1000mm die-cast magnesium cabinets suspended from dual aluminum box trusses.
-- Synchronization: Driven by dual NovaStar VX1000 all-in-one processors with optical fiber loops to prevent ground hum.
-- Camera Performance: 7,680Hz refresh rate eliminates black scan bars on 4K RED and ARRI production cameras.`,
+    date: 'October 2026',
+    excerpt: 'Refresh rate alone cannot guarantee artifact-free footage. Validate the panel, processor, camera, shutter, and capture settings together.',
+    content: `LED refresh rate and camera frame rate describe different parts of a display-and-camera system. A high refresh specification by itself does not guarantee that camera footage will be free of flicker, scan lines, banding, or moiré.
+
+The result can depend on the display's scan and drive behavior, processor configuration, camera sensor readout, shutter or exposure time, frame rate, and brightness settings. For production work, test the exact panel and processing chain with the intended camera and capture settings at the expected operating levels.
+
+Record the tested configuration and limitations. Do not promise compatibility with a camera model or frame rate based only on a panel's headline refresh-rate number.`,
     image: '/src/assets/images/led_concert_staging_realistic_1790852811038.jpg',
-    tags: ['Millennium Hall', 'Concert Staging', 'P2.6 Rental', 'NovaStar'],
-    automated: true,
-    published: true
+    tags: ['Refresh rate', 'Camera testing', 'LED displays'],
+    automated: false,
+    published: false
   },
   {
     id: 'blog-6',
-    title: 'Direct 320×160mm Modular Wall Assembly Without Heavy Cabinets',
+    title: 'Plan service access before installing an LED wall',
     category: 'Technical',
     readTime: '4 min read',
     date: 'October 2026',
-    excerpt: 'How DemaQ uses precision magnetic sub-frames to install ultra-slim 45mm video walls directly on interior masonry walls.',
-    content: `Cabinet-less magnetic installations eliminate the bulk and weight of traditional die-cast housings:
-- Ultra-Slim Depth: Only 45mm total profile including magnetic standoffs, fully ADA hallway egress compliant.
-- Weight Reduction: Cuts wall load by 45%, allowing mounting on lightweight gypsum and partition studs.
-- Front Service: 100% magnetic front vacuum tool servicing in under 5 seconds per module.`,
+    excerpt: 'Access direction, support structure, cable routing, and replacement procedures should be part of the design—not assumptions made after installation.',
+    content: `Service access affects the wall layout, mounting structure, cable routing, and the time and equipment needed for maintenance. Determine whether the selected product is serviced from the front, rear, or both, and confirm the method in the manufacturer's documentation.
+
+Before installation, coordinate the display dimensions and weight with the supporting structure, confirm clearances for service and ventilation, plan safe access equipment, and document power and signal isolation procedures. A magnetic attachment or a slim profile does not establish that a wall is structurally suitable.
+
+Use the actual cabinet and module drawings and obtain competent structural review where required. Keep spare parts and maintenance instructions consistent with the final installed configuration.`,
     image: '/src/assets/images/led_retail_flexible_real_1790853123520.jpg',
-    tags: ['Modular Frame', 'Magnetic Front Service', 'Slim Profile', 'Addis Ababa'],
+    tags: ['Maintenance planning', 'Service access', 'Installation'],
     automated: false,
-    published: true
+    published: false
   },
   {
     id: 'blog-7',
-    title: 'Virtual Production XR Volumes in East Africa: 240Hz Camera Sync & Brompton Tessera',
+    title: 'Planning an LED volume for virtual production',
     category: 'Technical',
     readTime: '5 min read',
     date: 'October 2026',
-    excerpt: 'Engineering in-camera visual effects (ICVFX) with 7,680Hz LED panels, Brompton 4K processing, and cinema shutter synchronization.',
-    content: `Virtual film production replaces green screens with photorealistic curved LED volumes:
-- Camera Shutter Genlock: Zero rolling shutter artifacts or moiré banding on ARRI and Sony VENICE cinema bodies.
-- Color Fidelity: 16-bit DCI-P3 color gamut calibration powered by Brompton Tessera SX40.
-- Dynamic Calibration: 240 fps high frame rate support for crystal-clear slow-motion capture.`,
+    excerpt: 'A usable volume depends on pixel pitch, camera geometry, lens, tracking, color workflow, and tested display processing—not one headline specification.',
+    content: `An in-camera visual-effects volume is a coordinated system that can include LED panels, processing, tracking, rendering, camera, lighting, and color-management workflows. No single panel or processor specification guarantees the result.
+
+Early design should establish camera positions and lenses, required field of view, focus distance, panel geometry, content/rendering pipeline, tracking method, and target frame rates. Then test the intended camera and shutter settings on the actual display system to identify scan artifacts, moiré, exposure limits, and color differences.
+
+Specify measurable acceptance criteria and document the equipment, firmware, calibration, and operating conditions used for tests. Treat unsupported statements such as “zero artifacts” or a fixed color-gamut percentage as unverified until measured for the delivered setup.`,
     image: '/src/assets/images/led_virtual_production_xr_realistic_1790852849598.jpg',
-    tags: ['Virtual Production', 'XR Volume', 'Brompton', 'Cinema 7680Hz'],
+    tags: ['Virtual production', 'Camera tests', 'System integration'],
     automated: false,
-    published: true
+    published: false
   },
   {
     id: 'blog-8',
-    title: 'MeanWell 5V 60A Redundant Power Topology: Shielding Against Ethiopian Grid Transients',
+    title: 'Estimate power requirements from the LED system documentation',
     category: 'Technical',
     readTime: '4 min read',
     date: 'October 2026',
-    excerpt: 'Detailed analysis of Power Factor Correction (PFC > 0.95) and dual-loop DC distribution across high-power commercial displays.',
-    content: `Grid voltage fluctuations between 180V and 265V in Addis Ababa require robust electrical isolation:
-- Active PFC: Minimizes harmonic distortion and stabilizes phase load on building generators.
-- Dual-Rail DC: Parallel MeanWell 5V power feeds ensure that a single power supply failure does not darken modules.
-- Metal-Oxide Varistors: Suppress lightning and switching transients up to 4,000 volts.`,
-    image: '/src/assets/images/led_hero_curved_stage_realistic_1790852865200.jpg',
-    tags: ['MeanWell PSUs', 'Grid Transient Protection', 'Power Factor Correction', 'Addis Ababa'],
+    excerpt: 'Use the selected panels’ documented maximum and typical power figures, then have the complete electrical design checked for the site.',
+    content: `Power requirements should be calculated from the exact panel, processor, and power-supply documentation selected for a project. “Typical” and “maximum” consumption are different ratings; neither should be substituted for the other without understanding the manufacturer's test conditions.
+
+Estimate the connected load using the final display area and applicable per-area figures from the product datasheet. Include controllers and ancillary equipment, then have a qualified electrical professional check circuit capacity, protection, cable sizing, earthing, distribution, and local code requirements. Actual consumption varies with the content, brightness, operating mode, and system configuration.
+
+Do not assume that a redundant supply eliminates single points of failure, or that a surge-protection component alone makes the installation safe. Document the source figures and assumptions in the project design.`,
+    image: '/src/assets/images/led_control_room_real_1790853095603.jpg',
+    tags: ['Power planning', 'Electrical design', 'Datasheets'],
     automated: false,
-    published: true
+    published: false
   }
 ];
 
@@ -560,164 +500,7 @@ export const ledSolutions: LEDSolution[] = [
   }
 ];
 
-export const ledCaseStudies: LEDCaseStudy[] = [
-  {
-    id: 'commercial-flagship-gob',
-    client: 'Metropolis Retail & Event Atrium',
-    projectName: 'P2.5 GOB High-Traffic Impact-Resistant Video Wall',
-    location: 'Central Plaza Mall, Addis Ababa',
-    category: 'Commercial Retail · In-Stock',
-    pitch: 'P2.5 Shield-GOB',
-    packaging: 'GOB (Glue-On-Board)',
-    screenDimensions: '9.6m (W) × 3.6m (H)',
-    totalArea: '34.56 m²',
-    resolution: '3,840 × 1,440 px',
-    image: '/src/assets/images/led_retail_flexible_real_1790853123520.jpg',
-    challenge: 'The shopping center needed an eye-level video wall installed in a high-traffic pedestrian walkway where children and visitors frequently brush against the screen.',
-    solution: 'Deployed DEMAQ Shield-GOB P2.5 from local in-stock inventory. The epoxy glue encapsulation provides complete impact resistance with zero dead diodes from contact.',
-    engineeringStandard: 'ASTM D3363 · IEC 60529 (IP54) · ECAE CES 107:2020',
-    scientificFormulas: [
-      {
-        name: 'Epoxy Compressive Stress & Mechanical Dissipation Law',
-        latex: '\\sigma_c = \\frac{F_{kinetic}}{A_{contact}} \\le \\sigma_{allowable} = 65\\text{ MPa}',
-        explanation: 'Mechanical impact energy from passing shopping carts is converted into minor elastic strain across the monolithic polyurethane matrix.'
-      },
-      {
-        name: 'Visual Resolution Distance for Retail Browsers',
-        latex: 'D_{acuity} = \\frac{2.5\\text{ mm}}{2 \\times \\tan(0.5\' / 60)} = 8.59\\text{ meters (Retinal Blend)}',
-        explanation: 'At typical shopping mall atrium walking distances (> 2.5m), pixel pitch delivers high perceptual clarity.'
-      }
-    ],
-    directLinks: [
-      {
-        title: 'NovaStar COEX Professional Display Control Architecture',
-        url: 'https://www.novastar.tech/products/controller/',
-        publisher: 'NovaStar Technology Inc.',
-        category: 'controller',
-        standardCode: 'NovaStar MX40-Pro / COEX V1.6',
-        verifiedDate: '2025/2026'
-      },
-      {
-        title: 'Ethiopian Conformity Assessment Enterprise (ECAE) Electrical Testing Standards',
-        url: 'https://www.ecae.gov.et/',
-        publisher: 'Ethiopian Conformity Assessment Enterprise',
-        category: 'standards',
-        standardCode: 'CES 107:2020 (LV Switchgear & Safety)',
-        verifiedDate: 'ECAE Standard'
-      }
-    ],
-    metrics: [
-      { label: 'Deployment Time', value: '48 Hours' },
-      { label: 'Surface Impact Resistance', value: '5H Armored' },
-      { label: 'Zero Pixel Defects', value: '100% Intact' }
-    ],
-    technologies: ['DEMAQ Shield-GOB P2.5', 'NovaStar VX1000', 'Epoxy Glue Seal', 'Magnetic Front Service']
-  },
-  {
-    id: 'london-xr-studio',
-    client: 'Apex Visual Cinema Studios',
-    projectName: '8K Curved Virtual Production Volume',
-    location: 'Cinema Stage Complex',
-    category: 'XR Virtual Production · Custom Import',
-    pitch: 'P1.95 Matrix-XR',
-    packaging: 'Cinema Matte COB Diffuser',
-    screenDimensions: '24m (W) × 6.5m (H) curved wall + 12m × 8m ceiling',
-    totalArea: '252 m²',
-    resolution: '12,308 × 3,333 px',
-    image: '/src/assets/images/led_virtual_xr_real_1790853110437.jpg',
-    challenge: 'The film studio required an ultra-wide cinema LED volume imported and calibrated for high-speed ARRI cine cameras with zero moiré effects or scanlines.',
-    solution: 'Engineered and imported a bespoke Matrix-XR cylindrical wall powered by Brompton Tessera SX40 4K processors and sub-pixel camera tracking.',
-    engineeringStandard: 'SMPTE ST 2084 (PQ/HDR10) · IEEE Std 1789-2015 · DCI-P3 Color Gamut',
-    scientificFormulas: [
-      {
-        name: 'Camera Shutter Genlock & Moiré Interference Prevention',
-        latex: 'f_{refresh} \\ge 32 \\times f_{shutter} = 32 \\times 240\\text{ Hz} = 7,680\\text{ Hz}',
-        explanation: 'Guarantees sensor exposure captures integer multiples of the LED PWM waveform, preventing rolling shutter artifacts.'
-      },
-      {
-        name: 'CIE 1931 Color Coordinates Gamut Coverage',
-        latex: 'S_{triangle} = \\frac{1}{2} |(x_r(y_g - y_b) + x_g(y_b - y_r) + x_b(y_r - y_g))| \\ge 99.8\\% \\text{ DCI-P3}',
-        explanation: 'Calibrated color gamut ensures cinematographic color science fidelity directly into in-camera visual effects.'
-      }
-    ],
-    directLinks: [
-      {
-        title: 'SMPTE ST 2067 / ST 2084 High Dynamic Range Display Standards',
-        url: 'https://www.smpte.org/',
-        publisher: 'Society of Motion Picture and Television Engineers',
-        category: 'standards',
-        standardCode: 'SMPTE ST 2084 (PQ/HDR10)',
-        verifiedDate: 'SMPTE Library'
-      },
-      {
-        title: 'CIE 1931 Colorimetry Standards & Photopic Spectral Luminous Efficiency',
-        url: 'https://cie.co.at/publications/colorimetry-4th-edition',
-        publisher: 'Commission Internationale de l\'Éclairage (CIE)',
-        category: 'standards',
-        standardCode: 'CIE 015:2018 / ISO 11664-1',
-        verifiedDate: 'ISO/CIE'
-      }
-    ],
-    metrics: [
-      { label: 'Refresh Rate', value: '7,680 Hz' },
-      { label: 'Color Gamut', value: '99.8% DCI-P3' },
-      { label: 'Post-Prod Savings', value: '62%' }
-    ],
-    technologies: ['Matrix XR P1.95', 'Brompton Tessera SX40', 'Unreal Engine 5.5', 'Disguise vx4']
-  },
-  {
-    id: 'downtown-dooh-3d',
-    client: 'Skyline Media Partners',
-    projectName: 'Naked-Eye 3D Curved Architectural Corner Screen',
-    location: 'Bole Road Commercial Corridor, Addis Ababa',
-    category: 'DOOH & 3D Billboards · In-Stock Modules',
-    pitch: 'P4.81 Horizon Outdoor',
-    packaging: 'SMD Outdoor IP66',
-    screenDimensions: '28m (W) × 12m (H) 90° Seamless Curve',
-    totalArea: '336 m²',
-    resolution: '5,820 × 2,494 px',
-    image: '/src/assets/images/led_outdoor_dooh_real_1790853056151.jpg',
-    challenge: 'Project required rapid delivery and installation of a massive 90-degree corner display facing intense direct sunlight with low power consumption.',
-    solution: 'Built using in-stock DEMAQ Horizon P4.81 modules with customized 90-degree corner joints and cold-cathode energy-saving architecture.',
-    engineeringStandard: 'EMA Directive No. 892/2024 · EBCS-1:2015 Structural Code · IEC 60529 (IP66)',
-    scientificFormulas: [
-      {
-        name: 'Peak Wind Dynamic Pressure on Bole Road Facade',
-        latex: 'q_p(z) = \\frac{1}{2} \\rho v^2 c_e(z) = \\frac{1}{2} (0.95\\text{ kg/m}^3) (33.3\\text{ m/s})^2 \\times 1.85 \\approx 975\\text{ N/m}^2',
-        explanation: 'Structural engineering ensures steel sub-frame safely handles 120 km/h gusts at 24m elevation above Bole Road.'
-      },
-      {
-        name: 'Solar Luminance Contrast Threshold for Direct Sunlight',
-        latex: 'CR_{daylight} = \\frac{L_{sign} + L_{ambient} \\times R_{diffuse}}{L_{ambient} \\times R_{diffuse}} = \\frac{8500 + 400}{400} = 22.25:1',
-        explanation: 'Yields crisp daylight readability under high-noon equatorial UV irradiance in Addis Ababa.'
-      }
-    ],
-    directLinks: [
-      {
-        title: 'Ethiopian Media Authority Commercial Outdoor Display Signage Directives',
-        url: 'https://ema.gov.et/',
-        publisher: 'Ethiopian Media Authority (EMA)',
-        category: 'standards',
-        standardCode: 'EMA Directive No. 892/2024',
-        verifiedDate: 'Addis Ababa Municipal Registry'
-      },
-      {
-        title: 'MeanWell Industrial Switching Power Supplies & Surge Protection (UHP Series)',
-        url: 'https://www.meanwell.com/productSeries.aspx',
-        publisher: 'MEAN WELL Enterprises Co., Ltd.',
-        category: 'hardware',
-        standardCode: 'EN 62368-1 / UL62368-1 PFC>0.95',
-        verifiedDate: 'MeanWell Tech Manual'
-      }
-    ],
-    metrics: [
-      { label: 'Peak Brightness', value: '8,500 nits' },
-      { label: 'Energy Savings', value: '42%' },
-      { label: 'Ingress Protection', value: 'IP66 Rated' }
-    ],
-    technologies: ['Horizon P4.81 DOOH', 'Cold-Cathode Driver', 'NovaPro UHD', '90° Curved Joint Modules']
-  }
-];
+export const ledCaseStudies: LEDCaseStudy[] = [];
 
 export const sampleLEDInquiries: LEDInquiry[] = [
   {

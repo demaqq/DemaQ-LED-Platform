@@ -5,6 +5,7 @@ import {
   AlertCircle, Phone, ArrowRight, Zap, Monitor, Building2, Church, Briefcase, ShoppingBag
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { resolveImageSrc } from '../lib/imageAssets';
 
 interface ARWallConfig {
   widthM: number;
@@ -336,7 +337,7 @@ export const LEDWallARVisualizer: React.FC = () => {
               ) : (
                 <div className="relative w-full h-full overflow-hidden">
                   <img
-                    src={roomBackgrounds[roomPreset]}
+                    src={resolveImageSrc(roomBackgrounds[roomPreset])}
                     alt="Virtual Room Backdrop"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover filter brightness-[0.75]"

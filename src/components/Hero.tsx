@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LazyImage } from './common/LazyImage';
+import { resolveImageSrc } from '../lib/imageAssets';
 
 interface HeroProps {
   config: SiteConfig;
@@ -70,7 +71,7 @@ export const Hero: React.FC<HeroProps> = ({
         {/* Display Headline */}
         <div className="max-w-4xl">
           <h1
-            className={`text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight font-display leading-[1.15] mb-3 sm:mb-4 [text-wrap:balance] transition-colors ${
+            className={`text-2xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight font-display leading-[1.1] mb-3 sm:mb-4 [text-wrap:balance] transition-colors ${
               isLight ? 'text-slate-950' : 'text-white'
             }`}
           >
@@ -82,7 +83,7 @@ export const Hero: React.FC<HeroProps> = ({
           </h1>
 
           <p
-            className={`text-xs sm:text-sm lg:text-base leading-relaxed max-w-2xl mb-6 font-normal transition-colors ${
+            className={`text-base sm:text-lg leading-relaxed max-w-2xl mb-6 font-normal transition-colors ${
               isLight ? 'text-slate-700' : 'text-slate-300'
             }`}
           >
@@ -242,7 +243,7 @@ export const Hero: React.FC<HeroProps> = ({
               }`}>
                 <LazyImage
                   src={activePortfolio.image}
-                  alt={activePortfolio.title}
+                  alt={`Illustrative concept: ${activePortfolio.title}`}
                   aspectRatio="16/9"
                   priority={true}
                   className="w-full h-full lg:h-[460px]"
@@ -303,8 +304,8 @@ export const Hero: React.FC<HeroProps> = ({
                       <span className="text-cyan-600 dark:text-cyan-300 font-bold">{activePortfolio.pitch}</span>
                     </div>
                     <div className={`flex justify-between items-center py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
-                      <span className="text-slate-600 dark:text-slate-400">Supported System</span>
-                      <span className={isLight ? 'text-slate-900 font-semibold' : 'text-slate-200'}>NovaStar & Huidu Certified</span>
+                      <span className="text-slate-600 dark:text-slate-400">Controller compatibility</span>
+                      <span className={isLight ? 'text-slate-900 font-semibold' : 'text-slate-200'}>Confirm exact models and configuration</span>
                     </div>
                     <div className="flex justify-between items-center py-1.5">
                       <span className="text-slate-600 dark:text-slate-400">Key Advantage</span>
@@ -370,8 +371,8 @@ export const Hero: React.FC<HeroProps> = ({
                     }`}
                   >
                     <img
-                      src={item.image}
-                      alt={item.title}
+                      src={resolveImageSrc(item.image)}
+                      alt={`Illustrative concept: ${item.title}`}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
