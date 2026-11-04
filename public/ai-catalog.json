@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agenticresourcediscovery.org/schemas/ai-catalog.schema.json",
+  "version": "1.0",
+  "name": "DemaQ Digital Solution",
+  "description": "LED video wall engineering, supply, and installation in Addis Ababa, Ethiopia.",
+  "url": "https://demaqdigital.com/",
+  "contact": {
+    "email": "contact@demaqdigital.com",
+    "phone": "+251942992799"
+  },
+  "resources": [
+    {
+      "type": "website",
+      "url": "https://demaqdigital.com/",
+      "title": "DemaQ Digital Solution",
+      "description": "LED screens, P2.5 GOB church video walls, COB Micro-LEDs, and outdoor DOOH billboards."
+    },
+    {
+      "type": "documentation",
+      "url": "https://demaqdigital.com/llms.txt",
+      "title": "llms.txt",
+      "description": "Machine-readable overview of DemaQ Digital Solution."
+    }
+  ]
+}

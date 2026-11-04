@@ -1,0 +1,20 @@
+# DemaQ Digital Solution
+
+> Premier LED screen engineer and supplier in Addis Ababa, Ethiopia. Specializing in P2.5 GOB indoor video walls, COB Micro-LED, outdoor DOOH billboards, and NovaStar / Huidu / Colorlight controllers.
+
+DemaQ Digital Solution designs, supplies, and installs LED video walls across Ethiopia with 24–48 hour in-stock setup for P2.5+ GOB cabinets and custom import for sub-P2.5 COB.
+
+## Site
+
+- [Home](https://demaqdigital.com/): LED products, calculators, and project tools
+- [Wall Calculator](https://demaqdigital.com/#calculator): Cabinet count, power, and pixel pitch estimator
+- [Request a Quote](https://demaqdigital.com/#rfq): Official RFQ / proforma for LED walls
+- [Maintenance](https://demaqdigital.com/#maintenance): Repair tickets for existing LED installations
+- [Case Studies](https://demaqdigital.com/#case-studies): Church, DOOH, stage, and control-room deployments
+- [Technical Guide](https://demaqdigital.com/#blog): Engineering articles on GOB, COB, and controllers
+
+## Contact
+
+- Phone / WhatsApp: +251 942 992 799
+- Email: contact@demaqdigital.com
+- Address: Bole Sub-City, Addis Ababa, Ethiopia
