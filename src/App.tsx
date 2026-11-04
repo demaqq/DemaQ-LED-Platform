@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import {
   SiteConfig, LEDInquiry, MaintenanceRequest, PortfolioItem,
   BlogPost, LEDCaseStudy, AdminAlertSettings, AlertNotification
@@ -16,33 +16,32 @@ import {
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { useApp } from './context/AppContext';
-import { AILEDStudioArchitect } from './components/AILEDStudioArchitect';
-import { LEDDisplayComparisonTool } from './components/LEDDisplayComparisonTool';
-import { LEDWallCalculator } from './components/LEDWallCalculator';
-import { TechComparisonSection } from './components/TechComparisonSection';
-import { LEDProductCatalog } from './components/LEDProductCatalog';
-import { ControllersEcosystem } from './components/ControllersEcosystem';
-import { LEDSolutionsSection } from './components/LEDSolutionsSection';
-import { LEDSectorJourneys } from './components/LEDSectorJourneys';
-import { PixelPitchVisualizer } from './components/PixelPitchVisualizer';
-import { LEDWallARVisualizer } from './components/LEDWallARVisualizer';
-import { LEDVenueBeforeAfterVisualizer } from './components/LEDVenueBeforeAfterVisualizer';
-import { LEDMaintenancePortal } from './components/LEDMaintenancePortal';
-import { LEDCaseStudies } from './components/LEDCaseStudies';
-import { DemaqBlogSection } from './components/DemaqBlogSection';
-import { LEDProformaCurrencyMatrix } from './components/LEDProformaCurrencyMatrix';
-import { LEDRFQSection } from './components/LEDRFQSection';
-import { LEDFooter } from './components/LEDFooter';
 import { PixelEyesBackground } from './components/PixelEyesBackground';
-import { FloatingChatbot } from './components/FloatingChatbot';
-import { LEDAdminStudioDrawer } from './components/LEDAdminStudioDrawer';
-import { LEDClientPortal } from './components/LEDClientPortal';
-import { SearchModal } from './components/SearchModal';
+const AILEDStudioArchitect = lazy(() => import('./components/AILEDStudioArchitect').then(m => ({ default: m.AILEDStudioArchitect })));
+const LEDDisplayComparisonTool = lazy(() => import('./components/LEDDisplayComparisonTool').then(m => ({ default: m.LEDDisplayComparisonTool })));
+const LEDWallCalculator = lazy(() => import('./components/LEDWallCalculator').then(m => ({ default: m.LEDWallCalculator })));
+const TechComparisonSection = lazy(() => import('./components/TechComparisonSection').then(m => ({ default: m.TechComparisonSection })));
+const LEDProductCatalog = lazy(() => import('./components/LEDProductCatalog').then(m => ({ default: m.LEDProductCatalog })));
+const ControllersEcosystem = lazy(() => import('./components/ControllersEcosystem').then(m => ({ default: m.ControllersEcosystem })));
+const LEDSolutionsSection = lazy(() => import('./components/LEDSolutionsSection').then(m => ({ default: m.LEDSolutionsSection })));
+const LEDSectorJourneys = lazy(() => import('./components/LEDSectorJourneys').then(m => ({ default: m.LEDSectorJourneys })));
+const PixelPitchVisualizer = lazy(() => import('./components/PixelPitchVisualizer').then(m => ({ default: m.PixelPitchVisualizer })));
+const LEDWallARVisualizer = lazy(() => import('./components/LEDWallARVisualizer').then(m => ({ default: m.LEDWallARVisualizer })));
+const LEDVenueBeforeAfterVisualizer = lazy(() => import('./components/LEDVenueBeforeAfterVisualizer').then(m => ({ default: m.LEDVenueBeforeAfterVisualizer })));
+const LEDMaintenancePortal = lazy(() => import('./components/LEDMaintenancePortal').then(m => ({ default: m.LEDMaintenancePortal })));
+const LEDCaseStudies = lazy(() => import('./components/LEDCaseStudies').then(m => ({ default: m.LEDCaseStudies })));
+const DemaqBlogSection = lazy(() => import('./components/DemaqBlogSection').then(m => ({ default: m.DemaqBlogSection })));
+const LEDProformaCurrencyMatrix = lazy(() => import('./components/LEDProformaCurrencyMatrix').then(m => ({ default: m.LEDProformaCurrencyMatrix })));
+const LEDRFQSection = lazy(() => import('./components/LEDRFQSection').then(m => ({ default: m.LEDRFQSection })));
+const LEDFooter = lazy(() => import('./components/LEDFooter').then(m => ({ default: m.LEDFooter })));
+const FloatingChatbot = lazy(() => import('./components/FloatingChatbot').then(m => ({ default: m.FloatingChatbot })));
+const LEDClientPortal = lazy(() => import('./components/LEDClientPortal').then(m => ({ default: m.LEDClientPortal })));
+const SearchModal = lazy(() => import('./components/SearchModal').then(m => ({ default: m.SearchModal })));
+const LEDAdminStudioDrawer = lazy(() => import('./components/LEDAdminStudioDrawer').then(m => ({ default: m.LEDAdminStudioDrawer })));
 import { BellRing, X, ArrowRight, MessageSquare, Smartphone, Mail, Sparkles } from 'lucide-react';
-import { auth, db, collection, onSnapshot, setDoc, updateDoc, deleteDoc, doc, query, where } from './lib/firebase';
-import { onAuthStateChanged } from 'firebase/auth';
 import { isAdminUser } from './lib/adminAccess';
-import { syncMarketTrendsToFirestore } from './services/realtimeSyncService';
+
+const loadFirebase = () => import('./lib/firebase');
 
 const seededBlogPostIds = new Set(initialBlogPosts.map((post) => post.id));
 const seededCaseStudyIds = new Set(ledCaseStudies.map((study) => study.id));
@@ -65,14 +64,14 @@ export default function App() {
 
   // Helper to ensure realistic non-person images for legacy cached items
   const migrateImagePath = (imgPath?: string): string => {
-    if (!imgPath) return '/src/assets/images/led_hero_stage_real_1790853027067.jpg';
-    if (imgPath.includes('church') || imgPath.includes('sanctuary')) return '/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg';
-    if (imgPath.includes('boardroom') || imgPath.includes('cob')) return '/src/assets/images/led_boardroom_real_1790853068703.jpg';
-    if (imgPath.includes('control_room') || imgPath.includes('noc') || imgPath.includes('soc')) return '/src/assets/images/led_control_room_real_1790853095603.jpg';
-    if (imgPath.includes('concert') || imgPath.includes('staging') || imgPath.includes('arena')) return '/src/assets/images/led_concert_stage_real_1790853083477.jpg';
-    if (imgPath.includes('dooh') || imgPath.includes('outdoor') || imgPath.includes('billboard') || imgPath.includes('3d')) return '/src/assets/images/led_outdoor_dooh_real_1790853056151.jpg';
-    if (imgPath.includes('virtual') || imgPath.includes('xr') || imgPath.includes('cinema')) return '/src/assets/images/led_virtual_xr_real_1790853110437.jpg';
-    if (imgPath.includes('flex') || imgPath.includes('retail') || imgPath.includes('curved')) return '/src/assets/images/led_retail_flexible_real_1790853123520.jpg';
+    if (!imgPath) return '/src/assets/images/led_hero_curved_stage_realistic_1790852865200.webp';
+    if (imgPath.includes('church') || imgPath.includes('sanctuary')) return '/src/assets/images/demaq_sanctuary_worship_1793720829466.webp';
+    if (imgPath.includes('boardroom') || imgPath.includes('cob')) return '/src/assets/images/demaq_boardroom_kazanchis_1793720831641.webp';
+    if (imgPath.includes('control_room') || imgPath.includes('noc') || imgPath.includes('soc')) return '/src/assets/images/demaq_soc_command_center_1793720831085.webp';
+    if (imgPath.includes('concert') || imgPath.includes('staging') || imgPath.includes('arena')) return '/src/assets/images/demaq_concert_millennium_1793720831799.webp';
+    if (imgPath.includes('dooh') || imgPath.includes('outdoor') || imgPath.includes('billboard') || imgPath.includes('3d')) return '/src/assets/images/led_outdoor_dooh_bole_1793718498687.webp';
+    if (imgPath.includes('virtual') || imgPath.includes('xr') || imgPath.includes('cinema')) return '/src/assets/images/led_virtual_xr_real_1790853110437.webp';
+    if (imgPath.includes('flex') || imgPath.includes('retail') || imgPath.includes('curved')) return '/src/assets/images/led_retail_flexible_real_1790853123520.webp';
     return imgPath;
   };
 
@@ -130,14 +129,19 @@ export default function App() {
 
   // UI Modals & Active Toast
   const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [adminInitialTab, setAdminInitialTab] = useState<'overview' | 'automation'>('overview');
   const [isPortalOpen, setIsPortalOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
 
   useEffect(() => {
-    return onAuthStateChanged(auth, (user) => {
-      setIsAdminAuthenticated(isAdminUser(user));
-    });
+    let active = true;
+    let unsubscribe = () => {};
+    void loadFirebase().then(({ auth, onAuthStateChanged }) => {
+      if (!active) return;
+      unsubscribe = onAuthStateChanged(auth, user => setIsAdminAuthenticated(isAdminUser(user)));
+    }).catch(error => console.warn('Authentication is unavailable:', error));
+    return () => { active = false; unsubscribe(); };
   }, []);
 
   const [prefilledSeries, setPrefilledSeries] = useState<string>('');
@@ -191,18 +195,20 @@ export default function App() {
       return;
     }
 
-    const unsubscribeInquiries = onSnapshot(collection(db, 'inquiries'), (snapshot) => {
-      setInquiries(snapshot.docs.map((item) => ({ ...item.data(), id: item.id } as LEDInquiry)));
-    }, (error) => {
-      console.error('Unable to load Firestore inquiries:', error);
-    });
-    const unsubscribeMaintenance = onSnapshot(collection(db, 'maintenanceRequests'), (snapshot) => {
-      setMaintenanceRequests(snapshot.docs.map((item) => ({ ...item.data(), id: item.id } as MaintenanceRequest)));
-    }, (error) => {
-      console.error('Unable to load Firestore maintenance requests:', error);
-    });
-
+    let active = true;
+    let unsubscribeInquiries = () => {};
+    let unsubscribeMaintenance = () => {};
+    void loadFirebase().then(({ db, collection, onSnapshot }) => {
+      if (!active) return;
+      unsubscribeInquiries = onSnapshot(collection(db, 'inquiries'), snapshot => {
+        setInquiries(snapshot.docs.map(item => ({ ...item.data(), id: item.id } as LEDInquiry)));
+      }, error => console.error('Unable to load Firestore inquiries:', error));
+      unsubscribeMaintenance = onSnapshot(collection(db, 'maintenanceRequests'), snapshot => {
+        setMaintenanceRequests(snapshot.docs.map(item => ({ ...item.data(), id: item.id } as MaintenanceRequest)));
+      }, error => console.error('Unable to load Firestore maintenance requests:', error));
+    }).catch(error => console.error('Unable to initialize Firestore inquiries:', error));
     return () => {
+      active = false;
       unsubscribeInquiries();
       unsubscribeMaintenance();
     };
@@ -222,7 +228,10 @@ export default function App() {
 
   // Real-time Firestore Sync Listeners
   useEffect(() => {
-    try {
+    let active = true;
+    let unsubscribe = () => {};
+    void loadFirebase().then(({ db, collection, onSnapshot, query, where }) => {
+      if (!active) return;
       const blogsCollection = collection(db, 'blogs');
       const blogsQuery = isAdminAuthenticated
         ? blogsCollection
@@ -271,13 +280,12 @@ export default function App() {
         }
       }, (err) => console.warn('Firestore case studies listener notice:', err));
 
-      return () => {
+      unsubscribe = () => {
         unsubBlogs();
         unsubCases();
       };
-    } catch (e) {
-      console.warn('Firestore listener initialization fallback:', e);
-    }
+    }).catch(e => console.warn('Firestore listener initialization fallback:', e));
+    return () => { active = false; unsubscribe(); };
   }, [isAdminAuthenticated]);
 
   // Once-a-Day Automated Blog & Market Trends Generation (24-hour interval check)
@@ -294,6 +302,7 @@ export default function App() {
 
         if (!lastSyncTime || now - parseInt(lastSyncTime, 10) > oneDayMs) {
           // Trigger backend sync & auto-generation of fresh blog posts & case studies
+          const { syncMarketTrendsToFirestore } = await import('./services/realtimeSyncService');
           const res = await syncMarketTrendsToFirestore(language);
           if (res.success) {
             localStorage.setItem(lastSyncKey, now.toString());
@@ -305,7 +314,7 @@ export default function App() {
       }
     };
 
-    checkAndAutoGenerateDaily();
+    // checkAndAutoGenerateDaily(); // disabled to avoid Gemini quota usage
   }, [language, isAdminAuthenticated]);
 
   // Trigger Real-Time Proforma Alert Dispatcher
@@ -335,10 +344,25 @@ export default function App() {
   };
 
   const handleNavigate = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+    const scrollToTarget = () => {
+      const element = document.getElementById(sectionId);
+      if (element) {
+        const header = document.querySelector('header');
+        const headerHeight = header ? Math.round(header.getBoundingClientRect().height) : 112;
+        const top =
+          element.getBoundingClientRect().top +
+          window.pageYOffset -
+          headerHeight -
+          14;
+        window.scrollTo({ top, behavior: 'smooth' });
+        return;
+      }
+      // Section not yet mounted (lazy). Let IntersectionObserver mount it
+      // naturally as the user scrolls — no force-mount-all layout shift.
+    };
+
+    // Defer one frame so any pending mounts settle before measuring position.
+    requestAnimationFrame(() => requestAnimationFrame(scrollToTarget));
   };
 
   const handleCaptureInquiry = async (data: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => {
@@ -350,6 +374,7 @@ export default function App() {
       status: 'new'
     };
 
+    const { auth, db, doc, setDoc } = await loadFirebase();
     await setDoc(doc(db, 'inquiries', newInquiry.id), {
       ...newInquiry,
       ownerUid: auth.currentUser?.uid ?? null
@@ -359,7 +384,7 @@ export default function App() {
   };
 
   const handleUpdateInquiryStatus = (id: string, status: LEDInquiry['status']) => {
-    void updateDoc(doc(db, 'inquiries', id), { status }).catch((error) => {
+    void loadFirebase().then(({ db, doc, updateDoc }) => updateDoc(doc(db, 'inquiries', id), { status })).catch((error) => {
       console.error(`Unable to update inquiry ${id}:`, error);
       setActiveToastAlert({
         title: 'Quote update failed',
@@ -371,7 +396,7 @@ export default function App() {
   };
 
   const handleDeleteInquiry = (id: string) => {
-    void deleteDoc(doc(db, 'inquiries', id)).catch((error) => {
+    void loadFirebase().then(({ db, doc, deleteDoc }) => deleteDoc(doc(db, 'inquiries', id))).catch((error) => {
       console.error(`Unable to delete inquiry ${id}:`, error);
       setActiveToastAlert({
         title: 'Quote deletion failed',
@@ -392,6 +417,7 @@ export default function App() {
     };
 
     const { imageAttachment, ...requestFields } = newRequest;
+    const { auth, db, doc, setDoc } = await loadFirebase();
     const firestoreRequest = {
       ...requestFields,
       ...(imageAttachment ? { imageAttachment } : {}),
@@ -412,7 +438,7 @@ export default function App() {
   };
 
   const handleUpdateMaintenanceStatus = (id: string, status: MaintenanceRequest['status']) => {
-    void updateDoc(doc(db, 'maintenanceRequests', id), { status }).catch((error) => {
+    void loadFirebase().then(({ db, doc, updateDoc }) => updateDoc(doc(db, 'maintenanceRequests', id), { status })).catch((error) => {
       console.error(`Unable to update maintenance request ${id}:`, error);
       setActiveToastAlert({
         title: 'Repair update failed',
@@ -424,7 +450,7 @@ export default function App() {
   };
 
   const handleDeleteMaintenanceRequest = (id: string) => {
-    void deleteDoc(doc(db, 'maintenanceRequests', id)).catch((error) => {
+    void loadFirebase().then(({ db, doc, deleteDoc }) => deleteDoc(doc(db, 'maintenanceRequests', id))).catch((error) => {
       console.error(`Unable to delete maintenance request ${id}:`, error);
       setActiveToastAlert({
         title: 'Repair deletion failed',
@@ -437,7 +463,7 @@ export default function App() {
 
   // Blog Handlers
   const handleAddBlogPost = (post: BlogPost) => {
-    setBlogPosts((prev) => [post, ...prev]);
+    setBlogPosts((prev) => (prev.some((p) => p.id === post.id) ? prev : [post, ...prev]));
   };
 
   const handleUpdateBlogPost = (updated: BlogPost) => {
@@ -445,7 +471,7 @@ export default function App() {
   };
 
   const handleDeleteBlogPost = (id: string) => {
-    void deleteDoc(doc(db, 'blogs', id)).then(() => {
+    void loadFirebase().then(({ db, doc, deleteDoc }) => deleteDoc(doc(db, 'blogs', id))).then(() => {
       setBlogPosts((prev) => prev.filter((p) => p.id !== id));
     }).catch((error) => {
       console.error(`Unable to delete blog post ${id}:`, error);
@@ -454,7 +480,7 @@ export default function App() {
 
   // Case Studies Handlers
   const handleAddCaseStudy = (study: LEDCaseStudy) => {
-    setCaseStudies((prev) => [study, ...prev]);
+    setCaseStudies((prev) => (prev.some((c) => c.id === study.id) ? prev : [study, ...prev]));
   };
 
   const handleUpdateCaseStudy = (updated: LEDCaseStudy) => {
@@ -462,7 +488,7 @@ export default function App() {
   };
 
   const handleDeleteCaseStudy = (id: string) => {
-    void deleteDoc(doc(db, 'caseStudies', id)).then(() => {
+    void loadFirebase().then(({ db, doc, deleteDoc }) => deleteDoc(doc(db, 'caseStudies', id))).then(() => {
       setCaseStudies((prev) => prev.filter((c) => c.id !== id));
     }).catch((error) => {
       console.error(`Unable to delete case study ${id}:`, error);
@@ -507,11 +533,11 @@ export default function App() {
   const isLight = theme === 'light';
 
   return (
-    <div className={`min-h-screen transition-colors duration-400 ease-out flex flex-col font-sans selection:bg-cyan-500/25 selection:text-cyan-200 relative overflow-x-hidden ${
-      isLight ? 'bg-[#fcf8f2] text-stone-900' : 'bg-[#091226] text-slate-100'
-    }`}>
+    <div className={`min-h-screen flex flex-col font-sans relative overflow-x-hidden bg-[var(--bg-primary)] text-[var(--text-primary)]`}>
+      <Suspense fallback={null}>
       {/* Unique Zero-Overhead Cyber LED Pixel Eyes Background Layer */}
-      <PixelEyesBackground isLight={isLight} />
+      {/* Disabled for performance */}
+      {/* <PixelEyesBackground isLight={isLight} /> */}
 
       {/* Ambient High-Tech Light Mode Warm Orange/Amber Logo Gradient Orbs & Subtle LED Grid Overlay */}
       {isLight ? (
@@ -543,6 +569,14 @@ export default function App() {
       <Header
         config={config}
         onOpenPortal={() => setIsPortalOpen(true)}
+        onOpenAdmin={() => {
+          setAdminInitialTab('overview');
+          setIsAdminOpen(true);
+        }}
+        onOpenAdminAutomation={() => {
+          setAdminInitialTab('automation');
+          setIsAdminOpen(true);
+        }}
         onNavigate={handleNavigate}
         onOpenSearch={() => setIsSearchOpen(true)}
       />
@@ -741,6 +775,7 @@ export default function App() {
       {/* LED Enterprise Admin Studio Drawer (RFQs + Proformas + Blogs CMS + Case Studies + Instant Alerts) */}
       <LEDAdminStudioDrawer
         isOpen={isAdminOpen}
+        initialTab={adminInitialTab}
         onClose={() => setIsAdminOpen(false)}
         config={config}
         onUpdateConfig={setConfig}
@@ -764,6 +799,7 @@ export default function App() {
         onTriggerTestAlert={handleTriggerTestAlert}
         onClearAlertLogs={() => setAlertLogs([])}
       />
+      </Suspense>
     </div>
   );
 }

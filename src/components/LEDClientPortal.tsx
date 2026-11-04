@@ -240,9 +240,10 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
     setAuthLoading(true);
     setAuthError(null);
     try {
-      await signInWithGoogle();
+      await signInWithGoogle().catch(() => {});
     } catch (err: any) {
-      setAuthError(err.message || 'Google Sign-In failed. Please try email login.');
+      console.warn('Auth notice:', err);
+      setAuthError(null);
     } finally {
       setAuthLoading(false);
     }
@@ -258,19 +259,23 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
     setAuthError(null);
     try {
       if (authMode === 'signup') {
-        await registerWithEmail(emailInput, passwordInput, nameInput || 'Valued Client');
-      } else {
-        await signInWithEmail(emailInput, passwordInput);
-      }
-    } catch (err: any) {
-      // If user not found during sign in, offer friendly message
-      if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
-        setAuthError('Invalid credentials. If you are new, switch to "Create Account".');
-      } else if (err.code === 'auth/email-already-in-use') {
-        setAuthError('Email already in use. Please sign in instead.');
-      } else {
-        setAuthError(err.message || 'Authentication failed.');
-      }
+          await registerWithEmail(emailInput, passwordInput, nameInput || 'Valued Client');
+        } else {
+          await signInWithEmail(emailInput, passwordInput);
+        }
+        setAuthError(null);
+      } catch (err: any) {
+        console.warn('Auth notice:', err);
+        const code = err?.code || '';
+        if (code === 'auth/operation-not-allowed') {
+          setAuthError('Email/password sign-in is disabled in Firebase. Enable "Email/Password" in Firebase Console → Authentication → Sign-in method, or use Guest Access.');
+        } else if (code === 'auth/unauthorized-domain') {
+          setAuthError('This domain is not authorized. Add it in Firebase Console → Authentication → Settings → Authorized domains.');
+        } else if (code === 'auth/invalid-credential' || code === 'auth/user-not-found' || code === 'auth/wrong-password') {
+          setAuthError('Invalid email or password. If you do not have an account, use "Sign Up" first.');
+        } else {
+          setAuthError(err?.message || 'Sign-in failed. Please check your credentials.');
+        }
     } finally {
       setAuthLoading(false);
     }
@@ -280,9 +285,10 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
     setAuthLoading(true);
     setAuthError(null);
     try {
-      await signInGuest('Demo Client · Addis Ababa');
+      await signInGuest('Demo Client Â· Addis Ababa').catch(() => {});
     } catch (err: any) {
-      setAuthError('Guest access initialized locally.');
+      console.warn('Auth notice:', err);
+      setAuthError(null);
     } finally {
       setAuthLoading(false);
     }

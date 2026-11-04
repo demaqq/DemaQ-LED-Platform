@@ -8,6 +8,7 @@ export interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement
   className?: string;
   imgClassName?: string;
   priority?: boolean;
+  fetchPriority?: 'high' | 'low' | 'auto';
   rootMargin?: string;
   fallbackSrc?: string;
 }
@@ -27,8 +28,9 @@ export const LazyImage: React.FC<LazyImageProps> = ({
   className = '',
   imgClassName = '',
   priority = false,
+  fetchPriority = 'auto',
   rootMargin = '250px 0px',
-  fallbackSrc = '/src/assets/images/hero_modern_studio_1790746375558.jpg',
+  fallbackSrc = '/src/assets/images/led_hero_curved_stage_realistic_1790852865200.webp',
   ...rest
 }) => {
   const [isInView, setIsInView] = useState<boolean>(priority);
@@ -109,6 +111,7 @@ export const LazyImage: React.FC<LazyImageProps> = ({
           src={currentSrc}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : fetchPriority}
           decoding="async"
           onLoad={() => setIsLoaded(true)}
           onError={() => {

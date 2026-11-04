@@ -66,6 +66,11 @@ export const signInWithGoogle = async () => {
     const errorMsg = error?.message || String(error);
     console.warn('Google Sign-In popup notice:', errorMsg);
 
+    if (error?.code === 'auth/unauthorized-domain') {
+      const hostname = typeof window === 'undefined' ? 'this host' : window.location.hostname;
+      throw new Error(`Google sign-in is not enabled for "${hostname}". Add "${hostname}" in Firebase Console → Authentication → Settings → Authorized domains (hostname only, without protocol or port), then reload.`);
+    }
+
     if (errorMsg.includes('identity-toolkit-api') || errorMsg.includes('api-has-not-been-used')) {
       throw new Error('Google Authentication is initializing on the cloud project. Please use email sign-in or the Instant Admin session.');
     }

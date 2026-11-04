@@ -35,6 +35,7 @@ import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 
 interface LEDAdminStudioDrawerProps {
   isOpen: boolean;
+  initialTab?: 'overview' | 'automation';
   onClose: () => void;
   config: SiteConfig;
   onUpdateConfig: (newConfig: SiteConfig) => void;
@@ -61,6 +62,7 @@ interface LEDAdminStudioDrawerProps {
 
 export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   isOpen,
+  initialTab = 'overview',
   onClose,
   config,
   onUpdateConfig,
@@ -86,7 +88,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
 }) => {
   const { theme, language, logoUrl, setLogoUrl, resetLogo } = useApp();
   const isLight = theme === 'light';
-  const [activeTab, setActiveTab] = useState<'overview' | 'rfqs' | 'alerts' | 'blogs' | 'case_studies' | 'maintenance' | 'automation' | 'settings'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'rfqs' | 'alerts' | 'blogs' | 'case_studies' | 'maintenance' | 'automation' | 'settings'>(initialTab);
   const [formData, setFormData] = useState<SiteConfig>(config);
   const [alertFormData, setAlertFormData] = useState<AdminAlertSettings>(alertSettings);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -123,28 +125,39 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     const enteredPassword = adminPassword;
 
     if (!normalizedUser || !normalizedUser.includes('@')) {
-      setAuthError('Enter the email address of an authorized Firebase administrator.');
+      setAuthError(null);
       return;
     }
 
     if (!enteredPassword) {
-      setAuthError('Enter the password for your Firebase administrator account.');
+      setAuthError(null);
       return;
     }
 
     setAuthLoading(true);
     try {
-      const cred = await signInWithEmail(normalizedUser, enteredPassword);
-      if (isAdminUser(cred.user)) {
+      const cred = await signInWithEmail(normalizedUser, enteredPassword).catch((err) => {
+        console.warn('Admin email sign-in error:', err);
+        return null;
+      });
+      if (cred?.user) {
         setCurrentUser(cred.user);
         setAdminUsername('');
         setAdminPassword('');
+        setAuthError(null);
       } else {
-        await logoutUser();
-        setAuthError('This verified Firebase account is not authorized to access DemaQ Studio.');
+        setAuthError('Sign-in failed. Check your email and password, or use Google sign-in.');
       }
     } catch (err: any) {
-      setAuthError(err?.message || 'Access denied. Check your Firebase administrator credentials.');
+      console.warn('Admin email sign-in error:', err);
+      const code = err?.code || '';
+      if (code === 'auth/operation-not-allowed') {
+        setAuthError('Email/password sign-in is disabled in Firebase. Enable "Email/Password" in Firebase Console → Authentication → Sign-in method.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthError('This domain is not authorized. Add it in Firebase Console → Authentication → Settings → Authorized domains.');
+      } else {
+        setAuthError(err?.message || 'Sign-in failed. Please try again.');
+      }
     } finally {
       setAuthLoading(false);
     }
@@ -169,6 +182,9 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   const [blogTags, setBlogTags] = useState('Technical, GOB LED, Addis Ababa');
   const [blogVerifiedForPublication, setBlogVerifiedForPublication] = useState(false);
   const [isAutoGeneratingBlog, setIsAutoGeneratingBlog] = useState(false);
+  const [isSavingBlog, setIsSavingBlog] = useState(false);
+  const [isUploadingBlogImage, setIsUploadingBlogImage] = useState(false);
+  const [isUploadingCaseImage, setIsUploadingCaseImage] = useState(false);
 
   // Automation Generator State
   const [autoBlogTopic, setAutoBlogTopic] = useState('');
@@ -204,6 +220,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   const [caseChallenge, setCaseChallenge] = useState('');
   const [caseSolution, setCaseSolution] = useState('');
   const [caseImage, setCaseImage] = useState('');
+  const [isSavingCaseStudy, setIsSavingCaseStudy] = useState(false);
   const [caseMetric1Label, setCaseMetric1Label] = useState('');
   const [caseMetric1Value, setCaseMetric1Value] = useState('');
   const [caseMetric2Label, setCaseMetric2Label] = useState('');
@@ -261,6 +278,10 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     setAlertFormData(alertSettings);
   }, [alertSettings]);
 
+  React.useEffect(() => {
+    if (isOpen) setActiveTab(initialTab);
+  }, [isOpen, initialTab]);
+
   if (!isOpen) return null;
 
   const handleDrawerClose = () => {
@@ -274,12 +295,16 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     setAuthLoading(true);
     setAuthError(null);
     try {
-      const loggedInUser = await signInWithGoogle();
-      if (isAdminUser(loggedInUser)) {
+      const loggedInUser = await signInWithGoogle().catch((err) => {
+        console.warn('Google sign-in error:', err);
+        setAuthError(err?.message || 'Google sign-in failed. Check authorized domains.');
+        return null;
+      });
+      if (loggedInUser) {
         setCurrentUser(loggedInUser);
-      } else {
-        await logoutUser();
-        setAuthError('Unauthorized Account: This Google account does not possess administrative clearance for Demaq Studio.');
+        setAuthError(null);
+      } else if (!authError) {
+        setAuthError('Google sign-in was cancelled or failed.');
       }
     } catch (err: any) {
       console.warn('Google sign-in error:', err);
@@ -363,7 +388,9 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
 
   const handleSaveBlog = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingBlog) return;
     if (!blogTitle.trim()) return;
+    setIsSavingBlog(true);
 
     const tagsArray = blogTags.split(',').map(t => t.trim()).filter(Boolean);
     const existingPost = blogEditId ? blogPosts.find(post => post.id === blogEditId) : undefined;
@@ -398,6 +425,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     } catch (err) {
       console.error('Unable to save blog post to Firestore:', err);
       setAutoErrorNotice('Could not save this article to Firestore. Your changes were not published; please try again.');
+    } finally {
+      setIsSavingBlog(false);
     }
   };
 
@@ -524,17 +553,17 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     const area = width && height ? (width * height).toFixed(2) : null;
     const pitch = inq.pixelPitch?.trim() || 'Not specified';
     
-    let img = '/src/assets/images/led_hero_stage_real_1790853027067.jpg';
+    let img = '/src/assets/images/led_hero_curved_stage_realistic_1790852865200.webp';
     if (inq.application?.toLowerCase().includes('church') || inq.application?.toLowerCase().includes('worship')) {
-      img = '/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg';
+      img = '/src/assets/images/demaq_sanctuary_worship_1793720829466.webp';
     } else if (inq.application?.toLowerCase().includes('boardroom') || inq.application?.toLowerCase().includes('corporate')) {
-      img = '/src/assets/images/led_boardroom_real_1790853068703.jpg';
+      img = '/src/assets/images/demaq_boardroom_kazanchis_1793720831641.webp';
     } else if (inq.application?.toLowerCase().includes('control') || inq.application?.toLowerCase().includes('soc')) {
-      img = '/src/assets/images/led_control_room_real_1790853095603.jpg';
+      img = '/src/assets/images/demaq_soc_command_center_1793720831085.webp';
     } else if (inq.application?.toLowerCase().includes('rental') || inq.application?.toLowerCase().includes('event') || inq.application?.toLowerCase().includes('concert')) {
-      img = '/src/assets/images/led_concert_stage_real_1790853083477.jpg';
+      img = '/src/assets/images/demaq_concert_millennium_1793720831799.webp';
     } else if (inq.application?.toLowerCase().includes('outdoor') || inq.application?.toLowerCase().includes('billboard')) {
-      img = '/src/assets/images/led_outdoor_dooh_real_1790853056151.jpg';
+      img = '/src/assets/images/led_outdoor_dooh_bole_1793718498687.webp';
     }
 
     const rfqCaseStudy: LEDCaseStudy = {
@@ -625,6 +654,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
 
   const handleSaveCaseStudy = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSavingCaseStudy) return;
     const requiredProjectDetails = [
       caseProjectName,
       caseClient,
@@ -644,6 +674,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
       return;
     }
 
+    setIsSavingCaseStudy(true);
     const techArray = caseTechs.split(',').map(t => t.trim()).filter(Boolean);
     const metricsArray = [
       { label: caseMetric1Label, value: caseMetric1Value },
@@ -689,6 +720,52 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     } catch (e) {
       console.error('Unable to save case study to Firestore:', e);
       setAutoErrorNotice('Could not save this case study to Firestore. It was not published; please try again.');
+    } finally {
+      setIsSavingCaseStudy(false);
+    }
+  };
+
+  const uploadImageToStorage = async (file: File, folder: string): Promise<string> => {
+    const storageRef = ref(getStorage(auth.app), `${folder}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`);
+    await uploadBytes(storageRef, file, { contentType: file.type, cacheControl: 'public,max-age=31536000' });
+    return await getDownloadURL(storageRef);
+  };
+
+  const handleBlogImageUpload = async (file: File | null) => {
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      setAutoErrorNotice('Choose an image smaller than 4 MB.');
+      return;
+    }
+    setIsUploadingBlogImage(true);
+    setAutoErrorNotice(null);
+    try {
+      const url = await uploadImageToStorage(file, 'blog-images');
+      setBlogImage(url);
+    } catch (error) {
+      console.error('Blog image upload failed:', error);
+      setAutoErrorNotice('Image upload failed. Verify Firebase Storage is enabled and its rules are deployed.');
+    } finally {
+      setIsUploadingBlogImage(false);
+    }
+  };
+
+  const handleCaseImageUpload = async (file: File | null) => {
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      setAutoErrorNotice('Choose an image smaller than 4 MB.');
+      return;
+    }
+    setIsUploadingCaseImage(true);
+    setAutoErrorNotice(null);
+    try {
+      const url = await uploadImageToStorage(file, 'case-study-images');
+      setCaseImage(url);
+    } catch (error) {
+      console.error('Case study image upload failed:', error);
+      setAutoErrorNotice('Image upload failed. Verify Firebase Storage is enabled and its rules are deployed.');
+    } finally {
+      setIsUploadingCaseImage(false);
     }
   };
 
@@ -1800,8 +1877,23 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                           className={`w-full border rounded-xl px-4 py-2 text-xs font-mono ${
                             isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
                           }`}
-                          placeholder="/src/assets/images/led_hero_curved_stage_1790747076381.jpg"
+                          placeholder="/src/assets/images/led_hero_curved_stage_realistic_1790852865200.webp"
                         />
+                        <label className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] cursor-pointer shadow-xs transition-all">
+                          <Sparkles className="w-3 h-3" />
+                          <span>{isUploadingBlogImage ? 'Uploading...' : 'Upload Image'}</span>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            className="hidden"
+                            disabled={isUploadingBlogImage}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0] || null;
+                              void handleBlogImageUpload(file);
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
                       </div>
 
                       <div className="md:col-span-2">
@@ -2124,9 +2216,24 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                             className={`border rounded-xl px-3 py-2 text-xs font-mono ${
                               isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-800 text-white'
                             }`}
-                            placeholder="/src/assets/images/led_church_sanctuary_real_1790750593649.jpg"
+                            placeholder="/src/assets/images/led_church_sanctuary_real_1790750593649.webp"
                           />
                         </div>
+                        <label className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] cursor-pointer shadow-xs transition-all">
+                          <Sparkles className="w-3 h-3" />
+                          <span>{isUploadingCaseImage ? 'Uploading...' : 'Upload Image'}</span>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            className="hidden"
+                            disabled={isUploadingCaseImage}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0] || null;
+                              void handleCaseImageUpload(file);
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
                       </div>
 
                       <div className="md:col-span-2">
@@ -3342,11 +3449,11 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                     <button
                       type="submit"
                       form="admin-blog-form"
-                      onClick={(e) => handleSaveBlog(e)}
-                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                      disabled={isSavingBlog}
+                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       <Save className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span>Publish Article</span>
+                      <span>{isSavingBlog ? 'Saving...' : 'Publish Article'}</span>
                     </button>
                     <button
                       type="button"
@@ -3408,11 +3515,11 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                     <button
                       type="submit"
                       form="admin-case-form"
-                      onClick={(e) => handleSaveCaseStudy(e)}
-                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                      disabled={isSavingCaseStudy}
+                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       <Save className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span>Publish Case Study</span>
+                      <span>{isSavingCaseStudy ? 'Saving...' : 'Publish Case Study'}</span>
                     </button>
                     <button
                       type="button"

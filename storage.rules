@@ -19,6 +19,22 @@ service firebase.storage {
             && request.resource.contentType.matches('image/(png|jpeg|webp)')));
     }
 
+    match /blog-images/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && (request.resource == null
+          || (request.resource.size <= 4194304
+            && request.resource.contentType.matches('image/(png|jpeg|webp)')));
+    }
+
+    match /case-study-images/{fileName} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && (request.resource == null
+          || (request.resource.size <= 4194304
+            && request.resource.contentType.matches('image/(png|jpeg|webp)')));
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

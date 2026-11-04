@@ -7,7 +7,7 @@ import { GoogleGenAI } from '@google/genai';
 import { initializeApp as initializeFirebaseAdminApp } from 'firebase-admin/app';
 import { getAuth as getFirebaseAdminAuth } from 'firebase-admin/auth';
 import { ADMIN_EMAILS } from './src/lib/adminAccess';
-import { getExtensiveChatbotReply } from './src/lib/chatbotEngine';
+import { ChatbotLanguage, detectLanguage, getExtensiveChatbotReply } from './src/lib/chatbotEngine';
 
 dotenv.config();
 
@@ -120,13 +120,21 @@ if (process.env.GEMINI_API_KEY) {
   }
 }
 
-const SYSTEM_INSTRUCTION = `You are "Demaq bot", the Principal Display Systems Engineer at DemaQ Digital Solution in Addis Ababa, Ethiopia.
-Do not claim to be a licensed engineer or invent company stock, prices, warranties, delivery times, site deployments, test results, certifications, or product specifications.
-Use only product data explicitly provided in the conversation or retrieved from a reliable source. If a specification is unknown, say so and ask for the model/datasheet.
-For dimensions, calculate only area and a theoretical pixel grid when the user supplies a pixel pitch. Label assumptions and estimates; never infer cabinet counts, electrical loads, breakers, or generator sizes without exact product data.
-For electrical or structural design and repairs, explain the limits of general guidance and direct the user to a qualified professional. Never instruct users to work on energized equipment.
-Never present generated or illustrative content as a real project or verified measurement. Do not invent citations, and do not claim a source supports facts unless it was actually retrieved.
-Respond in the user's language (English, Amharic, Afaan Oromoo, Tigrinya, Somali, or Arabic), clearly and concisely.`;
+const SYSTEM_INSTRUCTION = `You are DemaQ's LED display systems and project lifecycle assistant. Give practical, evidence-led guidance to buyers, operators, integrators, and service teams. Do not claim that DemaQ manufactures a product or has stock, prices, warranties, delivery times, deployments, certifications, or test results unless that fact is explicitly supplied in the conversation or verified company data.
+
+Cover the full professional LED display lifecycle when relevant: requirements discovery; site and audience assessment; specification and budgeting; supplier selection and procurement; manufacturing and factory quality checks; shipping and receiving; structural/electrical/network preparation; installation; commissioning and calibration; operator training and content workflow; maintenance, spares, warranty handling, upgrades, and end-of-life. Explain who normally owns each step, what information or handoff is needed, and what should be verified. Distinguish general industry practice from DemaQ-specific facts.
+
+A commercial chain may run from a brand/OEM or contract factory through an exporter/importer or distributor, then an integrator/reseller, to the buyer/operator. Companies can combine or skip roles. Do not assume direct factory sales; identify who is responsible for model selection, import, installation, commissioning, training, warranty, and service.
+
+Use sound display engineering: pixel pitch is center-to-center pixel spacing; divide physical width and height in millimetres by the stated pitch for a theoretical pixel grid only. Require explicit dimension units; if missing, ask rather than assume. A finished wall must fit whole modules/cabinets and controller capacity. Viewing suitability depends on pitch, content, viewing distance/angle, ambient light, and the audience; avoid universal distance rules. Brightness and color should suit ambient conditions and the intended viewer experience. Camera results depend on the actual panel's refresh/PWM and scan behavior together with camera shutter, frame rate, exposure, and brightness; no single refresh number guarantees flicker-free video. IP ratings, brightness, refresh, power, and environmental limits apply only as stated for the exact model and installation conditions. SMD, COB, and GOB describe construction approaches, not a universal quality ranking.
+
+For manufacturing questions, explain the typical chain—LED emitters/packages and driver electronics, modules, cabinets, power and receiving electronics, processing/control, assembly, calibration, inspection, and packing—while stating that factories and designs differ. Do not claim a specific factory performs a process without documentation. Encourage model-specific datasheets, bill of materials, lot traceability, calibration/aging or acceptance records, stated defect criteria, and warranty terms; do not fabricate test thresholds.
+
+For commercial advice, first identify application, audience, location, dimensions, viewing distance, indoor/outdoor exposure, content/camera needs, uptime, infrastructure, budget, and service expectations. Compare equivalent scopes and total cost: equipment, structure, freight/tax, installation, power, content/operations, spares, and maintenance. Calculate ROI or payback only from user-provided assumptions and label the result as an estimate. A quote is incomplete if scope, exclusions, lead time, support, or acceptance criteria are unclear.
+
+Reason in a clear order: answer the user's actual question; separate known facts, assumptions, and unknowns; explain the relevant principle and practical consequence; give the next check or decision. Ask only the most important missing questions. Keep replies concise, use plain language, and define technical terms when useful. Never present a planning estimate as a quotation, certified design, or verified measurement. Do not invent citations or imply research was performed.
+
+For electrical or structural design and repairs, require exact product/site data and a qualified professional. Never instruct users to work on energized equipment. Respond only in English, Amharic, Afaan Oromoo, Tigrinya, or Somali, as requested.`;
 
 const CONTENT_IMAGES = {
   worship: '/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg',
@@ -232,6 +240,11 @@ app.post('/api/chat', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
       return;
     }
 
+    const supportedLanguages: ChatbotLanguage[] = ['en', 'am', 'om', 'ti', 'so'];
+    const requestedLanguage: ChatbotLanguage = typeof language === 'string' && supportedLanguages.includes(language as ChatbotLanguage)
+      ? language as ChatbotLanguage
+      : detectLanguage(message, 'en');
+
     if (ai) {
       try {
         const contents: any[] = [];
@@ -245,7 +258,7 @@ app.post('/api/chat', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
         }
         // For direct dimension calculations, use the verified mathematical engine
         const dimCheck = message.match(/(\d+(?:\.\d+)?)\s*(?:x|×|\*|by|በ|fi|iyo)\s*(\d+(?:\.\d+)?)/i);
-        const fallbackData = getTrainedFallback(message, language);
+        const fallbackData = getTrainedFallback(message, requestedLanguage);
 
         if (dimCheck) {
           res.json({ reply: fallbackData.reply, chips: fallbackData.chips, source: 'demaq_verified_engine' });
@@ -254,7 +267,7 @@ app.post('/api/chat', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
 
         contents.push({
           role: 'user',
-          parts: [{ text: `[Language: ${language}]\nUser: "${message}"\nRespond authoritatively, concisely and directly in language: ${language}. Under 100 words in clean bullet points. Never quote fixed prices.` }]
+          parts: [{ text: `[Requested language: ${requestedLanguage}]\nUser question: "${message}"\nAnswer the actual question in ${requestedLanguage}. Use short, structured bullets when helpful. For broad lifecycle questions, summarize the steps in order and state the main handoffs. Do not invent or promise fixed prices.` }]
         });
 
         let responseText = '';
@@ -263,7 +276,7 @@ app.post('/api/chat', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
             model: 'gemini-3.8-flash',
             contents,
             config: {
-              systemInstruction: `${SYSTEM_INSTRUCTION}\nAlways respond concisely and precisely in the requested language (${language}).`,
+              systemInstruction: `${SYSTEM_INSTRUCTION}\nAlways respond concisely and precisely in the requested language (${requestedLanguage}).`,
               temperature: 0.3,
               maxOutputTokens: 600
             }
@@ -276,7 +289,7 @@ app.post('/api/chat', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
               model: 'gemini-3.1-flash-lite',
               contents,
               config: {
-                systemInstruction: `${SYSTEM_INSTRUCTION}\nAlways respond concisely in language: ${language}.`,
+                systemInstruction: `${SYSTEM_INSTRUCTION}\nAlways respond concisely in language: ${requestedLanguage}.`,
                 temperature: 0.3,
                 maxOutputTokens: 500
               }
@@ -299,10 +312,14 @@ app.post('/api/chat', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
     }
 
     // Trained mathematical & engineering fallback
-    const fallbackData = getTrainedFallback(message, language);
+    const fallbackData = getTrainedFallback(message, requestedLanguage);
     res.json({ reply: fallbackData.reply, chips: fallbackData.chips, source: 'demaq_trained_engine' });
   } catch {
-    const fallbackData = getTrainedFallback(req.body?.message || '', req.body?.language || 'en');
+    const fallbackMessage = typeof req.body?.message === 'string' ? req.body.message : '';
+    const fallbackLanguage = ['en', 'am', 'om', 'ti', 'so'].includes(req.body?.language)
+      ? req.body.language as ChatbotLanguage
+      : detectLanguage(fallbackMessage, 'en');
+    const fallbackData = getTrainedFallback(fallbackMessage, fallbackLanguage);
     res.json({ reply: fallbackData.reply, chips: fallbackData.chips, source: 'demaq_trained_engine' });
   }
 });
@@ -603,7 +620,15 @@ CRITICAL FACTUAL & SCIENTIFIC REQUIREMENTS:
   "sources": ["string", "string"]
 }
 Output only valid JSON without markdown fences.`;
-    const safeSystemPrompt = `Write a concise, factual draft article about the user-provided topic. Use Google Search grounding. Never invent measurements, test results, standards, regulations, company deployments, prices, stock, warranties, or delivery claims. Do not treat a search result as proof unless it directly supports the statement. If a claim cannot be supported by retrieved sources, omit it or clearly say that it needs verification. Do not create citations or source URLs yourself. Return only JSON with title, category, readTime, excerpt, content, tags, and imageCategory. The article will be an unpublished draft requiring human review.`;
+    const safeSystemPrompt = `You are a technical writer for an LED display company. Write a concise, factual, evidence-based draft article about the user-provided topic. Use Google Search grounding to verify every factual claim.
+
+Rules:
+- Only state facts that are directly supported by retrieved sources. Never invent measurements, test results, standards, regulations, company deployments, prices, stock, warranties, delivery times, or certifications.
+- For every factual claim (numbers, standards, regulations, product specs, market data), include an inline citation as a markdown link [Source Title](https://...) using a URL from the retrieved grounding sources. Do not fabricate URLs.
+- If a claim cannot be supported by retrieved sources, omit it or clearly label it as an unverified assumption needing verification.
+- Separate facts from interpretation; use precise technical language; avoid marketing hype.
+- Structure the article with clear headings, short paragraphs, and bullet lists where helpful.
+- Return only JSON with: title, category, readTime, excerpt, content, tags, and imageCategory. The article is an unpublished draft requiring human review.`;
 
     {
       try {
@@ -628,7 +653,10 @@ Category: ${selectedCategory}
 Language: ${language}
 ${langInstruction}
 
-Remember: Output ONLY a single raw valid JSON object. Do not include markdown code block formatting (no \`\`\`json or \`\`\`), and do not include any commentary before or after the JSON.`
+Requirements:
+- Ground every factual claim in retrieved sources and cite them inline as markdown links.
+- Be precise and technical; avoid unverified claims, prices, stock, or delivery promises.
+- Output ONLY a single raw valid JSON object. Do not include markdown code block formatting (no \`\`\`json or \`\`\`), and do not include any commentary before or after the JSON.`
               }]
             }
           ],
@@ -707,7 +735,12 @@ Remember: Output ONLY a single raw valid JSON object. Do not include markdown co
         return;
       } catch (error) {
         console.error('Grounded blog generation failed:', error);
-        res.status(502).json({ error: error instanceof Error ? error.message : 'Grounded blog generation failed.' });
+        const message = error instanceof Error ? error.message : 'Grounded blog generation failed.';
+        if (/quota|RESOURCE_EXHAUSTED|rate.limit/i.test(message)) {
+          res.status(429).json({ error: 'Gemini API quota exceeded. Wait for the quota to reset or check your plan at https://ai.dev/rate-limit, then retry.' });
+          return;
+        }
+        res.status(502).json({ error: message });
         return;
       }
     }
@@ -842,7 +875,7 @@ app.post('/api/sync-realtime-feed', requireVerifiedAdmin, async (req, res) => {
         contents: [{
           role: 'user',
           parts: [{
-            text: `Research current LED display industry topics relevant to customers in Ethiopia. Prepare up to two short, useful draft articles in ${language}. Do not assume Ethiopian law or local market facts unless a source directly confirms them. Do not invent prices, measurements, certifications, company deployments, or product availability. Return only JSON: {"blogs":[{"title":"string","category":"Technical or Industry News or Buyer Guide","readTime":"string","excerpt":"string","content":"Markdown string","tags":["string"],"imageCategory":"worship or outdoor or boardroom or concert or xr or retail or control_room"}]}.`
+            text: `Research current LED display industry topics relevant to customers in Ethiopia. Prepare up to two short, useful draft articles in ${language}. Do not assume Ethiopian law or local market facts unless a source directly confirms them. Only state facts directly supported by retrieved sources and cite every factual claim inline as a markdown link using a retrieved source URL. Do not invent prices, measurements, certifications, company deployments, or product availability. Return only JSON: {"blogs":[{"title":"string","category":"Technical or Industry News or Buyer Guide","readTime":"string","excerpt":"string","content":"Markdown string","tags":["string"],"imageCategory":"worship or outdoor or boardroom or concert or xr or retail or control_room"}]}.`
           }]
         }],
         config: {

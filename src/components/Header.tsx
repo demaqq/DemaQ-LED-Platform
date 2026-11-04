@@ -8,13 +8,15 @@ import {
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
 import { SUPPORTED_LANGUAGES } from '../i18n/translations';
-import { auth, User } from '../lib/firebase';
-import { onAuthStateChanged } from 'firebase/auth';
+import type { User } from '../lib/firebase';
+import { isAdminUser } from '../lib/adminAccess';
 import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
   config: SiteConfig;
   onOpenPortal?: () => void;
+  onOpenAdmin?: () => void;
+  onOpenAdminAutomation?: () => void;
   onNavigate: (sectionId: string) => void;
   onOpenSearch?: () => void;
 }
@@ -22,23 +24,83 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   config,
   onOpenPortal,
+  onOpenAdmin,
+  onOpenAdminAutomation,
   onNavigate,
   onOpenSearch
 }) => {
   const { language, setLanguage, theme, toggleTheme, t } = useApp();
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
-  const [activeNavId, setActiveNavId] = useState<string>('ai-architect');
+  const [activeNavId, setActiveNavId] = useState<string>('');
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   const langDropdownRef = useRef<HTMLDivElement>(null);
   const isLight = theme === 'light';
+  const scrollLockRef = useRef(false);
+  const activeNavRef = useRef<string>('');
+  const lastChangeRef = useRef(0);
+
+  // ScrollSpy via scroll position. Debounced at 400ms so lazy-mounted sections
+  // don't cause the highlight to flip back and forth (e.g. ai-architect <-> calculator).
+  useEffect(() => {
+    const ids = NAV_ITEMS.map((item) => item.id);
+    let ticking = false;
+
+    const updateActive = () => {
+      if (scrollLockRef.current) return;
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const now = Date.now();
+        const scrollTop = window.pageYOffset;
+        const header = document.querySelector('header');
+        const headerH = header ? Math.round(header.getBoundingClientRect().height) : 112;
+        const offset = scrollTop + headerH + 120;
+        let active = activeNavRef.current;
+        let bestTop = -1;
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          if (!el) continue;
+          const top = scrollTop + el.getBoundingClientRect().top;
+          if (top <= offset && top > bestTop) {
+            bestTop = top;
+            active = id;
+          }
+        }
+        if (active && active !== activeNavRef.current && now - lastChangeRef.current > 400) {
+          activeNavRef.current = active;
+          lastChangeRef.current = now;
+          setActiveNavId(active);
+        }
+        ticking = false;
+      });
+    };
+
+    updateActive();
+
+    const main = document.querySelector('main');
+    const mountObserver = new MutationObserver(updateActive);
+    if (main) mountObserver.observe(main, { childList: true, subtree: true });
+
+    window.addEventListener('scroll', updateActive, { passive: true });
+    window.addEventListener('resize', updateActive, { passive: true });
+
+    return () => {
+      mountObserver.disconnect();
+      window.removeEventListener('scroll', updateActive);
+      window.removeEventListener('resize', updateActive);
+    };
+  }, []);
 
   // Listen to Firebase Auth state for displaying user profile badge
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-    });
-    return () => unsubscribe();
+    let active = true;
+    let unsubscribe = () => {};
+    void import('../lib/firebase').then(({ auth, onAuthStateChanged }) => {
+      if (!active) return;
+      unsubscribe = onAuthStateChanged(auth, user => setCurrentUser(user));
+    }).catch(error => console.warn('User profile is unavailable:', error));
+    return () => { active = false; unsubscribe(); };
   }, []);
 
   // Close dropdowns on outside click
@@ -64,7 +126,10 @@ export const Header: React.FC<HeaderProps> = ({
       return;
     }
     setActiveNavId(id);
+    activeNavRef.current = id;
+    scrollLockRef.current = true;
     onNavigate(id);
+    setTimeout(() => { scrollLockRef.current = false; }, 800);
     setLangDropdownOpen(false);
   };
 
@@ -72,36 +137,35 @@ export const Header: React.FC<HeaderProps> = ({
 
   const NAV_ITEMS = [
     { id: 'ai-architect', label: t.nav?.aiArchitect || 'AI Architect', icon: Sparkles, color: 'text-amber-500' },
-    { id: 'sector-journeys', label: 'Sector Journeys', icon: Briefcase, color: 'text-amber-400' },
     { id: 'comparison-matrix', label: t.nav?.comparison || 'Spec Comparison', icon: Layers, color: 'text-cyan-500' },
     { id: 'calculator', label: t.nav?.calculator || 'Wall Calculator', icon: Calculator, color: 'text-teal-500' },
-    { id: 'venue-visualizer', label: 'Before & After', icon: Eye, color: 'text-cyan-400' },
-    { id: 'ar-visualizer', label: t.nav?.arVisualizer || 'AR Studio', icon: Camera, color: 'text-sky-500' },
     { id: 'products', label: t.nav?.products || 'Products & Stock', icon: Monitor, color: 'text-blue-500' },
     { id: 'controllers', label: t.nav?.controllers || 'Controllers Ecosystem', icon: Cpu, color: 'text-purple-500' },
     { id: 'solutions', label: t.solutions?.title || 'Solutions', icon: Briefcase, color: 'text-indigo-500' },
+    { id: 'sector-journeys', label: 'Sector Journeys', icon: Briefcase, color: 'text-amber-400' },
     { id: 'pixel-pitch-visualizer', label: t.nav?.distanceVisualizer || 'Acuity Simulator', icon: Eye, color: 'text-emerald-500' },
-    { id: 'proforma-matrix', label: 'Proforma Generator', icon: FileText, color: 'text-emerald-400' },
+    { id: 'ar-visualizer', label: t.nav?.arVisualizer || 'AR Studio', icon: Camera, color: 'text-sky-500' },
+    { id: 'venue-visualizer', label: 'Before & After', icon: Eye, color: 'text-cyan-400' },
     { id: 'maintenance', label: t.nav?.maintenance || 'Maintenance', icon: Wrench, color: 'text-orange-500' },
     { id: 'case-studies', label: t.nav?.caseStudies || 'Case Studies', icon: ShieldCheck, color: 'text-cyan-400' },
     { id: 'blog', label: t.nav?.blog || 'Technical Guide', icon: BookOpen, color: 'text-slate-400' },
-    { id: 'rfq', label: t.nav?.rfq || 'Get Quote', icon: ArrowRight, color: 'text-emerald-400' },
+    { id: 'proforma-matrix', label: 'Proforma Generator', icon: FileText, color: 'text-emerald-400' },
   ];
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 w-full backdrop-blur-xl transition-all duration-200 border-b ${
         isLight
-          ? 'bg-white/75 border-slate-300/70 text-slate-900 shadow-[0_4px_24px_rgba(15,23,42,0.06)]'
-          : 'bg-slate-950/95 border-slate-800 text-slate-100 shadow-lg shadow-black/30'
+            ? 'bg-white/75 border-slate-300/70 text-[var(--text-primary)] shadow-[0_4px_24px_rgba(15,23,42,0.06)]'
+            : 'bg-slate-950/95 border-slate-800 text-[var(--text-primary)] shadow-lg shadow-black/30'
       }`}
     >
       {/* Micro Status Bar (Ethiopia Nationwide Coverage & Direct Hotline) */}
       <div
         className={`px-3 sm:px-6 lg:px-8 py-1 text-[11px] font-mono flex items-center justify-between border-b transition-colors ${
           isLight
-            ? 'bg-slate-100/60 backdrop-blur-md border-slate-200/60 text-slate-700'
-            : 'bg-slate-900/90 border-slate-800/80 text-slate-400'
+            ? 'bg-slate-100/60 backdrop-blur-md border-slate-200/60 text-[var(--text-secondary)]'
+            : 'bg-slate-900/90 border-slate-800/80 text-[var(--text-secondary)]'
         }`}
       >
         <div className="flex items-center gap-2 truncate">
@@ -149,80 +213,6 @@ export const Header: React.FC<HeaderProps> = ({
           </a>
         </div>
 
-        {/* Desktop Navigation Links */}
-        <nav className="hidden xl:flex items-center gap-1 text-xs font-semibold">
-          <button
-            onClick={() => handleNavClick('ai-architect')}
-            className={`px-2.5 py-1.5 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${
-              activeNavId === 'ai-architect'
-                ? isLight
-                  ? 'bg-amber-500/15 text-amber-900 font-bold border border-amber-500/40'
-                  : 'bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30'
-                : isLight
-                ? 'text-slate-700 hover:bg-slate-100'
-                : 'text-slate-300 hover:bg-slate-900 hover:text-white'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>{t.nav?.aiArchitect || 'AI Architect'}</span>
-          </button>
-
-          <button
-            onClick={() => handleNavClick('comparison-matrix')}
-            className={`px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 ${
-              activeNavId === 'comparison-matrix'
-                ? 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 font-bold border border-cyan-500/30'
-                : isLight
-                ? 'text-slate-700 hover:bg-slate-100'
-                : 'text-slate-300 hover:bg-slate-900 hover:text-white'
-            }`}
-          >
-            <Layers className="w-3.5 h-3.5 text-cyan-500" />
-            <span>{t.nav?.comparison || 'Spec Comparison'}</span>
-          </button>
-
-          <button
-            onClick={() => handleNavClick('calculator')}
-            className={`px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 ${
-              activeNavId === 'calculator'
-                ? 'bg-teal-500/20 text-teal-700 dark:text-teal-300 font-bold border border-teal-500/30'
-                : isLight
-                ? 'text-slate-700 hover:bg-slate-100'
-                : 'text-slate-300 hover:bg-slate-900 hover:text-white'
-            }`}
-          >
-            <Calculator className="w-3.5 h-3.5 text-teal-500" />
-            <span>{t.nav?.calculator || 'Wall Calculator'}</span>
-          </button>
-
-          <button
-            onClick={() => handleNavClick('ar-visualizer')}
-            className={`px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer flex items-center gap-1.5 ${
-              activeNavId === 'ar-visualizer'
-                ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 font-bold border border-sky-500/30'
-                : isLight
-                ? 'text-slate-700 hover:bg-slate-100'
-                : 'text-slate-300 hover:bg-slate-900 hover:text-white'
-            }`}
-          >
-            <Camera className="w-3.5 h-3.5 text-sky-500" />
-            <span>{t.nav?.arVisualizer || 'AR Visualizer'}</span>
-          </button>
-
-          <button
-            onClick={() => handleNavClick('products')}
-            className={`px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer ${
-              activeNavId === 'products'
-                ? 'bg-blue-500/20 text-blue-700 dark:text-blue-300 font-bold border border-blue-500/30'
-                : isLight
-                ? 'text-slate-700 hover:bg-slate-100'
-                : 'text-slate-300 hover:bg-slate-900 hover:text-white'
-            }`}
-          >
-            {t.nav?.products || 'Products'}
-          </button>
-        </nav>
-
         {/* Right Action Controls: Admin, Search, Language, Theme, Get Quote */}
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 flex-nowrap">
           {/* Client Portal Button */}
@@ -237,11 +227,45 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label="Client Portal"
           >
             <UserIcon className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
-            <span className="hidden sm:inline font-bold">Client Portal</span>
+            <span className="hidden min-[480px]:inline font-bold">Client Portal</span>
             {currentUser && (
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             )}
           </button>
+
+          {/* Admin portal is hidden from public navigation; admins can open it via #admin. */}
+          {isAdminUser(currentUser) && (
+            <button
+              onClick={onOpenAdmin}
+              className={`h-8 sm:h-9 px-1.5 sm:px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0 relative ${
+                isLight
+                  ? 'bg-violet-50 hover:bg-violet-100 border-violet-300 text-violet-900 shadow-xs'
+                  : 'bg-violet-950/60 hover:bg-violet-900/80 border-violet-500/50 text-violet-300'
+              }`}
+              title="Open Admin Portal"
+              aria-label="Open Admin Portal"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-violet-500 shrink-0" />
+              <span className="hidden min-[480px]:inline font-bold">Admin Portal</span>
+              <span className="w-2 h-2 rounded-full bg-emerald-500" aria-label="Administrator signed in" />
+            </button>
+          )}
+
+          {isAdminUser(currentUser) && (
+            <button
+              onClick={onOpenAdminAutomation}
+              className={`h-8 sm:h-9 px-1.5 sm:px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+                isLight
+                  ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900 shadow-xs'
+                  : 'bg-amber-950/60 hover:bg-amber-900/80 border-amber-500/50 text-amber-300'
+              }`}
+              title="Open AI draft generation"
+              aria-label="Open AI draft generation"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <span className="hidden min-[480px]:inline font-bold">AI Drafts</span>
+            </button>
+          )}
 
 
 
@@ -358,9 +382,9 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Horizontal Navigation Strip (Touch-Optimized with smooth touch scroll and crisp active indicator) */}
+      {/* Horizontal Navigation Strip (Touch-Optimized single row, horizontally scrollable) */}
       <div
-        className={`px-3 sm:px-6 lg:px-8 py-1.5 border-t overflow-x-auto flex items-center gap-1.5 scrollbar-none text-xs transition-colors ${
+        className={`nav-scroll px-3 sm:px-6 lg:px-8 py-1.5 border-t overflow-x-auto flex flex-nowrap items-center gap-1.5 text-xs transition-colors ${
           isLight ? 'bg-white/60 backdrop-blur-md border-slate-200/80' : 'bg-slate-900/60 border-slate-800/80'
         }`}
       >

@@ -5,6 +5,7 @@ const bundledImages = import.meta.glob<string>('../assets/images/*.{jpg,jpeg,png
 });
 
 export function resolveImageSrc(src: string): string {
+  if (!src) return '/demaq-logo.svg';
   if (!src.startsWith('/src/assets/images/')) return src;
 
   const fileName = src.split('/').pop();

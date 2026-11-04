@@ -52,6 +52,7 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2,json}'],
+          globIgnores: ['**/vendor-charts-*.js', '**/vendor-firebase-*.js'],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -107,6 +108,10 @@ export default defineConfig(() => {
     build: {
       cssCodeSplit: true,
       chunkSizeWarningLimit: 800,
+      modulePreload: {
+        resolveDependencies: (_filename, dependencies) =>
+          dependencies.filter(dependency => !dependency.includes('vendor-charts-')),
+      },
       rollupOptions: {
         output: {
           manualChunks(id) {

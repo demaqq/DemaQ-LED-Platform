@@ -8,7 +8,7 @@ import { SiteConfig } from '../types';
 import { Language } from '../i18n/translations';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
-import { getExtensiveChatbotReply, ChatActionChip } from '../lib/chatbotEngine';
+import { detectLanguage, getExtensiveChatbotReply, ChatActionChip } from '../lib/chatbotEngine';
 
 interface ChatMessage {
   id: string;
@@ -22,19 +22,18 @@ interface FloatingChatbotProps {
   config: SiteConfig;
 }
 
-const SUPPORTED_LANGS: Array<{ code: Language | 'ar'; label: string; flag: string }> = [
+const SUPPORTED_LANGS: Array<{ code: Language; label: string; flag: string }> = [
   { code: 'en', label: 'EN', flag: '🇺🇸' },
   { code: 'am', label: 'አማ', flag: '🇪🇹' },
   { code: 'om', label: 'ORO', flag: '🌳' },
   { code: 'ti', label: 'ትግ', flag: '🇪🇹' },
-  { code: 'so', label: 'SO', flag: '🇸🇴' },
-  { code: 'ar', label: 'AR', flag: '🇸🇦' }
+  { code: 'so', label: 'SO', flag: '🇸🇴' }
 ];
 
 export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
   const { language, setLanguage, theme, t } = useApp();
   const [isOpen, setIsOpen] = useState(false);
-  const [activeLang, setActiveLang] = useState<string>(language || 'en');
+  const [activeLang, setActiveLang] = useState<Language>(language || 'en');
   const isLight = theme === 'light';
 
   // Keep activeLang in sync with app language if app language changes
@@ -44,21 +43,18 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
 
   const getGreeting = (lang: string) => {
     if (lang === 'am') {
-      return "ሰላም! እንኳን ወደ DemaQ Digital Solution በደህና መጡ። የስክሪን ስፋት (ለምሳሌ፡ '4x3 ሜትር') ወይም የቴክኒክ ጥያቄ ይጻፉልኝ።";
+      return "ሰላም! ከምርትና አቅራቢ ምርጫ እስከ ተከላ፣ አጠቃቀምና ጥገና በ LED ፕሮጀክት ላይ መርዳት እችላለሁ። የቴክኒክ ጥያቄ ወይም የንግድ ውሳኔ ይጠይቁኝ። ግምቶችን ከተረጋገጠ የምርት መረጃ እለያለሁ።";
     }
     if (lang === 'om') {
-      return "Akkam! Baga nagaan gara DemaQ Digital Solution dhuftan. Bal'ina iskiriinii (fakkeenyaaf '4x3m') ykn gaaffii teeknikaa na gaafadhaa.";
+      return "Akkam! Filannoo oomishaa fi dhiyeessaa irraa kaasee hanga installation, hojii guyyaa guyyaa fi suphaa pirojektii LED irratti nan gargaara. Gaaffii teeknikaa ykn murtii daldalaa gaafadhaa. Tilmaama fi ragaa oomishaa mirkanaa’e adda nan baasa.";
     }
     if (lang === 'ti') {
-      return "ሰላም! ናብ DemaQ Digital Solution ብደሓን መጻእኩም። ስፍሓት ስክሪን (ንኣብነት '4x3m') ወይ ዝኾነ ናይ ቴክኒክ ሕቶ ሕተቱ።";
+      return "ሰላም! ካብ ምርጫ ፍርያትን ኣቕራቢን ክሳብ ተኸላ፣ ኣጠቓቕማን ጽገናን ኣብ ፕሮጀክት LED ክሕግዝ እኽእል። ቴክኒካዊ ሕቶ ወይ ናይ ንግዲ ውሳነ ሕተቱ። ግምትን ዝተረጋገጸ ዳታ ፍርያትን እፈልዮም።";
     }
     if (lang === 'so') {
-      return "Ku soo dhowow DemaQ. Fadlan qor cabbirka shaashadda (tusaale '4x3m') si aan kuugu xisaabiyo.";
+      return "Ku soo dhowow. Waxaan kaa caawin karaa mashruuca LED-ka laga bilaabo doorashada badeecadda iyo alaab-qeybiyaha ilaa rakibidda, hawlgalka iyo dayactirka. Weydii su'aal farsamo ama go'aan ganacsi. Qiyaasta waan ka sooci doonaa xogta la xaqiijiyey.";
     }
-    if (lang === 'ar') {
-      return "مرحباً بك في ديماك (DemaQ Digital Solution) في أديس أبابا. اكتب أبعاد الشاشة (مثال: '4x3m') أو اسأل عن أي تفاصيل تقنية.";
-    }
-    return "Hello! I can help plan an LED display, compare product information, and prepare a quote request. Share the venue, dimensions, viewing distance, and indoor/outdoor use. Estimates are not electrical or structural designs.";
+    return "Hello! I can guide an LED project from product and supplier selection through factory QA, installation, operator/viewer experience, and after-sales. Ask about a technical issue or business decision. I separate estimates from verified product facts.";
   };
 
   const getInitialChips = (lang: string): ChatActionChip[] => {
@@ -98,15 +94,6 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
         { label: `WhatsApp: ${config.phone}`, actionType: 'external', target: config.whatsappUrl }
       ];
     }
-    if (lang === 'ar') {
-      return [
-        { label: '📐 حساب شاشة 4×3 م', actionType: 'prompt', target: 'Calculate 4x3m wall' },
-        { label: '⛪ شاشة قاعة أو كنيسة', actionType: 'prompt', target: 'Church Sanctuary Screen' },
-        { label: '⚡ متطلبات الطاقة', actionType: 'prompt', target: 'Power and generator sizing' },
-        { label: '🔧 صيانة آمنة', actionType: 'prompt', target: 'Troubleshoot dark module' },
-        { label: `WhatsApp: ${config.phone}`, actionType: 'external', target: config.whatsappUrl }
-      ];
-    }
     return [
       { label: '📐 Calculate 4×3m Wall', actionType: 'prompt', target: 'Calculate 4x3m wall' },
       { label: '⛪ Church Sanctuary Screen', actionType: 'prompt', target: 'Church Sanctuary Screen' },
@@ -135,7 +122,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleLanguageSwitch = (newLang: string) => {
+  const handleLanguageSwitch = (newLang: Language) => {
     setActiveLang(newLang);
     if (['en', 'am', 'om', 'ti', 'so'].includes(newLang)) {
       setLanguage(newLang as Language);
@@ -156,7 +143,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
         {
           id: `sys-${Date.now()}`,
           sender: 'bot',
-          text: `🌐 Switched language to ${newLang.toUpperCase()}. ${getGreeting(newLang)}`,
+          text: getGreeting(newLang),
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           actionChips: getInitialChips(newLang)
         }
@@ -219,7 +206,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: userText,
-          language: activeLang,
+          language: detectLanguage(userText, activeLang),
           conversationHistory: messages.slice(-6)
         })
       });
@@ -239,7 +226,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
 
     // High-fidelity trained engineering fallback
     if (!botResponseText) {
-      const engineRes = getExtensiveChatbotReply(userText, activeLang);
+      const engineRes = getExtensiveChatbotReply(userText, detectLanguage(userText, activeLang));
       botResponseText = engineRes.reply;
       chips = engineRes.chips;
     }
@@ -268,7 +255,11 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
         'በፍላሽና ስልክ ማጫወት',
         'ጥቁር ሞጁል ጥገና',
         'የ 6x4m የውጭ ስክሪን',
-        'ዋጋና ፕሮፎርማ'
+        'ዋጋና ፕሮፎርማ',
+        'የፕሮጀክት ደረጃዎች ከፋብሪካ እስከ ርክክብ',
+        'የ LED ምርትና ጥራት ፍተሻ',
+        'የ LED ንግድ ግምትና ROI',
+        'የተመልካች ተሞክሮ ማሻሻል'
       ];
     }
     if (activeLang === 'om') {
@@ -279,7 +270,11 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
         'NovaStar vs Huidu',
         'USB fi Wi-Fi',
         'Suphaa Modiyulii',
-        'Proforma gaafadhaa'
+        'Proforma gaafadhaa',
+        'Tartiiba hojii LED guutuu',
+        'Manufacturing fi QA warshaa',
+        'Business case fi ROI LED',
+        'Muuxannoo daawataa fooyyessuu'
       ];
     }
     if (activeLang === 'ti') {
@@ -288,7 +283,11 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
         'ሓይሊ ኤሌክትሪክ',
         'ናይ ቤተክርስቲያን ስክሪን',
         'NovaStar vs Huidu',
-        'ጽገና ሞጁላት'
+        'ጽገና ሞጁላት',
+        'መስርሕ ፕሮጀክት LED',
+        'ምርት ፋብሪካን ጥራይ ምርግጋጽን',
+        'ንግዲ LEDን ROIን',
+        'ተሞክሮ ተመልከቲ'
       ];
     }
     if (activeLang === 'so') {
@@ -297,16 +296,11 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
         'Korontada & Jeneraalka',
         'Shaashadda Kaniisadda',
         'NovaStar vs Huidu',
-        'Dayactirka Module-ka'
-      ];
-    }
-    if (activeLang === 'ar') {
-      return [
-        'حساب شاشة 4×3 م',
-        'استهلاك الكهرباء والمولدات',
-        'شاشات الكنائس والقاعات',
-        'مقارنة NovaStar و Huidu',
-        'صيانة اللوحات والشاشات'
+        'Dayactirka Module-ka',
+        'Marxaladaha mashruuca LED',
+        'Soo saarista warshadda iyo QA',
+        'Ganacsiga LED iyo ROI',
+        'Khibradda daawadayaasha'
       ];
     }
     return [
@@ -317,7 +311,11 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
       'USB & Wi-Fi Playback',
       'Troubleshoot dark module',
       'Calculate 6x4m outdoor',
-      'Request Proforma'
+      'Request Proforma',
+      'LED project: factory to customer',
+      'LED manufacturing and factory QA',
+      'LED business case and ROI',
+      'Improve the viewer experience'
     ];
   };
 
@@ -359,7 +357,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
         <button
           onClick={() => setIsOpen(true)}
           className="relative group p-0 bg-transparent border-0 cursor-pointer focus:outline-none"
-          aria-label="Open DemaQ Engineering Assistant"
+          aria-label={t.chatbot.openChat}
         >
           {/* Ambient Pulse Ring */}
           <span className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-amber-500 via-cyan-500 to-blue-600 opacity-70 blur-sm group-hover:opacity-100 animate-pulse transition-opacity" />
@@ -380,13 +378,13 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
 
             <div className="text-left hidden sm:block pr-1">
               <div className="text-xs font-bold font-display flex items-center gap-1.5 leading-tight">
-                <span>Demaq Bot</span>
+                <span>{t.chatbot.title}</span>
                 <span className="text-[9px] px-1.5 py-0.2 rounded font-mono font-bold bg-cyan-500/20 text-cyan-600 dark:text-cyan-300">
-                  LIVE
+                  {t.chatbot.badge}
                 </span>
               </div>
               <div className="text-[10px] text-slate-500 dark:text-slate-400 font-sans leading-tight">
-                Ask specs, calc & quotes
+                {t.chatbot.subtitle}
               </div>
             </div>
           </div>
@@ -418,7 +416,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 </div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-                  Ethiopia · Hardware Trained Engine
+                  {t.chatbot.subtitle}
                 </div>
               </div>
             </div>
@@ -429,8 +427,8 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
                 className={`p-1.5 rounded-lg transition-colors cursor-pointer text-slate-500 hover:text-slate-900 dark:hover:text-slate-200 ${
                   isLight ? 'hover:bg-slate-200' : 'hover:bg-slate-800'
                 }`}
-                title="Reset Conversation"
-                aria-label="Reset conversation"
+                title={t.chatbot.resetChat}
+                aria-label={t.chatbot.resetChat}
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -442,7 +440,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
                 className={`p-1.5 rounded-lg transition-colors text-emerald-600 dark:text-emerald-400 ${
                   isLight ? 'hover:bg-slate-200' : 'hover:bg-slate-800'
                 }`}
-                title="Direct WhatsApp"
+                title={t.chatbot.directWhatsApp}
               >
                 <Phone className="w-3.5 h-3.5" />
               </a>
@@ -452,7 +450,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                   isLight ? 'hover:bg-slate-200 text-slate-600' : 'hover:bg-slate-800 text-slate-400'
                 }`}
-                aria-label="Close chat"
+                aria-label={t.chatbot.closeChat}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -467,7 +465,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
           >
             <span className="text-[10px] font-mono font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
               <Globe className="w-3 h-3 text-cyan-500" />
-              LANG:
+              {t.chatbot.languageLabel}:
             </span>
             <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
               {SUPPORTED_LANGS.map((lang) => {
@@ -555,7 +553,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
                 <div className="w-2 h-2 rounded-full bg-cyan-400 animate-bounce" />
                 <div className="w-2 h-2 rounded-full bg-cyan-400 animate-bounce [animation-delay:0.2s]" />
                 <div className="w-2 h-2 rounded-full bg-cyan-400 animate-bounce [animation-delay:0.4s]" />
-                <span>Engineering calculation in progress...</span>
+                <span>{t.chatbot.thinking}</span>
               </div>
             )}
             <div ref={messagesEndRef} />
@@ -599,19 +597,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={
-                  activeLang === 'am'
-                    ? "ስፋት (ለምሳሌ 4x3 ሜትር) ወይም ማንኛውንም ጥያቄ ይጻፉ..."
-                    : activeLang === 'om'
-                    ? "Bal'ina (fakkeenyaaf 4x3m) ykn gaaffii barreessaa..."
-                    : activeLang === 'ti'
-                    ? "ስፍሓት (ንኣብነት 4x3m) ወይ ሕቶ ጸሓፉ..."
-                    : activeLang === 'so'
-                    ? "Qor cabbirka (tusaale 4x3m) ama weydiin..."
-                    : activeLang === 'ar'
-                    ? "اكتب الأبعاد (مثال: 4x3m) أو أي سؤال..."
-                    : "Ask specs, dimensions (e.g. 4x3m), or power sizing..."
-                }
+                placeholder={t.chatbot.placeholder}
                 className={`flex-1 px-3 py-2 rounded-xl text-xs border focus:outline-none transition-colors ${
                   isLight
                     ? 'bg-slate-100 border-slate-300 text-slate-900 focus:border-cyan-500 placeholder-slate-400'
@@ -622,7 +608,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
                 type="submit"
                 disabled={!input.trim() || isTyping}
                 className="p-2 rounded-xl bg-gradient-to-r from-amber-500 to-cyan-500 text-slate-950 font-bold hover:opacity-90 disabled:opacity-40 transition-opacity cursor-pointer shrink-0 shadow-sm"
-                aria-label="Send message"
+                aria-label={t.chatbot.sendBtn}
               >
                 <Send className="w-4 h-4" />
               </button>

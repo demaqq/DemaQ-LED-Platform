@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Language, SUPPORTED_LANGUAGES, translations } from '../i18n/translations';
-import { db, doc, onSnapshot } from '../lib/firebase';
+import { Language, translations } from '../i18n/translations';
 
 export type Theme = 'dark' | 'light';
 
@@ -56,6 +55,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setLanguageState(lang);
     localStorage.setItem('demaq_language', lang);
     document.documentElement.lang = lang;
+    document.documentElement.dir = 'ltr';
   };
 
   // 2. Theme state with persistence - Instant & Zero Lag
@@ -71,6 +71,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setThemeState(newTheme);
     localStorage.setItem('demaq_theme', newTheme);
     const root = document.documentElement;
+    root.classList.add('theme-switching');
     if (newTheme === 'dark') {
       root.classList.add('dark');
       root.classList.remove('light');
@@ -81,6 +82,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       root.style.colorScheme = 'light';
     }
     root.setAttribute('data-theme', newTheme);
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
   };
 
   const toggleTheme = () => {
@@ -103,28 +105,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     root.setAttribute('data-theme', theme);
   }, []);
 
-  useEffect(() => onSnapshot(
-    doc(db, 'siteSettings', 'brand'),
-    (snapshot) => {
-      if (!snapshot.exists()) return;
-      const savedLogo = snapshot.get('logoUrl');
-      if (typeof savedLogo === 'string') {
-        setLogoUrlState(savedLogo);
-        localStorage.setItem('demaq_custom_logo', savedLogo);
-      } else {
-        setLogoUrlState('');
-        localStorage.removeItem('demaq_custom_logo');
-      }
-    },
-    (error) => console.error('Unable to load public brand settings:', error)
-  ), []);
+  useEffect(() => {
+    let active = true;
+    let unsubscribe = () => {};
+    void import('../lib/firebase').then(({ db, doc, onSnapshot }) => {
+      if (!active) return;
+      unsubscribe = onSnapshot(doc(db, 'siteSettings', 'brand'), snapshot => {
+        if (!snapshot.exists()) return;
+        const savedLogo = snapshot.get('logoUrl');
+        if (typeof savedLogo === 'string') {
+          setLogoUrlState(savedLogo);
+          localStorage.setItem('demaq_custom_logo', savedLogo);
+        } else {
+          setLogoUrlState('');
+          localStorage.removeItem('demaq_custom_logo');
+        }
+      }, error => console.error('Unable to load public brand settings:', error));
+    }).catch(error => console.warn('Public brand settings are unavailable:', error));
+    return () => { active = false; unsubscribe(); };
+  }, []);
 
   // Sync lang attribute
   useEffect(() => {
     document.documentElement.lang = language;
+    document.documentElement.dir = 'ltr';
+    localStorage.setItem('demaq_language', language);
   }, [language]);
 
-  const currentTranslations = translations[language] || translations.en;
+  const currentTranslations = translations[language];
 
   return (
     <AppContext.Provider

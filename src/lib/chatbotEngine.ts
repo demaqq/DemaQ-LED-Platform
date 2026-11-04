@@ -1,4 +1,4 @@
-export type ChatbotLanguage = 'en' | 'am' | 'om' | 'ti' | 'so' | 'ar';
+export type ChatbotLanguage = 'en' | 'am' | 'om' | 'ti' | 'so';
 
 export interface ChatbotSpecResult {
   width: number;
@@ -23,6 +23,14 @@ export interface ChatbotResponse {
 
 const COPY: Record<ChatbotLanguage, {
   calculation: string;
+  dimensionUnits: string;
+  pixelEstimate: string;
+  manufacturing: string;
+  procurement: string;
+  installation: string;
+  experience: string;
+  business: string;
+  lifecycle: string;
   power: string;
   pricing: string;
   repair: string;
@@ -36,88 +44,114 @@ const COPY: Record<ChatbotLanguage, {
   whatsappChip: string;
 }> = {
   en: {
-    calculation: 'Screen planning estimate: {width} m × {height} m = {area} m².\n• Assumed pixel pitch: P{pitch} (change this to match the selected product).\n• Theoretical pixel grid: approximately {resW} × {resH} px ({pixels} pixels). Actual resolution depends on module and cabinet layout.\n• This is a geometry estimate, not a quotation or electrical design. Cabinet count, power, protection, and structure require the selected product datasheet and a site assessment.',
+    calculation: 'Screen area estimate: {width} m × {height} m = {area} m².\n• This is area only. A pixel grid needs the exact pixel pitch, and the finished resolution must fit whole modules/cabinets and controller capacity.\n• Share the pitch or exact product model to estimate the theoretical grid. This is not a quotation or electrical/structural design.',
+    dimensionUnits: 'I found dimensions but no unit. Please confirm metres or centimetres; convert other units first, then I can calculate area or resolution.',
+    pixelEstimate: 'With the stated P{pitch} pitch, the theoretical grid is about {resW} × {resH} px ({pixels} pixels). The actual wall raster must match whole modules/cabinets and the controller; verify it against the selected model datasheet.',
+    manufacturing: 'A typical LED display system combines LED emitters/packages and driver electronics on modules, modules in cabinets, power and receiving electronics, a processor/controller, and control software. Factory steps vary by design and supplier; they may include board assembly or die bonding, cabinet integration, visual/electrical tests, aging, calibration, and packing. To assess quality, request the exact model datasheets, bill of materials, lot traceability, calibration/acceptance records, defect criteria, and warranty terms. Do not assume DemaQ owns or operates a factory.',
+    procurement: 'Buy against a written, model-specific scope. Verify exact module/cabinet model, controller compatibility, quantity, batch consistency, stock versus import status, lead time, shipping/tax, spare modules and power/receiving cards, warranty exclusions, and who provides installation and support. Compare equal scopes and total cost of ownership; I cannot verify live stock, pricing, or delivery here.',
+    installation: 'Plan in handoffs: survey dimensions, mounting surface, structure/load path, wind exposure, access, ventilation, power and data routes; have qualified professionals approve structural and electrical designs. Then install, map modules/cabinets, configure the processor, calibrate brightness/color, test content and any camera workflow, record acceptance results, and train operators. Never open energized equipment.',
+    experience: 'Good viewing experience depends on the audience’s distance, viewing angle and height, ambient light, content, pitch, color uniformity, and brightness. Use readable content and set brightness for the environment without unnecessary glare. Operator experience also matters: simple playback/control, documented presets, training, monitoring, and safe service access. For camera use, test the exact panel with the intended camera and settings; refresh rate alone is not a guarantee.',
+    business: 'Start with the use case and how value is created: advertising inventory, venue experience, information, rental/event use, or internal communication. A sales channel may be brand/OEM → importer/distributor → integrator/reseller → buyer/operator, but firms can combine roles. Verify who owns model selection, installation, commissioning, training, warranty, and service. Build a business case from real utilization, audience/revenue assumptions, uptime, equipment/structure, freight/tax, installation, power, content/staff time, service, and spares. Payback is only an estimate when those inputs are supplied.',
+    lifecycle: 'A sound project moves through: requirements and site survey → specification and budget → written quote/sales scope → supplier/manufacturing QA → shipping and receiving inspection → structure, power and data readiness → installation → commissioning/calibration → operator training and content handover → preventive maintenance, spares and warranty support → upgrade or responsible end-of-life. A sales channel may include brand/OEM, importer/distributor, integrator/reseller, and buyer/operator; roles can overlap. Keep a named owner, checklist, test record, and sign-off at each handoff.',
     power: 'LED power demand depends on the exact panel model, brightness setting, content, and operating conditions. Please use the manufacturer’s maximum and typical W/m² figures for the chosen product. Feeder, breaker, grounding, and generator sizing should be confirmed by a qualified electrician from the datasheet and site conditions.',
     pricing: 'A reliable quotation needs the screen dimensions, pixel pitch, indoor/outdoor use, processing, structure, delivery, installation, and applicable taxes. I can help prepare the specification, but I cannot verify a live price or promise a response time here. Use the quote form or contact DemaQ for a current offer.',
     repair: 'For safety, switch the display off at its isolator and do not open an energized cabinet or power supply. Internal electrical repairs should be handled by a qualified technician. Share the product model, a photo/video of the fault, and when it started to help with triage.',
     outdoor: 'Outdoor LED specifications depend on viewing distance, sunlight, weather exposure, local rules, structural wind loads, and service access. Confirm brightness, ingress protection, temperature range, and structural requirements from the product datasheet and a qualified site assessment; do not rely on a generic brightness or IP rating.',
     camera: 'Camera performance depends on the panel’s actual refresh/PWM behavior, scan configuration, shutter, frame rate, and brightness. There is no single refresh-rate value that guarantees flicker-free footage. Check the selected panel datasheet and test it with the intended camera and settings.',
     technology: 'SMD describes an LED package; COB and GOB describe different module construction/protection approaches, so they are not directly interchangeable ratings. Compare the specific product datasheets for pixel pitch, brightness, viewing angle, refresh behavior, protection, serviceability, warranty, and power.',
-    general: 'I can help with screen sizing, product comparisons, installation planning, fault triage, and quote preparation. Share the venue, width × height, closest viewing distance, indoor/outdoor use, and camera needs. I will distinguish planning estimates from verified product specifications.',
+    general: 'I can guide the LED lifecycle: product and supplier evaluation, procurement/sales scope, site preparation, installation and commissioning, audience/operator experience, service, spares, and upgrades. Share your project stage and goal, venue, dimensions with units, viewing distance, environment, content/camera needs, budget, and timeline. I will separate planning estimates from verified product specifications.',
     quoteChip: 'Request a quote',
     calculatorChip: 'Open wall calculator',
     maintenanceChip: 'Open maintenance',
     whatsappChip: 'WhatsApp DemaQ'
   },
   am: {
-    calculation: 'የስክሪን የመጀመሪያ ስሌት፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• የተገመተው የፒክስል ፒች፦ P{pitch} (ከተመረጠው ምርት ጋር እንዲጣጣም ያረጋግጡ)።\n• በሂሳብ የተገመተ የፒክስል ፍርግርግ፦ ወደ {resW} × {resH} px ({pixels} ፒክስሎች)። ትክክለኛው ጥራት በሞጁልና በካቢኔት አቀማመጥ ይወሰናል።\n• ይህ የስፋት ግምት ብቻ ነው፤ የዋጋ ጥቅስ ወይም የኤሌክትሪክ ዲዛይን አይደለም። የካቢኔት ብዛት፣ ኃይል፣ መከላከያና መዋቅር በምርቱ የቴክኒክ ሰነድና በቦታ ግምገማ መረጋገጥ አለባቸው።',
+    calculation: 'የስክሪኑ ስፋት ግምት፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• ይህ የስፋት ስሌት ብቻ ነው። የፒክስል ፍርግርግ ለማስላት ትክክለኛው ፒክስል ፒች ያስፈልጋል፤ የመጨረሻው ጥራትም ከሞጁል/ካቢኔት ብዛትና ከቆጣጠሪው ጋር መጣጣም አለበት።\n• የፒክስል ፒችን ወይም የምርት ሞዴሉን ያጋሩ። ይህ ግምት ነው፤ የዋጋ ጥቅስ ወይም የኤሌክትሪክ/መዋቅር ዲዛይን አይደለም።',
+    dimensionUnits: 'መጠኑን አይቻለሁ፣ ግን አሃድ የለውም። ሜትር ወይም ሴንቲሜትር መሆኑን ያረጋግጡ፤ ሌላ አሃድ ከሆነ መጀመሪያ ይቀይሩት።',
+    pixelEstimate: 'በተጠቀሰው P{pitch} ፒች የቲዎሪ ፍርግርጉ ወደ {resW} × {resH} px ({pixels} ፒክስሎች) ነው። ትክክለኛው የግድግዳ ጥራት ከሞጁል/ካቢኔት አቀማመጥና ከቆጣጠሪ አቅም ጋር ይረጋገጥ።',
+    manufacturing: 'የ LED ስክሪን ስርዓት በአጠቃላይ የ LED ክፍሎችንና የድራይቨር ኤሌክትሮኒክስን በሞጁል፣ ሞጁሎችን በካቢኔት፣ የኃይል/መቀበያ ካርዶችን፣ ፕሮሰሰርንና የመቆጣጠሪያ ሶፍትዌርን ያካትታል። የፋብሪካ ሂደት እንደ ዲዛይኑና አቅራቢው ይለያያል። ለጥራት ማረጋገጫ ትክክለኛ የሞዴል ዳታሺት፣ BOM፣ የሎት መከታተያ፣ የፈተና/ካሊብሬሽን መዝገብ፣ የጉድለት መስፈርትና የዋስትና ውል ይጠይቁ። DemaQ ፋብሪካ እንዳለው አትገምቱ።',
+    procurement: 'በጽሑፍ የተዘጋጀ የትክክለኛ ሞዴል ወሰን መሠረት ይግዙ። ሞዴል፣ የቆጣጠሪ ተስማሚነት፣ ብዛት፣ የሎት ተመሳሳይነት፣ በክምችት ወይም በማስመጣት መሆኑን፣ የማድረሻ ጊዜ፣ መጓጓዣ/ታክስ፣ ትርፍ ሞጁሎችና ካርዶች፣ ዋስትናና የአገልግሎት ኃላፊነት ያረጋግጡ። የአሁኑን ክምችት፣ ዋጋ ወይም ማድረሻ እዚህ ማረጋገጥ አልችልም።',
+    installation: 'ተከላን በደረጃዎች ያቅዱ፦ የቦታ መጠን፣ መዋቅርና ጭነት፣ ንፋስ፣ የአገልግሎት መዳረሻ፣ አየር ዝውውር፣ የኃይልና ዳታ መንገዶች ይፈትሹ። የመዋቅርና ኤሌክትሪክ ዲዛይን በባለሙያ ይጽደቅ። ከዚያ ሞጁሎችን ያዋቅሩ፣ ፕሮሰሰሩን ያዘጋጁ፣ ቀለም/ብሩህነትን ካሊብሬት ያድርጉ፣ ይዘትን ይፈትኑ፣ ውጤቱን ይመዝግቡና ኦፕሬተሮችን ያስለጥኑ።',
+    experience: 'የተመልካች ተሞክሮ በርቀት፣ በማየት አንግል/ቁመት፣ በዙሪያ ብርሃን፣ በይዘት፣ በፒክስል ፒች፣ በቀለም ተመሳሳይነትና በብሩህነት ይወሰናል። ለማንበብ ቀላል ይዘት ይጠቀሙና ከመጠን በላይ የሚያበራ ብርሃንን ያስወግዱ። ለካሜራ በትክክለኛው ፓነልና በታሰበው ካሜራ ይፈትኑ፤ refresh ቁጥር ብቻውን ውጤት አያረጋግጥም።',
+    business: 'ከአጠቃቀሙና እሴት ከሚፈጥርበት መንገድ ይጀምሩ፦ ማስታወቂያ፣ የቦታ ተሞክሮ፣ መረጃ፣ ኪራይ/ዝግጅት ወይም የውስጥ ግንኙነት። የንግድ ግምት በእውነተኛ አጠቃቀም፣ ታዳሚ/ገቢ፣ የሥራ ጊዜ፣ መሣሪያና መዋቅር፣ ማጓጓዣ/ታክስ፣ ተከላ፣ ኃይል፣ ይዘት፣ ሰራተኛና ጥገና መረጃ ላይ ይመስረት። ROI የሚሆነው ከተጠቀሱ ግምቶች ብቻ ነው።',
+    lifecycle: 'ፕሮጀክቱን በዚህ ቅደም ተከተል ያስኬዱ፦ ፍላጎትና የቦታ ግምገማ → ዝርዝርና በጀት → አቅራቢ/የፋብሪካ ጥራት ማረጋገጫ → መላኪያና መቀበያ ፍተሻ → መዋቅር፣ ኃይልና ዳታ → ተከላ → ማስነሳት/ካሊብሬሽን → ስልጠናና የይዘት ርክክብ → መከላከያዊ ጥገና፣ ትርፍ እቃና ዋስትና → ማሻሻያ ወይም መዝጋት። በእያንዳንዱ ርክክብ ኃላፊ፣ ዝርዝር ማረጋገጫና ፊርማ ይኑር።',
     power: 'የ LED ስክሪን የኤሌክትሪክ ፍጆታ በትክክለኛው የፓነል ሞዴል፣ ብሩህነት፣ ይዘትና የሥራ ሁኔታ ይለያያል። ለተመረጠው ምርት የአምራች ከፍተኛና መደበኛ W/m² መረጃ ይጠቀሙ። የኤሌክትሪክ መስመር፣ ብሬከር፣ መሬት ማገናኘትና ጀነሬተር መጠን በባለሙያ ኤሌክትሪሻን መረጋገጥ አለበት።',
     pricing: 'ትክክለኛ ዋጋ ለማዘጋጀት የስክሪን ስፋት፣ ፒክስል ፒች፣ የቤት ውስጥ/ውጭ አጠቃቀም፣ ፕሮሰሲንግ፣ መዋቅር፣ ማጓጓዣ፣ ተከላና ታክስ ያስፈልጋሉ። የዋጋ ጥቅስ ለማዘጋጀት መርዳት እችላለሁ፤ ነገር ግን የአሁኑን ዋጋ ወይም የምላሽ ጊዜ እዚህ ማረጋገጥ አልችልም። የዋጋ ጥያቄ ቅጹን ይጠቀሙ ወይም DemaQን ያግኙ።',
     repair: 'ለደህንነት ስክሪኑን ከዋናው መቆጣጠሪያ ያጥፉ፤ ኃይል ያለውን ካቢኔት ወይም ፓወር ሰፕላይ አይክፈቱ። የውስጥ ኤሌክትሪክ ጥገና ብቃት ባለው ቴክኒሻን መከናወን አለበት። ለመጀመሪያ ምርመራ የምርት ሞዴሉን፣ የችግሩን ፎቶ/ቪዲዮና መቼ እንደጀመረ ያጋሩ።',
     outdoor: 'የውጭ ስክሪን መስፈርቶች በእይታ ርቀት፣ በፀሐይ ብርሃን፣ በአየር ሁኔታ፣ በአካባቢው ደንብ፣ በንፋስ ጫናና በጥገና መዳረሻ ይወሰናሉ። ብሩህነት፣ የመግቢያ መከላከያ፣ የሙቀት ክልልና መዋቅሩ በምርት ሰነድና በባለሙያ የቦታ ግምገማ ይረጋገጡ።',
     camera: 'የካሜራ ውጤት በፓነሉ ትክክለኛ የሪፍሬሽ/PWM ባህሪ፣ የስካን አቀማመጥ፣ የካሜራ ሹተር፣ ፍሬም ሬትና ብሩህነት ይወሰናል። ቪዲዮ ሳይንበራበር እንዲቀረጽ የሚያረጋግጥ አንድ የሪፍሬሽ ቁጥር የለም። የምርቱን ሰነድ ይመልከቱና በታሰበው ካሜራ ይፈትኑ።',
     technology: 'SMD የ LED ፓኬጅ አይነትን ይገልጻል፤ COB እና GOB ደግሞ የሞጁል ግንባታ/ጥበቃ አቀራረቦች ናቸው፣ ስለዚህ በቀጥታ የሚነጻጸሩ ደረጃዎች አይደሉም። ትክክለኛ የምርት ሰነድ ላይ ፒች፣ ብሩህነት፣ የእይታ አንግል፣ ሪፍሬሽ፣ ጥበቃ፣ ጥገና ቀላልነት፣ ዋስትናና ኃይል ያነጻጽሩ።',
-    general: 'ስለ ስክሪን ስፋት፣ የምርት ንጽጽር፣ ተከላ ዝግጅት፣ የችግር መለየትና የዋጋ ጥያቄ ማዘጋጀት መርዳት እችላለሁ። የሚገኝበትን ቦታ፣ ስፋት፣ ቅርብ የእይታ ርቀት፣ የቤት ውስጥ/ውጭ አጠቃቀምና የካሜራ ፍላጎት ይግለጹ። ግምትን ከተረጋገጠ የምርት መረጃ ለይቼ እገልጻለሁ።',
+    general: 'ከምርትና አቅራቢ ምርጫ እስከ ግዢ፣ የቦታ ዝግጅት፣ ተከላ/ማስነሳት፣ የተመልካችና ኦፕሬተር ተሞክሮ፣ ጥገናና ትርፍ እቃ መርዳት እችላለሁ። የፕሮጀክት ደረጃዎንና ግብዎን፣ ቦታ፣ መጠንና አሃድ፣ የእይታ ርቀት፣ ውስጥ/ውጭ አጠቃቀምና የካሜራ ፍላጎት ይንገሩ። ግምትን ከተረጋገጠ የምርት መረጃ እለያለሁ።',
     quoteChip: 'የዋጋ ጥያቄ ይላኩ',
     calculatorChip: 'የስክሪን ማስያ',
     maintenanceChip: 'የጥገና ገጽ',
     whatsappChip: 'DemaQ WhatsApp'
   },
   om: {
-    calculation: 'Tilmaama bal’ina iskiriinii: {width} m × {height} m = {area} m².\n• Pixel pitch tilmaamame: P{pitch} (oomisha filatame waliin mirkaneessaa).\n• Grid pikselii tilmaamame: gara {resW} × {resH} px ({pixels} pikselii). Qulqullinni dhugaa moojulii fi kaabineetii irratti hundaa’a.\n• Kun shallaggii bal’inaa qofa; gatii ykn dizaayinii elektirikii miti. Baay’inni kaabineetii, humni, eegumsi fi caasaan datasheet oomishaa fi sakatta’a bakkaatiin mirkanaa’uu qabu.',
+    calculation: 'Tilmaama bal’ina iskiriinii: {width} m × {height} m = {area} m².\n• Kun bal’ina qofa. Grid pikselii shallaguuf pixel pitch sirrii barbaachisa; qulqullinni xumuraa baay’ina moojuulii/kaabineetii guutuu fi dandeettii controller waliin wal simuu qaba.\n• Pixel pitch ykn moodeela oomishaa ergaa. Kun tilmaama qofa; gatii ykn dizaayinii elektirikii/caasaa miti.',
+    dimensionUnits: 'Safara argadheera, garuu unit hin jiru. Meetira ykn sentimeetira ta’uu isaa mirkaneessaa; unit biraa yoo ta’e dura jijjiiraa.',
+    pixelEstimate: 'Pixel pitch P{pitch} kennameen grid tilmaamaa {resW} × {resH} px ({pixels} pixels) dha. Qulqullina dhugaa moojulii/kaabineetii guutuu fi controller irratti hundaa’a; datasheet moodeela filatameen mirkaneessaa.',
+    manufacturing: 'Sirni LED yeroo baay’ee LED emitters fi electronics draayivaraa moojuulii irratti, moojuulota kaabineetii keessatti, power fi receiving cards, processor fi software to’annoo of keessatti qaba. Hojii warshaa akka dizaayinii fi dhiyeessaatti garaagara; assembly board, die bonding, qorannoo, aging, calibration fi packing dabalachuu danda’a. Oomisha mirkaneessuuf datasheet moodeela sirrii, BOM, lot traceability, galmee qorannoo/calibration, ulaagaalee hanqinaa fi haala wabii gaafadhaa. DemaQ warshaa qaba jettanii hin tilmaaminaa.',
+    procurement: 'Waliigaltee barreeffamaa kan moodeela sirrii irratti hundaa’e fayyadamaa. Moodeela, walsimannaa controller, baay’ina, batch wal fakkaachuu, kuusaa ykn import, yeroo geejjibaa, gibira, spare modules/cards, wabii fi eenyutu installation/support kenna mirkaneessaa. Scope walqixa fi baasii waliigalaa walbira qabaa. Gatii, kuusaa ykn yeroo geejjibaa yeroo ammaa asitti mirkaneessuu hin danda’u.',
+    installation: 'Installation dura safara bakka, caasaa fi load path, bubbee, tajaajilaaf qaqqabummaa, ventilation, power fi data routes sakatta’aa. Dizaayinii caasaa fi elektirikii ogeessota gahumsa qaban mirkaneessuu qabu. Sana booda moojuulota qindeessaa, processor setup godhaa, halluu/ifa calibration godhaa, content fi camera workflow qoradhaa, bu’aa galmeessaa, operator leenjisaa. Meeshaa elektirikii qabu hin banu.',
+    experience: 'Muuxannoon daawwataa fageenya, viewing angle/height, ifa naannoo, content, pixel pitch, walqixxummaa halluu fi brightness irratti hundaa’a. Content dubbisuuf salphaa filadhaa; ifa garmalee nama jaamsu irraa fagaadhaa. Muuxannoon operatoris barbaachisa: control salphaa, presets galmaa’an, leenjii, monitoring fi tajaajilaaf qaqqabummaa nageenya qabu. Kaameraaf panel fi settings dhugaa yaadameen qoradhaa; refresh rate qofti hin mirkaneessu.',
+    business: 'Faayidaa fi itti fayyadama irraa jalqabaa: beeksisa, muuxannoo bakka, odeeffannoo, rental/event ykn qunnamtii keessaa. Business case dhugaa irratti ijaaraa: utilization, audience/revenue, uptime, meeshaa fi caasaa, geejjiba/gibira, installation, humna, content, yeroo hojjetaa, suphaa fi spare parts. ROI shallaguuf assumptions dhugaa barbaachisa; yoo hin jirre tilmaama hin uumin.',
+    lifecycle: 'Tartiiba hojii: requirements fi site survey → specification fi budget → supplier/factory QA → shipping fi receiving inspection → caasaa, power/data qopheessuu → installation → commissioning/calibration → leenjii fi content handover → preventive maintenance, spares fi warranty support → upgrade ykn end-of-life. Handoff hundaaf itti gaafatamaa, checklist, galmee test fi mallattoo fudhannaa qabaadhaa.',
     power: 'Fayyadamni humna LED moodeela paanaalii, ifa, qabiyyee fi haala hojii irratti hundaa’a. Oomisha filatameef lakkoofsa W/m² olaanaa fi idilee kan oomishtuu irraa fudhadhaa. Fidirii, breaker, grounding fi generator ogeessa elektirikii gahumsa qabuun datasheet fi haala bakkaatiin mirkanaa’uu qabu.',
     pricing: 'Gatii sirrii qopheessuuf safara iskiriinii, pixel pitch, itti fayyadama keessaa/alatti, processing, caasaa, geejjiba, dhaabuu fi gibira barbaachisa. Qophii ispeksii irratti nan gargaara; garuu gatii yeroo ammaa ykn yeroo deebii waadaa galuu hin danda’u. Unka quotation fayyadamaa ykn DemaQ qunnamaa.',
     repair: 'Nageenyaaf, iskiriinii isolator irraa dhaamsaa; kaabineetii ykn power supply humni keessa jiru hin baninaa. Suphaan elektirikii keessaa ogeessa gahumsa qabuun hojjetamuu qaba. Gargaarsa jalqabaaf moodeela oomishaa, suuraa/viidiyoo rakkoo fi yeroo itti jalqabe ergaa.',
     outdoor: 'Ispeksiin LED alaa fageenya ilaalchaa, aduu, haala qilleensaa, seera naannoo, dhiibbaa bubbee fi karaa suphaa irratti hundaa’a. Ifa, eegumsa bishaanii/biyyoo, daangaa ho’aa fi caasaa datasheet fi sakatta’a bakkaatiin mirkaneessaa.',
     camera: 'Bu’aan kaameraa amala refresh/PWM paanaalii, scan configuration, shutter, frame rate fi ifa irratti hundaa’a. Lakkoofsi refresh tokko viidiyoon flicker-free akka ta’u hin mirkaneessu. Datasheet oomishaa ilaalaa; kaameraa fi qindaa’ina yaadameen qoradhaa.',
     technology: 'SMD gosa LED package ibsa; COB fi GOB ammoo mala ijaarsa/eegumsa moojulii adda addaa ibsu, kanaaf sadarkaa wal bira qabaman miti. Datasheet oomishaa irratti pixel pitch, ifa, viewing angle, refresh, eegumsa, suphamuu, wabii fi humna wal bira qabaa.',
-    general: 'Safara iskiriinii, walbira qabuu oomishaa, karoora dhaabbii, qorannoo rakkoo fi qophii quotation irratti nan gargaara. Bakka, bal’ina, fageenya ilaalchaa, itti fayyadama keessaa/alatti fi fedhii kaameraa ibsaa. Tilmaama fi odeeffannoo oomishaa mirkanaa’e adda nan baasa.',
+    general: 'Filannoo oomishaa fi dhiyeessaa irraa kaasee hanga bittaa, qophii bakka, installation/commissioning, muuxannoo daawwataa fi operator, suphaa fi spare parts nan gargaara. Sadarkaa pirojektii fi kaayyoo, bakka, safara fi unit, fageenya ilaalchaa, keessaa/alatti fi fedhii kaameraa ibsaa. Tilmaama fi odeeffannoo oomishaa mirkanaa’e adda nan baasa.',
     quoteChip: 'Gatii gaafadhaa',
     calculatorChip: 'Shallaggii iskiriinii',
     maintenanceChip: 'Suphaa bani',
     whatsappChip: 'WhatsApp DemaQ'
   },
   ti: {
-    calculation: 'ናይ ስክሪን ቀዳማይ ግምት፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• ዝተገመተ ፒክስል ፒች፦ P{pitch} (ምስቲ ዝተመርጸ ፍርያት ኣረጋግጹ)።\n• ብስሌት ዝተገመተ ፒክስል ግሪድ፦ ኣስታት {resW} × {resH} px ({pixels} ፒክስላት)። ትኽክለኛ ጥራይ ኣብ ሞጁልን ካቢኔትን ይምርኮስ።\n• እዚ ናይ ስፍሓት ግምት ጥራይ እዩ፤ ዋጋ ወይ ናይ ኤሌክትሪክ ዲዛይን ኣይኮነን። ብዝሒ ካቢኔት፣ ሓይሊ፣ መከላኸሊን መዋቕርን ብሰነድ ፍርያትን ገምጋም ቦታን ክረጋገጽ ኣለዎ።',
+    calculation: 'ግምት ስፍሓት ስክሪን፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• እዚ ስፍሓት ጥራይ እዩ። ፒክስል ግሪድ ንምስላ ትኽክለኛ ፒክስል ፒች የድሊ፤ ናይ መወዳእታ ጥራይ ምስ ምሉእ ሞጁላት/ካቢኔታትን ዓቕሚ ኮንትሮለርን ክሰማማዕ ኣለዎ።\n• ፒች ወይ ሞዴል ፍርያት ስደዱ። እዚ ግምት እዩ፤ ዋጋ ወይ ኤሌክትሪካዊ/መዋቕራዊ ዲዛይን ኣይኮነን።',
+    dimensionUnits: 'መጠን ሰዲድኩም፣ ግን ኣሃድ የለን። ሜትር ወይ ሰንቲሜትር ምዃኑ ኣረጋግጹ፤ ካልእ ኣሃድ እንተኾይኑ ቅድሚ ምስላ ቀይርዎ።',
+    pixelEstimate: 'ብዝተገልጸ P{pitch} ፒች፣ ናይ ቲዎሪ ግሪድ {resW} × {resH} px ({pixels} ፒክስላት) እዩ። ናይ ሓቂ ጥራይ ምስ ሞጁላት/ካቢኔታትን ኮንትሮለርን ኣረጋግጹ።',
+    manufacturing: 'ልሙድ ስርዓት LED ኣብ ሞጁል ዝተገጠሙ ኤሚተራትን ድራይቨር ኤሌክትሮኒክስን፣ ሞጁላት ኣብ ካቢኔት፣ ናይ ሓይሊን መቐበሊን ካርድታት፣ ፕሮሰሰርን ሶፍትዌር መቆጻጸሪን የጠቓልል። ሂደት ፋብሪካ ከከም ዲዛይንን ኣቕራቢን ይፈላለ። ንጥራይ ትኽክለኛ ዳታሺት፣ BOM፣ መከታተሊ ሎት፣ መዝገብ ፈተና/ካሊብሬሽን፣ መስፈርቲ ጉድለትን ውል ዋስትናን ሕተቱ። DemaQ ፋብሪካ ኣለዎ ኢልኩም ኣይትገምቱ።',
+    procurement: 'ብጽሑፍ ዝተገልጸ ትኽክለኛ ሞዴል ውዕል ተጠቐሙ። ሞዴል፣ ምስ ኮንትሮለር ምስምማዕ፣ ብዝሒ፣ ሓደ ሎት ምዃኑ፣ ክምችት ወይ ምእታው፣ ግዜ መብጽሒ፣ መጓዓዝያ/ታክስ፣ ተወሳኺ ሞጁላት/ካርድታት፣ ዋስትናን ሓላፍነት ድጋፍን ኣረጋግጹ። ሕጂ ዘሎ ዋጋ ወይ ክምችት ኣይረጋግጽን።',
+    installation: 'ቅድሚ ተኸላ ስፍሓት ቦታ፣ መዋቕርን ጽዕነትን፣ ንፋስ፣ መዳረሻ ጽገና፣ ኣየር ዝውውር፣ መስመር ሓይልን ዳታን መርምሩ። ዲዛይን መዋቕርን ኤሌክትሪክን ብብቑዕ ሰብ ክጸድቕ ኣለዎ። ድሕሪኡ ሞጁላት ኣዋድዱ፣ ፕሮሰሰር ኣዳልዉ፣ ቀለም/ብርሃን ካሊብሬት ግበሩ፣ ትሕዝቶ ፈትኑ፣ ውጽኢት መዝግቡን ኦፕሬተራት ኣሰልጥኑን።',
+    experience: 'ተሞክሮ ተመልከቲ ብርሕቀት፣ ኩርናዕ/ቁመት ምርኣይ፣ ከባቢያዊ ብርሃን፣ ትሕዝቶ፣ ፒክስል ፒች፣ ምዕሩይነት ቀለምን ብርሃንን ይውሰን። ንምንባብ ቀሊል ትሕዝቶ ተጠቐሙ፤ ካብ ዘይድሊ ምድራቕ ብርሃን ተቖጠቡ። ኦፕሬተራት ቀሊል መቆጻጸሪ፣ ስልጠናን ውሑስ መዳረሻ ጽገናን የድልዮም። ንካሜራ እቲ ትኽክለኛ ፓነልን ቅጥዕታትን ፈትኑ፤ refresh ብዝሒ ጥራይ ኣየረጋግጽን።',
+    business: 'ብኣጠቓቕማን ዝፈጥሮ እሴትን ጀምሩ፦ ማስታወቂያ፣ ተሞክሮ ቦታ፣ ሓበሬታ፣ ኪራይ/ኣጋጣሚ ወይ ውሽጣዊ ርክብ። ውጥን ንግዲ ብሓቀኛ ኣጠቓቕማ፣ ተመልከቲ/ኣታዊ፣ uptime፣ መሳርሒን መዋቕርን፣ መጓዓዝያ/ታክስ፣ ተኸላ፣ ሓይሊ፣ ትሕዝቶ፣ ሰራሕተኛን ጽገናን ሓበሬታ ይምርኮስ። ROI ብዝተዋህበ ግምት ጥራይ እዩ።',
+    lifecycle: 'መስርሕ ፕሮጀክት፦ ድሌትን ገምጋም ቦታን → ዝርዝርን በጀትን → ኣቕራቢ/ጥራይ ፋብሪካ → ምልኣኽን ምቕባል ምርመራን → መዋቕር፣ ሓይሊን ዳታን → ተኸላ → ምእንታን ምስራሕ/ካሊብሬሽን → ስልጠናን ርክክብ ትሕዝቶን → ጽገና፣ ተወሳኺ ኣቑሑን ዋስትናን → ምምሕያሽ ወይ ምዝጋት። ኣብ ነፍሲ ወከፍ ርክክብ ሓላፊ፣ መርጋገጺ ዝርዝር፣ መዝገብ ፈተናን ምስክርነትን ኣቐምጡ።',
     power: 'ናይ LED ስክሪን ሓይሊ ኣብ ሞዴል ፓነል፣ ብርሃን፣ ትሕዝቶን ኩነታት ስራሕን ይምርኮስ። ናይ ኣፍራዪ ከፍተኛን ልሙድን W/m² ዳታ ተጠቐሙ። ናይ ኤሌክትሪክ መስመር፣ breaker፣ groundingን generatorን ብብቑዕ ኤሌክትሪሻን ክረጋገጹ ኣለዎም።',
     pricing: 'ትኽክለኛ ዋጋ ንምድላው ስፍሓት ስክሪን፣ pixel pitch፣ ናይ ውሽጢ/ደገ ኣጠቓቕማ፣ processing፣ መዋቕር፣ መጓዓዝያ፣ ተኸላን ግብርን የድሊ። ዳታ ፍርያት ኣብዚ ኣይረጋግጽን፤ ቅጥዒ ዋጋ ተጠቐሙ ወይ DemaQ ተወከሱ።',
     repair: 'ንድሕነት፣ ነቲ ስክሪን ካብ isolator ኣጥፍእዎ፤ ኤሌክትሪክ ዘለዎ ካቢኔት ወይ power supply ኣይትኽፈቱ። ናይ ውሽጢ ጽገና ብብቑዕ ቴክኒሻን ክግበር ኣለዎ። ንመጀመርታ ምርመራ ሞዴል ፍርያት፣ ስእሊ/ቪድዮ ጸገምን መዓስ ከም ዝጀመረን ስደዱ።',
     outdoor: 'ናይ ደገ LED መስፈርታት ኣብ ርሕቀት ምርኣይ፣ ጸሓይ፣ ኩነታት ኣየር፣ ሕጊ ከባቢ፣ ጸቕጢ ንፋስን መእተዊ ጽገናን ይምርኮሱ። ብርሃን፣ መከላኸሊ፣ ክልል ሙቐትን መዋቕርን ብሰነድ ፍርያትን ገምጋም ቦታን ኣረጋግጹ።',
     camera: 'ውጽኢት ካሜራ ኣብ refresh/PWM ባህሪ ፓነል፣ scan፣ shutter፣ frame rateን ብርሃንን ይምርኮስ። ንኹሉ ካሜራ ዘረጋግጽ ሓደ ቁጽሪ refresh የለን። ሰነድ ፍርያት ርኣዩ፣ ብዝተመርጸ ካሜራ ፈትኑ።',
     technology: 'SMD ናይ LED package ዓይነት ይገልጽ፤ COBን GOBን ዝተፈላለዩ ናይ ሞጁል ህንጸት/መከላኸሊ ኣገባባት እዮም፣ ብቐጥታ ዝነጻጸሩ ደረጃታት ኣይኮኑን። ፒች፣ ብርሃን፣ ርእይቶ፣ refresh፣ መከላኸሊ፣ ጽገና፣ ውሕስነትን ሓይልን ኣብ ሰነድ ፍርያት ኣነጻጽሩ።',
-    general: 'ብዛዕባ ስፍሓት ስክሪን፣ ንጽጽር ፍርያት፣ ውጥን ተኸላ፣ መርመራ ጸገምን ዋጋ ምድላውን ክሕግዝ እኽእል። ቦታ፣ ስፍሓት፣ ርሕቀት ምርኣይ፣ ናይ ውሽጢ/ደገ ኣጠቓቕማን ካሜራን ግለጹ። ግምትን ዝተረጋገጸ ዳታ ፍርያትን እፈልዮም።',
+    general: 'ካብ ምርጫ ፍርያትን ኣቕራቢን ክሳብ ዕድጊ፣ ውጥን ቦታ፣ ተኸላ/ምጅማር፣ ተሞክሮ ተመልከቲን ኦፕሬተራትን፣ ጽገናን ተወሳኺ ኣቑሑን ክሕግዝ እኽእል። ደረጃን ዕላማን ፕሮጀክት፣ ቦታ፣ ስፍሓትን ኣሃድን፣ ርሕቀት ምርኣይ፣ ውሽጢ/ደገን ካሜራን ግለጹ። ግምትን ዝተረጋገጸ ዳታን እፈልዮም።',
     quoteChip: 'ዋጋ ሕተቱ',
     calculatorChip: 'ስሌት ስክሪን',
     maintenanceChip: 'ገጽ ጽገና',
     whatsappChip: 'DemaQ WhatsApp'
   },
   so: {
-    calculation: 'Qiyaasta qorshaynta shaashadda: {width} m × {height} m = {area} m².\n• Pixel pitch la qiyaasay: P{pitch} (ku xaqiiji badeecadda la doortay).\n• Shabakadda pixels-ka ee xisaabta: qiyaastii {resW} × {resH} px ({pixels} pixels). Xallinta dhabta ahi waxay ku xiran tahay modules-ka iyo habaynta kabinnada.\n• Tani waa qiyaas cabbir oo keliya, ma aha qiime ama naqshad koronto. Tirada kabinnada, awoodda, ilaalinta iyo qaab-dhismeedka waa in lagu xaqiijiyaa datasheet-ka iyo qiimayn goobta ah.',
+    calculation: 'Qiyaasta aagga shaashadda: {width} m × {height} m = {area} m².\n• Tani waa aagga oo keliya. Xisaabinta grid-ka pixels-ku waxay u baahan tahay pixel pitch-ka saxda ah; xallinta shaashadda dhammaatayna waa inay la jaanqaaddaa modules/kabinnada buuxa iyo awoodda controller-ka.\n• Soo sheeg pitch-ka ama model-ka badeecadda. Tani waa qiyaas; ma aha qiime ama naqshad koronto/qaab-dhismeed.',
+    dimensionUnits: 'Waxaan helay cabbirro, balse unit lama sheegin. Xaqiiji inay yihiin mitir ama sentimitir; unit kale marka hore u beddel.',
+    pixelEstimate: 'Pixel pitch P{pitch} ee la sheegay wuxuu bixinayaa grid aragtiyeed oo qiyaastii ah {resW} × {resH} px ({pixels} pixels). Xallinta dhabta ah ka xaqiiji habaynta modules/kabinnada iyo controller-ka datasheet-ka model-ka.',
+    manufacturing: 'Nidaamka LED-ku badanaa wuxuu ka kooban yahay emitters-ka LED iyo electronics-ka driver-ka ee modules-ka, modules lagu rakibay kabinno, power iyo receiving cards, processor iyo software-ka xakamaynta. Habka warshaduhu wuu kala duwanaan karaa iyadoo ku xiran naqshadda iyo alaab-qeybiyaha. Tayada ku xaqiiji datasheet-ka model-ka saxda ah, BOM, raadraaca lot-ka, diiwaanka tijaabada/calibration-ka, shuruudaha cilladaha iyo dammaanadda. Ha u qaadan in DemaQ ay leedahay warshad.',
+    procurement: 'Ku iibso scope qoraal ah oo model-ka saxda ah ku salaysan. Hubi model-ka, la jaanqaadka controller-ka, tirada, isku ekaanshaha batch-ka, stock ama import, waqtiga keenista, rarista/canshuurta, modules iyo kaarar spare ah, dammaanad iyo cidda rakibidda/taageerada bixinaysa. Isbarbar dhig scope isku mid ah iyo kharashka guud. Halkan kama xaqiijin karo stock, qiime ama keenis hadda jirta.',
+    installation: 'Ka hor rakibidda, qiimee cabbirka goobta, qaab-dhismeedka iyo culayska, dabaysha, helitaanka dayactirka, hawo-wareegga, waddooyinka korontada iyo xogta. Khabiir aqoon leh ha ansixiyo naqshadda qaab-dhismeedka iyo korontada. Kadib rakib modules-ka, habeey processor-ka, kalibreeji midabka/iftiinka, tijaabi content-ka iyo kamaradda, diiwaangeli natiijada, tababarna hawl-wadeennada. Ha furin qalab koronto ku jira.',
+    experience: 'Khibradda daawaduhu waxay ku xiran tahay masaafada, xagasha/joogga daawashada, iftiinka goobta, content-ka, pixel pitch, isku mid ahaanshaha midabka iyo iftiinka. Isticmaal qoraal si fudud loo akhriyo kana fogow iftiin indhaha dhibaya. Hawl-wadeennadu waxay u baahan yihiin xakamayn sahlan, tababar, presets iyo dayactir ammaan ah. Kamarad ku tijaabi panel-ka iyo dejimaha dhabta ah; refresh rate keliya dammaanad ma aha.',
+    business: 'Ka bilow isticmaalka iyo qiimaha la abuurayo: xayeysiis, waayo-aragnimada goobta, xog, kirada/event ama isgaarsiin gudaha ah. Business case-ka ku dhis isticmaal dhab ah, audience/dakhli, uptime, qalabka iyo qaab-dhismeedka, rarista/canshuurta, rakibidda, korontada, content-ka, waqtiga shaqaalaha, dayactirka iyo spare parts. ROI waa qiyaas keliya marka xogta la bixiyo; ha samayn tirooyin mala-awaal ah.',
+    lifecycle: 'Mashruucu ha maro: baahiyaha iyo qiimaynta goobta → specification iyo miisaaniyad → alaab-qeybiye/QA warshadeed → rarid iyo hubinta marka la helo → diyaarinta qaab-dhismeedka, korontada iyo xogta → rakibid → commissioning/calibration → tababarka iyo wareejinta content-ka → dayactir, spare parts iyo taageerada dammaanadda → upgrade ama dhammaadka isticmaalka. Tallaabo kasta ku qor qofka masuulka ah, checklist, natiijada tijaabada iyo saxiixa aqbalaadda.',
     power: 'Isticmaalka korontada LED-ku wuxuu ku xiran yahay nooca panel-ka, iftiinka, nuxurka iyo xaaladda shaqada. Adeegso xogta W/m² ee caadiga iyo tan ugu badan ee soo-saaraha badeecadda la doortay. Khabiir koronto oo aqoon leh ha xaqiijiyo feeder-ka, breaker-ka, grounding-ka iyo generator-ka iyadoo la eegayo datasheet-ka iyo goobta.',
     pricing: 'Qiime sax ah wuxuu u baahan yahay cabbirka shaashadda, pixel pitch, isticmaalka gudaha/dibadda, processing, qaab-dhismeed, gaarsiin, rakibid iyo canshuur. Waxaan kaa caawin karaa diyaarinta faahfaahinta, balse halkan kama xaqiijin karo qiime hadda jira ama waqtiga jawaabta. Isticmaal foomka qiimeynta ama la xiriir DemaQ.',
     repair: 'Badbaado awgeed, ka dami shaashadda isolator-keeda; ha furin kabin ama power supply koronto ku jirto. Dayactirka korontada gudaha ha sameeyo farsamayaqaan aqoon leh. Si baaritaan loo bilaabo, soo dir nooca badeecadda, sawir/fiidiyowga ciladda iyo goorta ay bilaabatay.',
     outdoor: 'Shuruudaha LED-ka dibaddu waxay ku xiran yihiin masaafada daawashada, qorraxda, cimilada, xeerarka deegaanka, dabaysha iyo helitaanka dayactirka. Iftiinka, ilaalinta biyaha/boodhka, heerkulka iyo qaab-dhismeedka ka xaqiiji datasheet-ka iyo qiimayn goobta ah.',
     camera: 'Natiijada kamaraddu waxay ku xiran tahay refresh/PWM-ka panel-ka, scan configuration, shutter, frame rate iyo iftiinka. Hal tiro refresh ah ma dammaanad qaaddo muuqaal aan flicker lahayn. Hubi datasheet-ka badeecadda kuna tijaabi kamaradda iyo dejimaha la adeegsanayo.',
     technology: 'SMD wuxuu tilmaamaa nooca LED package-ka; COB iyo GOB waxay tilmaamayaan habab kala duwan oo dhismaha/ilaalinta module-ka ah, mana aha qiimayn toos ah oo la is barbar dhigo. Datasheet-ka badeecadda ka barbar dhig pitch, iftiin, viewing angle, refresh, ilaalin, dayactir, dammaanad iyo koronto.',
-    general: 'Waxaan kaa caawin karaa cabbirka shaashadda, isbarbardhigga badeecadaha, qorshaha rakibidda, baaritaanka ciladda iyo diyaarinta qiimeynta. Sheeg goobta, ballaca × dhererka, masaafada daawashada, isticmaalka gudaha/dibadda iyo baahida kamaradda. Qiyaasta ayaan ka sooci doonaa xogta badeecadda ee la xaqiijiyey.',
+    general: 'Waxaan kaa caawin karaa qiimaynta badeecadda iyo alaab-qeybiyaha, iibka iyo scope-ka, diyaarinta goobta, rakibidda/commissioning-ka, khibradda daawadaha iyo hawl-wadeenka, dayactirka iyo spare parts. Sheeg marxaladda iyo ujeeddada mashruuca, goobta, cabbirka iyo unit-ka, masaafada daawashada, gudaha/dibadda iyo baahida kamaradda. Qiyaasta waan ka sooci doonaa xogta la xaqiijiyey.',
     quoteChip: 'Dalbo qiimeyn',
     calculatorChip: 'Xisaabiyaha shaashadda',
     maintenanceChip: 'Dayactirka fur',
     whatsappChip: 'WhatsApp DemaQ'
-  },
-  ar: {
-    calculation: 'تقدير أولي لأبعاد الشاشة: {width} م × {height} م = {area} م².\n• كثافة البكسل المفترضة: P{pitch} (يرجى مطابقتها مع المنتج المختار).\n• شبكة البكسل النظرية: نحو {resW} × {resH} بكسل ({pixels} بكسل). تعتمد الدقة الفعلية على تخطيط الوحدات والخزائن.\n• هذا تقدير هندسي للأبعاد فقط، وليس عرض سعر أو تصميمًا كهربائيًا. يجب تحديد عدد الخزائن والطاقة والحماية والهيكل من ورقة بيانات المنتج وتقييم الموقع.',
-    power: 'يعتمد استهلاك شاشة LED على طراز اللوحة ومستوى السطوع والمحتوى وظروف التشغيل. استخدم قيم W/m² القصوى والنموذجية من ورقة بيانات المنتج المحدد. يجب أن يراجع كهربائي مؤهل التغذية والقاطع والتأريض والمولد وفقًا للبيانات وظروف الموقع.',
-    pricing: 'يتطلب عرض السعر الموثوق أبعاد الشاشة وكثافة البكسل والاستخدام الداخلي أو الخارجي والمعالجة والهيكل والتوصيل والتركيب والضرائب. يمكنني المساعدة في إعداد المواصفات، لكن لا يمكنني تأكيد سعر حالي أو موعد للرد هنا. استخدم نموذج طلب السعر أو تواصل مع DemaQ.',
-    repair: 'للسلامة، افصل الشاشة من مفتاح العزل ولا تفتح خزانة أو مزود طاقة موصولًا بالكهرباء. يجب أن ينفذ فني مؤهل الإصلاحات الكهربائية الداخلية. أرسل طراز المنتج وصورة/مقطعًا للعطل ووقت بدايته للمساعدة في التشخيص الأولي.',
-    outdoor: 'تعتمد مواصفات شاشة LED الخارجية على مسافة المشاهدة وأشعة الشمس والطقس واللوائح المحلية وأحمال الرياح وإمكانية الصيانة. تحقق من السطوع والحماية من العوامل البيئية ونطاق الحرارة والهيكل في ورقة بيانات المنتج ومن خلال تقييم موقع مؤهل.',
-    camera: 'يعتمد أداء التصوير على سلوك refresh/PWM الفعلي للوحة وإعداد المسح والغالق ومعدل الإطارات والسطوع. لا توجد قيمة refresh واحدة تضمن تصويرًا خاليًا من الوميض. راجع ورقة بيانات المنتج واختبره بالكاميرا والإعدادات المطلوبة.',
-    technology: 'يشير SMD إلى نوع حزمة LED؛ أما COB وGOB فيصفان طريقتين مختلفتين لبناء الوحدة أو حمايتها، وليستا تصنيفين قابلين للمقارنة مباشرة. قارن ورقات بيانات المنتجات من حيث كثافة البكسل والسطوع وزاوية الرؤية والتحديث والحماية والصيانة والضمان والطاقة.',
-    general: 'يمكنني المساعدة في تحديد أبعاد الشاشة ومقارنة المنتجات والتخطيط للتركيب وتشخيص الأعطال وإعداد طلب عرض سعر. اذكر الموقع والعرض × الارتفاع وأقرب مسافة مشاهدة والاستخدام الداخلي/الخارجي واحتياجات الكاميرا. سأميز بين التقدير والمواصفات المؤكدة للمنتج.',
-    quoteChip: 'اطلب عرض سعر',
-    calculatorChip: 'حاسبة الشاشة',
-    maintenanceChip: 'صفحة الصيانة',
-    whatsappChip: 'واتساب DemaQ'
   }
 };
 
@@ -125,22 +159,21 @@ const validLanguage = (language: string): language is ChatbotLanguage =>
   language in COPY;
 
 export function detectLanguage(text: string, currentLang = 'en'): ChatbotLanguage {
-  if (/[\u0600-\u06FF]/.test(text)) return 'ar';
   if (/[\u1200-\u137F]/.test(text)) {
     if (currentLang === 'ti' || /ከመይ|እንታይ|ዋጋኡ|ክንደይ|ስክሪንካ|ጸብጽብ/.test(text)) return 'ti';
     return 'am';
   }
-  if (/\b(sidee|maxaa|lacagta|shaashadda|fadlan|dayactir|qiimaha|qiyaas)\b/i.test(text)) return 'so';
-  if (/\b(akkam|maaloo|meeqa|gatii|iskiriinii|shallagaa|humna|elektiriikii)\b/i.test(text)) return 'om';
+  if (/\b(sidee|maxaa|lacag(?:ta)?|shaashad(?:da)?|fadlan|dayactir|qiim(?:aha|e)|qiyaas|dibadda|koronto|kamarad)\b/i.test(text)) return 'so';
+  if (/\b(akkam|maaloo|meeqa|gatii|iskiriin(?:ii)?|shallag(?:aa)?|humna|elektiriikii|suphaa|alatti|kaameraa)\b/i.test(text)) return 'om';
   return validLanguage(currentLang) ? currentLang : 'en';
 }
 
-export function computeLedSpecs(width: number, height: number, pitchMm = 2.5): ChatbotSpecResult {
+export function computeLedSpecs(width: number, height: number, pitchMm: number): ChatbotSpecResult {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || width > 100 || height > 100) {
     throw new RangeError('Screen dimensions must be greater than 0 and no larger than 100 meters.');
   }
-  if (!Number.isFinite(pitchMm) || pitchMm < 0.5 || pitchMm > 20) {
-    throw new RangeError('Pixel pitch must be between 0.5 mm and 20 mm.');
+  if (!Number.isFinite(pitchMm) || pitchMm < 0.1 || pitchMm > 100) {
+    throw new RangeError('Pixel pitch must be between 0.1 mm and 100 mm.');
   }
 
   const resW = Math.round((width * 1000) / pitchMm);
@@ -156,11 +189,12 @@ export function computeLedSpecs(width: number, height: number, pitchMm = 2.5): C
   };
 }
 
-function extractPitch(text: string): number {
-  const match = text.match(/\bp\s*([0-9]+(?:\.[0-9]+)?)\b/i);
-  if (!match) return /\b(outdoor|billboard|dooh)\b/i.test(text) ? 3.9 : 2.5;
+function extractPitch(text: string): number | undefined {
+  const match = text.match(/(?:\bp\s*(?:=|:)?\s*|\b(?:pixel\s*)?pitch\s*(?:of|is|=)?\s*)([0-9]+(?:\.[0-9]+)?)/i)
+    ?? text.match(/\b([0-9]+(?:\.[0-9]+)?)\s*mm\s*(?:pixel\s*)?pitch\b/i);
+  if (!match) return undefined;
   const pitch = Number(match[1]);
-  return Number.isFinite(pitch) && pitch >= 0.5 && pitch <= 20 ? pitch : 2.5;
+  return Number.isFinite(pitch) && pitch >= 0.1 && pitch <= 100 ? pitch : undefined;
 }
 
 export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en'): ChatbotResponse {
@@ -174,45 +208,78 @@ export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en'):
     { label: copy.whatsappChip, actionType: 'external', target: 'https://wa.me/251942992799' }
   ];
 
-  if (/\b(price|pricing|cost|quote|quotation|proforma|ዋጋ|ግዢ|gatii|qiime|lacag|سعر|السعر)\b/i.test(query)) {
+  if (/\b(end[- ]to[- ]end|life ?cycle|supply chain|from factory to|from manufacturing to|factory to customer|factory to handover|full project process|after[- ]sales process|project stages)\b|የፕሮጀክት ደረጃ|የአቅርቦት ሰንሰለት|marxaladaha mashruuca|tartiiba hojii|adeemsa guutuu|መስርሕ ፕሮጀክት/i.test(query)) {
+    return { reply: copy.lifecycle, chips };
+  }
+  if (/\b(manufactur(?:e|er|ers|ing)|factory|factories|made|making|assembly|production line|assembly line|smt|pcb assembly|die bonding|aging test|binning|factory acceptance|bom)\b|ማምረት|ፋብሪካ|ማምረቻ|warshad|wax[- ]soo[- ]saar|oomishaa|oomisha/i.test(query)) {
+    return { reply: copy.manufacturing, chips };
+  }
+  if (/\b(procure(?:ment)?|supplier|vendor|dealer|distributor|import(?:er|ing)?|stock availability|lead time|spare parts|spares|shipping|freight|logistics|purchase order)\b|ግዢ|አቅራቢ|ኣቕራቢ|ማስመጣት|alaab[- ]qeybiye|soo[- ]dejinta|dhiyeessaa|bittaa/i.test(query)) {
+    return { reply: copy.procurement, chips };
+  }
+  if (/\b(install(?:ation)?|commission(?:ing)?|site survey|site readiness|mounting|rigging|structure|receiver card mapping|calibrat(?:e|ion)|handover)\b|ተከላ|ተኸላ|ማስነሳት|መዋቅር|rakibid|dejinta goobta|dhaabuu|qindeessuu/i.test(query)) {
+    return { reply: copy.installation, chips };
+  }
+  if (/\b(user experience|customer experience|viewer experience|audience|viewing angle|viewing distance|readability|readable content|operator workflow|glare|visual comfort|content design)\b|የተመልካች ተሞክሮ|ተመልካች|ተመልከቲ|khibradda daawad|muuxannoo daawataa|ኦፕሬተር/i.test(query)) {
+    return { reply: copy.experience, chips };
+  }
+  if (/\b(led business|business case|business model|sell(?:ing)?|sale|sales|resell(?:er|ing)?|profit|margin|payback|roi|return on investment|advertising revenue|rental business|customer journey|after[- ]sales)\b|ንግድ|ንግዲ|ሽያጭ|የንግድ ሞዴል|ganacsi\w*|iibin\w*|faayidaa daldalaa|daldala\w*/i.test(query)) {
+    return { reply: copy.business, chips };
+  }
+  if (/\b(price|pricing|cost|quote|quotation|proforma|ዋጋ|ግዢ|gatii|qiime|lacag)\b/i.test(query)) {
     return { reply: copy.pricing, chips };
   }
-  if (/\b(repair|fix|broken|fault|dark module|dead pixel|maintenance|ጥገና|ብልሽት|suphaa|rakkoo|dayactir|cilad|إصلاح|عطل)\b/i.test(query)) {
+  if (/\b(repair|fix|broken|fault|dark module|dead pixel|maintenance|ጥገና|ብልሽት|suphaa|rakkoo|dayactir|cilad)\b/i.test(query)) {
     return { reply: copy.repair, chips };
   }
-  if (/\b(power|electric|watt|kva|amp|voltage|breaker|generator|humna|koronto|ኤሌክትሪክ|ጀነሬተር|ኃይል|korontada|koronto|طاقة|كهرباء)\b/i.test(query)) {
+  if (/\b(power|electric|watt|kva|amp|voltage|breaker|generator|humna|koronto|ኤሌክትሪክ|ጀነሬተር|ኃይል|korontada|koronto)\b/i.test(query)) {
     return { reply: copy.power, chips };
   }
-  if (/\b(outdoor|outside|billboard|dooh|weatherproof|የውጭ|ውጭ|alatti|dibad|dibadda|خارجي|الطقس)\b/i.test(query)) {
+  if (/\b(outdoor|outside|billboard|dooh|weatherproof|የውጭ|ውጭ|alatti|dibad|dibadda)\b/i.test(query)) {
     return { reply: copy.outdoor, chips };
   }
-  if (/\b(camera|flicker|flickering|refresh|refresh rate|scanline|livestream|ካሜራ|ቪዲዮ|ሪፍሬሽ|kaamera|duub|kamarad|fiidiyow|كاميرا|وميض)\b/i.test(query)) {
+  if (/\b(camera|flicker|flickering|refresh|refresh rate|scanline|livestream|ካሜራ|ቪዲዮ|ሪፍሬሽ|kaamera|duub|kamarad|fiidiyow)\b/i.test(query)) {
     return { reply: copy.camera, chips };
   }
-  if (/\b(smd|cob|gob|compare|difference|technology|packaging|ንጽጽር|ልዩነት|teknoolojii|garaagarummaa|farqiga|teknoolajiyada|مقارنة|الفرق)\b/i.test(query)) {
+  if (/\b(smd|cob|gob|compare|difference|technology|packaging|ንጽጽር|ልዩነት|teknoolojii|garaagarummaa|farqiga|teknoolajiyada)\b/i.test(query)) {
     return { reply: copy.technology, chips };
   }
 
-  const dimensions = userQuery.match(/(\d+(?:\.\d+)?)\s*(?:x|×|\*|by|በ|fi|iyo)\s*(\d+(?:\.\d+)?)(?:\s*(?:m|meter|meters|ሜትር|mitira|mitir))?/i);
+  const dimensions = userQuery.match(/(\d+(?:\.\d+)?)\s*(cm|centimeters?|centimetres?|m|meters?|metres?|ሜትር|mitira|mitir)?\s*(?:x|×|\*|by|በ|fi|iyo)\s*(\d+(?:\.\d+)?)\s*(cm|centimeters?|centimetres?|m|meters?|metres?|ሜትር|mitira|mitir)?/i);
   if (dimensions) {
-    const width = Number(dimensions[1]);
-    const height = Number(dimensions[2]);
+    const firstUnit = dimensions[2];
+    const secondUnit = dimensions[4];
+    const sharedUnit = firstUnit || secondUnit;
+    if (!sharedUnit) {
+      return { reply: copy.dimensionUnits, chips };
+    }
+    const sharedIsCm = /cm|centimeter|centimetre/i.test(sharedUnit);
+    const firstFactor = firstUnit ? (/cm|centimeter|centimetre/i.test(firstUnit) ? 0.01 : 1) : (sharedIsCm ? 0.01 : 1);
+    const secondFactor = secondUnit ? (/cm|centimeter|centimetre/i.test(secondUnit) ? 0.01 : 1) : (sharedIsCm ? 0.01 : 1);
+    const width = Number(dimensions[1]) * firstFactor;
+    const height = Number(dimensions[3]) * secondFactor;
     if (width <= 0 || height <= 0 || width > 100 || height > 100) {
       return { reply: copy.general, chips };
     }
 
     const pitchMm = extractPitch(userQuery);
-    const spec = computeLedSpecs(width, height, pitchMm);
+    const area = width * height;
     const values: Record<string, string> = {
       width: String(width),
       height: String(height),
-      area: spec.area.toFixed(2),
-      pitch: String(pitchMm),
-      resW: spec.resW.toLocaleString(),
-      resH: spec.resH.toLocaleString(),
-      pixels: spec.totalPixels.toLocaleString()
+      area: area.toFixed(2)
     };
-    const reply = copy.calculation.replace(/\{(\w+)\}/g, (placeholder, key: string) => values[key] ?? placeholder);
+    let reply = copy.calculation.replace(/\{(\w+)\}/g, (placeholder, key: string) => values[key] ?? placeholder);
+    if (pitchMm !== undefined) {
+      const spec = computeLedSpecs(width, height, pitchMm);
+      const pixelValues: Record<string, string> = {
+        pitch: String(pitchMm),
+        resW: spec.resW.toLocaleString(),
+        resH: spec.resH.toLocaleString(),
+        pixels: spec.totalPixels.toLocaleString()
+      };
+      reply += `\n• ${copy.pixelEstimate.replace(/\{(\w+)\}/g, (placeholder, key: string) => pixelValues[key] ?? placeholder)}`;
+    }
     return { reply, chips };
   }
 
