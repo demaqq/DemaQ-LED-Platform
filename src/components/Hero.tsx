@@ -373,6 +373,8 @@ export const Hero: React.FC<HeroProps> = ({
                     <img
                       src={resolveImageSrc(item.image)}
                       alt={`Illustrative concept: ${item.title}`}
+                      width="72"
+                      height="40"
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"

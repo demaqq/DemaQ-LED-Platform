@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Sliders, ArrowRight, ShieldCheck, Zap, Sparkles, Eye,
   Maximize2, CheckCircle2, ChevronRight, Sun, Moon, MapPin, Building2, Church, Radio
@@ -27,8 +27,8 @@ export const VENUE_SCENARIOS: VenueScenario[] = [
     afterLabel: 'Illustrative LED display concept',
     beforeDesc: 'When planning a worship-space display, assess ambient light, projection throw and surface, sightlines, content, and room layout.',
     afterDesc: 'An LED display may be one option to evaluate. The required pixel pitch, brightness, mounting, service access, and performance must be determined from the venue and selected product.',
-    beforeImage: '/src/assets/images/church_projector_before_1792269532327.jpg',
-    afterImage: '/src/assets/images/led_church_sanctuary_realistic_1790852763740.jpg'
+    beforeImage: '/src/assets/images/church_projector_before_1792269532327.webp',
+    afterImage: '/src/assets/images/led_church_sanctuary_realistic_1790852763740.webp'
   },
   {
     id: 'banking_boardroom',
@@ -38,8 +38,8 @@ export const VENUE_SCENARIOS: VenueScenario[] = [
     afterLabel: 'Illustrative LED display concept',
     beforeDesc: 'For a boardroom, review content legibility, ambient light, viewing positions, available wall space, and existing AV connections.',
     afterDesc: 'Compare projection and direct-view display options for the actual room. Confirm resolution, viewing distance, brightness, sound, and service needs with the selected equipment.',
-    beforeImage: '/src/assets/images/boardroom_projector_before_1792269532910.jpg',
-    afterImage: '/src/assets/images/led_boardroom_cob_realistic_1790852796887.jpg'
+    beforeImage: '/src/assets/images/boardroom_projector_before_1792269532910.webp',
+    afterImage: '/src/assets/images/demaq_boardroom_kazanchis_1793720831641.webp'
   },
   {
     id: 'bole_billboard',
@@ -49,8 +49,8 @@ export const VENUE_SCENARIOS: VenueScenario[] = [
     afterLabel: 'Illustrative outdoor LED concept',
     beforeDesc: 'Outdoor signage planning should account for viewing distance, ambient light, weather exposure, mounting, local approvals, and maintenance access.',
     afterDesc: 'An LED option requires site-specific review of brightness, enclosure protection, power, structural loading, content controls, and applicable permits. Verify each requirement for the proposed equipment and location.',
-    beforeImage: '/src/assets/images/billboard_vinyl_before_1792269532918.jpg',
-    afterImage: '/src/assets/images/led_outdoor_dooh_real_1790853056151.jpg'
+    beforeImage: '/src/assets/images/billboard_vinyl_before_1792269532918.webp',
+    afterImage: '/src/assets/images/demaq_dooh_bole_road_1793720830298.webp'
   },
   {
     id: 'control_room_soc',
@@ -60,8 +60,8 @@ export const VENUE_SCENARIOS: VenueScenario[] = [
     afterLabel: 'Illustrative LED display concept',
     beforeDesc: 'For a control room, document source count, viewing positions, display layouts, operating hours, redundancy needs, and maintenance procedures.',
     afterDesc: 'Evaluate the display and signal chain against operational requirements. Confirm resolution, control workflow, redundancy, service access, and environmental conditions for the final design.',
-    beforeImage: '/src/assets/images/soc_bezel_monitors_before_1792269533733.jpg',
-    afterImage: '/src/assets/images/led_control_room_cob_realistic_1790852833333.jpg'
+    beforeImage: '/src/assets/images/soc_bezel_monitors_before_1792269533733.webp',
+    afterImage: '/src/assets/images/led_control_room_cob_realistic_1790852833333.webp'
   }
 ];
 
@@ -80,6 +80,7 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
   const [activeScenarioId, setActiveScenarioId] = useState<string>('church_sanctuary');
   const [sliderPosition, setSliderPosition] = useState<number>(50); // 0 to 100
   const [isDragging, setIsDragging] = useState<boolean>(false);
+  const draggingRef = useRef(false);
   const [ambientLighting, setAmbientLighting] = useState<'daylight' | 'evening'>('daylight');
   const containerRef = React.useRef<HTMLDivElement>(null);
 
@@ -94,25 +95,37 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    draggingRef.current = true;
     setIsDragging(true);
-    e.currentTarget.setPointerCapture(e.pointerId);
     updatePosition(e.clientX);
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isDragging) {
-      updatePosition(e.clientX);
-    }
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isDragging) {
-      setIsDragging(false);
-      try {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      } catch (err) {
-        // ignore
+  useEffect(() => {
+    const move = (event: PointerEvent) => {
+      if (draggingRef.current) updatePosition(event.clientX);
+    };
+    const stop = () => {
+      if (draggingRef.current) {
+        draggingRef.current = false;
+        setIsDragging(false);
       }
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+    };
+  }, []);
+
+  const handlePointerUp = () => {
+    if (draggingRef.current) {
+      draggingRef.current = false;
+      setIsDragging(false);
     }
   };
 
@@ -253,9 +266,15 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
         <div
           ref={containerRef}
           onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
+          role="slider"
+          aria-label="Before and after image comparison"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={sliderPosition}
+          tabIndex={0}
+          onKeyDown={e => { if (e.key === 'ArrowLeft') setSliderPosition(p => Math.max(0, p - 2)); if (e.key === 'ArrowRight') setSliderPosition(p => Math.min(100, p + 2)); }}
           className="relative aspect-[16/9] sm:aspect-[21/9] w-full select-none cursor-ew-resize overflow-hidden bg-slate-950 touch-none group"
         >
           {/* AFTER (Right / Bottom Full Layer) */}
@@ -279,9 +298,10 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
 
           {/* BEFORE (Left Layer - Pixel-Perfect Clip-Path matching parent geometry) */}
           <div
-            className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none transition-none"
+            className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none"
             style={{
-              clipPath: `polygon(0 0, ${sliderPosition}% 0, ${sliderPosition}% 100%, 0 100%)`
+              clipPath: `inset(0 ${100 - sliderPosition}% 0 0)`,
+              transition: isDragging ? 'none' : 'clip-path 180ms ease-out'
             }}
           >
             <img

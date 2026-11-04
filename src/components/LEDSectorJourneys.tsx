@@ -4,6 +4,19 @@ import {
   CheckCircle2, ArrowRight, Sliders, Zap, Clock, MapPin, Sparkles, AlertTriangle
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import worshipImage from '../assets/images/demaq_sanctuary_worship_1793720829466.webp';
+import bankingImage from '../assets/images/demaq_boardroom_kazanchis_1793720831641.webp';
+import doohImage from '../assets/images/demaq_dooh_bole_road_1793720830298.webp';
+import stagingImage from '../assets/images/demaq_concert_millennium_1793720831799.webp';
+import retailImage from '../assets/images/led_retail_flexible_real_1790853123520.webp';
+
+const sectorImages: Record<string, string> = {
+  worship: worshipImage,
+  banking: bankingImage,
+  dooh: doohImage,
+  staging: stagingImage,
+  retail: retailImage,
+};
 
 export interface SectorJourney {
   id: string;
@@ -248,21 +261,21 @@ export const LEDSectorJourneys: React.FC<Props> = ({
             <button
               key={sec.id}
               onClick={() => setActiveSectorId(sec.id)}
-              className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-3 ${
+              aria-pressed={isSelected}
+              style={{
+                backgroundImage: `linear-gradient(115deg, rgba(8, 18, 35, ${isSelected ? 0.72 : 0.84}), rgba(8, 18, 35, ${isSelected ? 0.48 : 0.62})), url("${sectorImages[sec.id]}")`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }}
+              className={`min-h-[110px] p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-3 bg-slate-950 text-white ${
                 isSelected
-                  ? 'bg-gradient-to-br from-cyan-950/80 to-slate-900 border-cyan-400 shadow-xl shadow-cyan-500/15 scale-[1.02]'
-                  : isLight
-                  ? 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                  : 'bg-slate-900/60 border-slate-800 hover:border-slate-700 hover:bg-slate-900'
+                  ? 'border-cyan-300 shadow-xl shadow-cyan-500/20 scale-[1.02] ring-1 ring-cyan-300/50'
+                  : 'border-white/25 hover:border-cyan-200/80 hover:shadow-lg'
               }`}
             >
               <div className="flex items-center justify-between">
                 <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${
-                  isSelected
-                    ? 'bg-cyan-500 text-slate-950'
-                    : isLight
-                    ? 'bg-slate-100 text-slate-700'
-                    : 'bg-slate-800 text-slate-300'
+                  isSelected ? 'bg-cyan-400 text-slate-950' : 'bg-slate-950/70 text-white'
                 }`}>
                   <Icon className="w-4 h-4" />
                 </div>
@@ -272,12 +285,10 @@ export const LEDSectorJourneys: React.FC<Props> = ({
               </div>
 
               <div>
-                <div className={`text-xs font-bold leading-tight ${
-                  isSelected ? 'text-white' : isLight ? 'text-slate-900' : 'text-slate-200'
-                }`}>
+                <div className="text-xs font-bold leading-tight text-white drop-shadow-sm">
                   {sec.name}
                 </div>
-                <div className="text-[10px] font-mono text-slate-400 mt-0.5 truncate">
+                <div className="text-[10px] font-mono text-white/85 mt-0.5 truncate drop-shadow-sm">
                   {sec.shortTitle}
                 </div>
               </div>

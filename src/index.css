@@ -14,7 +14,7 @@
    ========================================================================== */
 
 :root {
-  --theme-transition-duration: 0.15s;
+  --theme-transition-duration: 0s;
   --theme-transition-timing: cubic-bezier(0.4, 0, 0.2, 1);
   --theme-bg-transition: background-color var(--theme-transition-duration) var(--theme-transition-timing),
                          color var(--theme-transition-duration) var(--theme-transition-timing);
@@ -59,12 +59,30 @@ html {
   font-family: var(--font-sans);
 }
 
+::selection {
+  background: #a5f3fc;
+  color: #0f172a;
+}
+
+:root[data-theme="dark"] ::selection,
+html.dark ::selection {
+  background: #0891b2;
+  color: #ffffff;
+}
+
 /* Optimized theme transition using CSS variables & will-change */
 html, body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  will-change: background-color, color;
   transition: var(--theme-bg-transition);
+}
+
+/* Avoid dozens of nested color, shadow, and backdrop-filter transitions stacking on theme changes. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition-duration: 0s !important;
+  animation-duration: 0.001ms !important;
 }
 
 /* Ensure crisp contrast for placeholder and subtext in light mode */
@@ -238,6 +256,21 @@ html.light .demaq-grid-bg {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(34, 211, 238, 0.4);
+}
+
+/* Thin horizontal scrollbar for the nav strip */
+.nav-scroll::-webkit-scrollbar {
+  height: 2px;
+}
+.nav-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nav-scroll::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+.nav-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.6);
 }
 
 /* ==========================================================================

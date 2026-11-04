@@ -70,7 +70,7 @@ export const portfolioItems: PortfolioItem[] = [
     screenSize: 'Set from your project brief',
     pitch: 'Select after reviewing viewing distance',
     category: 'Concert & Event Staging',
-    image: '/src/assets/images/led_concert_stage_real_1790853083477.jpg',
+    image: '/src/assets/images/demaq_concert_millennium_1793720831799.webp',
     metric: 'Illustrative image · specifications vary'
   },
   {
@@ -81,7 +81,7 @@ export const portfolioItems: PortfolioItem[] = [
     screenSize: 'Set from your project brief',
     pitch: 'Select for site conditions and viewing distance',
     category: 'Outdoor 3D Billboard',
-    image: '/src/assets/images/led_outdoor_dooh_real_1790853056151.jpg',
+    image: '/src/assets/images/led_outdoor_dooh_bole_1793718498687.webp',
     metric: 'Illustrative image · specifications vary'
   },
   {
@@ -92,7 +92,7 @@ export const portfolioItems: PortfolioItem[] = [
     screenSize: 'Set from your project brief',
     pitch: 'Select after reviewing viewing distance',
     category: 'House of Worship',
-    image: '/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg',
+    image: '/src/assets/images/demaq_sanctuary_worship_1793720829466.webp',
     metric: 'Illustrative image · specifications vary'
   },
   {
@@ -103,7 +103,7 @@ export const portfolioItems: PortfolioItem[] = [
     screenSize: 'Set from your project brief',
     pitch: 'Select after reviewing viewing distance',
     category: 'Control Room SOC',
-    image: '/src/assets/images/led_control_room_real_1790853095603.jpg',
+    image: '/src/assets/images/demaq_soc_command_center_1793720831085.webp',
     metric: 'Illustrative image · specifications vary'
   }
 ];
@@ -121,7 +121,7 @@ export const blogPosts: BlogPost[] = [
 Before specifying a module, request its current datasheet and test documentation. Confirm the tested protection level, whether it applies to the front or the complete assembly, approved cleaning methods, repair procedure, and warranty exclusions. Do not infer an IP rating or impact rating from the term GOB.
 
 For outdoor installations, assess the complete enclosure and installation conditions against the relevant requirements. IEC 60529 defines the IP Code classification for enclosures; a module label is not a substitute for checking the finished display and its power, signal, and mounting components.`,
-    image: '/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg',
+    image: '/src/assets/images/demaq_sanctuary_worship_1793720829466.webp',
     tags: ['GOB LED', 'Module specification', 'Ingress protection'],
     automated: false,
     published: false,
@@ -147,7 +147,7 @@ For outdoor installations, assess the complete enclosure and installation condit
 Plan from the actual viewing positions and content. Fine text, data dashboards, and close audiences may call for a denser pixel matrix than large graphics viewed from farther away. There is no single pitch-to-viewing-distance rule that guarantees the same result for every viewer, content type, brightness, and display.
 
 Before ordering, document the closest and farthest viewing points, required content resolution, active screen dimensions, module/cabinet increments, and budget. Ask the supplier to provide a layout drawing showing the resulting pixel resolution. Treat any pitch recommendation as a design estimate until the final product and layout are confirmed.`,
-    image: '/src/assets/images/led_boardroom_cob_realistic_1790852796887.jpg',
+    image: '/src/assets/images/led_boardroom_cob_realistic_1790852796887.webp',
     tags: ['Pixel pitch', 'Resolution', 'Viewing distance'],
     automated: false,
     published: false,
@@ -169,7 +169,7 @@ Before selecting equipment, confirm:
 - The exact receiving cards, firmware, configuration software, and approved signal path in the supplier's current documentation.
 
 For a quote, have the integrator validate the complete model numbers and configuration against the final screen layout. Avoid claims such as “zero latency” or camera compatibility without measurements for the actual system.`,
-    image: '/src/assets/images/led_control_room_cob_realistic_1790852833333.jpg',
+    image: '/src/assets/images/led_control_room_cob_realistic_1790852833333.webp',
     tags: ['LED controllers', 'System design', 'Compatibility'],
     automated: false,
     published: false
@@ -186,7 +186,7 @@ For a quote, have the integrator validate the complete model numbers and configu
 When reviewing an outdoor display, check which assembly the rating covers and whether the front, rear, connectors, power supplies, and service openings have the required protection. Installation details, cable entry, orientation, maintenance, and the environment can affect the complete system.
 
 An IP code does not by itself establish wind-load capacity, corrosion resistance, brightness, electrical safety, or suitability for a particular site. Request the applicable reports and have structural and electrical requirements reviewed for the actual installation.`,
-    image: '/src/assets/images/led_outdoor_dooh_real_1790853056151.jpg',
+    image: '/src/assets/images/led_outdoor_dooh_bole_1793718498687.webp',
     tags: ['IEC 60529', 'IP Code', 'Outdoor displays'],
     directLinks: [
       {
@@ -212,7 +212,7 @@ An IP code does not by itself establish wind-load capacity, corrosion resistance
 The result can depend on the display's scan and drive behavior, processor configuration, camera sensor readout, shutter or exposure time, frame rate, and brightness settings. For production work, test the exact panel and processing chain with the intended camera and capture settings at the expected operating levels.
 
 Record the tested configuration and limitations. Do not promise compatibility with a camera model or frame rate based only on a panel's headline refresh-rate number.`,
-    image: '/src/assets/images/led_concert_staging_realistic_1790852811038.jpg',
+    image: '/src/assets/images/led_virtual_xr_real_1790853110437.webp',
     tags: ['Refresh rate', 'Camera testing', 'LED displays'],
     automated: false,
     published: false
@@ -229,7 +229,7 @@ Record the tested configuration and limitations. Do not promise compatibility wi
 Before installation, coordinate the display dimensions and weight with the supporting structure, confirm clearances for service and ventilation, plan safe access equipment, and document power and signal isolation procedures. A magnetic attachment or a slim profile does not establish that a wall is structurally suitable.
 
 Use the actual cabinet and module drawings and obtain competent structural review where required. Keep spare parts and maintenance instructions consistent with the final installed configuration.`,
-    image: '/src/assets/images/led_retail_flexible_real_1790853123520.jpg',
+    image: '/src/assets/images/led_retail_flexible_real_1790853123520.webp',
     tags: ['Maintenance planning', 'Service access', 'Installation'],
     automated: false,
     published: false
@@ -246,7 +246,7 @@ Use the actual cabinet and module drawings and obtain competent structural revie
 Early design should establish camera positions and lenses, required field of view, focus distance, panel geometry, content/rendering pipeline, tracking method, and target frame rates. Then test the intended camera and shutter settings on the actual display system to identify scan artifacts, moiré, exposure limits, and color differences.
 
 Specify measurable acceptance criteria and document the equipment, firmware, calibration, and operating conditions used for tests. Treat unsupported statements such as “zero artifacts” or a fixed color-gamut percentage as unverified until measured for the delivered setup.`,
-    image: '/src/assets/images/led_virtual_production_xr_realistic_1790852849598.jpg',
+    image: '/src/assets/images/led_virtual_xr_real_1790853110437.webp',
     tags: ['Virtual production', 'Camera tests', 'System integration'],
     automated: false,
     published: false
@@ -263,7 +263,7 @@ Specify measurable acceptance criteria and document the equipment, firmware, cal
 Estimate the connected load using the final display area and applicable per-area figures from the product datasheet. Include controllers and ancillary equipment, then have a qualified electrical professional check circuit capacity, protection, cable sizing, earthing, distribution, and local code requirements. Actual consumption varies with the content, brightness, operating mode, and system configuration.
 
 Do not assume that a redundant supply eliminates single points of failure, or that a surge-protection component alone makes the installation safe. Document the source figures and assumptions in the project design.`,
-    image: '/src/assets/images/led_control_room_real_1790853095603.jpg',
+    image: '/src/assets/images/demaq_soc_command_center_1793720831085.webp',
     tags: ['Power planning', 'Electrical design', 'Datasheets'],
     automated: false,
     published: false
@@ -298,7 +298,7 @@ export const ledProducts: LEDProduct[] = [
       'High refresh rate 3,840Hz for crystal-clear smartphone photo & video capture',
       'NovaStar receiving cards pre-installed, calibrated, and burned-in'
     ],
-    image: '/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg',
+    image: '/src/assets/images/led_boardroom_kazanchis_1793718497790.webp',
     accentBadge: 'IN-STOCK · FAST DISPATCH'
   },
   {
@@ -328,7 +328,7 @@ export const ledProducts: LEDProduct[] = [
       'Magnetic module auto-alignment with single-operator 8-second cabinet hang',
       'IP65 waterproof outdoor touring grade with integrated cable conduits'
     ],
-    image: '/src/assets/images/led_concert_stage_real_1790853083477.jpg',
+    image: '/src/assets/images/demaq_concert_millennium_1793720831799.webp',
     accentBadge: 'IN-STOCK · RENTAL TOURING'
   },
   {
@@ -358,7 +358,7 @@ export const ledProducts: LEDProduct[] = [
       '8,500 - 10,000 nits high brightness for 100% direct sunlight legibility',
       'Energy-saving common-cathode architecture decreases operating power draw by 35%'
     ],
-    image: '/src/assets/images/led_outdoor_dooh_real_1790853056151.jpg',
+    image: '/src/assets/images/led_commercial_dooh_real_1790750606061.webp',
     accentBadge: 'IN-STOCK · 960×960mm P4 CABINET'
   },
   {
@@ -388,7 +388,7 @@ export const ledProducts: LEDProduct[] = [
       'Seamless 16:9 cabinet ratio creates 2K, 4K, 8K, 16K displays with zero scaling distortion',
       'Surface dust/moisture vacuum encapsulation with anti-glare optical finish'
     ],
-    image: '/src/assets/images/led_boardroom_real_1790853068703.jpg',
+    image: '/src/assets/images/demaq_boardroom_kazanchis_1793720831641.webp',
     accentBadge: 'IMPORT BY ORDER · COB'
   },
   {
@@ -418,7 +418,7 @@ export const ledProducts: LEDProduct[] = [
       'Brompton Tessera SX40 & NovaStar COEX native integration',
       '16-bit true grayscale at ultra-low brightness for cinematic HDR10+ gradients'
     ],
-    image: '/src/assets/images/led_virtual_xr_real_1790853110437.jpg',
+    image: '/src/assets/images/led_virtual_xr_real_1790853110437.webp',
     accentBadge: 'IMPORT BY ORDER · XR'
   },
   {
@@ -448,7 +448,7 @@ export const ledProducts: LEDProduct[] = [
       'High-density neodymium magnets allow instant snap-on service',
       'Popular for luxury retail flagship stores, museums, and automotive atriums'
     ],
-    image: '/src/assets/images/led_retail_flexible_real_1790853123520.jpg',
+    image: '/src/assets/images/led_retail_flexible_real_1790853123520.webp',
     accentBadge: 'IMPORT BY ORDER · FLEXIBLE'
   }
 ];
@@ -463,7 +463,7 @@ export const ledSolutions: LEDSolution[] = [
     availabilityNote: 'In-Stock: Dispatches within 24-48 Hours',
     features: ['Armored GOB surface resists knocks & bumps', 'Easy front magnetic module servicing', 'Wipe-clean dust & water resistance', 'High refresh rate eliminates phone photo flicker'],
     applications: ['Luxury Retail Stores', 'Houses of Worship / Churches', 'Shopping Mall Atriums', 'School Auditoriums'],
-    image: '/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg'
+    image: '/src/assets/images/demaq_sanctuary_worship_1793720829466.webp'
   },
   {
     id: 'control-rooms',
@@ -474,7 +474,7 @@ export const ledSolutions: LEDSolution[] = [
     availabilityNote: 'Import by Order: 14-21 Days Turnaround',
     features: ['10,000:1 contrast ratio with true inky blacks', 'Dual redundant power and data loops', 'Common-cathode cold screen runs 12°C cooler', '100,000-hour MTBF commercial reliability'],
     applications: ['Traffic Management Centers', 'Security Operations Centers (SOC)', 'Utility & Energy Grid Dispatch', 'Financial Trading Floors'],
-    image: '/src/assets/images/led_control_room_real_1790853095603.jpg'
+    image: '/src/assets/images/demaq_soc_command_center_1793720831085.webp'
   },
   {
     id: 'outdoor-dooh',
@@ -485,7 +485,7 @@ export const ledSolutions: LEDSolution[] = [
     availabilityNote: 'In-Stock: Assembled & Tested in 3-5 Days',
     features: ['Up to 10,000 nits high brightness', 'Common-cathode energy saving architecture', 'IP66 storm & sea-salt corrosion resistance', '90° curved corner modules for 3D naked-eye effects'],
     applications: ['City Center Advertising Billboards', 'Highway DOOH Digital Networks', 'Airport & Transit Terminals', 'Stadium Exterior Displays'],
-    image: '/src/assets/images/led_outdoor_dooh_real_1790853056151.jpg'
+    image: '/src/assets/images/led_outdoor_dooh_bole_1793718498687.webp'
   },
   {
     id: 'xr-studios',
@@ -496,7 +496,7 @@ export const ledSolutions: LEDSolution[] = [
     availabilityNote: 'Import by Order: Complete Turnkey Engineering',
     features: ['7,680Hz ultra-high refresh rate', 'Brompton Tessera SX40 & NovaStar COEX sync', 'True 1/8000s camera shutter compatibility', 'Anti-moiré matte diffuser surface'],
     applications: ['Feature Film Stages', 'Television News Studios', 'Commercial Car Ad Shoots', 'Music Video Production'],
-    image: '/src/assets/images/led_virtual_xr_real_1790853110437.jpg'
+    image: '/src/assets/images/led_virtual_xr_real_1790853110437.webp'
   }
 ];
 

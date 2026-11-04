@@ -16,6 +16,8 @@ interface ARWallConfig {
   perspectiveTiltY: number;
   scalePercent: number;
   brightnessPercent: number;
+  environment: 'indoor' | 'outdoor';
+  shape: 'flat' | '3d' | 'curved' | 'circular';
 }
 
 export const LEDWallARVisualizer: React.FC = () => {
@@ -25,6 +27,8 @@ export const LEDWallARVisualizer: React.FC = () => {
   const [activeMode, setActiveMode] = useState<'camera_ar' | 'virtual_room'>('virtual_room');
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [uploadedRoomUrl, setUploadedRoomUrl] = useState<string | null>(null);
+  const roomPhotoInputRef = useRef<HTMLInputElement | null>(null);
 
   // AR Screen Configuration State
   const [config, setConfig] = useState<ARWallConfig>({
@@ -35,19 +39,20 @@ export const LEDWallARVisualizer: React.FC = () => {
     perspectiveTiltX: 0,
     perspectiveTiltY: 0,
     scalePercent: 100,
-    brightnessPercent: 95
+    brightnessPercent: 95,
+    environment: 'indoor',
+    shape: 'flat'
   });
 
   // Virtual Room Preset
   const [roomPreset, setRoomPreset] = useState<'church' | 'boardroom' | 'retail' | 'outdoor'>('church');
   const [wallPosition, setWallPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
+  const dragStart = useRef({ x: 0, y: 0 });
 
   // Camera stream ref
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const captureCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const [snapshotTaken, setSnapshotTaken] = useState(false);
 
   // Pitch calculation specs
@@ -55,7 +60,6 @@ export const LEDWallARVisualizer: React.FC = () => {
   const areaM2 = config.widthM * config.heightM;
   const resolutionW = Math.round((config.widthM * 1000) / pitchMM);
   const resolutionH = Math.round((config.heightM * 1000) / pitchMM);
-  const totalPixels = resolutionW * resolutionH;
 
   // Cabinet estimations (assuming standard 640x480mm or 500x500mm)
   const cabinetsWide = Math.ceil(config.widthM / 0.64);
@@ -68,6 +72,25 @@ export const LEDWallARVisualizer: React.FC = () => {
 
   // Availability determination
   const isStock = config.pixelPitch.includes('In-Stock');
+  const wallShapeStyle: React.CSSProperties = config.shape === 'circular'
+    ? { borderRadius: '50%' }
+    : config.shape === 'curved'
+    ? { borderRadius: '50% / 12%', transform: `translate(${wallPosition.x}px, ${wallPosition.y}px) perspective(900px) rotateY(${config.perspectiveTiltY - 10}deg) scale(${config.scalePercent / 100})` }
+    : { borderRadius: '0.5rem', transform: `translate(${wallPosition.x}px, ${wallPosition.y}px) perspective(900px) rotateX(${config.perspectiveTiltX + (config.shape === '3d' ? 8 : 0)}deg) rotateY(${config.perspectiveTiltY + (config.shape === '3d' ? -12 : 0)}deg) scale(${config.scalePercent / 100})` };
+  const wallWidthPercent = config.shape === 'circular'
+    ? Math.min(52, Math.max(28, config.widthM * 5))
+    : Math.min(85, Math.max(30, config.widthM * 9));
+  const wallHeightPercent = config.shape === 'circular'
+    ? wallWidthPercent
+    : wallWidthPercent * (config.heightM / config.widthM);
+  const personHeightPercent = Math.min(100, Math.max(4, (1.8 / config.heightM) * wallHeightPercent));
+  const screenArtwork = config.contentType === 'worship'
+    ? <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_50%_115%,rgba(255,210,112,0.95),transparent_36%),radial-gradient(ellipse_at_50%_100%,rgba(244,63,94,0.55),transparent_54%),linear-gradient(180deg,#16134b_0%,#422166_55%,#ec6b52_100%)]"><div className="absolute inset-x-0 bottom-0 h-[35%] bg-gradient-to-t from-amber-200/45 to-transparent blur-xl"/><div className="absolute left-[20%] top-0 h-full w-[10%] -skew-x-12 bg-gradient-to-b from-white/35 to-transparent blur-md"/><div className="absolute right-[24%] top-0 h-full w-[8%] skew-x-12 bg-gradient-to-b from-rose-100/30 to-transparent blur-md"/></div>
+    : config.contentType === 'commercial'
+    ? <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[radial-gradient(circle_at_78%_30%,rgba(255,255,255,0.85),transparent_12%),radial-gradient(ellipse_at_78%_90%,rgba(34,211,238,0.8),transparent_38%),linear-gradient(120deg,#071b3b,#087eaa_55%,#a5f3fc)]"><div className="absolute -right-[8%] top-[15%] h-[90%] w-[42%] -rotate-12 rounded-t-[45%] border border-white/40 bg-gradient-to-br from-cyan-100/55 via-sky-400/15 to-blue-950/70 shadow-2xl"/><div className="absolute bottom-[18%] left-[8%] h-px w-[40%] bg-white/70 shadow-[0_0_16px_4px_rgba(255,255,255,0.35)]"/></div>
+    : config.contentType === 'cyberpunk'
+    ? <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_at_50%_95%,rgba(236,72,153,0.9),transparent_40%),linear-gradient(180deg,#09051b,#291052_55%,#10102d)]"><div className="absolute inset-0 opacity-60 bg-[repeating-conic-gradient(from_250deg_at_50%_100%,transparent_0deg,rgba(34,211,238,0.65)_1deg,transparent_3deg,transparent_12deg)]"/><div className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-fuchsia-400/35 to-transparent"/></div>
+    : <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[linear-gradient(135deg,#06111c,#092b3c_55%,#050914)]"><div className="absolute inset-[12%] opacity-70 bg-[linear-gradient(to_right,rgba(34,211,238,0.15)_1px,transparent_1px),linear-gradient(to_bottom,rgba(34,211,238,0.15)_1px,transparent_1px)] bg-[size:7%_15%]"/><div className="absolute left-[10%] right-[10%] top-[35%] h-[22%] border-y border-emerald-300/40 bg-[linear-gradient(165deg,transparent_40%,rgba(52,211,153,0.9)_41%,transparent_43%,transparent_62%,rgba(34,211,238,0.7)_63%,transparent_65%)]"/><div className="absolute right-[12%] top-[15%] h-[25%] w-[20%] rounded-full border border-cyan-300/60 shadow-[inset_0_0_25px_rgba(34,211,238,0.3)]"/></div>;
 
   // Handle starting camera stream
   const startCamera = async () => {
@@ -113,43 +136,22 @@ export const LEDWallARVisualizer: React.FC = () => {
   }, []);
 
   // Handle dragging the AR LED screen on screen
-  const handleMouseDown = (e: React.MouseEvent) => {
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
     setIsDragging(true);
-    setDragStart({ x: e.clientX - wallPosition.x, y: e.clientY - wallPosition.y });
+    dragStart.current = { x: e.clientX - wallPosition.x, y: e.clientY - wallPosition.y };
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging) return;
     setWallPosition({
-      x: e.clientX - dragStart.x,
-      y: e.clientY - dragStart.y
+      x: e.clientX - dragStart.current.x,
+      y: e.clientY - dragStart.current.y
     });
   };
 
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  // Touch drag support for mobile
-  const handleTouchStart = (e: React.TouchEvent) => {
-    if (e.touches.length === 1) {
-      setIsDragging(true);
-      setDragStart({
-        x: e.touches[0].clientX - wallPosition.x,
-        y: e.touches[0].clientY - wallPosition.y
-      });
-    }
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (!isDragging || e.touches.length !== 1) return;
-    setWallPosition({
-      x: e.touches[0].clientX - dragStart.x,
-      y: e.touches[0].clientY - dragStart.y
-    });
-  };
-
-  const handleTouchEnd = () => {
+  const handlePointerUp = () => {
     setIsDragging(false);
   };
 
@@ -189,12 +191,28 @@ export const LEDWallARVisualizer: React.FC = () => {
 
   const currentTheme = contentThemes[config.contentType];
 
+  const handleRoomPhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setCameraError('Choose an image file for the room preview.');
+      return;
+    }
+    setUploadedRoomUrl(previous => {
+      if (previous) URL.revokeObjectURL(previous);
+      return URL.createObjectURL(file);
+    });
+    setActiveMode('virtual_room');
+    stopCamera();
+    setCameraError(null);
+  };
+
   // Room backdrops for Virtual 3D Room mode
   const roomBackgrounds = {
-    church: '/src/assets/images/led_worship_sanctuary_real_1790853041095.jpg',
-    boardroom: '/src/assets/images/led_boardroom_real_1790853068703.jpg',
-    retail: '/src/assets/images/led_retail_flexible_real_1790853123520.jpg',
-    outdoor: '/src/assets/images/led_outdoor_dooh_real_1790853056151.jpg'
+    church: '/src/assets/images/demaq_sanctuary_worship_1793720829466.webp',
+    boardroom: '/src/assets/images/demaq_boardroom_kazanchis_1793720831641.webp',
+    retail: '/src/assets/images/led_retail_flexible_real_1790853123520.webp',
+    outdoor: '/src/assets/images/led_outdoor_dooh_bole_1793718498687.webp'
   };
 
   return (
@@ -318,12 +336,11 @@ export const LEDWallARVisualizer: React.FC = () => {
             {/* Viewport Canvas Frame */}
             <div
               className="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[560px] bg-slate-950 overflow-hidden cursor-move select-none"
-              onMouseDown={handleMouseDown}
-              onMouseMove={handleMouseMove}
-              onMouseUp={handleMouseUp}
-              onTouchStart={handleTouchStart}
-              onTouchMove={handleTouchMove}
-              onTouchEnd={handleTouchEnd}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              style={{ touchAction: 'none' }}
             >
               {/* Camera Feed or Virtual Room Backdrop */}
               {activeMode === 'camera_ar' ? (
@@ -337,20 +354,19 @@ export const LEDWallARVisualizer: React.FC = () => {
               ) : (
                 <div className="relative w-full h-full overflow-hidden">
                   <img
-                    src={resolveImageSrc(roomBackgrounds[roomPreset])}
+                    src={uploadedRoomUrl || resolveImageSrc(roomBackgrounds[roomPreset])}
                     alt="Virtual Room Backdrop"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover filter brightness-[0.75]"
                   />
-                  {/* Subtle 3D Perspective Floor Grid */}
-                  <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_0.75px,transparent_0.75px)] [background-size:20px_20px] opacity-20 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-slate-950/10 pointer-events-none" />
                 </div>
               )}
 
               {/* Human Scale Reference (1.8m height) in Virtual Room Mode */}
               {activeMode === 'virtual_room' && (
                 <div className="absolute bottom-4 left-6 pointer-events-none opacity-80 flex flex-col items-center">
-                  <div className="w-7 h-28 border border-dashed border-cyan-400/80 rounded-t-full flex flex-col justify-end items-center pb-1 bg-cyan-950/20 backdrop-blur-xs">
+                  <div style={{ height: `${personHeightPercent}%`, width: `${personHeightPercent * 0.24}%` }} className="min-w-[10px] border border-dashed border-cyan-400/80 rounded-t-full flex flex-col justify-end items-center pb-1 bg-cyan-950/20 backdrop-blur-xs">
                     <span className="text-[9px] font-mono text-cyan-300 font-bold">1.8m</span>
                   </div>
                   <span className="text-[10px] text-slate-400 font-mono mt-0.5">Person</span>
@@ -360,16 +376,20 @@ export const LEDWallARVisualizer: React.FC = () => {
               {/* THE VIRTUAL LED VIDEO WALL DISPLAY (AR OVERLAY) */}
               <div
                 style={{
-                  transform: `translate(${wallPosition.x}px, ${wallPosition.y}px) perspective(900px) rotateX(${config.perspectiveTiltX}deg) rotateY(${config.perspectiveTiltY}deg) scale(${config.scalePercent / 100})`,
-                  width: `${Math.min(85, Math.max(30, config.widthM * 9))}%`,
-                  aspectRatio: `${config.widthM} / ${config.heightM}`
+                  ...wallShapeStyle,
+                  transformStyle: 'preserve-3d',
+                  borderWidth: config.shape === '3d' || config.shape === 'curved' ? '6px' : '2px',
+                  boxShadow: '0 24px 48px rgba(0,0,0,.58), 0 0 28px rgba(34,211,238,.24), inset 0 0 0 1px rgba(255,255,255,.28)',
+                  width: config.shape === 'circular' ? `${Math.min(52, Math.max(28, config.widthM * 5))}%` : `${Math.min(85, Math.max(30, config.widthM * 9))}%`,
+                  aspectRatio: config.shape === 'circular' ? '1 / 1' : `${config.widthM} / ${config.heightM}`
                 }}
-                className="absolute inset-0 m-auto rounded-lg overflow-hidden border-2 border-cyan-400/80 shadow-[0_0_50px_rgba(6,182,212,0.45)] transition-all duration-75 group"
+                className={`absolute inset-0 m-auto overflow-hidden border-2 border-cyan-200/80 shadow-[0_18px_55px_rgba(0,0,0,0.55),0_0_28px_rgba(6,182,212,0.28)] ${isDragging ? 'cursor-grabbing' : 'cursor-grab transition-[transform,width,border-radius] duration-150'} group`}
               >
+                {screenArtwork}
                 {/* Simulated Screen Content Loop */}
                 <div
-                  className={`w-full h-full bg-gradient-to-br ${currentTheme.bg} flex flex-col justify-between p-4 relative overflow-hidden`}
-                  style={{ opacity: config.brightnessPercent / 100 }}
+                  className="relative z-[1] flex h-full w-full flex-col justify-between overflow-hidden p-4"
+                  style={{ opacity: config.brightnessPercent / 100, filter: config.environment === 'outdoor' ? 'saturate(1.2) brightness(1.18)' : 'saturate(1.08) brightness(0.94)' }}
                 >
                   {/* High-tech fine pixel matrix overlay grid */}
                   <div className="absolute inset-0 bg-[linear-gradient(to_right,#00000018_1px,transparent_1px),linear-gradient(to_bottom,#00000018_1px,transparent_1px)] bg-[size:4px_4px] pointer-events-none" />
@@ -406,6 +426,9 @@ export const LEDWallARVisualizer: React.FC = () => {
                   </div>
                 </div>
 
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[2] bg-[linear-gradient(115deg,rgba(255,255,255,0.22),transparent_18%,transparent_74%,rgba(255,255,255,0.08))] mix-blend-screen" />
+                <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 right-0 z-[3] h-[2.5%] bg-gradient-to-b from-slate-300/40 to-slate-950/80 shadow-[0_5px_8px_rgba(0,0,0,0.6)]" />
+
                 {/* Cabinet Seam Lines Simulator */}
                 <div
                   className="absolute inset-0 pointer-events-none"
@@ -422,6 +445,11 @@ export const LEDWallARVisualizer: React.FC = () => {
                 <span>Drag to place on wall · Pinch/Slide to size</span>
               </div>
 
+              <input ref={roomPhotoInputRef} type="file" accept="image/*" className="hidden" onChange={handleRoomPhotoUpload} />
+              <button type="button" onClick={() => roomPhotoInputRef.current?.click()} className="absolute bottom-3 right-3 z-20 rounded-lg border border-white/30 bg-slate-950/80 px-3 py-2 text-[11px] font-mono text-white shadow-lg backdrop-blur hover:bg-slate-900">
+                {uploadedRoomUrl ? 'Change room photo' : 'Upload room photo'}
+              </button>
+
               {/* Live Status Tag */}
               <div className="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-800 text-[11px] font-mono text-cyan-300 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
@@ -431,7 +459,19 @@ export const LEDWallARVisualizer: React.FC = () => {
 
             {/* Bottom Visualizer Toolbar */}
             <div className="p-4 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="text-slate-400 font-mono text-[11px]" htmlFor="ar-environment">Environment:</label>
+                <select id="ar-environment" value={config.environment} onChange={e => setConfig({ ...config, environment: e.target.value as ARWallConfig['environment'] })} className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-[11px]">
+                  <option value="indoor">Indoor</option>
+                  <option value="outdoor">Outdoor</option>
+                </select>
+                <label className="text-slate-400 font-mono text-[11px]" htmlFor="ar-shape">Display shape:</label>
+                <select id="ar-shape" value={config.shape} onChange={e => setConfig({ ...config, shape: e.target.value as ARWallConfig['shape'] })} className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-[11px]">
+                  <option value="flat">2D flat</option>
+                  <option value="3d">3D perspective</option>
+                  <option value="curved">Curved</option>
+                  <option value="circular">Circular</option>
+                </select>
                 <span className="text-slate-400 font-mono text-[11px]">Display Content:</span>
                 {(['worship', 'commercial', 'cyberpunk', 'control_room'] as const).map(theme => (
                   <button
