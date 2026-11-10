@@ -33,25 +33,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [hasProfileLoaded, setHasProfileLoaded] = useState(false);
 
-  // Automatically load saved company details and installation address from My Profile
-  React.useEffect(() => {
-    try {
-      const savedProfile = localStorage.getItem('demaq_client_profile_v1');
-      if (savedProfile) {
-        const parsed = JSON.parse(savedProfile);
-        if (parsed.fullName && !clientName) setClientName(parsed.fullName);
-        if (parsed.company && !company) setCompany(parsed.company);
-        if (parsed.phone && (!phone || phone === '+251 9')) setPhone(parsed.phone);
-        if (parsed.email && !email) setEmail(parsed.email);
-        if (parsed.installationAddress && !projectLocation) setProjectLocation(parsed.installationAddress);
-        if (parsed.mountingType) setInstallationType(parsed.mountingType);
-        if (parsed.industry) setApplication(parsed.industry);
-        setHasProfileLoaded(true);
-      }
-    } catch (e) {
-      // ignore
-    }
-  }, []);
+
 
   React.useEffect(() => {
     if (prefilledSeries) {

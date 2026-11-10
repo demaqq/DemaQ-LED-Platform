@@ -41,28 +41,13 @@ export const LEDProformaCurrencyMatrix: React.FC<Props> = ({ onTransferToRFQ }) 
   const [widthM, setWidthM] = useState<number>(6.4);
   const [heightM, setHeightM] = useState<number>(3.6);
   const [selectedPitchIndex, setSelectedPitchIndex] = useState<number>(5); // P2.5 default
-  const [clientName, setClientName] = useState<string>('Enterprise Client');
-  const [companyName, setCompanyName] = useState<string>('Addis Commercial Corp');
-  const [locationName, setLocationName] = useState<string>('Bole, Addis Ababa');
+  const [clientName, setClientName] = useState<string>('');
+  const [companyName, setCompanyName] = useState<string>('');
+  const [locationName, setLocationName] = useState<string>('');
   const [includeInstallation, setIncludeInstallation] = useState<boolean>(true);
   const [includeStructure, setIncludeStructure] = useState<boolean>(true);
   const [copiedQuote, setCopiedQuote] = useState<boolean>(false);
   const [vatIncluded, setVatIncluded] = useState<boolean>(true);
-
-  // Sync with saved profile if available
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('demaq_client_profile_v1');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.fullName) setClientName(parsed.fullName);
-        if (parsed.company) setCompanyName(parsed.company);
-        if (parsed.installationAddress) setLocationName(parsed.installationAddress);
-      }
-    } catch (e) {
-      // fallback
-    }
-  }, []);
 
   const activePitch = PITCH_CATALOG[selectedPitchIndex] || PITCH_CATALOG[5];
   const areaM2 = Math.max(0.5, widthM * heightM);
