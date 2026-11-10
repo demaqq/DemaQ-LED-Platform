@@ -119,12 +119,20 @@ export async function loginWithGoogle() {
   } catch (error: any) {
     const code = error?.code || '';
     const msg = error?.message || '';
-    console.warn('Google sign-in popup restricted in preview iframe (code:', code, 'msg:', msg, '). Using secure session fallback.');
-    if (code === 'auth/internal-error' || code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request' || msg.includes('internal-error')) {
-      const cred = await signInAnonymously(auth);
-      return cred.user;
+    console.warn('Google sign-in error:', code, msg);
+
+    let friendly = 'Google sign-in failed. Please use Email/Password sign-in or check Firebase Authentication settings.';
+    if (code === 'auth/internal-error' || msg.includes('internal-error')) {
+      friendly = 'Google Sign-In encountered an internal error or popup restriction in this preview iframe. Please sign in using Email/Password.';
+    } else if (code === 'auth/popup-closed-by-user') {
+      friendly = 'Google sign-in popup was closed before completing.';
+    } else if (code === 'auth/unauthorized-domain') {
+      friendly = 'This domain is not authorized in Firebase Console -> Authentication -> Settings -> Authorized domains.';
     }
-    throw error;
+
+    const customErr = new Error(friendly);
+    (customErr as any).code = code;
+    throw customErr;
   }
 }
 
