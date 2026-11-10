@@ -295,20 +295,14 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     setAuthLoading(true);
     setAuthError(null);
     try {
-      const loggedInUser = await signInWithGoogle().catch((err) => {
-        console.warn('Google sign-in error:', err);
-        setAuthError(err?.message || 'Google sign-in failed. Check authorized domains.');
-        return null;
-      });
+      const loggedInUser = await signInWithGoogle();
       if (loggedInUser) {
         setCurrentUser(loggedInUser);
         setAuthError(null);
-      } else if (!authError) {
-        setAuthError('Google sign-in was cancelled or failed.');
       }
     } catch (err: any) {
-      console.warn('Google sign-in error:', err);
-      setAuthError(err?.message || 'Google sign-in failed. Please try again.');
+      console.warn('Admin Google sign-in notice:', err);
+      setAuthError(err?.message || 'Google sign-in failed. Please sign in with administrator email below.');
     } finally {
       setAuthLoading(false);
     }

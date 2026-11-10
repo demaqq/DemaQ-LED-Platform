@@ -29,7 +29,6 @@ import { Building2, Save } from 'lucide-react';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
 import { OrderProgressTimeline } from './OrderProgressTimeline';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface LEDClientPortalProps {
   isOpen: boolean;
@@ -240,10 +239,11 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
     setAuthLoading(true);
     setAuthError(null);
     try {
-      await signInWithGoogle().catch(() => {});
-    } catch (err: any) {
-      console.warn('Auth notice:', err);
+      await signInWithGoogle();
       setAuthError(null);
+    } catch (err: any) {
+      console.warn('Client Portal Google sign-in notice:', err);
+      setAuthError(err?.message || 'Google sign-in failed. Please use Email/Password or Guest Access.');
     } finally {
       setAuthLoading(false);
     }
@@ -512,9 +512,6 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {/* PWA Home-Screen Install Button */}
-            <PWAInstallButton variant="portal" isLight={isLight} />
-
             <button
               onClick={onClose}
               className={`p-2 rounded-xl border transition-colors cursor-pointer ${
