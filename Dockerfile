@@ -1,25 +1,34 @@
-FROM oven/bun:1.4.4 AS build
-
+# Stage 1: Build the Vite production assets
+FROM node:22-alpine AS builder
 WORKDIR /app
-COPY package.json bun.lock ./
-RUN bun install --frozen-lockfile
 
+# Install dependencies first for efficient caching
+COPY package.json package-lock.json* bun.lock* ./
+RUN npm install
+
+# Copy source code and build production bundle
 COPY . .
-ARG VITE_RECAPTCHA_V3_SITE_KEY
-ENV VITE_RECAPTCHA_V3_SITE_KEY=${VITE_RECAPTCHA_V3_SITE_KEY}
-RUN bun run build
+RUN npm run build
 
-FROM oven/bun:1.4.4-slim AS runtime
-
+# Stage 2: Production runtime image
+FROM node:22-alpine AS runner
 WORKDIR /app
-ENV NODE_ENV=production
-COPY package.json bun.lock ./
-RUN bun install --production --frozen-lockfile
-COPY server.ts ./
-COPY --from=build /app/src/lib/adminAccess.ts ./src/lib/adminAccess.ts
-COPY --from=build /app/src/lib/chatbotEngine.ts ./src/lib/chatbotEngine.ts
-COPY --from=build /app/dist ./dist
-COPY --from=build /app/firebase-applet-config.json ./firebase-applet-config.json
 
-EXPOSE 8080
-CMD ["bun", "run", "start"]
+ENV NODE_ENV=production
+ENV DEFAULT_APP_PORT=3000
+ENV PORT=3000
+
+# Copy dependencies and built assets
+COPY package.json ./
+RUN npm install --omit=dev
+
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/server.ts ./
+COPY --from=builder /app/firebase-applet-config.json ./
+COPY --from=builder /app/src ./src
+
+# Expose DemaQ LED Platform port
+EXPOSE 3000
+
+# Start server using tsx
+CMD ["npx", "tsx", "server.ts"]

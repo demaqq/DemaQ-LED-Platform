@@ -160,7 +160,7 @@ const validLanguage = (language: string): language is ChatbotLanguage =>
 
 export function detectLanguage(text: string, currentLang = 'en'): ChatbotLanguage {
   if (/[\u1200-\u137F]/.test(text)) {
-    if (currentLang === 'ti' || /ከመይ|እንታይ|ዋጋኡ|ክንደይ|ስክሪንካ|ጸብጽብ/.test(text)) return 'ti';
+    if (currentLang === 'ti' || /ከመይ|እንታይ|ዋጋኡ|ክንደይ|ስክሪንካ|ጸብጽብ|ናይ|ኣበይ|እዩ|ኣለኒ/.test(text)) return 'ti';
     return 'am';
   }
   if (/\b(sidee|maxaa|lacag(?:ta)?|shaashad(?:da)?|fadlan|dayactir|qiim(?:aha|e)|qiyaas|dibadda|koronto|kamarad)\b/i.test(text)) return 'so';

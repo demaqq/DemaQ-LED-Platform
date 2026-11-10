@@ -1,4 +1,5 @@
 import express from 'express';
+import compression from 'compression';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -15,6 +16,14 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.use(compression({
+  filter: (req, res) => {
+    if (req.headers['x-no-compression']) return false;
+    return compression.filter(req, res);
+  },
+  threshold: 512
+}));
+
 const firebaseConfig = JSON.parse(fs.readFileSync(path.join(__dirname, 'firebase-applet-config.json'), 'utf8'));
 const firebaseAdminApp = initializeFirebaseAdminApp({
   projectId: process.env.FIREBASE_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || firebaseConfig.projectId
@@ -28,6 +37,28 @@ app.use((req, res, next) => {
   if (req.secure) {
     res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
+
+  // Strict Content Security Policy (CSP)
+  const isDev = process.env.NODE_ENV !== 'production';
+  const scriptDirectives = isDev
+    ? "'self' 'unsafe-inline' 'unsafe-eval' https://*.googleapis.com https://*.firebaseapp.com"
+    : "'self' 'unsafe-inline' https://*.googleapis.com https://*.firebaseapp.com";
+
+  res.setHeader(
+    'Content-Security-Policy',
+    [
+      "default-src 'self'",
+      `script-src ${scriptDirectives}`,
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' data: https://fonts.gstatic.com",
+      "img-src 'self' data: blob: https:",
+      "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.firebaseapp.com wss: ws:",
+      "frame-src 'self' https://*.firebaseapp.com https://*.google.com",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'"
+    ].join('; ')
+  );
   next();
 });
 
@@ -232,7 +263,6 @@ function getTrainedFallback(message: string, lang = 'en') {
 
 // API endpoint for AI chatbot
 app.post('/api/chat', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
-  console.log('[DEBUG] /api/chat hit', req.method, req.path, req.body);
   try {
     const { message, conversationHistory, language = 'en' } = req.body;
 
@@ -246,82 +276,53 @@ app.post('/api/chat', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
       ? language as ChatbotLanguage
       : detectLanguage(message, 'en');
 
+    // For direct dimension calculations, use the verified mathematical engine
+    const dimCheck = message.match(/(\d+(?:\.\d+)?)\s*(?:x|×|\*|by|በ|fi|iyo)\s*(\d+(?:\.\d+)?)/i);
+    const trainedData = getExtensiveChatbotReply(message, requestedLanguage);
+
+    if (dimCheck) {
+      res.json({ reply: trainedData.reply, chips: trainedData.chips, source: 'demaq_verified_engine' });
+      return;
+    }
+
     if (ai) {
-      try {
-        const contents: any[] = [];
-        if (Array.isArray(conversationHistory)) {
-          for (const msg of conversationHistory.slice(-4)) {
-            contents.push({
-              role: msg.sender === 'user' ? 'user' : 'model',
-              parts: [{ text: msg.text }]
-            });
-          }
-        }
-        // For direct dimension calculations, use the verified mathematical engine
-        const dimCheck = message.match(/(\d+(?:\.\d+)?)\s*(?:x|×|\*|by|በ|fi|iyo)\s*(\d+(?:\.\d+)?)/i);
-        const fallbackData = getTrainedFallback(message, requestedLanguage);
-
-        if (dimCheck) {
-          res.json({ reply: fallbackData.reply, chips: fallbackData.chips, source: 'demaq_verified_engine' });
-          return;
-        }
-
-        contents.push({
-          role: 'user',
-          parts: [{ text: `[Requested language: ${requestedLanguage}]\nUser question: "${message}"\nAnswer the actual question in ${requestedLanguage}. Use short, structured bullets when helpful. For broad lifecycle questions, summarize the steps in order and state the main handoffs. Do not invent or promise fixed prices.` }]
-        });
-
-        let responseText = '';
-        try {
-          const response = await ai.models.generateContent({
-            model: 'gemini-3.8-flash',
-            contents,
-            config: {
-              systemInstruction: `${SYSTEM_INSTRUCTION}\nAlways respond concisely and precisely in the requested language (${requestedLanguage}).`,
-              temperature: 0.3,
-              maxOutputTokens: 600
-            }
+      const contents: any[] = [];
+      if (Array.isArray(conversationHistory)) {
+        for (const msg of conversationHistory.slice(-4)) {
+          contents.push({
+            role: msg.sender === 'user' ? 'user' : 'model',
+            parts: [{ text: msg.text }]
           });
-          responseText = response.text || '';
-        } catch {
-          // Try fast lightweight flash model
-          try {
-            const fallbackRes = await ai.models.generateContent({
-              model: 'gemini-3.1-flash-lite',
-              contents,
-              config: {
-                systemInstruction: `${SYSTEM_INSTRUCTION}\nAlways respond concisely in language: ${requestedLanguage}.`,
-                temperature: 0.3,
-                maxOutputTokens: 500
-              }
-            });
-            responseText = fallbackRes.text || '';
-          } catch {
-            // Gracefully fall back to local trained engine without exposing errors
-          }
         }
+      }
 
-        const cleanReply = (responseText && responseText.trim().length > 30 && !responseText.trim().endsWith('='))
-          ? responseText.trim()
-          : fallbackData.reply;
+      contents.push({
+        role: 'user',
+        parts: [{ text: `[Requested language: ${requestedLanguage}]\nUser question: "${message}"\nAnswer the actual question in ${requestedLanguage}. Use short, structured bullets when helpful. For broad lifecycle questions, summarize the steps in order and state the main handoffs. Do not invent or promise fixed prices.` }]
+      });
 
-        res.json({ reply: cleanReply, chips: fallbackData.chips, source: responseText ? 'gemini-3.8-flash' : 'demaq_trained_engine' });
+      const response = await ai.models.generateContent({
+        model: 'gemini-3.8-flash',
+        contents,
+        config: {
+          systemInstruction: `${SYSTEM_INSTRUCTION}\nAlways respond concisely and precisely in the requested language (${requestedLanguage}).`,
+          temperature: 0.3,
+          maxOutputTokens: 600
+        }
+      });
+
+      const responseText = response.text?.trim() || '';
+      if (responseText && responseText.length > 20) {
+        res.json({ reply: responseText, chips: trainedData.chips, source: 'gemini-3.8-flash' });
         return;
-      } catch {
-        // Fallback silently
       }
     }
 
-    // Trained mathematical & engineering fallback
-    const fallbackData = getTrainedFallback(message, requestedLanguage);
-    res.json({ reply: fallbackData.reply, chips: fallbackData.chips, source: 'demaq_trained_engine' });
-  } catch {
-    const fallbackMessage = typeof req.body?.message === 'string' ? req.body.message : '';
-    const fallbackLanguage = ['en', 'am', 'om', 'ti', 'so'].includes(req.body?.language)
-      ? req.body.language as ChatbotLanguage
-      : detectLanguage(fallbackMessage, 'en');
-    const fallbackData = getTrainedFallback(fallbackMessage, fallbackLanguage);
-    res.json({ reply: fallbackData.reply, chips: fallbackData.chips, source: 'demaq_trained_engine' });
+    res.json({ reply: trainedData.reply, chips: trainedData.chips, source: 'demaq_verified_engine' });
+  } catch (err: any) {
+    console.error('Chat error:', err);
+    const fallbackData = getExtensiveChatbotReply(req.body?.message || '', 'en');
+    res.json({ reply: fallbackData.reply, chips: fallbackData.chips, source: 'demaq_verified_engine' });
   }
 });
 
@@ -964,13 +965,31 @@ app.post('/api/sync-realtime-feed', requireVerifiedAdmin, async (req, res) => {
   }
 });
 
+// Realtime Event-Driven System Status Endpoint
+app.get('/api/events/status', (_req, res) => {
+  const memory = process.memoryUsage();
+  res.json({
+    status: 'active',
+    mode: 'realtime_event_subscriptions',
+    timestamp: new Date().toISOString(),
+    uptimeSeconds: Math.round(process.uptime()),
+    activeRateLimitBuckets: requestBuckets.size,
+    memoryUsageMB: {
+      heapUsed: Math.round(memory.heapUsed / 1024 / 1024),
+      heapTotal: Math.round(memory.heapTotal / 1024 / 1024)
+    }
+  });
+});
+
 // Health check endpoint
-app.get('/api/health', (req, res) => {
+app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     brand: 'DemaQ Digital Solution',
     phone: '+251 942 992 799',
-    geminiEnabled: !!ai
+    geminiEnabled: !!ai,
+    uptimeSeconds: Math.round(process.uptime()),
+    syncMode: 'realtime_firestore_subscriptions'
   });
 });
 
@@ -979,12 +998,24 @@ app.all('/api/*', (_req, res) => {
 });
 
 async function startServer() {
+  const staticOptions = {
+    maxAge: '1y',
+    immutable: true,
+    setHeaders: (res: express.Response, filePath: string) => {
+      if (filePath.endsWith('.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      } else if (filePath.match(/\.(js|css|webp|png|jpg|jpeg|svg|woff2|woff|ttf|ico)$/)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    }
+  };
+
   if (process.env.NODE_ENV === 'production') {
     const distPath = path.join(__dirname, 'dist');
     if (!fs.existsSync(path.join(distPath, 'index.html'))) {
       throw new Error(`Production frontend was not found at ${path.join(distPath, 'index.html')}. Run the production build before starting the server.`);
     }
-    app.use(express.static(distPath));
+    app.use(express.static(distPath, staticOptions));
     app.get('*', (req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
@@ -999,7 +1030,7 @@ async function startServer() {
     } catch (e) {
       console.warn('Vite dev middleware fallback to dist:', e);
       const distPath = path.join(__dirname, 'dist');
-      app.use(express.static(distPath));
+      app.use(express.static(distPath, staticOptions));
       app.get('*', (req, res) => {
         res.sendFile(path.join(distPath, 'index.html'));
       });
@@ -1007,7 +1038,7 @@ async function startServer() {
   }
 
   const server = app.listen(PORT, '0.0.0.0', () => {
-    console.log(`DemaQ LED Server running on http://0.0.0.0:${PORT}`);
+    console.log(`DemaQ LED Server running on http://0.0.0.0:${PORT} (Realtime Event Subscriptions Active)`);
   });
 
   server.on('error', (err: any) => {

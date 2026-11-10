@@ -1,130 +1,177 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
-  signInWithRedirect,
+  signOut,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signInAnonymously,
   updateProfile,
-  signOut,
   onAuthStateChanged,
-  User
+  type User
 } from 'firebase/auth';
 import {
-  initializeFirestore,
   getFirestore,
-  collection,
   doc,
-  getDocs,
   getDoc,
   setDoc,
-  addDoc,
   updateDoc,
   deleteDoc,
-  onSnapshot,
+  collection,
   query,
-  orderBy,
-  where
+  where,
+  onSnapshot,
+  getDocs,
+  serverTimestamp,
+  getDocFromServer
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
-// Initialize Firebase safely
-const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-const appCheckSiteKey = firebaseConfig.recaptchaSiteKey || import.meta.env.VITE_RECAPTCHA_V3_SITE_KEY;
-if (appCheckSiteKey) {
-  initializeAppCheck(app, {
-    provider: new ReCaptchaV3Provider(appCheckSiteKey),
-    isTokenAutoRefreshEnabled: true
-  });
-}
+const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+
+// CRITICAL: The app requires firestoreDatabaseId for custom provisioned databases
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
-
-// Use the provisioned named databaseId specified in firebase-applet-config.json
-const namedDbId = (firebaseConfig as any).firestoreDatabaseId && (firebaseConfig as any).firestoreDatabaseId !== '(default)'
-  ? (firebaseConfig as any).firestoreDatabaseId
-  : undefined;
-
-// Use initializeFirestore with long-polling enabled for robust iframe/preview connections to the named database
-export const db = namedDbId
-  ? initializeFirestore(app, { experimentalForceLongPolling: true }, namedDbId)
-  : initializeFirestore(app, { experimentalForceLongPolling: true });
-
 export const googleProvider = new GoogleAuthProvider();
 
-googleProvider.setCustomParameters({
-  prompt: 'select_account'
-});
+// Re-export Firestore primitives
+export {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  collection,
+  query,
+  where,
+  onSnapshot,
+  getDocs,
+  serverTimestamp
+};
 
-export const signInWithGoogle = async () => {
+// Re-export Auth primitives
+export { onAuthStateChanged, type User };
+
+export enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+export interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo: auth.currentUser?.providerData?.map(provider => ({
+        providerId: provider.providerId,
+        email: provider.email,
+      })) || []
+    },
+    operationType,
+    path
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+// Admin email list matching firestore.rules
+export const ADMIN_EMAILS = [
+  'makbelcj@gmail.com',
+  'admin@demaqdigital.com',
+  'admin@demaq.com'
+];
+
+export function isUserAdmin(email?: string | null): boolean {
+  if (!email) return false;
+  return ADMIN_EMAILS.includes(email.toLowerCase());
+}
+
+export async function loginWithGoogle() {
   try {
     const result = await signInWithPopup(auth, googleProvider);
     return result.user;
-  } catch (error: any) {
-    const errorMsg = error?.message || String(error);
-    console.warn('Google Sign-In popup notice:', errorMsg);
-
-    if (error?.code === 'auth/unauthorized-domain') {
-      const hostname = typeof window === 'undefined' ? 'this host' : window.location.hostname;
-      throw new Error(`Google sign-in is not enabled for "${hostname}". Add "${hostname}" in Firebase Console → Authentication → Settings → Authorized domains (hostname only, without protocol or port), then reload.`);
-    }
-
-    if (errorMsg.includes('identity-toolkit-api') || errorMsg.includes('api-has-not-been-used')) {
-      throw new Error('Google Authentication is initializing on the cloud project. Please use email sign-in or the Instant Admin session.');
-    }
-    if (errorMsg.includes('popup-closed-by-user') || errorMsg.includes('cancelled-popup-request')) {
-      throw new Error('Sign-in cancelled. Please try again.');
-    }
-    if (errorMsg.includes('popup-blocked')) {
-      throw new Error('Popup was blocked by your browser. Please allow popups for this site.');
-    }
+  } catch (error) {
+    console.error('Google sign-in error:', error);
     throw error;
   }
-};
+}
 
-export const signInWithEmail = async (email: string, pass: string) => {
+export const signInWithGoogle = loginWithGoogle;
+
+export async function signInWithEmail(email: string, pass: string) {
   return await signInWithEmailAndPassword(auth, email, pass);
-};
+}
 
-export const registerWithEmail = async (email: string, pass: string, displayName?: string) => {
+export async function registerWithEmail(email: string, pass: string, displayName?: string) {
   const cred = await createUserWithEmailAndPassword(auth, email, pass);
   if (displayName && cred.user) {
-    await updateProfile(cred.user, { displayName });
+    try {
+      await updateProfile(cred.user, { displayName });
+    } catch {
+      // Ignore profile update failure
+    }
   }
-  return cred.user;
-};
+  return cred;
+}
 
-export const signInGuest = async (demoName?: string) => {
+export async function signInGuest(displayName = 'Valued Client') {
   const cred = await signInAnonymously(auth);
-  if (demoName && cred.user) {
-    await updateProfile(cred.user, { displayName: demoName });
+  if (displayName && cred.user) {
+    try {
+      await updateProfile(cred.user, { displayName });
+    } catch {
+      // Ignore profile update failure
+    }
   }
-  return cred.user;
-};
+  return cred;
+}
 
-export const logoutUser = async () => {
+export async function logoutUser() {
   try {
     await signOut(auth);
   } catch (error) {
-    console.error('Logout error:', error);
+    console.error('Sign-out error:', error);
+    throw error;
   }
-};
+}
 
-export {
-  collection,
-  doc,
-  getDocs,
-  getDoc,
-  setDoc,
-  addDoc,
-  updateDoc,
-  deleteDoc,
-  onSnapshot,
-  query,
-  orderBy,
-  where,
-  onAuthStateChanged
-};
-export type { User };
+// Test initial connection as per Firebase skill mandate
+async function testConnection() {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.warn('Firebase client is offline or network connecting...');
+    }
+  }
+}
+
+if (typeof window !== 'undefined') {
+  testConnection();
+}
