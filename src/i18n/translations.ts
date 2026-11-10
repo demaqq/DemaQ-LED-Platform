@@ -9,11 +9,11 @@ export interface LanguageOption {
 }
 
 export const SUPPORTED_LANGUAGES: LanguageOption[] = [
-  { code: 'en', name: 'English', nativeName: 'English', flag: '🇬🇧', region: 'Global' },
+  { code: 'en', name: 'English', nativeName: 'English', flag: '', region: 'Global' },
   { code: 'am', name: 'Amharic', nativeName: 'አማርኛ', flag: '🇪🇹', region: 'ኢትዮጵያ' },
   { code: 'om', name: 'Oromo', nativeName: 'Afaan Oromoo', flag: '🇪🇹', region: 'Oromiyaa' },
   { code: 'ti', name: 'Tigrinya', nativeName: 'ትግርኛ', flag: '🇪🇹', region: 'ትግራይ' },
-  { code: 'so', name: 'Somali', nativeName: 'Soomaali', flag: '🇸🇴', region: 'Soomaaliya' },
+  { code: 'so', name: 'Somali', nativeName: 'Soomaali', flag: '🇪🇹', region: 'Soomaaliya' },
 ];
 
 export const translations = {
@@ -431,7 +431,7 @@ export const translations = {
     },
     // Floating Chatbot
     chatbot: {
-      title: 'ደማቅ ቦት',
+      title: 'DemaQ Bot',
       placeholder: 'Ask about screen sizes, price estimate, NovaStar...',
       sendBtn: 'Send',
       quickPrompts: 'Quick Actions:',
@@ -872,7 +872,7 @@ export const translations = {
     },
     // Floating Chatbot
 chatbot: {
-      title: 'ደማቅ ቦት',
+      title: 'DemaQ Bot',
       placeholder: 'ስለ ስክሪን ስፋት፣ የዋጋ ግምት፣ ኖቫስታር ይጠይቁ...',
       sendBtn: 'ላክ',
       quickPrompts: 'ፈጣን እርምጃዎች፡',
@@ -1297,7 +1297,7 @@ chatbot: {
     },
     // Floating Chatbot
     chatbot: {
-      title: 'Demaq Bot',
+      title: 'DemaQ Bot',
       placeholder: 'Waa\'ee bal\'ina iskiriinii, shallaggii gatii, NovaStar gaafadhaa...',
       sendBtn: 'Ergi',
       quickPrompts: 'Tarkaanfii Ariifataa:',
@@ -1721,7 +1721,7 @@ chatbot: {
     },
     // Floating Chatbot
     chatbot: {
-      title: 'ዴማቅ ቦት',
+      title: 'DemaQ Bot',
       placeholder: 'ብዛዕባ ስፍሓት ስክሪን፣ ግምት ዋጋ፣ ኖቫስታር ሕተቱ...',
       sendBtn: 'ስደድ',
       quickPrompts: 'ቅልጡፍ ስጉምትታት፡',
@@ -2145,7 +2145,7 @@ chatbot: {
     },
     // Floating Chatbot
     chatbot: {
-      title: 'Demaq Bot',
+      title: 'DemaQ Bot',
       placeholder: 'Weydii cabbirka shaashadda, qiyaasta qiimaha, NovaStar...',
       sendBtn: 'Dir',
       quickPrompts: 'Tallaabooyin Degdeg ah:',

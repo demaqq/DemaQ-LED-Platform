@@ -23,11 +23,11 @@ interface FloatingChatbotProps {
 }
 
 const SUPPORTED_LANGS: Array<{ code: Language; label: string; flag: string }> = [
-  { code: 'en', label: 'EN', flag: '🇺🇸' },
+  { code: 'en', label: 'EN', flag: '' },
   { code: 'am', label: 'አማ', flag: '🇪🇹' },
-  { code: 'om', label: 'ORO', flag: '🌳' },
+  { code: 'om', label: 'ORO', flag: '🇪🇹' },
   { code: 'ti', label: 'ትግ', flag: '🇪🇹' },
-  { code: 'so', label: 'SO', flag: '🇸🇴' }
+  { code: 'so', label: 'SO', flag: '🇪🇹' }
 ];
 
 export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
@@ -379,12 +379,6 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
             <div className="text-left hidden sm:block pr-1">
               <div className="text-xs font-bold font-display flex items-center gap-1.5 leading-tight">
                 <span>{t.chatbot.title}</span>
-                <span className="text-[9px] px-1.5 py-0.2 rounded font-mono font-bold bg-cyan-500/20 text-cyan-600 dark:text-cyan-300">
-                  {t.chatbot.badge}
-                </span>
-              </div>
-              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-sans leading-tight">
-                {t.chatbot.subtitle}
               </div>
             </div>
           </div>
@@ -412,11 +406,8 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
               <DemaqLogo size="sm" showText={false} theme={theme} />
               <div>
                 <div className="text-xs font-bold font-display flex items-center gap-1.5">
-                  <span>{t.chatbot?.title || 'Demaq Engineering Assistant'}</span>
+                  <span>{t.chatbot?.title || 'DemaQ Bot'}</span>
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                </div>
-                <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-                  {t.chatbot.subtitle}
                 </div>
               </div>
             </div>
@@ -482,7 +473,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
                         : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                     }`}
                   >
-                    <span>{lang.flag} {lang.label}</span>
+                    <span>{lang.flag ? `${lang.flag} ${lang.label}` : lang.label}</span>
                   </button>
                 );
               })}

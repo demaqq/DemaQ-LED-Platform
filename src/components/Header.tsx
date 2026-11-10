@@ -301,7 +301,7 @@ export const Header: React.FC<HeaderProps> = ({
               title="Change Language"
               aria-label="Change Language"
             >
-              <span className="text-sm">{currentLangObj.flag}</span>
+              {currentLangObj.flag && <span className="text-sm">{currentLangObj.flag}</span>}
               <span className="font-mono uppercase text-[10px] hidden sm:inline">{currentLangObj.code}</span>
               <ChevronDown className={`w-2.5 h-2.5 transition-transform duration-200 opacity-60 ${langDropdownOpen ? 'rotate-180' : ''}`} />
             </button>
@@ -337,7 +337,7 @@ export const Header: React.FC<HeaderProps> = ({
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="text-base">{item.flag}</span>
+                        {item.flag && <span className="text-base">{item.flag}</span>}
                         <div className="text-left leading-tight">
                           <div className="font-bold">{item.nativeName}</div>
                           <div className="text-[10px] opacity-60 font-mono">{item.name} ({item.region})</div>
