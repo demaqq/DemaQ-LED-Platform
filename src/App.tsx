@@ -38,6 +38,9 @@ const FloatingChatbot = lazy(() => import('./components/FloatingChatbot').then(m
 const LEDClientPortal = lazy(() => import('./components/LEDClientPortal').then(m => ({ default: m.LEDClientPortal })));
 const SearchModal = lazy(() => import('./components/SearchModal').then(m => ({ default: m.SearchModal })));
 const LEDAdminStudioDrawer = lazy(() => import('./components/LEDAdminStudioDrawer').then(m => ({ default: m.LEDAdminStudioDrawer })));
+const LegalComplianceModal = lazy(() => import('./components/LegalComplianceModal').then(m => ({ default: m.LegalComplianceModal })));
+import { CookieConsentBanner } from './components/CookieConsentBanner';
+import { LegalTab } from './components/LegalComplianceModal';
 import { BellRing, X, ArrowRight, MessageSquare, Smartphone, Mail, Sparkles } from 'lucide-react';
 import { isAdminUser } from './lib/adminAccess';
 
@@ -145,12 +148,19 @@ export default function App() {
   }, []);
 
   const [prefilledSeries, setPrefilledSeries] = useState<string>('');
+  const [isLegalOpen, setIsLegalOpen] = useState(false);
+  const [legalInitialTab, setLegalInitialTab] = useState<LegalTab>('privacy');
   const [activeToastAlert, setActiveToastAlert] = useState<{
     title: string;
     clientName: string;
     summary: string;
     channel: string;
   } | null>(null);
+
+  const handleOpenLegal = (tab: LegalTab = 'privacy') => {
+    setLegalInitialTab(tab);
+    setIsLegalOpen(true);
+  };
 
   // Global hotkey Cmd+K or Ctrl+K to open Search Modal & URL Hash for #admin / #portal
   useEffect(() => {
@@ -680,6 +690,7 @@ export default function App() {
         config={config}
         onNavigate={handleNavigate}
         onOpenPortal={() => setIsPortalOpen(true)}
+        onOpenLegal={handleOpenLegal}
       />
 
       {/* Floating Demaq bot with Hover Effect and DEMAQ Logo */}
@@ -703,6 +714,18 @@ export default function App() {
         onNavigateToMaintenance={() => handleNavigate('maintenance')}
         onRequestNewQuote={handleCaptureInquiry}
         onRequestNewMaintenance={handleCaptureMaintenanceRequest}
+      />
+
+      {/* Legal & Compliance Modal (GDPR, Terms, Privacy, Refund, Data Deletion) */}
+      <LegalComplianceModal
+        isOpen={isLegalOpen}
+        initialTab={legalInitialTab}
+        onClose={() => setIsLegalOpen(false)}
+      />
+
+      {/* GDPR & Ethiopian Law Cookie Consent Banner */}
+      <CookieConsentBanner
+        onOpenPrivacyPolicy={() => handleOpenLegal('privacy')}
       />
 
       {/* Live Toast Alert Notification Component (Admin Only) */}

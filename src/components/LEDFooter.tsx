@@ -7,9 +7,10 @@ interface LEDFooterProps {
   config: SiteConfig;
   onNavigate: (sectionId: string) => void;
   onOpenPortal?: () => void;
+  onOpenLegal?: (tab?: 'privacy' | 'terms' | 'refund' | 'cookies' | 'business' | 'deletion') => void;
 }
 
-export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpenPortal }) => {
+export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpenPortal, onOpenLegal }) => {
   const { theme, t } = useApp();
   const isLight = theme === 'light';
 
@@ -27,8 +28,10 @@ export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpen
             <p className={`text-xs max-w-sm leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
               {t.footer?.tagline || 'Premier provider of commercial LED video wall displays, armored GOB screens, touring rental panels, and custom-imported Flip-Chip COB Micro-LED systems in Ethiopia.'}
             </p>
-            <div className="text-xs font-mono">
-              {config.location}
+            <div className="text-xs font-mono space-y-1">
+              <div>DemaQ Digital Solution PLC</div>
+              <div>Bole Road, Mega Building 4th Floor, Addis Ababa</div>
+              <div>TIN: 004928109 · VAT No: ET-883920</div>
             </div>
             <div className="text-xs text-cyan-600 dark:text-cyan-400 font-mono">
               {config.certifications} · {config.warrantyPeriod}
@@ -103,16 +106,6 @@ export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpen
               </button>
             </div>
             <div>
-              <button onClick={() => onNavigate('sector-journeys')} className="hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer">
-                🏢 Industry Sector Journeys
-              </button>
-            </div>
-            <div>
-              <button onClick={() => onNavigate('venue-visualizer')} className="hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer">
-                🎚️ Before & After Venue Visualizer
-              </button>
-            </div>
-            <div>
               <button onClick={() => onNavigate('proforma-matrix')} className="hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer">
                 📄 Commercial Proforma Generator
               </button>
@@ -125,43 +118,51 @@ export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpen
             {onOpenPortal && (
               <div>
                 <button onClick={onOpenPortal} className="text-cyan-600 dark:text-cyan-400 font-bold hover:underline transition-colors cursor-pointer flex items-center gap-1 font-mono">
-                  🛡️ Secure Client Portal (Quotes & My Profile)
+                  🛡️ Secure Client Portal
                 </button>
               </div>
             )}
-
           </div>
 
-          {/* Social Channels & Contact (2 cols) */}
+          {/* Social Channels & Legal (2 cols) */}
           <div className="md:col-span-2 space-y-2 text-xs">
             <div className={`text-xs font-semibold uppercase tracking-wider mb-3 ${isLight ? 'text-slate-900' : 'text-slate-200'}`}>
-              {t.footer?.connectTitle || 'Connect'}
+              Legal & Compliance
             </div>
-            <div>
-              <a href={config.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-emerald-500 transition-colors block">
-                WhatsApp: +251 942 992 799
-              </a>
-            </div>
-            <div>
-              <a href={config.telegramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-cyan-500 transition-colors block">
-                Telegram: @demaqdigital
-              </a>
-            </div>
-            <div>
-              <a href={config.instagramUrl} target="_blank" rel="noopener noreferrer" className="hover:text-cyan-500 transition-colors block">
-                Instagram: @demaq_digital
-              </a>
-            </div>
-            <div>
-              <a href={config.facebookUrl} target="_blank" rel="noopener noreferrer" className="hover:text-cyan-500 transition-colors block">
-                Facebook: DemaQ Digital
-              </a>
-            </div>
-            <div>
-              <a href={config.tiktokUrl} target="_blank" rel="noopener noreferrer" className="hover:text-cyan-500 transition-colors block">
-                TikTok: @demaqdigital
-              </a>
-            </div>
+            {onOpenLegal && (
+              <>
+                <div>
+                  <button onClick={() => onOpenLegal('privacy')} className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors block text-left">
+                    Privacy Policy
+                  </button>
+                </div>
+                <div>
+                  <button onClick={() => onOpenLegal('terms')} className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors block text-left">
+                    Terms of Service
+                  </button>
+                </div>
+                <div>
+                  <button onClick={() => onOpenLegal('refund')} className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors block text-left">
+                    Refund & Warranty
+                  </button>
+                </div>
+                <div>
+                  <button onClick={() => onOpenLegal('cookies')} className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors block text-left">
+                    Cookie Policy
+                  </button>
+                </div>
+                <div>
+                  <button onClick={() => onOpenLegal('business')} className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors block text-left">
+                    Business Details
+                  </button>
+                </div>
+                <div>
+                  <button onClick={() => onOpenLegal('deletion')} className="text-rose-500 dark:text-rose-400 hover:underline transition-colors block text-left font-semibold">
+                    Data Deletion Request
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
 
@@ -169,8 +170,10 @@ export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpen
         <div className={`pt-8 border-t flex flex-col sm:flex-row items-center justify-between gap-4 text-xs ${
           isLight ? 'border-slate-200 text-slate-500' : 'border-slate-800 text-slate-500'
         }`}>
-          <div>
-            {t.common.copyright}
+          <div className="flex flex-wrap items-center gap-3">
+            <span>{t.common.copyright}</span>
+            <span>·</span>
+            <span>GDPR & Ethiopian Law Compliant</span>
           </div>
 
           <div className="flex items-center gap-4">
