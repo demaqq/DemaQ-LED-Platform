@@ -431,9 +431,7 @@ export const translations = {
     },
     // Floating Chatbot
     chatbot: {
-      title: 'Demaq bot',
-      badge: 'LIVE LED ENGINEER',
-      subtitle: 'Addis Ababa Hardware Desk',
+      title: 'ደማቅ ቦት',
       placeholder: 'Ask about screen sizes, price estimate, NovaStar...',
       sendBtn: 'Send',
       quickPrompts: 'Quick Actions:',
@@ -873,10 +871,8 @@ export const translations = {
       allRights: 'መብቱ በህግ የተጠበቀ ነው።',
     },
     // Floating Chatbot
-    chatbot: {
-      title: 'ዴማቅ ቦት',
-      badge: 'የ LED ኢንጂነር',
-      subtitle: 'የአዲስ አበባ ቴክኒክ ክፍል',
+chatbot: {
+      title: 'ደማቅ ቦት',
       placeholder: 'ስለ ስክሪን ስፋት፣ የዋጋ ግምት፣ ኖቫስታር ይጠይቁ...',
       sendBtn: 'ላክ',
       quickPrompts: 'ፈጣን እርምጃዎች፡',
@@ -1302,8 +1298,6 @@ export const translations = {
     // Floating Chatbot
     chatbot: {
       title: 'Demaq Bot',
-      badge: 'INJINERA LED',
-      subtitle: 'Waajjira Teeknikaa Finfinnee',
       placeholder: 'Waa\'ee bal\'ina iskiriinii, shallaggii gatii, NovaStar gaafadhaa...',
       sendBtn: 'Ergi',
       quickPrompts: 'Tarkaanfii Ariifataa:',
@@ -1728,8 +1722,6 @@ export const translations = {
     // Floating Chatbot
     chatbot: {
       title: 'ዴማቅ ቦት',
-      badge: 'ናይ LED ኢንጂነር',
-      subtitle: 'ናይ ኣዲስ ኣበባ ቴክኒክ ክፍሊ',
       placeholder: 'ብዛዕባ ስፍሓት ስክሪን፣ ግምት ዋጋ፣ ኖቫስታር ሕተቱ...',
       sendBtn: 'ስደድ',
       quickPrompts: 'ቅልጡፍ ስጉምትታት፡',
@@ -2154,8 +2146,6 @@ export const translations = {
     // Floating Chatbot
     chatbot: {
       title: 'Demaq Bot',
-      badge: 'FARSAMOYAHAN LED',
-      subtitle: 'Xafiiska Farsamada Addis Ababa',
       placeholder: 'Weydii cabbirka shaashadda, qiyaasta qiimaha, NovaStar...',
       sendBtn: 'Dir',
       quickPrompts: 'Tallaabooyin Degdeg ah:',

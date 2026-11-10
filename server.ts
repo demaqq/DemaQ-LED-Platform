@@ -232,6 +232,7 @@ function getTrainedFallback(message: string, lang = 'en') {
 
 // API endpoint for AI chatbot
 app.post('/api/chat', rateLimit(20, 15 * 60 * 1000), async (req, res) => {
+  console.log('[DEBUG] /api/chat hit', req.method, req.path, req.body);
   try {
     const { message, conversationHistory, language = 'en' } = req.body;
 
