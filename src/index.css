@@ -1,37 +1,20 @@
 @import "tailwindcss";
 
 @layer base {
-  :root {
-    --bg-primary: #020617;
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-  }
-
   body {
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
-    transition: background-color 0.2s ease, color 0.2s ease;
-  }
-
-  .light {
-    --bg-primary: #f8fafc;
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    background-color: #f8fafc;
-    color: #0f172a;
-  }
-
-  .dark {
-    --bg-primary: #020617;
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
     background-color: #020617;
     color: #f8fafc;
   }
-}
 
-.theme-switching *,
-.theme-switching *::before,
-.theme-switching *::after {
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, fill 0.2s ease, stroke 0.2s ease !important;
+  .light body,
+  html.light body {
+    background-color: #f1f5f9;
+    color: #0f172a;
+  }
+
+  .dark body,
+  html.dark body {
+    background-color: #020617;
+    color: #f8fafc;
+  }
 }
