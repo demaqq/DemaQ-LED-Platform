@@ -28,6 +28,9 @@ export const Hero: React.FC<HeroProps> = ({
   const [selectedPortfolioIndex, setSelectedPortfolioIndex] = useState(0);
   const activePortfolio = portfolioItems[selectedPortfolioIndex] || portfolioItems[0];
   const isLight = theme === 'light';
+  const activePortfolioSrcSet = activePortfolio.id === 'port-1'
+    ? `/assets/demaq-port-1-960.webp 960w, ${resolveImageSrc(activePortfolio.image)} 1376w`
+    : undefined;
 
   return (
     <section id="hero" className="relative pt-6 pb-14 md:pt-12 md:pb-20 overflow-hidden">
@@ -243,6 +246,8 @@ export const Hero: React.FC<HeroProps> = ({
               }`}>
                 <LazyImage
                   src={activePortfolio.image}
+                  srcSet={activePortfolioSrcSet}
+                  sizes="(min-width: 1024px) 66vw, 100vw"
                   alt={`Illustrative concept: ${activePortfolio.title}`}
                   aspectRatio="16/9"
                   priority={true}
@@ -371,9 +376,10 @@ export const Hero: React.FC<HeroProps> = ({
                     }`}
                   >
                     <img
-                      src={resolveImageSrc(item.image)}
+                      src={`/assets/demaq-${item.id}-40.webp`}
+                      srcSet={`/assets/demaq-${item.id}-40.webp 1x, /assets/demaq-${item.id}-80.webp 2x`}
                       alt={`Illustrative concept: ${item.title}`}
-                      width="72"
+                      width="40"
                       height="40"
                       loading="lazy"
                       decoding="async"

@@ -198,6 +198,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
               </div>
               <input
                 type="range"
+                aria-label="Screen width in meters"
                 min="1.5"
                 max="24.0"
                 step="0.1"
@@ -214,6 +215,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
               </div>
               <input
                 type="range"
+                aria-label="Screen height in meters"
                 min="1.0"
                 max="12.0"
                 step="0.1"
@@ -231,6 +233,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
             </label>
             <div className="relative">
               <select
+                aria-label="LED pixel pitch and packaging architecture"
                 value={selectedPitchIndex}
                 onChange={(e) => setSelectedPitchIndex(parseInt(e.target.value))}
                 className={`w-full p-3 rounded-xl border text-xs font-mono transition-colors outline-hidden cursor-pointer ${

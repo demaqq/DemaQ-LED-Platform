@@ -55,6 +55,7 @@ export const PixelPitchVisualizer: React.FC = () => {
 
           <input
             type="range"
+            aria-label="Viewer-to-screen distance in meters"
             min={0.8}
             max={25.0}
             step={0.2}

@@ -1,22 +1,134 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer base {
+  :root {
+    color-scheme: dark;
+    --bg-primary: #020617;
+    --app-background: none;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+  }
+
+  :root.light {
+    color-scheme: light;
+    --bg-primary: #fff7ed;
+    --app-background: linear-gradient(125deg, #ffd8b5 0%, #f5e3d8 46%, #cfe7ff 100%);
+    --text-primary: #33261d;
+    --text-secondary: #765d4b;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --bg-primary: #020617;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+  }
+
+  html.dark .text-slate-500 {
+    color: #94a3b8 !important;
+  }
+
+  html,
   body {
-    background-color: #020617;
+    min-height: 100%;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 100ms ease-out, color 100ms ease-out;
+  }
+
+  html.light ::selection {
+    background-color: rgba(8, 145, 178, 0.28);
+    color: #0c4a6e;
+  }
+
+  html.dark ::selection {
+    background-color: rgba(34, 211, 238, 0.32);
     color: #f8fafc;
   }
 
-  .light body,
-  html.light body {
-    background-color: #fffaf5;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96' width='120' height='120' opacity='0.04'%3E%3Cpath d='M 16 48 L 16 34 L 32 14 L 64 14 L 90 40 L 90 68 L 64 94 L 32 94 L 16 78 L 16 64 L 28 64 L 28 72 L 38 82 L 58 82 L 76 64 L 76 44 L 58 26 L 38 26 L 28 36 L 28 48 Z' fill='%23f59e0b'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    color: #0f172a;
+  .app-shell {
+    background-image: var(--app-background);
+    background-attachment: fixed;
   }
 
-  .dark body,
-  html.dark body {
-    background-color: #020617;
-    color: #f8fafc;
+  html.theme-switching .transition-colors,
+  html.theme-switching .transition-all {
+    transition-duration: 100ms !important;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  }
+
+  .theme-grid-light,
+  .theme-grid-dark {
+    background-size: 48px 48px;
+    mask-image: linear-gradient(to bottom, black, transparent 92%);
+  }
+
+  .theme-grid-light {
+    background-image:
+      linear-gradient(rgba(194, 65, 12, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(8, 145, 178, 0.075) 1px, transparent 1px);
+  }
+
+  .theme-grid-dark {
+    background-image:
+      linear-gradient(rgba(194, 65, 12, 0.11) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.1) 1px, transparent 1px);
+  }
+}
+
+@layer utilities {
+  html.light main > section.bg-slate-50,
+  html.light main > section.bg-white {
+    background-color: rgba(255, 240, 220, 0.74) !important;
+  }
+
+  html.light [class~="bg-white"] {
+    background-color: #fffaf3 !important;
+  }
+
+  html.light [class~="bg-slate-50"] {
+    background-color: #ffefd9 !important;
+  }
+
+  html.light [class~="rounded-2xl"][class~="bg-white"],
+  html.light [class~="rounded-2xl"][class~="bg-slate-50"],
+  html.light [class~="rounded-xl"][class~="bg-white"][class~="border"],
+  html.light [class~="rounded-xl"][class~="bg-slate-50"][class~="border"] {
+    background-image: linear-gradient(125deg, rgba(255, 237, 213, 0.72), rgba(255, 250, 243, 0.88) 48%, rgba(207, 250, 254, 0.68)) !important;
+  }
+
+  html.light [class~="rounded-2xl"][class~="bg-white"],
+  html.light [class~="rounded-2xl"][class~="bg-slate-50"],
+  html.light [class~="rounded-xl"][class~="bg-white"][class*="shadow-"] {
+    box-shadow: 0 2px 6px rgba(79, 45, 17, 0.1), 0 16px 36px rgba(79, 45, 17, 0.12) !important;
+  }
+
+  html.light [class~="border-slate-200"] {
+    border-color: #d9c2a9 !important;
+  }
+
+  html.light [class~="border-slate-300"] {
+    border-color: #c9a98b !important;
+  }
+
+  html.light .text-slate-400 {
+    color: #64748b !important;
+  }
+
+  html.light .text-slate-500 {
+    color: #475569 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-switching .transition-colors,
+  html.theme-switching .transition-all,
+  html.theme-switching body {
+    transition-duration: 0.01ms !important;
   }
 }

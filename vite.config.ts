@@ -15,6 +15,10 @@ export default defineConfig(() => {
       target: 'es2022',
       cssCodeSplit: true,
       chunkSizeWarningLimit: 1200,
+      modulePreload: {
+        resolveDependencies: (_filename, dependencies) =>
+          dependencies.filter(dependency => !dependency.includes('vendor-charts-')),
+      },
       rollupOptions: {
         output: {
           manualChunks(id) {
@@ -27,9 +31,6 @@ export default defineConfig(() => {
               }
               if (id.includes('lucide-react')) {
                 return 'vendor-icons';
-              }
-              if (id.includes('recharts') || id.includes('d3')) {
-                return 'vendor-charts';
               }
               if (id.includes('motion')) {
                 return 'vendor-animation';

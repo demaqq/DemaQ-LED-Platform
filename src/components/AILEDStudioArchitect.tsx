@@ -416,6 +416,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                 </div>
                 <input
                   type="range"
+                  aria-label="Room width in meters"
                   min="4"
                   max="35"
                   step="1"
@@ -432,6 +433,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                 </div>
                 <input
                   type="range"
+                  aria-label="Ceiling height in meters"
                   min="2.8"
                   max="14"
                   step="0.5"
@@ -450,6 +452,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
               </div>
               <input
                 type="range"
+                aria-label="Closest audience distance in meters"
                 min="1.0"
                 max="18.0"
                 step="0.5"
@@ -468,6 +471,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                 {t.aiArchitect.ambientLabel}
               </label>
               <select
+                aria-label="Ambient lighting condition"
                 value={ambientLight}
                 onChange={(e) => setAmbientLight(e.target.value as any)}
                 className={`w-full p-2.5 rounded-xl text-xs border focus:outline-none cursor-pointer ${

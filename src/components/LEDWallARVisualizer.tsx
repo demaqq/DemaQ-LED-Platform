@@ -461,12 +461,12 @@ export const LEDWallARVisualizer: React.FC = () => {
             <div className="p-4 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex flex-wrap items-center gap-2">
                 <label className="text-slate-400 font-mono text-[11px]" htmlFor="ar-environment">Environment:</label>
-                <select id="ar-environment" value={config.environment} onChange={e => setConfig({ ...config, environment: e.target.value as ARWallConfig['environment'] })} className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-[11px]">
+                <select id="ar-environment" aria-label="AR environment" value={config.environment} onChange={e => setConfig({ ...config, environment: e.target.value as ARWallConfig['environment'] })} className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-[11px]">
                   <option value="indoor">Indoor</option>
                   <option value="outdoor">Outdoor</option>
                 </select>
                 <label className="text-slate-400 font-mono text-[11px]" htmlFor="ar-shape">Display shape:</label>
-                <select id="ar-shape" value={config.shape} onChange={e => setConfig({ ...config, shape: e.target.value as ARWallConfig['shape'] })} className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-[11px]">
+                <select id="ar-shape" aria-label="Display shape" value={config.shape} onChange={e => setConfig({ ...config, shape: e.target.value as ARWallConfig['shape'] })} className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-[11px]">
                   <option value="flat">2D flat</option>
                   <option value="3d">3D perspective</option>
                   <option value="curved">Curved</option>
@@ -538,6 +538,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="AR screen width in meters"
                   min={1.2}
                   max={16.0}
                   step={0.2}
@@ -555,6 +556,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                 </div>
                 <input
                   type="range"
+                  aria-label="AR screen height in meters"
                   min={0.9}
                   max={8.0}
                   step={0.1}
@@ -568,6 +570,7 @@ export const LEDWallARVisualizer: React.FC = () => {
               <div className="space-y-1.5 pt-1">
                 <label className={`block text-xs font-mono ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>LED Hardware Pitch & Series:</label>
                 <select
+                  aria-label="LED hardware pitch and series"
                   value={config.pixelPitch}
                   onChange={(e) => setConfig({ ...config, pixelPitch: e.target.value })}
                   className={`w-full px-3 py-2 text-xs border rounded-lg font-mono focus:outline-none focus:border-cyan-500 cursor-pointer ${
@@ -592,6 +595,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                   <span className={`block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Perspective Tilt:</span>
                   <input
                     type="range"
+                    aria-label="Perspective tilt"
                     min={-35}
                     max={35}
                     value={config.perspectiveTiltY}
@@ -603,6 +607,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                   <span className={`block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Scale Zoom:</span>
                   <input
                     type="range"
+                    aria-label="Scale zoom percentage"
                     min={50}
                     max={150}
                     value={config.scalePercent}

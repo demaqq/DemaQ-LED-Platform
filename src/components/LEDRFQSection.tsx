@@ -300,6 +300,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       Mounting Framework
                     </label>
                     <select
+                      aria-label="Mounting framework"
                       value={installationType}
                       onChange={(e: any) => setInstallationType(e.target.value)}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${

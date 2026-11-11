@@ -254,6 +254,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       {t.maintenance.issueType}
                     </label>
                     <select
+                      aria-label={t.maintenance.issueType}
                       value={issueType}
                       onChange={(e) => setIssueType(e.target.value as any)}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none cursor-pointer ${
@@ -275,6 +276,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       {t.maintenance.controllerBrand}
                     </label>
                     <select
+                      aria-label={t.maintenance.controllerBrand}
                       value={controllerBrand}
                       onChange={(e) => setControllerBrand(e.target.value as any)}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none cursor-pointer ${
@@ -296,6 +298,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       {t.maintenance.urgency}
                     </label>
                     <select
+                      aria-label={t.maintenance.urgency}
                       value={urgency}
                       onChange={(e) => setUrgency(e.target.value as any)}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none cursor-pointer ${

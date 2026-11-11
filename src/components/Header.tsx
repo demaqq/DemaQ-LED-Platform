@@ -156,7 +156,7 @@ export const Header: React.FC<HeaderProps> = ({
     <header
       className={`fixed top-0 left-0 right-0 z-50 w-full backdrop-blur-xl transition-all duration-200 border-b ${
         isLight
-            ? 'bg-white/75 border-slate-300/70 text-[var(--text-primary)] shadow-[0_4px_24px_rgba(15,23,42,0.06)]'
+            ? 'bg-white/40 border-slate-300/70 text-[var(--text-primary)] shadow-[0_4px_24px_rgba(15,23,42,0.06)]'
             : 'bg-slate-950/95 border-slate-800 text-[var(--text-primary)] shadow-lg shadow-black/30'
       }`}
     >
@@ -164,7 +164,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div
         className={`px-3 sm:px-6 lg:px-8 py-1 text-[11px] font-mono flex items-center justify-between border-b transition-colors ${
           isLight
-            ? 'bg-slate-100/60 backdrop-blur-md border-slate-200/60 text-[var(--text-secondary)]'
+            ? 'bg-white/35 backdrop-blur-md border-slate-200/60 text-[var(--text-secondary)]'
             : 'bg-slate-900/90 border-slate-800/80 text-[var(--text-secondary)]'
         }`}
       >

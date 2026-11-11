@@ -516,36 +516,16 @@ export default function App() {
   const isLight = theme === 'light';
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans relative overflow-x-hidden bg-[var(--bg-primary)] text-[var(--text-primary)]`}>
+    <div className={`app-shell min-h-screen flex flex-col font-sans relative overflow-x-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-100`}>
       <Suspense fallback={null}>
       {/* Unique Zero-Overhead Cyber LED Pixel Eyes Background Layer */}
       {/* Disabled for performance */}
       {/* <PixelEyesBackground isLight={isLight} /> */}
 
-      {/* Ambient High-Tech Light Mode Warm Orange/Amber Logo Gradient Orbs & Subtle LED Grid Overlay */}
       {isLight ? (
-        <>
-          <div className="fixed inset-0 pointer-events-none z-0 led-grid-pattern opacity-80" aria-hidden="true" />
-          <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-            <div className="absolute -top-32 -left-32 w-[36rem] h-[36rem] rounded-full bg-amber-400/18 blur-[120px]" />
-            <div className="absolute top-1/4 -right-32 w-[38rem] h-[38rem] rounded-full bg-orange-400/15 blur-[130px]" />
-            <div className="absolute top-1/2 -left-40 w-[36rem] h-[36rem] rounded-full bg-yellow-400/15 blur-[130px]" />
-            <div className="absolute top-3/4 -right-40 w-[34rem] h-[34rem] rounded-full bg-amber-500/12 blur-[120px]" />
-            <div className="absolute -bottom-20 left-1/3 w-[32rem] h-[32rem] rounded-full bg-orange-300/15 blur-[110px]" />
-          </div>
-        </>
+        <div className="theme-grid-light fixed inset-0 pointer-events-none z-0" aria-hidden="true" />
       ) : (
-        /* Dark Theme: Sophisticated Deep Navy Blue Cyber Orbs & High-Altitude Starry Atmosphere */
-        <>
-          <div className="fixed inset-0 pointer-events-none z-0 demaq-grid-bg opacity-70" aria-hidden="true" />
-          <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-            <div className="absolute -top-40 -left-40 w-[42rem] h-[42rem] rounded-full bg-blue-900/18 blur-[140px]" />
-            <div className="absolute top-1/4 -right-40 w-[40rem] h-[40rem] rounded-full bg-cyan-950/25 blur-[150px]" />
-            <div className="absolute top-1/2 -left-32 w-[38rem] h-[38rem] rounded-full bg-indigo-950/20 blur-[130px]" />
-            <div className="absolute top-3/4 -right-32 w-[36rem] h-[36rem] rounded-full bg-blue-950/25 blur-[130px]" />
-            <div className="absolute -bottom-20 left-1/3 w-[34rem] h-[34rem] rounded-full bg-cyan-900/15 blur-[120px]" />
-          </div>
-        </>
+        <div className="theme-grid-dark fixed inset-0 pointer-events-none z-0" aria-hidden="true" />
       )}
 
       {/* Top Bar with DEMAQ Branding, In-Stock Alert & Navigation */}
@@ -697,31 +677,37 @@ export default function App() {
       <FloatingChatbot config={config} />
 
       {/* Global LED Hardware & Engineering Search Hub Modal */}
-      <SearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onNavigate={handleNavigate}
-      />
+      {isSearchOpen && (
+        <SearchModal
+          isOpen={isSearchOpen}
+          onClose={() => setIsSearchOpen(false)}
+          onNavigate={handleNavigate}
+        />
+      )}
 
       {/* Secure Client Portal Modal (Firebase Auth & Real-Time Tracking) */}
-      <LEDClientPortal
-        isOpen={isPortalOpen}
-        onClose={() => setIsPortalOpen(false)}
-        config={config}
-        inquiries={inquiries}
-        maintenanceRequests={maintenanceRequests}
-        onNavigateToRFQ={() => handleNavigate('rfq')}
-        onNavigateToMaintenance={() => handleNavigate('maintenance')}
-        onRequestNewQuote={handleCaptureInquiry}
-        onRequestNewMaintenance={handleCaptureMaintenanceRequest}
-      />
+      {isPortalOpen && (
+        <LEDClientPortal
+          isOpen={isPortalOpen}
+          onClose={() => setIsPortalOpen(false)}
+          config={config}
+          inquiries={inquiries}
+          maintenanceRequests={maintenanceRequests}
+          onNavigateToRFQ={() => handleNavigate('rfq')}
+          onNavigateToMaintenance={() => handleNavigate('maintenance')}
+          onRequestNewQuote={handleCaptureInquiry}
+          onRequestNewMaintenance={handleCaptureMaintenanceRequest}
+        />
+      )}
 
       {/* Legal & Compliance Modal (GDPR, Terms, Privacy, Refund, Data Deletion) */}
-      <LegalComplianceModal
-        isOpen={isLegalOpen}
-        initialTab={legalInitialTab}
-        onClose={() => setIsLegalOpen(false)}
-      />
+      {isLegalOpen && (
+        <LegalComplianceModal
+          isOpen={isLegalOpen}
+          initialTab={legalInitialTab}
+          onClose={() => setIsLegalOpen(false)}
+        />
+      )}
 
       {/* GDPR & Ethiopian Law Cookie Consent Banner */}
       <CookieConsentBanner
@@ -769,32 +755,34 @@ export default function App() {
       )}
 
       {/* LED Enterprise Admin Studio Drawer (RFQs + Proformas + Blogs CMS + Case Studies + Instant Alerts) */}
-      <LEDAdminStudioDrawer
-        isOpen={isAdminOpen}
-        initialTab={adminInitialTab}
-        onClose={() => setIsAdminOpen(false)}
-        config={config}
-        onUpdateConfig={setConfig}
-        inquiries={inquiries}
-        onUpdateInquiryStatus={handleUpdateInquiryStatus}
-        onDeleteInquiry={handleDeleteInquiry}
-        maintenanceRequests={maintenanceRequests}
-        onUpdateMaintenanceStatus={handleUpdateMaintenanceStatus}
-        onDeleteMaintenanceRequest={handleDeleteMaintenanceRequest}
-        blogPosts={blogPosts}
-        onAddBlogPost={handleAddBlogPost}
-        onUpdateBlogPost={handleUpdateBlogPost}
-        onDeleteBlogPost={handleDeleteBlogPost}
-        caseStudies={caseStudies}
-        onAddCaseStudy={handleAddCaseStudy}
-        onUpdateCaseStudy={handleUpdateCaseStudy}
-        onDeleteCaseStudy={handleDeleteCaseStudy}
-        alertSettings={alertSettings}
-        onUpdateAlertSettings={setAlertSettings}
-        alertLogs={alertLogs}
-        onTriggerTestAlert={handleTriggerTestAlert}
-        onClearAlertLogs={() => setAlertLogs([])}
-      />
+      {isAdminOpen && (
+        <LEDAdminStudioDrawer
+          isOpen={isAdminOpen}
+          initialTab={adminInitialTab}
+          onClose={() => setIsAdminOpen(false)}
+          config={config}
+          onUpdateConfig={setConfig}
+          inquiries={inquiries}
+          onUpdateInquiryStatus={handleUpdateInquiryStatus}
+          onDeleteInquiry={handleDeleteInquiry}
+          maintenanceRequests={maintenanceRequests}
+          onUpdateMaintenanceStatus={handleUpdateMaintenanceStatus}
+          onDeleteMaintenanceRequest={handleDeleteMaintenanceRequest}
+          blogPosts={blogPosts}
+          onAddBlogPost={handleAddBlogPost}
+          onUpdateBlogPost={handleUpdateBlogPost}
+          onDeleteBlogPost={handleDeleteBlogPost}
+          caseStudies={caseStudies}
+          onAddCaseStudy={handleAddCaseStudy}
+          onUpdateCaseStudy={handleUpdateCaseStudy}
+          onDeleteCaseStudy={handleDeleteCaseStudy}
+          alertSettings={alertSettings}
+          onUpdateAlertSettings={setAlertSettings}
+          alertLogs={alertLogs}
+          onTriggerTestAlert={handleTriggerTestAlert}
+          onClearAlertLogs={() => setAlertLogs([])}
+        />
+      )}
       </Suspense>
     </div>
   );

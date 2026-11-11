@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Language, translations } from '../i18n/translations';
 
 export type Theme = 'dark' | 'light';
@@ -58,7 +58,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     document.documentElement.dir = 'ltr';
   };
 
-  // 2. Theme state with persistence - Instant & Zero Lag
+  // 2. Theme state with persistence and a short transition.
   const [theme, setThemeState] = useState<Theme>(() => {
     const saved = localStorage.getItem('demaq_theme');
     if (saved === 'light' || saved === 'dark') {
@@ -66,11 +66,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     return 'dark'; // default to dark cyber-LED aesthetic
   });
+  const themeTransitionTimeout = useRef<number | null>(null);
 
   const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme);
-    localStorage.setItem('demaq_theme', newTheme);
     const root = document.documentElement;
+    if (themeTransitionTimeout.current !== null) {
+      window.clearTimeout(themeTransitionTimeout.current);
+    }
     root.classList.add('theme-switching');
     if (newTheme === 'dark') {
       root.classList.add('dark');
@@ -82,7 +84,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       root.style.colorScheme = 'light';
     }
     root.setAttribute('data-theme', newTheme);
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
+    setThemeState(newTheme);
+    localStorage.setItem('demaq_theme', newTheme);
+    themeTransitionTimeout.current = window.setTimeout(() => {
+      root.classList.remove('theme-switching');
+      themeTransitionTimeout.current = null;
+    }, 100);
   };
 
   const toggleTheme = () => {
