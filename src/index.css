@@ -99,6 +99,17 @@
 }
 
 @layer utilities {
+  /* Horizontally scrollable strips (header nav): no OS scrollbar; still scrolls by touch, wheel and keyboard. */
+  .nav-scroll {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .nav-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
   html.light main > section.bg-slate-50,
   html.light main > section.bg-white {
     background-color: rgba(255, 240, 220, 0.74) !important;

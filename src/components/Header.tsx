@@ -3,7 +3,8 @@ import { SiteConfig } from '../types';
 import {
   Sliders, Calculator, Phone, Wrench, FileText,
   Sparkles, BookOpen, ChevronDown, Layers, Eye, Cpu, Briefcase, Camera,
-  Sun, Moon, Check, ArrowRight, Search, Monitor, ShieldCheck, User as UserIcon
+  Sun, Moon, Check, ArrowRight, Search, Monitor, ShieldCheck, User as UserIcon,
+  ChevronLeft, ChevronRight
 } from 'lucide-react';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
@@ -33,6 +34,55 @@ export const Header: React.FC<HeaderProps> = ({
   const { language, setLanguage, theme, toggleTheme, t } = useApp();
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [activeNavId, setActiveNavId] = useState<string>('');
+  const navScrollRef = useRef<HTMLDivElement>(null);
+  const [navOverflow, setNavOverflow] = useState({ left: false, right: false });
+
+  // Track whether the nav strip has hidden items on either side (drives the edge fades/arrows).
+  useEffect(() => {
+    const strip = navScrollRef.current;
+    if (!strip) return;
+    const update = () => {
+      const max = strip.scrollWidth - strip.clientWidth;
+      const left = strip.scrollLeft > 4;
+      const right = strip.scrollLeft < max - 4;
+      setNavOverflow(prev => (prev.left === left && prev.right === right ? prev : { left, right }));
+    };
+    // Let an ordinary vertical mouse wheel scroll the strip sideways.
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || strip.scrollWidth <= strip.clientWidth) return;
+      // At either end, let the wheel scroll the page as usual instead of trapping it.
+      const max = strip.scrollWidth - strip.clientWidth;
+      if ((event.deltaY < 0 && strip.scrollLeft <= 0) || (event.deltaY > 0 && strip.scrollLeft >= max - 1)) return;
+      event.preventDefault();
+      strip.scrollBy({ left: event.deltaY, behavior: 'auto' });
+    };
+    update();
+    strip.addEventListener('scroll', update, { passive: true });
+    strip.addEventListener('wheel', onWheel, { passive: false });
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(strip);
+    return () => {
+      strip.removeEventListener('scroll', update);
+      strip.removeEventListener('wheel', onWheel);
+      resizeObserver.disconnect();
+    };
+  }, []);
+
+  // Keep the active section's pill visible as the page scrolls.
+  useEffect(() => {
+    const strip = navScrollRef.current;
+    const pill = activeNavId ? strip?.querySelector<HTMLElement>(`[data-nav-id="${activeNavId}"]`) : null;
+    if (!strip || !pill) return;
+    const pillLeft = pill.offsetLeft - strip.offsetLeft;
+    const target = pillLeft - (strip.clientWidth - pill.offsetWidth) / 2;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    strip.scrollTo({ left: Math.max(0, target), behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, [activeNavId]);
+
+  const scrollNav = (direction: 1 | -1) => {
+    const strip = navScrollRef.current;
+    if (strip) strip.scrollBy({ left: direction * strip.clientWidth * 0.7, behavior: 'smooth' });
+  };
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
   const langDropdownRef = useRef<HTMLDivElement>(null);
@@ -383,34 +433,64 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Horizontal Navigation Strip (Touch-Optimized single row, horizontally scrollable) */}
+      {/* Horizontal navigation strip: scrollbar hidden; edge fades and arrows show when more items are off-screen */}
       <div
-        className={`nav-scroll px-3 sm:px-6 lg:px-8 py-1.5 border-t overflow-x-auto flex flex-nowrap items-center gap-1.5 text-xs transition-colors ${
+        className={`relative border-t transition-colors ${
           isLight ? 'bg-white/60 backdrop-blur-md border-slate-200/80' : 'bg-slate-900/60 border-slate-800/80'
         }`}
       >
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeNavId === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => handleNavClick(item.id)}
-              className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-medium text-[11px] transition-all cursor-pointer shrink-0 flex items-center gap-1.5 border ${
-                isActive
-                  ? isLight
-                    ? 'bg-cyan-700 border-cyan-700 text-white font-bold shadow-xs'
-                    : 'bg-cyan-500/25 border-cyan-400 text-cyan-200 font-bold'
-                  : isLight
-                  ? 'bg-white/70 hover:bg-white backdrop-blur-xs border-slate-300/70 text-slate-800 hover:text-cyan-700 shadow-2xs'
-                  : 'bg-slate-950/80 hover:bg-slate-800 border-slate-800/80 text-slate-300 hover:text-white'
-              }`}
-            >
-              <Icon className={`w-3 h-3 ${isActive ? 'text-white' : item.color}`} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
+        <div
+          ref={navScrollRef}
+          className="nav-scroll px-3 sm:px-6 lg:px-8 py-1.5 overflow-x-auto flex flex-nowrap items-center gap-1.5 text-xs"
+          style={{
+            maskImage: `linear-gradient(to right, ${navOverflow.left ? 'transparent 0, #000 56px' : '#000 0'}, ${navOverflow.right ? '#000 calc(100% - 56px), transparent 100%' : '#000 100%'})`,
+            WebkitMaskImage: `linear-gradient(to right, ${navOverflow.left ? 'transparent 0, #000 56px' : '#000 0'}, ${navOverflow.right ? '#000 calc(100% - 56px), transparent 100%' : '#000 100%'})`
+          }}
+        >
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeNavId === item.id;
+            return (
+              <button
+                key={item.id}
+                data-nav-id={item.id}
+                onClick={() => handleNavClick(item.id)}
+                aria-current={isActive ? 'true' : undefined}
+                className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-medium text-[11px] transition-all cursor-pointer shrink-0 flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-500 ${
+                  isActive
+                    ? isLight
+                      ? 'bg-cyan-700 border-cyan-700 text-white font-bold shadow-xs'
+                      : 'bg-cyan-500/25 border-cyan-400 text-cyan-200 font-bold'
+                    : isLight
+                    ? 'bg-white/70 hover:bg-white backdrop-blur-xs border-slate-300/70 text-slate-800 hover:text-cyan-700 shadow-2xs'
+                    : 'bg-slate-950/80 hover:bg-slate-800 border-slate-800/80 text-slate-300 hover:text-white'
+                }`}
+              >
+                <Icon className={`w-3 h-3 ${isActive ? 'text-white' : item.color}`} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {([['left', -1, ChevronLeft], ['right', 1, ChevronRight]] as const).map(([side, direction, Chevron]) => (
+          <button
+            key={side}
+            type="button"
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={() => scrollNav(direction)}
+            className={`hidden md:flex absolute top-1/2 -translate-y-1/2 ${side === 'left' ? 'left-1.5' : 'right-1.5'} w-7 h-7 items-center justify-center rounded-full border shadow-sm cursor-pointer transition-all duration-200 ${
+              navOverflow[side] ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            } ${
+              isLight
+                ? 'bg-white border-slate-300 text-slate-700 hover:text-cyan-700 hover:border-cyan-600'
+                : 'bg-slate-900 border-slate-700 text-slate-200 hover:text-white hover:border-cyan-400'
+            }`}
+          >
+            <Chevron className="w-4 h-4" />
+          </button>
+        ))}
       </div>
     </header>
   );
