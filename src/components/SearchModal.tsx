@@ -411,7 +411,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition-all cursor-pointer ${
                 activeCategory === cat.id
                   ? isLight
-                    ? 'bg-cyan-600 text-white shadow-xs font-bold'
+                    ? 'bg-cyan-700 text-white shadow-xs font-bold'
                     : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 font-bold'
                   : isLight
                   ? 'text-slate-600 hover:bg-slate-200/70'

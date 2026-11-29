@@ -9,6 +9,7 @@ import { Language } from '../i18n/translations';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
 import { detectLanguage, getExtensiveChatbotReply, ChatActionChip } from '../lib/chatbotEngine';
+import { scrollToSection } from '../lib/sectionNavigation';
 
 interface ChatMessage {
   id: string;
@@ -175,10 +176,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
     } else if (chip.actionType === 'external') {
       window.open(chip.target, '_blank', 'noopener,noreferrer');
     } else if (chip.actionType === 'navigate') {
-      const el = document.getElementById(chip.target);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
+      scrollToSection(chip.target);
     }
   };
 
@@ -503,7 +501,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
                 <div
                   className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 leading-relaxed ${
                     msg.sender === 'user'
-                      ? 'bg-cyan-600 text-white font-medium rounded-br-xs shadow-sm'
+                      ? 'bg-cyan-700 text-white font-medium rounded-br-xs shadow-sm'
                       : isLight
                       ? 'bg-white text-slate-800 border border-slate-200/90 rounded-bl-xs shadow-xs'
                       : 'bg-slate-900 text-slate-200 border border-slate-800 rounded-bl-xs'

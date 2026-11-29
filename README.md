@@ -30,6 +30,15 @@ docker build --build-arg VITE_RECAPTCHA_V3_SITE_KEY=... -t demaq-led .
 docker run -p 8080:8080 -e GEMINI_API_KEY=... demaq-led
 ```
 
+### Images
+
+Bundled photos live in `src/assets/images/`. After adding or replacing one, regenerate the
+responsive variants (320/640/960 px WebP, served automatically via `srcset`):
+
+```sh
+python3 scripts/generate-responsive-images.py
+```
+
 ### Checks
 
 Before opening a pull request, run the same checks as CI:

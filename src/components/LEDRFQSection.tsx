@@ -191,7 +191,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       href="https://wa.me/251942992799?text=Hello%20DemaQ,%20I%20would%20like%20to%20request%20a%20direct%20quote%20and%20pricing%20for%20an%20LED%20video%20wall."
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold font-mono text-[11px] flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
+                      className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold font-mono text-[11px] flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
                     >
                       <span>💬 Direct WhatsApp DM</span>
                     </a>

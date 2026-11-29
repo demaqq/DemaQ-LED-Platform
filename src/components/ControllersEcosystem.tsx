@@ -89,7 +89,7 @@ export const ControllersEcosystem: React.FC = () => {
             href="https://wa.me/251942992799"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs shrink-0 text-center transition-colors shadow-xs"
+            className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs shrink-0 text-center transition-colors shadow-xs"
           >
             {t.controllers?.supportBtn || 'WhatsApp Controller Desk'}
           </a>

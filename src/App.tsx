@@ -43,9 +43,14 @@ import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { LegalTab } from './components/LegalComplianceModal';
 import { BellRing, X, ArrowRight, MessageSquare, Smartphone, Mail, Sparkles } from 'lucide-react';
 import { isAdminUser } from './lib/adminAccess';
+import { DeferredSection, IdleMount } from './components/common/DeferredSection';
+import { scrollToSection } from './lib/sectionNavigation';
+import { whenIdle } from './lib/idle';
 import { safeStorage } from './lib/safeStorage';
 
-const loadFirebase = () => import('./lib/firebase');
+// Firebase (~170 KB) is not needed for first paint; load it once the browser is idle.
+let firebaseModule: Promise<typeof import('./lib/firebase')> | undefined;
+const loadFirebase = () => (firebaseModule ??= whenIdle().then(() => import('./lib/firebase')));
 
 const seededBlogPostIds = new Set(initialBlogPosts.map((post) => post.id));
 const seededCaseStudyIds = new Set(ledCaseStudies.map((study) => study.id));
@@ -327,27 +332,7 @@ export default function App() {
     });
   };
 
-  const handleNavigate = (sectionId: string) => {
-    const scrollToTarget = () => {
-      const element = document.getElementById(sectionId);
-      if (element) {
-        const header = document.querySelector('header');
-        const headerHeight = header ? Math.round(header.getBoundingClientRect().height) : 112;
-        const top =
-          element.getBoundingClientRect().top +
-          window.pageYOffset -
-          headerHeight -
-          14;
-        window.scrollTo({ top, behavior: 'smooth' });
-        return;
-      }
-      // Section not yet mounted (lazy). Let IntersectionObserver mount it
-      // naturally as the user scrolls — no force-mount-all layout shift.
-    };
-
-    // Defer one frame so any pending mounts settle before measuring position.
-    requestAnimationFrame(() => requestAnimationFrame(scrollToTarget));
-  };
+  const handleNavigate = (sectionId: string) => scrollToSection(sectionId);
 
   const handleCaptureInquiry = async (data: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => {
     const newInquiry: LEDInquiry = {
@@ -517,16 +502,15 @@ export default function App() {
   const isLight = theme === 'light';
 
   return (
-    <div className={`app-shell min-h-screen flex flex-col font-sans relative overflow-x-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-100`}>
-      <Suspense fallback={null}>
+    <div className={`app-shell isolate min-h-screen flex flex-col font-sans relative overflow-x-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-100`}>
       {/* Unique Zero-Overhead Cyber LED Pixel Eyes Background Layer */}
       {/* Disabled for performance */}
       {/* <PixelEyesBackground isLight={isLight} /> */}
 
       {isLight ? (
-        <div className="theme-grid-light fixed inset-0 pointer-events-none z-0" aria-hidden="true" />
+        <div className="theme-grid-light fixed inset-0 pointer-events-none -z-10" aria-hidden="true" />
       ) : (
-        <div className="theme-grid-dark fixed inset-0 pointer-events-none z-0" aria-hidden="true" />
+        <div className="theme-grid-dark fixed inset-0 pointer-events-none -z-10" aria-hidden="true" />
       )}
 
       {/* Top Bar with DEMAQ Branding, In-Stock Alert & Navigation */}
@@ -556,128 +540,165 @@ export default function App() {
         />
 
         {/* 01. DemaQ Display Venue Architect & Screen Planner */}
-        <AILEDStudioArchitect
-          onLoadIntoCalculator={(w, h, pitch) => {
-            setCalculatorSelection({ series: pitch, widthM: w, heightM: h, pitch });
-            handleNavigate('calculator');
-          }}
-          onNavigateToRFQ={(details) => {
-            setPrefilledSeries(details);
-            handleNavigate('rfq');
-          }}
-        />
+        <DeferredSection id="ai-architect" minHeight={1380}>
+          <AILEDStudioArchitect
+            onLoadIntoCalculator={(w, h, pitch) => {
+              setCalculatorSelection({ series: pitch, widthM: w, heightM: h, pitch });
+              handleNavigate('calculator');
+            }}
+            onNavigateToRFQ={(details) => {
+              setPrefilledSeries(details);
+              handleNavigate('rfq');
+            }}
+          />
+        </DeferredSection>
 
         {/* 02. Interactive Side-by-Side Model Spec Comparison Matrix */}
-        <LEDDisplayComparisonTool
-          onSelectForCalculator={(series) => {
-            setCalculatorSelection({ series });
-            handleNavigate('calculator');
-          }}
-          onNavigateToRFQ={(series) => {
-            setPrefilledSeries(series);
-            handleNavigate('rfq');
-          }}
-        />
+        <DeferredSection id="comparison-matrix" minHeight={1340}>
+          <LEDDisplayComparisonTool
+            onSelectForCalculator={(series) => {
+              setCalculatorSelection({ series });
+              handleNavigate('calculator');
+            }}
+            onNavigateToRFQ={(series) => {
+              setPrefilledSeries(series);
+              handleNavigate('rfq');
+            }}
+          />
+        </DeferredSection>
 
         {/* 03. Interactive LED Video Wall Configurator & Pixel Calculator */}
-        <LEDWallCalculator
-          initialSelection={calculatorSelection}
-          onCaptureInquiry={handleCaptureInquiry}
-          onNavigateToRFQ={() => handleNavigate('rfq')}
-        />
+        <DeferredSection id="calculator" minHeight={1500}>
+          <LEDWallCalculator
+            initialSelection={calculatorSelection}
+            onCaptureInquiry={handleCaptureInquiry}
+            onNavigateToRFQ={() => handleNavigate('rfq')}
+          />
+        </DeferredSection>
 
         {/* 04. GOB vs COB vs SMD Hardware Architecture Guide */}
-        <TechComparisonSection />
+        <DeferredSection id="technology-guide" minHeight={900}>
+          <TechComparisonSection />
+        </DeferredSection>
 
         {/* 05. Hardware Catalog & Stock Matrix (In-Stock vs Import by Order) */}
-        <LEDProductCatalog
-          products={ledProducts}
-          onSelectForCalculator={handleSelectForCalculator}
-          onNavigateToRFQ={handleSelectForRFQ}
-        />
+        <DeferredSection id="products" minHeight={2260}>
+          <LEDProductCatalog
+            products={ledProducts}
+            onSelectForCalculator={handleSelectForCalculator}
+            onNavigateToRFQ={handleSelectForRFQ}
+          />
+        </DeferredSection>
 
         {/* 06. Supported Controllers Ecosystem (NovaStar, Huidu, Colorlight, Linsn, Brompton) */}
-        <ControllersEcosystem />
+        <DeferredSection id="controllers" minHeight={720}>
+          <ControllersEcosystem />
+        </DeferredSection>
 
         {/* 07. Turnkey Industry Solutions */}
-        <LEDSolutionsSection
-          solutions={ledSolutions}
-          onSelectSolution={(title) => handleSelectForRFQ(title)}
-        />
+        <DeferredSection id="solutions" minHeight={2020}>
+          <LEDSolutionsSection
+            solutions={ledSolutions}
+            onSelectSolution={(title) => handleSelectForRFQ(title)}
+          />
+        </DeferredSection>
 
         {/* 07B. Tailored Client Sector Journeys (Churches, Banks, DOOH, Stage Rentals, Studios) */}
-        <LEDSectorJourneys
-          onSelectSectorForRFQ={(sectorName, specs) => {
-            setPrefilledSeries(`${sectorName} — ${specs}`);
-            handleNavigate('rfq');
-          }}
-          onSelectSectorForCalc={() => {
-            handleNavigate('calculator');
-          }}
-        />
+        <DeferredSection id="sector-journeys" minHeight={1340}>
+          <LEDSectorJourneys
+            onSelectSectorForRFQ={(sectorName, specs) => {
+              setPrefilledSeries(`${sectorName} — ${specs}`);
+              handleNavigate('rfq');
+            }}
+            onSelectSectorForCalc={() => {
+              handleNavigate('calculator');
+            }}
+          />
+        </DeferredSection>
 
         {/* 08. Pixel Pitch vs. Viewing Distance Visualizer Simulator */}
-        <PixelPitchVisualizer />
+        <DeferredSection id="pixel-pitch-visualizer" minHeight={890}>
+          <PixelPitchVisualizer />
+        </DeferredSection>
 
         {/* 09. Augmented Reality (AR) Room & Camera Visualizer Tool */}
-        <LEDWallARVisualizer />
+        <DeferredSection id="ar-visualizer" minHeight={1300}>
+          <LEDWallARVisualizer />
+        </DeferredSection>
 
         {/* 09B. Interactive Before vs. After Venue Visualizer */}
-        <LEDVenueBeforeAfterVisualizer
-          onConfigureInCalculator={() => {
-            handleNavigate('calculator');
-          }}
-          onNavigateToRFQ={(details) => {
-            setPrefilledSeries(details);
-            handleNavigate('rfq');
-          }}
-        />
+        <DeferredSection id="venue-visualizer" minHeight={1300}>
+          <LEDVenueBeforeAfterVisualizer
+            onConfigureInCalculator={() => {
+              handleNavigate('calculator');
+            }}
+            onNavigateToRFQ={(details) => {
+              setPrefilledSeries(details);
+              handleNavigate('rfq');
+            }}
+          />
+        </DeferredSection>
 
         {/* 10. LED Screen Maintenance & Repair Portal (Upload Issue & Get Quotation) */}
-        <LEDMaintenancePortal
-          onCaptureMaintenanceRequest={handleCaptureMaintenanceRequest}
-        />
+        <DeferredSection id="maintenance" minHeight={980}>
+          <LEDMaintenancePortal
+            onCaptureMaintenanceRequest={handleCaptureMaintenanceRequest}
+          />
+        </DeferredSection>
 
         {/* 11. Global Benchmark Deployments & Real Case Studies */}
-        <LEDCaseStudies
-          caseStudies={caseStudies}
-          isAdmin={isAdminAuthenticated}
-        />
+        <DeferredSection id="case-studies" minHeight={460}>
+          <LEDCaseStudies
+            caseStudies={caseStudies}
+            isAdmin={isAdminAuthenticated}
+          />
+        </DeferredSection>
 
         {/* 12. Engineering Blog & Technical Knowledge Base */}
-        <DemaqBlogSection
-          posts={blogPosts}
-          isAdmin={isAdminAuthenticated}
-        />
+        <DeferredSection id="blog" minHeight={600}>
+          <DemaqBlogSection
+            posts={blogPosts}
+            isAdmin={isAdminAuthenticated}
+          />
+        </DeferredSection>
 
         {/* 12B. Real-Time Proforma & Multi-Currency Engine (ETB / USD) */}
-        <LEDProformaCurrencyMatrix
-          onTransferToRFQ={(proformaDetails) => {
-            setPrefilledSeries(proformaDetails);
-            handleNavigate('rfq');
-          }}
-        />
+        <DeferredSection id="proforma-matrix" minHeight={1500}>
+          <LEDProformaCurrencyMatrix
+            onTransferToRFQ={(proformaDetails) => {
+              setPrefilledSeries(proformaDetails);
+              handleNavigate('rfq');
+            }}
+          />
+        </DeferredSection>
 
         {/* 13. Official LED Video Wall Request for Quotation (RFQ) */}
-        <LEDRFQSection
-          config={config}
-          onCaptureInquiry={handleCaptureInquiry}
-          prefilledSeries={prefilledSeries}
-        />
+        <DeferredSection id="rfq" minHeight={1040}>
+          <LEDRFQSection
+            config={config}
+            onCaptureInquiry={handleCaptureInquiry}
+            prefilledSeries={prefilledSeries}
+          />
+        </DeferredSection>
       </main>
 
       {/* Footer with Comprehensive Links, Social Channels, and Navigation */}
+      <Suspense fallback={null}>
       <LEDFooter
         config={config}
         onNavigate={handleNavigate}
         onOpenPortal={() => setIsPortalOpen(true)}
         onOpenLegal={handleOpenLegal}
       />
+      </Suspense>
 
       {/* Floating Demaq bot with Hover Effect and DEMAQ Logo */}
-      <FloatingChatbot config={config} />
+      <IdleMount>
+        <FloatingChatbot config={config} />
+      </IdleMount>
 
       {/* Global LED Hardware & Engineering Search Hub Modal */}
+      <Suspense fallback={null}>
       {isSearchOpen && (
         <SearchModal
           isOpen={isSearchOpen}
@@ -685,8 +706,10 @@ export default function App() {
           onNavigate={handleNavigate}
         />
       )}
+      </Suspense>
 
       {/* Secure Client Portal Modal (Firebase Auth & Real-Time Tracking) */}
+      <Suspense fallback={null}>
       {isPortalOpen && (
         <LEDClientPortal
           isOpen={isPortalOpen}
@@ -700,8 +723,10 @@ export default function App() {
           onRequestNewMaintenance={handleCaptureMaintenanceRequest}
         />
       )}
+      </Suspense>
 
       {/* Legal & Compliance Modal (GDPR, Terms, Privacy, Refund, Data Deletion) */}
+      <Suspense fallback={null}>
       {isLegalOpen && (
         <LegalComplianceModal
           isOpen={isLegalOpen}
@@ -709,6 +734,7 @@ export default function App() {
           onClose={() => setIsLegalOpen(false)}
         />
       )}
+      </Suspense>
 
       {/* GDPR & Ethiopian Law Cookie Consent Banner */}
       <CookieConsentBanner
@@ -756,6 +782,7 @@ export default function App() {
       )}
 
       {/* LED Enterprise Admin Studio Drawer (RFQs + Proformas + Blogs CMS + Case Studies + Instant Alerts) */}
+      <Suspense fallback={null}>
       {isAdminOpen && (
         <LEDAdminStudioDrawer
           isOpen={isAdminOpen}

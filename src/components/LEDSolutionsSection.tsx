@@ -57,6 +57,7 @@ export const LEDSolutionsSection: React.FC<LEDSolutionsSectionProps> = ({
                   isLight ? 'bg-slate-100' : 'bg-slate-950'
                 }`}>
                   <LazyImage
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     src={sol.image}
                     alt={sol.title}
                     aspectRatio="16/9"

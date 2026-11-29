@@ -1043,7 +1043,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   <button
                     type="submit"
                     disabled={authLoading}
-                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-500 hover:from-cyan-500 hover:to-teal-400 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
                   >
                     <LogIn className="w-4 h-4" />
                     <span>{authLoading ? 'Signing in...' : 'Sign in to DemaQ Studio'}</span>
@@ -1296,14 +1296,14 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={() => onTriggerTestAlert('All')}
-                      className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-cyan-600/20 cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-cyan-600/20 cursor-pointer"
                     >
                       <BellRing className="w-3.5 h-3.5" />
                       Trigger Test Alert
                     </button>
                     <button
                       onClick={() => setActiveTab('automation')}
-                      className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-md shadow-teal-600/20"
+                      className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-md shadow-teal-600/20"
                     >
                       <Wand2 className="w-3.5 h-3.5" />
                       Auto-Publish
@@ -1457,7 +1457,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleCopyWhatsAppQuote(activeProformaInquiry)}
-                            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                            className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <MessageSquare className="w-4 h-4" />
                             <span>{copiedText ? 'Copied!' : 'Send on WhatsApp'}</span>
@@ -1873,7 +1873,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                           }`}
                           placeholder="/src/assets/images/led_hero_curved_stage_realistic_1790852865200.webp"
                         />
-                        <label className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] cursor-pointer shadow-xs transition-all">
+                        <label className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[11px] cursor-pointer shadow-xs transition-all">
                           <Sparkles className="w-3 h-3" />
                           <span>{isUploadingBlogImage ? 'Uploading...' : 'Upload Image'}</span>
                           <input
@@ -2213,7 +2213,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                             placeholder="/src/assets/images/led_church_sanctuary_real_1790750593649.webp"
                           />
                         </div>
-                        <label className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] cursor-pointer shadow-xs transition-all">
+                        <label className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[11px] cursor-pointer shadow-xs transition-all">
                           <Sparkles className="w-3 h-3" />
                           <span>{isUploadingCaseImage ? 'Uploading...' : 'Upload Image'}</span>
                           <input
@@ -2486,7 +2486,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                     <button
                       onClick={handleSyncMarketTrends}
                       disabled={isSyncingTrends}
-                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center justify-center gap-2 shrink-0 shadow-md shadow-emerald-500/20 transition-all cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shrink-0 shadow-md shadow-emerald-500/20 transition-all cursor-pointer disabled:opacity-50"
                     >
                       <RefreshCw className={`w-4 h-4 ${isSyncingTrends ? 'animate-spin' : ''}`} />
                       <span>{isSyncingTrends ? 'Fetching & Syncing to Firestore...' : 'Sync Market Trends to Firestore'}</span>
@@ -3268,7 +3268,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   </div>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
                   >
                     <Save className="w-4 h-4" />
                     Save Brand Settings
@@ -3292,7 +3292,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <label className="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-all">
+                    <label className="px-3.5 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-all">
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>Upload DEMAQ LOGO</span>
                       <input
@@ -3562,7 +3562,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => handleCopyWhatsAppQuote(activeProformaInquiry)}
-                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
                     >
                       <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       <span>{copiedText ? 'Copied!' : 'WhatsApp Quote'}</span>
@@ -3600,7 +3600,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       type="submit"
                       form="admin-settings-form"
                       onClick={(e) => handleSaveConfig(e)}
-                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
                     >
                       <Save className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       <span>Save Brand Settings</span>
@@ -3654,7 +3654,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       type="button"
                       onClick={handleSyncMarketTrends}
                       disabled={isSyncingTrends}
-                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isSyncingTrends ? 'animate-spin' : ''}`} />
                       <span>{isSyncingTrends ? 'Syncing...' : 'Sync Market Trends'}</span>
@@ -3700,7 +3700,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       type="button"
                       onClick={() => handleAutomateGenerateCaseStudy()}
                       disabled={isAutoGeneratingCase}
-                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
                     >
                       <Wand2 className={`w-3.5 h-3.5 ${isAutoGeneratingCase ? 'animate-spin' : ''}`} />
                       <span>{isAutoGeneratingCase ? 'Generating...' : 'Run Auto-Architect'}</span>

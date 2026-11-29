@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LazyImage } from './common/LazyImage';
-import { resolveImageSrc } from '../lib/imageAssets';
 
 interface HeroProps {
   config: SiteConfig;
@@ -28,9 +27,6 @@ export const Hero: React.FC<HeroProps> = ({
   const [selectedPortfolioIndex, setSelectedPortfolioIndex] = useState(0);
   const activePortfolio = portfolioItems[selectedPortfolioIndex] || portfolioItems[0];
   const isLight = theme === 'light';
-  const activePortfolioSrcSet = activePortfolio.id === 'port-1'
-    ? `/assets/demaq-port-1-960.webp 960w, ${resolveImageSrc(activePortfolio.image)} 1376w`
-    : undefined;
 
   return (
     <section id="hero" className="relative pt-6 pb-14 md:pt-12 md:pb-20 overflow-hidden">
@@ -225,7 +221,7 @@ export const Hero: React.FC<HeroProps> = ({
                 >
                   <span className={`w-2 h-2 rounded-full ${isActive ? 'bg-cyan-500 animate-ping' : 'bg-slate-400 dark:bg-slate-600'}`} />
                   <span className="font-semibold">{item.category}</span>
-                  <span className="text-[10px] opacity-75 hidden sm:inline">({item.location.split(',')[0]})</span>
+                  <span className="text-[10px] opacity-90 hidden sm:inline">({item.location.split(',')[0]})</span>
                 </button>
               );
             })}
@@ -246,7 +242,6 @@ export const Hero: React.FC<HeroProps> = ({
               }`}>
                 <LazyImage
                   src={activePortfolio.image}
-                  srcSet={activePortfolioSrcSet}
                   sizes="(min-width: 1024px) 66vw, 100vw"
                   alt={`Illustrative concept: ${activePortfolio.title}`}
                   aspectRatio="16/9"

@@ -659,7 +659,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-700 to-blue-700 hover:from-cyan-800 hover:to-blue-800 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
               >
                 {authLoading ? 'Processing...' : authMode === 'signin' ? 'Sign In' : 'Create Account'}
               </button>
@@ -722,7 +722,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                   onClick={() => { setActiveTab('quotes'); setSelectedQuote(null); }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === 'quotes'
-                      ? 'bg-cyan-600 text-white shadow-xs'
+                      ? 'bg-cyan-700 text-white shadow-xs'
                       : isLight
                       ? 'text-slate-700 hover:bg-slate-200'
                       : 'text-slate-300 hover:bg-slate-800'
@@ -736,7 +736,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                   onClick={() => { setActiveTab('maintenance'); setSelectedTicket(null); }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === 'maintenance'
-                      ? 'bg-cyan-600 text-white shadow-xs'
+                      ? 'bg-cyan-700 text-white shadow-xs'
                       : isLight
                       ? 'text-slate-700 hover:bg-slate-200'
                       : 'text-slate-300 hover:bg-slate-800'
@@ -750,7 +750,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                   onClick={() => { setActiveTab('profile'); setSelectedQuote(null); setSelectedTicket(null); }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === 'profile'
-                      ? 'bg-cyan-600 text-white shadow-xs font-bold'
+                      ? 'bg-cyan-700 text-white shadow-xs font-bold'
                       : isLight
                       ? 'text-slate-700 hover:bg-slate-200'
                       : 'text-slate-300 hover:bg-slate-800'
@@ -858,7 +858,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                            className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
                             <span>Chat on WhatsApp</span>
@@ -894,7 +894,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                               onClose();
                               if (onNavigateToRFQ) onNavigateToRFQ();
                             }}
-                            className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs cursor-pointer"
+                            className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs cursor-pointer"
                           >
                             Launch Wall Calculator & Get Quote
                           </button>
@@ -1176,7 +1176,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                         <button
                           type="submit"
                           disabled={ticketSubmitting}
-                          className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                          className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-700 to-rose-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
                         >
                           {ticketSubmitting ? 'Submitting…' : 'Submit Service Ticket'}
                         </button>

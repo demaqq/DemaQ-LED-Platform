@@ -131,7 +131,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
             href="https://wa.me/251942992799?text=Hello%20DemaQ%20team,%20I%20would%20like%20to%20request%20an%20official%20proforma%20quote%20for%20an%20LED%20display."
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold flex items-center gap-1.5 transition-all shadow-xs"
+            className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-mono font-bold flex items-center gap-1.5 transition-all shadow-xs"
           >
             <MessageSquare className="w-3.5 h-3.5" />
             <span>WhatsApp Direct DM</span>
@@ -248,9 +248,11 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
               </select>
             </div>
 
-            <div className="flex items-center justify-between text-[11px] font-mono p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-800/40 text-cyan-300">
+            <div className={`flex items-center justify-between text-[11px] font-mono p-2.5 rounded-xl border ${
+              isLight ? 'bg-cyan-50 border-cyan-200 text-cyan-900' : 'bg-cyan-950/40 border-cyan-800/40 text-cyan-300'
+            }`}>
               <span>Delivery Timeframe:</span>
-              <strong className="text-emerald-400">{activePitch.leadTime}</strong>
+              <strong className={isLight ? 'text-emerald-800' : 'text-emerald-400'}>{activePitch.leadTime}</strong>
             </div>
           </div>
 
@@ -451,7 +453,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
                   <span>Proforma Pricing Policy:</span>
                   <span className="text-emerald-400 font-mono">Direct DM / Call / Quote</span>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-slate-300 leading-relaxed">
                   To ensure 100% accurate quotes without hidden fees, exact pricing is generated immediately upon request or direct discussion with our technical engineering desk. We provide formal Ethiopian Birr (ETB) and USD proformas with 15% VAT and bank letters.
                 </p>
               </div>
@@ -468,7 +470,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
               <button
                 onClick={handleWhatsAppSend}
-                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer"
+                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span>Get Proforma via WhatsApp DM</span>
@@ -485,7 +487,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
               {onTransferToRFQ && (
                 <button
                   onClick={() => onTransferToRFQ(`${companyName} Proforma Request: ${activePitch.pitch} (${widthM}m × ${heightM}m, Installation: ${locationName})`)}
-                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-500 hover:from-cyan-500 hover:to-teal-400 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-cyan-500/20"
+                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-cyan-500/20"
                 >
                   <span>Submit to Fast RFQ</span>
                   <ArrowRight className="w-4 h-4" />

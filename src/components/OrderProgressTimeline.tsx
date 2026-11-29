@@ -244,7 +244,7 @@ export const OrderProgressTimeline: React.FC<OrderProgressTimelineProps> = ({ or
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
+            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
           >
             <Clock className="w-3.5 h-3.5" />
             <span>Chat Live with Dispatch</span>

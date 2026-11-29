@@ -315,7 +315,7 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+            className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
           >
             Close Disclosures
           </button>

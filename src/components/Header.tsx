@@ -11,6 +11,7 @@ import { SUPPORTED_LANGUAGES } from '../i18n/translations';
 import type { User } from '../lib/firebase';
 import { isAdminUser } from '../lib/adminAccess';
 import { PWAInstallButton } from './PWAInstallButton';
+import { whenIdle } from '../lib/idle';
 
 interface HeaderProps {
   config: SiteConfig;
@@ -96,7 +97,7 @@ export const Header: React.FC<HeaderProps> = ({
   useEffect(() => {
     let active = true;
     let unsubscribe = () => {};
-    void import('../lib/firebase').then(({ auth, onAuthStateChanged }) => {
+    void whenIdle().then(() => import('../lib/firebase')).then(({ auth, onAuthStateChanged }) => {
       if (!active) return;
       unsubscribe = onAuthStateChanged(auth, user => setCurrentUser(user));
     }).catch(error => console.warn('User profile is unavailable:', error));
@@ -398,7 +399,7 @@ export const Header: React.FC<HeaderProps> = ({
               className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-medium text-[11px] transition-all cursor-pointer shrink-0 flex items-center gap-1.5 border ${
                 isActive
                   ? isLight
-                    ? 'bg-cyan-600 border-cyan-600 text-white font-bold shadow-xs'
+                    ? 'bg-cyan-700 border-cyan-700 text-white font-bold shadow-xs'
                     : 'bg-cyan-500/25 border-cyan-400 text-cyan-200 font-bold'
                   : isLight
                   ? 'bg-white/70 hover:bg-white backdrop-blur-xs border-slate-300/70 text-slate-800 hover:text-cyan-700 shadow-2xs'

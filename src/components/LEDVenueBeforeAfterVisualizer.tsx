@@ -4,7 +4,7 @@ import {
   Maximize2, CheckCircle2, ChevronRight, Sun, Moon, MapPin, Building2, Church, Radio
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { resolveImageSrc } from '../lib/imageAssets';
+import { resolveImageSrc, resolveImageSrcSet } from '../lib/imageAssets';
 
 export interface VenueScenario {
   id: string;
@@ -281,6 +281,8 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
           <div className="absolute inset-0 w-full h-full">
             <img
               src={resolveImageSrc(currentScenario.afterImage)}
+              srcSet={resolveImageSrcSet(currentScenario.afterImage)}
+              sizes="(min-width: 1024px) 900px, 100vw"
               alt={currentScenario.afterLabel}
               referrerPolicy="no-referrer"
               className={`w-full h-full object-cover transition-all duration-300 ${
@@ -306,6 +308,8 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
           >
             <img
               src={resolveImageSrc(currentScenario.beforeImage)}
+              srcSet={resolveImageSrcSet(currentScenario.beforeImage)}
+              sizes="(min-width: 1024px) 900px, 100vw"
               alt={currentScenario.beforeLabel}
               referrerPolicy="no-referrer"
               className={`w-full h-full object-cover transition-all duration-300 ${
@@ -395,7 +399,7 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
               {onNavigateToRFQ && (
                 <button
                   onClick={() => onNavigateToRFQ(`${currentScenario.title} (planning example; final specifications to be confirmed)`)}
-                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-500 hover:from-cyan-500 hover:to-teal-400 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 cursor-pointer"
+                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 cursor-pointer"
                 >
                   <span>Request Turnkey Quote</span>
                   <ArrowRight className="w-3.5 h-3.5" />

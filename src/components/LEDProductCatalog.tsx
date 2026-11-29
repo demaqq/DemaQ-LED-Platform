@@ -3,6 +3,7 @@ import { LEDProduct } from '../types';
 import { ArrowRight, CheckCircle2, ChevronRight, Truck, Clock, ShieldCheck, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LazyImage } from './common/LazyImage';
+import { scrollToSection } from '../lib/sectionNavigation';
 
 interface LEDProductCatalogProps {
   products: LEDProduct[];
@@ -100,6 +101,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
                 isLight ? 'bg-slate-100' : 'bg-slate-950'
               }`}>
                 <LazyImage
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                   src={prod.image}
                   alt={prod.seriesName}
                   aspectRatio="4/3"
@@ -219,8 +221,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      const el = document.getElementById('comparison-matrix');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      scrollToSection('comparison-matrix');
                     }}
                     className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
                       isLight
@@ -246,7 +247,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateToRFQ(prod.seriesName)}
-                    className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
+                    className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
                   >
                     {t.catalog.rfqBtn}
                   </button>
@@ -333,7 +334,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
                   onNavigateToRFQ(selectedProduct.seriesName);
                   setSelectedProduct(null);
                 }}
-                className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold cursor-pointer"
               >
                 {t.catalog.rfqBtn}
               </button>

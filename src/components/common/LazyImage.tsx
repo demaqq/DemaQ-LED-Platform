@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { resolveImageSrc } from '../../lib/imageAssets';
+import { resolveImageSrc, resolveImageSrcSet } from '../../lib/imageAssets';
 
 export interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
@@ -11,6 +11,8 @@ export interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement
   fetchPriority?: 'high' | 'low' | 'auto';
   rootMargin?: string;
   fallbackSrc?: string;
+  /** Rendered width hint for responsive variants, e.g. "(min-width: 1024px) 33vw, 100vw". */
+  sizes?: string;
 }
 
 /**
@@ -31,6 +33,8 @@ export const LazyImage: React.FC<LazyImageProps> = ({
   fetchPriority = 'auto',
   rootMargin = '250px 0px',
   fallbackSrc = '/src/assets/images/led_hero_curved_stage_realistic_1790852865200.webp',
+  sizes = '(min-width: 1024px) 50vw, 100vw',
+  srcSet,
   ...rest
 }) => {
   const [isInView, setIsInView] = useState<boolean>(priority);
@@ -77,7 +81,9 @@ export const LazyImage: React.FC<LazyImageProps> = ({
     setHasError(false);
   }, [src]);
 
-  const currentSrc = resolveImageSrc(hasError ? fallbackSrc : src);
+  const effectiveSrc = hasError ? fallbackSrc : src;
+  const currentSrc = resolveImageSrc(effectiveSrc);
+  const currentSrcSet = srcSet ?? resolveImageSrcSet(effectiveSrc);
   const imgRef = useRef<HTMLImageElement>(null);
 
   // Check if image is already cached/complete
@@ -109,6 +115,8 @@ export const LazyImage: React.FC<LazyImageProps> = ({
         <img
           ref={imgRef}
           src={currentSrc}
+          srcSet={currentSrcSet}
+          sizes={currentSrcSet ? sizes : undefined}
           alt={alt}
           loading={priority ? 'eager' : 'lazy'}
           fetchPriority={priority ? 'high' : fetchPriority}

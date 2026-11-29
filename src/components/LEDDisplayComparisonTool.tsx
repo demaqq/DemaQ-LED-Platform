@@ -543,7 +543,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
             onClick={() => setActiveCategory('fixed')}
             className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
               activeCategory === 'fixed'
-                ? 'bg-cyan-600 text-white shadow-sm'
+                ? 'bg-cyan-700 text-white shadow-sm'
                 : isLight
                 ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 : 'bg-slate-800 text-slate-400 hover:text-white'
@@ -551,7 +551,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
           >
             <Monitor className="w-4 h-4" />
             <span>Fixed Installation Pitches (P0.78 – P10)</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded bg-white/20 font-mono">{FIXED_MODELS.length}</span>
+            <span className="text-[10px] px-1.5 py-0.2 rounded bg-black/15 font-mono">{FIXED_MODELS.length}</span>
           </button>
 
           <button
@@ -559,7 +559,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
             onClick={() => setActiveCategory('rental')}
             className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
               activeCategory === 'rental'
-                ? 'bg-cyan-600 text-white shadow-sm'
+                ? 'bg-cyan-700 text-white shadow-sm'
                 : isLight
                 ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 : 'bg-slate-800 text-slate-400 hover:text-white'
@@ -567,7 +567,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
           >
             <Zap className="w-4 h-4" />
             <span>Rental & Staging Pitches (P1.95 – P4.81)</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded bg-white/20 font-mono">{RENTAL_MODELS.length}</span>
+            <span className="text-[10px] px-1.5 py-0.2 rounded bg-black/15 font-mono">{RENTAL_MODELS.length}</span>
           </button>
 
           <button
@@ -575,7 +575,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
             onClick={() => setActiveCategory('systems')}
             className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
               activeCategory === 'systems'
-                ? 'bg-cyan-600 text-white shadow-sm'
+                ? 'bg-cyan-700 text-white shadow-sm'
                 : isLight
                 ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 : 'bg-slate-800 text-slate-400 hover:text-white'
@@ -583,7 +583,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
           >
             <Cpu className="w-4 h-4" />
             <span>Devices, Cards & Systems (NovaStar · Huidu · Colorlight · Linsn)</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded bg-white/20 font-mono">4 Systems</span>
+            <span className="text-[10px] px-1.5 py-0.2 rounded bg-black/15 font-mono">4 Systems</span>
           </button>
         </div>
 
@@ -608,7 +608,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                       className={`px-2.5 py-1 rounded-lg text-xs font-mono transition-all cursor-pointer flex items-center gap-1 border ${
                         isSelected
                           ? isLight
-                            ? 'bg-cyan-600 border-cyan-600 text-white font-bold shadow-2xs'
+                            ? 'bg-cyan-700 border-cyan-700 text-white font-bold shadow-2xs'
                             : 'bg-cyan-500/20 border-cyan-400 text-cyan-200 font-bold'
                           : isLight
                           ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'
@@ -759,7 +759,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                           {onSelectForCalculator && (
                             <button
                               onClick={() => onSelectForCalculator(m.name)}
-                              className="w-full py-2 px-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] transition-colors cursor-pointer text-center shadow-xs"
+                              className="w-full py-2 px-3 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[11px] transition-colors cursor-pointer text-center shadow-xs"
                             >
                               Configure in Calculator
                             </button>
@@ -807,7 +807,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                       className={`px-2.5 py-1 rounded-lg text-xs font-mono transition-all cursor-pointer flex items-center gap-1 border ${
                         isSelected
                           ? isLight
-                            ? 'bg-cyan-600 border-cyan-600 text-white font-bold shadow-2xs'
+                            ? 'bg-cyan-700 border-cyan-700 text-white font-bold shadow-2xs'
                             : 'bg-cyan-500/20 border-cyan-400 text-cyan-200 font-bold'
                           : isLight
                           ? 'bg-white/80 border-slate-300 text-slate-700 hover:bg-white'
@@ -934,7 +934,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                           {onSelectForCalculator && (
                             <button
                               onClick={() => onSelectForCalculator(m.name)}
-                              className="w-full py-2 px-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] transition-colors cursor-pointer text-center shadow-xs"
+                              className="w-full py-2 px-3 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[11px] transition-colors cursor-pointer text-center shadow-xs"
                             >
                               Configure Rental Wall
                             </button>
@@ -982,7 +982,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                       className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border ${
                         isSelected
                           ? isLight
-                            ? 'bg-cyan-600 border-cyan-600 text-white shadow-2xs'
+                            ? 'bg-cyan-700 border-cyan-700 text-white shadow-2xs'
                             : 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
                           : isLight
                           ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100'
@@ -1125,7 +1125,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                         {onNavigateToRFQ && (
                           <button
                             onClick={() => onNavigateToRFQ(`${sys.brand} Controller & Card Integration`)}
-                            className="w-full py-2 px-3 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] transition-colors cursor-pointer text-center shadow-xs"
+                            className="w-full py-2 px-3 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[11px] transition-colors cursor-pointer text-center shadow-xs"
                           >
                             Inquire {sys.brand.split(' ')[0]} Hardware
                           </button>

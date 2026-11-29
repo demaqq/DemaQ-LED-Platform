@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Language, translations } from '../i18n/translations';
 import { safeStorage } from '../lib/safeStorage';
+import { whenIdle } from '../lib/idle';
 
 export type Theme = 'dark' | 'light';
 
@@ -116,7 +117,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     let active = true;
     let unsubscribe = () => {};
-    void import('../lib/firebase').then(({ db, doc, onSnapshot }) => {
+    void whenIdle().then(() => import('../lib/firebase')).then(({ db, doc, onSnapshot }) => {
       if (!active) return;
       unsubscribe = onSnapshot(doc(db, 'siteSettings', 'brand'), snapshot => {
         if (!snapshot.exists()) return;

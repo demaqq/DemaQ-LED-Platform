@@ -260,6 +260,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
                     isLight ? 'bg-slate-100' : 'bg-slate-950'
                   }`}>
                     <LazyImage
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       src={post.image}
                       alt={`Illustrative image for ${post.title}`}
                       aspectRatio="16/9"
@@ -610,7 +611,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
               </span>
               <button
                 onClick={() => setSelectedPost(null)}
-                className="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs cursor-pointer transition-colors"
+                className="px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs cursor-pointer transition-colors"
               >
                 {t.blog?.closeReader || 'Close Guide'}
               </button>

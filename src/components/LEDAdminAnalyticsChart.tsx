@@ -170,7 +170,7 @@ export const LEDAdminAnalyticsChart: React.FC<LEDAdminAnalyticsChartProps> = ({
               onClick={() => setChartView('trends')}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                 chartView === 'trends'
-                  ? 'bg-cyan-600 text-white shadow-xs'
+                  ? 'bg-cyan-700 text-white shadow-xs'
                   : isLight
                   ? 'text-slate-600 hover:text-slate-900'
                   : 'text-slate-400 hover:text-slate-200'
@@ -184,7 +184,7 @@ export const LEDAdminAnalyticsChart: React.FC<LEDAdminAnalyticsChartProps> = ({
               onClick={() => setChartView('bar_comparison')}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                 chartView === 'bar_comparison'
-                  ? 'bg-cyan-600 text-white shadow-xs'
+                  ? 'bg-cyan-700 text-white shadow-xs'
                   : isLight
                   ? 'text-slate-600 hover:text-slate-900'
                   : 'text-slate-400 hover:text-slate-200'
@@ -198,7 +198,7 @@ export const LEDAdminAnalyticsChart: React.FC<LEDAdminAnalyticsChartProps> = ({
               onClick={() => setChartView('distribution')}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer flex items-center gap-1 ${
                 chartView === 'distribution'
-                  ? 'bg-cyan-600 text-white shadow-xs'
+                  ? 'bg-cyan-700 text-white shadow-xs'
                   : isLight
                   ? 'text-slate-600 hover:text-slate-900'
                   : 'text-slate-400 hover:text-slate-200'
