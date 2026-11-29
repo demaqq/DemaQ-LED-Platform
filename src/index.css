@@ -18,13 +18,64 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Hidden scrollbar for chip/tab strips (they keep touch, wheel and keyboard scrolling).
+   The code used these class names without a plugin defining them, so the OS scrollbar showed. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer base {
+  /* Slim, theme-aware scrollbars everywhere else (tables, modals, the page). Chrome 121+ and Firefox
+     use the standard properties; Safari uses the ::-webkit-scrollbar rules. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    background-clip: padding-box;
+    border: 3px solid transparent;
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
   :root {
     color-scheme: dark;
     --bg-primary: #020617;
     --app-background: none;
     --text-primary: #f8fafc;
     --text-secondary: #94a3b8;
+    --scrollbar-thumb: rgba(148, 163, 184, 0.35);
+    --scrollbar-thumb-hover: rgba(34, 211, 238, 0.6);
   }
 
   :root.light {
@@ -33,6 +84,8 @@
     --app-background: linear-gradient(125deg, #ffd8b5 0%, #f5e3d8 46%, #cfe7ff 100%);
     --text-primary: #33261d;
     --text-secondary: #765d4b;
+    --scrollbar-thumb: rgba(120, 90, 70, 0.32);
+    --scrollbar-thumb-hover: rgba(14, 116, 144, 0.65);
   }
 
   :root.dark {
@@ -99,16 +152,6 @@
 }
 
 @layer utilities {
-  /* Horizontally scrollable strips (header nav): no OS scrollbar; still scrolls by touch, wheel and keyboard. */
-  .nav-scroll {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    overscroll-behavior-x: contain;
-  }
-
-  .nav-scroll::-webkit-scrollbar {
-    display: none;
-  }
 
   html.light main > section.bg-slate-50,
   html.light main > section.bg-white {

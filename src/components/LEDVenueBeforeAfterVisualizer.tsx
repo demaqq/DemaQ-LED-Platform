@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { resolveImageSrc, resolveImageSrcSet } from '../lib/imageAssets';
+import { ScrollStrip } from './common/ScrollStrip';
 
 export interface VenueScenario {
   id: string;
@@ -219,11 +220,12 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
       </div>
 
       {/* Scenario Selector Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-4 mb-6">
+      <ScrollStrip wrapperClassName="mb-6" className="flex items-center gap-2 py-1" activeKey={activeScenarioId} ariaLabel="Venue scenarios">
         {VENUE_SCENARIOS.map((sc) => {
           const isSelected = sc.id === activeScenarioId;
           return (
             <button
+              data-strip-active={isSelected}
               key={sc.id}
               onClick={() => {
                 setActiveScenarioId(sc.id);
@@ -245,7 +247,7 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
             </button>
           );
         })}
-      </div>
+      </ScrollStrip>
 
       {/* Main Interactive Split Viewer Card */}
       <div className={`rounded-3xl border overflow-hidden shadow-2xl transition-colors ${

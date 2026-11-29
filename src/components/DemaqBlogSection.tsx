@@ -6,6 +6,7 @@ import { useApp } from '../context/AppContext';
 import { syncMarketTrendsToFirestore } from '../services/realtimeSyncService';
 import { LazyImage } from './common/LazyImage';
 import { resolveImageSrc } from '../lib/imageAssets';
+import { ScrollStrip } from './common/ScrollStrip';
 
 // Helper to render markdown links [text](url) and bold text within article bodies
 const renderFormattedContent = (content: string) => {
@@ -200,7 +201,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
       )}
 
       {/* Category Pills Filter Bar */}
-      <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-4 mb-8">
+      <ScrollStrip wrapperClassName="mb-8" className="flex items-center gap-2 py-1" activeKey={selectedCategory} ariaLabel="Article categories">
         <span className="text-xs font-mono text-slate-400 flex items-center gap-1 shrink-0 mr-1">
           <Filter className="w-3 h-3 text-cyan-500" />
           <span>{t.blog?.categoryFilter || 'Category:'}</span>
@@ -213,6 +214,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
 
           return (
             <button
+                data-strip-active={isSelected}
               key={cat}
               onClick={() => setSelectedCategory(cat)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
@@ -232,7 +234,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
             </button>
           );
         })}
-      </div>
+      </ScrollStrip>
 
       {/* Articles Grid */}
       {filteredPosts.length === 0 ? (

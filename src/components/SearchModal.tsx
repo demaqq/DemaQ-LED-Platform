@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ledProducts, ledSolutions, ledCaseStudies, blogPosts, supportedControllers } from '../data/mockData';
+import { ScrollStrip } from './common/ScrollStrip';
 
 export interface SearchResultItem {
   id: string;
@@ -393,7 +394,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         </div>
 
         {/* Category Filters Row */}
-        <div className={`px-4 sm:px-5 py-2.5 border-b flex items-center gap-1.5 overflow-x-auto text-xs font-semibold no-scrollbar ${
+        <ScrollStrip activeKey={activeCategory} ariaLabel="Search categories" className="px-4 sm:px-5 py-2.5 flex items-center gap-1.5 text-xs font-semibold" wrapperClassName={`border-b ${
           isLight ? 'bg-slate-100/70 border-slate-200' : 'bg-slate-900/40 border-slate-800/80'
         }`}>
           {[
@@ -407,6 +408,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           ].map((cat) => (
             <button
               key={cat.id}
+              data-strip-active={activeCategory === cat.id}
               onClick={() => setActiveCategory(cat.id)}
               className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition-all cursor-pointer ${
                 activeCategory === cat.id
@@ -421,7 +423,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               {cat.label}
             </button>
           ))}
-        </div>
+        </ScrollStrip>
 
         {/* Quick Search Chips (when query is empty) */}
         {!query && (

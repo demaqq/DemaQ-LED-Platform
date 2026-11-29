@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LazyImage } from './common/LazyImage';
+import { ScrollStrip } from './common/ScrollStrip';
 
 interface HeroProps {
   config: SiteConfig;
@@ -202,11 +203,12 @@ export const Hero: React.FC<HeroProps> = ({
           </div>
 
           {/* Portfolio Tabs Navigation (Mobile Horizontally Scrollable) */}
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none mb-4">
+          <ScrollStrip wrapperClassName="mb-4" className="flex gap-2 py-1" activeKey={selectedPortfolioIndex} ariaLabel="Display application concepts">
             {portfolioItems.map((item, index) => {
               const isActive = index === selectedPortfolioIndex;
               return (
                 <button
+                  data-strip-active={isActive}
                   key={item.id}
                   onClick={() => setSelectedPortfolioIndex(index)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
@@ -225,7 +227,7 @@ export const Hero: React.FC<HeroProps> = ({
                 </button>
               );
             })}
-          </div>
+          </ScrollStrip>
 
           {/* Active Portfolio Hero Display Card */}
           <div
