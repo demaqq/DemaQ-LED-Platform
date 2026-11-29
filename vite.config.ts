@@ -1,52 +1,45 @@
+/// <reference types="vitest/config" />
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig } from 'vite';
 
-export default defineConfig(() => {
-  return {
-    plugins: [react(), tailwindcss()],
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
-      },
+const vendorChunks: Array<[name: string, pattern: RegExp]> = [
+  ['vendor-react', /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/],
+  ['vendor-firebase', /[\\/]node_modules[\\/](@firebase|firebase)[\\/]/],
+  ['vendor-icons', /[\\/]node_modules[\\/]lucide-react[\\/]/],
+  ['vendor-animation', /[\\/]node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/]
+];
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      '@': path.resolve(import.meta.dirname, '.'),
     },
-    build: {
-      target: 'es2022',
-      cssCodeSplit: true,
-      chunkSizeWarningLimit: 1200,
-      modulePreload: {
-        resolveDependencies: (_filename, dependencies) =>
-          dependencies.filter(dependency => !dependency.includes('vendor-charts-')),
-      },
-      rollupOptions: {
-        output: {
-          manualChunks(id) {
-            if (id.includes('node_modules')) {
-              if (id.includes('react') || id.includes('react-dom')) {
-                return 'vendor-react';
-              }
-              if (id.includes('firebase')) {
-                return 'vendor-firebase';
-              }
-              if (id.includes('lucide-react')) {
-                return 'vendor-icons';
-              }
-              if (id.includes('motion')) {
-                return 'vendor-animation';
-              }
-            }
-          },
+  },
+  build: {
+    target: 'es2022',
+    cssCodeSplit: true,
+    chunkSizeWarningLimit: 1200,
+    modulePreload: {
+      resolveDependencies: (_filename, dependencies) =>
+        dependencies.filter(dependency => !dependency.includes('vendor-charts-')),
+    },
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          return vendorChunks.find(([, pattern]) => pattern.test(id))?.[0];
         },
       },
     },
-    server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
-    },
-  };
+  },
+  server: {
+    // AI Studio sets DISABLE_HMR=true to stop file watching/flicker during agent edits.
+    hmr: process.env.DISABLE_HMR !== 'true',
+    watch: process.env.DISABLE_HMR === 'true' ? null : {},
+  },
+  test: {
+    include: ['src/**/*.test.ts', 'server/**/*.test.ts'],
+  },
 });
-

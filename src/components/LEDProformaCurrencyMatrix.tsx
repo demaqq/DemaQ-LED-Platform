@@ -98,7 +98,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
   const handleWhatsAppSend = () => {
     const text = getWhatsAppText();
     const waUrl = `https://wa.me/251942992799?text=${encodeURIComponent(text)}`;
-    window.open(waUrl, '_blank');
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, ShieldCheck, FileText, RefreshCw, Cookie, Trash2, CheckCircle2, Lock, Building, Mail, Phone } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { safeStorage, clearPersonalData } from '../lib/safeStorage';
 
 export type LegalTab = 'privacy' | 'terms' | 'refund' | 'cookies' | 'business' | 'deletion';
 
@@ -46,8 +47,7 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
     if (!deletionEmail && !deletionPhone) return;
 
     // Clear local storage items associated with client user
-    localStorage.removeItem('demaq_client_profile');
-    localStorage.removeItem('demaq_last_inquiry');
+    clearPersonalData();
     
     setDeletionSubmitted(true);
   };

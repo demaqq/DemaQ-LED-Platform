@@ -1,6 +1,7 @@
 import { db, doc, setDoc } from '../lib/firebase';
 import { BlogPost, LEDCaseStudy } from '../types';
 import { fetchAdminApi } from './adminApi';
+import { safeStorage } from '../lib/safeStorage';
 
 export interface SyncResult {
   success: boolean;
@@ -65,7 +66,7 @@ export async function syncMarketTrendsToFirestore(language = 'en'): Promise<Sync
     }, { merge: true });
 
     // Persist last sync time locally for fast UI render
-    localStorage.setItem('demaq_last_market_sync', new Date().toISOString());
+    safeStorage.setItem('demaq_last_market_sync', new Date().toISOString());
 
     return {
       success: true,

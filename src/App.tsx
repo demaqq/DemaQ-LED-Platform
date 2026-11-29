@@ -43,6 +43,7 @@ import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { LegalTab } from './components/LegalComplianceModal';
 import { BellRing, X, ArrowRight, MessageSquare, Smartphone, Mail, Sparkles } from 'lucide-react';
 import { isAdminUser } from './lib/adminAccess';
+import { safeStorage } from './lib/safeStorage';
 
 const loadFirebase = () => import('./lib/firebase');
 
@@ -52,7 +53,7 @@ const seededCaseStudyIds = new Set(ledCaseStudies.map((study) => study.id));
 export default function App() {
   // 1. Config State
   const [config, setConfig] = useState<SiteConfig>(() => {
-    const saved = localStorage.getItem('demaq_led_config_v3');
+    const saved = safeStorage.getItem('demaq_led_config_v3');
     if (saved) {
       try { return JSON.parse(saved); } catch (e) { /* fallback */ }
     }
@@ -80,8 +81,8 @@ export default function App() {
 
   // 4. Blog Posts CMS State
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>(() => {
-    const currentSaved = localStorage.getItem('demaq_blog_posts_v5');
-    const saved = currentSaved || localStorage.getItem('demaq_blog_posts_v4') || localStorage.getItem('demaq_blog_posts_v3');
+    const currentSaved = safeStorage.getItem('demaq_blog_posts_v5');
+    const saved = currentSaved || safeStorage.getItem('demaq_blog_posts_v4') || safeStorage.getItem('demaq_blog_posts_v3');
     if (saved) {
       try {
         const parsed: BlogPost[] = JSON.parse(saved);
@@ -97,8 +98,8 @@ export default function App() {
 
   // 5. Case Studies CMS State
   const [caseStudies, setCaseStudies] = useState<LEDCaseStudy[]>(() => {
-    const currentSaved = localStorage.getItem('demaq_case_studies_v5');
-    const saved = currentSaved || localStorage.getItem('demaq_case_studies_v4') || localStorage.getItem('demaq_case_studies_v3');
+    const currentSaved = safeStorage.getItem('demaq_case_studies_v5');
+    const saved = currentSaved || safeStorage.getItem('demaq_case_studies_v4') || safeStorage.getItem('demaq_case_studies_v3');
     if (saved) {
       try {
         const parsed: LEDCaseStudy[] = JSON.parse(saved);
@@ -114,7 +115,7 @@ export default function App() {
 
   // 6. Admin Alert Settings State
   const [alertSettings, setAlertSettings] = useState<AdminAlertSettings>(() => {
-    const saved = localStorage.getItem('demaq_alert_settings_v3');
+    const saved = safeStorage.getItem('demaq_alert_settings_v3');
     if (saved) {
       try { return JSON.parse(saved); } catch (e) { /* fallback */ }
     }
@@ -123,7 +124,7 @@ export default function App() {
 
   // 7. Alert Logs State
   const [alertLogs, setAlertLogs] = useState<AlertNotification[]>(() => {
-    const saved = localStorage.getItem('demaq_alert_logs_v4');
+    const saved = safeStorage.getItem('demaq_alert_logs_v4');
     if (saved) {
       try { return JSON.parse(saved); } catch (e) { /* fallback */ }
     }
@@ -191,11 +192,11 @@ export default function App() {
 
   // Persist State to LocalStorage
   useEffect(() => {
-    localStorage.setItem('demaq_led_config_v3', JSON.stringify(config));
+    safeStorage.setItem('demaq_led_config_v3', JSON.stringify(config));
   }, [config]);
 
   useEffect(() => {
-    localStorage.setItem('demaq_blog_posts_v5', JSON.stringify(blogPosts));
+    safeStorage.setItem('demaq_blog_posts_v5', JSON.stringify(blogPosts));
   }, [blogPosts]);
 
   useEffect(() => {
@@ -225,15 +226,15 @@ export default function App() {
   }, [isAdminAuthenticated]);
 
   useEffect(() => {
-    localStorage.setItem('demaq_case_studies_v5', JSON.stringify(caseStudies));
+    safeStorage.setItem('demaq_case_studies_v5', JSON.stringify(caseStudies));
   }, [caseStudies]);
 
   useEffect(() => {
-    localStorage.setItem('demaq_alert_settings_v3', JSON.stringify(alertSettings));
+    safeStorage.setItem('demaq_alert_settings_v3', JSON.stringify(alertSettings));
   }, [alertSettings]);
 
   useEffect(() => {
-    localStorage.setItem('demaq_alert_logs_v4', JSON.stringify(alertLogs));
+    safeStorage.setItem('demaq_alert_logs_v4', JSON.stringify(alertLogs));
   }, [alertLogs]);
 
   // Real-time Firestore Sync Listeners

@@ -173,7 +173,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
     if (chip.actionType === 'prompt') {
       handleSend(chip.target);
     } else if (chip.actionType === 'external') {
-      window.open(chip.target, '_blank');
+      window.open(chip.target, '_blank', 'noopener,noreferrer');
     } else if (chip.actionType === 'navigate') {
       const el = document.getElementById(chip.target);
       if (el) {

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { Language, translations } from '../i18n/translations';
+import { safeStorage } from '../lib/safeStorage';
 
 export type Theme = 'dark' | 'light';
 
@@ -20,7 +21,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   // Official Logo URL state with persistence
   const [logoUrl, setLogoUrlState] = useState<string>(() => {
-    const saved = localStorage.getItem('demaq_custom_logo');
+    const saved = safeStorage.getItem('demaq_custom_logo');
     // Sanitize any stale local references to the deleted fake png
     if (saved && saved !== '/demaq-official-logo.png') {
       return saved;
@@ -31,20 +32,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const setLogoUrl = (url: string) => {
     setLogoUrlState(url);
     if (url) {
-      localStorage.setItem('demaq_custom_logo', url);
+      safeStorage.setItem('demaq_custom_logo', url);
     } else {
-      localStorage.removeItem('demaq_custom_logo');
+      safeStorage.removeItem('demaq_custom_logo');
     }
   };
 
   const resetLogo = () => {
     setLogoUrlState('');
-    localStorage.removeItem('demaq_custom_logo');
+    safeStorage.removeItem('demaq_custom_logo');
   };
 
   // 1. Language state with persistence
   const [language, setLanguageState] = useState<Language>(() => {
-    const saved = localStorage.getItem('demaq_language');
+    const saved = safeStorage.getItem('demaq_language');
     if (saved && ['en', 'am', 'om', 'ti', 'so'].includes(saved)) {
       return saved as Language;
     }
@@ -53,14 +54,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
-    localStorage.setItem('demaq_language', lang);
+    safeStorage.setItem('demaq_language', lang);
     document.documentElement.lang = lang;
     document.documentElement.dir = 'ltr';
   };
 
   // 2. Theme state with persistence and a short transition.
   const [theme, setThemeState] = useState<Theme>(() => {
-    const saved = localStorage.getItem('demaq_theme');
+    const saved = safeStorage.getItem('demaq_theme');
     if (saved === 'light' || saved === 'dark') {
       return saved as Theme;
     }
@@ -85,7 +86,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     root.setAttribute('data-theme', newTheme);
     setThemeState(newTheme);
-    localStorage.setItem('demaq_theme', newTheme);
+    safeStorage.setItem('demaq_theme', newTheme);
     themeTransitionTimeout.current = window.setTimeout(() => {
       root.classList.remove('theme-switching');
       themeTransitionTimeout.current = null;
@@ -122,10 +123,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const savedLogo = snapshot.get('logoUrl');
         if (typeof savedLogo === 'string') {
           setLogoUrlState(savedLogo);
-          localStorage.setItem('demaq_custom_logo', savedLogo);
+          safeStorage.setItem('demaq_custom_logo', savedLogo);
         } else {
           setLogoUrlState('');
-          localStorage.removeItem('demaq_custom_logo');
+          safeStorage.removeItem('demaq_custom_logo');
         }
       }, error => console.error('Unable to load public brand settings:', error));
     }).catch(error => console.warn('Public brand settings are unavailable:', error));
@@ -136,7 +137,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = 'ltr';
-    localStorage.setItem('demaq_language', language);
+    safeStorage.setItem('demaq_language', language);
   }, [language]);
 
   const currentTranslations = translations[language];

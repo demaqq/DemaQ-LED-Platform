@@ -29,6 +29,7 @@ import { Building2, Save } from 'lucide-react';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
 import { OrderProgressTimeline } from './OrderProgressTimeline';
+import { safeStorage } from '../lib/safeStorage';
 
 interface LEDClientPortalProps {
   isOpen: boolean;
@@ -111,7 +112,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
 
   // Profile Form State for Fast RFQ Processing
   const [profileData, setProfileData] = useState<ClientProfile>(() => {
-    const saved = localStorage.getItem('demaq_client_profile_v1');
+    const saved = safeStorage.getItem('demaq_client_profile_v1');
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -157,7 +158,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
           if (profileSnap.exists()) {
             const data = profileSnap.data() as ClientProfile;
             setProfileData((prev) => ({ ...prev, ...data }));
-            localStorage.setItem('demaq_client_profile_v1', JSON.stringify({ ...data }));
+            safeStorage.setItem('demaq_client_profile_v1', JSON.stringify({ ...data }));
           }
         } catch (err) {
           console.warn('Profile sync from Firestore notice:', err);
@@ -189,7 +190,8 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
       },
       (error) => console.error('Unable to load your quote requests:', error)
     );
-    const unsubscribeInquiriesByEmail = currentUser.email
+    // Email matching is only allowed by the rules once the address is verified.
+    const unsubscribeInquiriesByEmail = currentUser.email && currentUser.emailVerified
       ? onSnapshot(
         query(collection(db, 'inquiries'), where('email', '==', currentUser.email.trim().toLowerCase())),
         (snapshot) => {
@@ -215,7 +217,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
       },
       (error) => console.error('Unable to load your maintenance requests:', error)
     );
-    const unsubscribeMaintenanceByEmail = currentUser.email
+    const unsubscribeMaintenanceByEmail = currentUser.email && currentUser.emailVerified
       ? onSnapshot(
         query(collection(db, 'maintenanceRequests'), where('email', '==', currentUser.email.trim().toLowerCase())),
         (snapshot) => {
@@ -232,7 +234,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
       unsubscribeMaintenanceByOwner();
       unsubscribeMaintenanceByEmail();
     };
-  }, [currentUser?.uid, currentUser?.email]);
+  }, [currentUser?.uid, currentUser?.email, currentUser?.emailVerified]);
 
   // Handlers for Authentication
   const handleGoogleSignIn = async () => {
@@ -359,7 +361,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
       ...profileData,
       updatedAt: new Date().toISOString()
     };
-    localStorage.setItem('demaq_client_profile_v1', JSON.stringify(updated));
+    safeStorage.setItem('demaq_client_profile_v1', JSON.stringify(updated));
 
     if (currentUser && !currentUser.isAnonymous) {
       try {
