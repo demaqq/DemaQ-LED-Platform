@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { resolveImageSrc } from '../lib/imageAssets';
 import { isChunkLoadError } from '../components/common/AppErrorBoundary';
 import { clearPersonalData, readJson, safeStorage } from '../lib/safeStorage';
+import { getExtensiveChatbotReply } from '../lib/chatbotEngine';
 
 describe('resolveImageSrc', () => {
   it('maps stored asset paths to bundled URLs', () => {
@@ -44,5 +45,23 @@ describe('isChunkLoadError', () => {
     expect(isChunkLoadError(new TypeError('Failed to fetch dynamically imported module: /assets/x.js'))).toBe(true);
     expect(isChunkLoadError(new TypeError('Importing a module script failed.'))).toBe(true);
     expect(isChunkLoadError(new Error('Cannot read properties of undefined'))).toBe(false);
+  });
+});
+
+describe('chatbot controller and playback topics', () => {
+  it('answers controller questions without stock or certification claims', () => {
+    const { reply } = getExtensiveChatbotReply('Which NovaStar controller do I need?', 'en');
+    expect(reply).toContain('per-port load capacity');
+    expect(reply).not.toMatch(/in[- ]stock|certified|guarantee/i);
+  });
+
+  it('answers playback questions in the requested language', () => {
+    expect(getExtensiveChatbotReply('Can I play videos from a USB flash drive?', 'en').reply).toContain('asynchronous player');
+    expect(getExtensiveChatbotReply('ቪዲዮ በፍላሽ ማጫወት ይቻላል?', 'am').reply).toContain('USB');
+  });
+
+  it('keeps routing existing topics as before', () => {
+    expect(getExtensiveChatbotReply('What is the difference between GOB and COB?', 'en').reply).toContain('SMD describes');
+    expect(getExtensiveChatbotReply('4 x 3 m screen', 'en').reply).toContain('12.00 m²');
   });
 });

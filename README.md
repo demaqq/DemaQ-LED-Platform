@@ -71,7 +71,7 @@ bun run check   # tsc --noEmit, vitest, production build
 - Deploy Firestore rules before publishing the site. Public users can read only published articles and case studies; verified administrators can review drafts. Public quote and maintenance submissions require an App Check token, while only verified administrators may manage those records.
 - Deploy `storage.rules` as well; the admin logo editor stores the shared logo in Firebase Storage and publishes its URL through the public `siteSettings/brand` Firestore document.
 - Register a reCAPTCHA v3 site key in Firebase App Check and set the GitHub Actions variable `VITE_RECAPTCHA_V3_SITE_KEY`. The key is public and is embedded in the frontend at image-build time. Verify App Check traffic and enforce it in Firebase before launch; lead submissions are intentionally rejected by the rules without a valid App Check token.
-- Set `GEMINI_MODEL` if you need a model other than the default (`gemini-3.8-flash`).
+- Set `GEMINI_MODEL` if you need a model other than the default (`gemini-3.8-flash`). If the primary model errors or hits its quota, the server retries once with `GEMINI_FALLBACK_MODEL` (default `gemini-3.1-flash-lite`; set it to an empty string to disable).
 - Configure a distributed rate limit (for example Cloud Armor) for public lead and Gemini endpoints; the in-process API limits are per-instance only. Set Gemini quotas and usage alerts.
 - Configure Firestore backups/point-in-time recovery for the production database, verify its region, and test a restore before relying on it for customer records.
 - Configure and verify the production Google OAuth authorized domains. Keep `.env` and service credentials out of the repository.

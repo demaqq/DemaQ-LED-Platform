@@ -5,6 +5,7 @@ import { buildRuleBasedProposal, normalizeModelProposal, parseArchitectInput, se
 import { CONTENT_IMAGES, getContentImage } from './content';
 import { buildContentSecurityPolicy, createRateLimiter } from './http';
 import { clampNumber, cleanText, extractJsonObject, sanitizeHistory, toLanguage } from './validation';
+import { generateWithFallback } from './gemini';
 
 describe('input validation', () => {
   it('clamps numbers and rejects non-finite values', () => {
@@ -115,5 +116,31 @@ describe('http hardening', () => {
     run('1.1.1.1'); run('1.1.1.1'); run('1.1.1.1'); run('2.2.2.2');
     limiter.stop();
     expect(statuses).toEqual([200, 200, 429, 200]);
+  });
+});
+
+describe('Gemini model fallback', () => {
+  const okResponse = (text: string) => ({ text }) as never;
+
+  it('uses the primary model when it succeeds', async () => {
+    const calls: string[] = [];
+    const client = { models: { generateContent: async ({ model }: { model: string }) => { calls.push(model); return okResponse('a'); } } };
+    const result = await generateWithFallback(client as never, { contents: 'hi' }, ['primary', 'lite']);
+    expect(result.model).toBe('primary');
+    expect(calls).toEqual(['primary']);
+  });
+
+  it('falls back to the next model and rethrows when all fail', async () => {
+    const calls: string[] = [];
+    const flaky = { models: { generateContent: async ({ model }: { model: string }) => {
+      calls.push(model);
+      if (model === 'primary') throw new Error('RESOURCE_EXHAUSTED');
+      return okResponse('b');
+    } } };
+    expect((await generateWithFallback(flaky as never, { contents: 'hi' }, ['primary', '', 'primary', 'lite'])).model).toBe('lite');
+    expect(calls).toEqual(['primary', 'lite']);
+
+    const broken = { models: { generateContent: async () => { throw new Error('down'); } } };
+    await expect(generateWithFallback(broken as never, { contents: 'hi' }, ['primary', 'lite'])).rejects.toThrow('down');
   });
 });

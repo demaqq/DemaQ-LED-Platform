@@ -13,6 +13,7 @@ import { createRateLimiter, jsonErrorHandler, securityHeaders } from './server/h
 import { cleanText, extractJsonObject, pickEnum, sanitizeHistory, toLanguage } from './server/validation';
 import { buildRuleBasedProposal, normalizeModelProposal, parseArchitectInput } from './server/architect';
 import { getContentImage } from './server/content';
+import { generateWithFallback as generateWithModels } from './server/gemini';
 import { ARCHITECT_OUTPUT_SHAPE, BLOG_SYSTEM_INSTRUCTION, CHAT_SYSTEM_INSTRUCTION } from './server/prompts';
 
 dotenv.config({ quiet: true });
@@ -20,6 +21,10 @@ dotenv.config({ quiet: true });
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+// Lighter model tried when the primary model errors or is over quota. Set to "" to disable.
+const GEMINI_FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL ?? 'gemini-3.1-flash-lite';
+const generateWithFallback = (client: GoogleGenAI, params: Parameters<typeof generateWithModels>[1]) =>
+  generateWithModels(client, params, [GEMINI_MODEL, GEMINI_FALLBACK_MODEL]);
 const MINUTES_15 = 15 * 60 * 1000;
 
 /** Finds a file next to the server, whether it runs from the repo root (tsx) or from the bundled dist-server/. */
@@ -147,8 +152,7 @@ app.post('/api/chat', rateLimiter.limit('chat', 20, MINUTES_15), async (req, res
       parts: [{ text: `[Requested language: ${language}]\nUser question: "${message}"\nAnswer the actual question in ${language}. Use short, structured bullets when helpful. For broad lifecycle questions, summarize the steps in order and state the main handoffs. Do not invent or promise fixed prices.` }]
     });
 
-    const response = await ai.models.generateContent({
-      model: GEMINI_MODEL,
+    const { response, model } = await generateWithFallback(ai, {
       contents,
       config: {
         systemInstruction: `${CHAT_SYSTEM_INSTRUCTION}\nAlways respond concisely and precisely in the requested language (${language}).`,
@@ -158,7 +162,7 @@ app.post('/api/chat', rateLimiter.limit('chat', 20, MINUTES_15), async (req, res
     });
     const reply = response.text?.trim() || '';
     if (reply.length > 20) {
-      res.json({ reply, chips: trained.chips, source: GEMINI_MODEL });
+      res.json({ reply, chips: trained.chips, source: model });
       return;
     }
   } catch (err) {
@@ -182,14 +186,13 @@ Analyze this venue requirements:
 - Preferred Response Language: ${language}
 
 ${ARCHITECT_OUTPUT_SHAPE}`;
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
+      const { response, model } = await generateWithFallback(ai, {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         config: { temperature: 0.3, responseMimeType: 'application/json' }
       });
       const proposal = normalizeModelProposal(extractJsonObject(response.text || ''));
       if (proposal) {
-        res.json({ proposal, source: GEMINI_MODEL });
+        res.json({ proposal, source: model });
         return;
       }
       console.warn('AI architect returned an incomplete proposal; using engineering rules.');
@@ -213,8 +216,7 @@ app.post('/api/ai-diagnose', rateLimiter.limit('diagnose', 8, MINUTES_15), async
 
   if (ai) {
     try {
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
+      const { response, model } = await generateWithFallback(ai, {
         contents: [{
           role: 'user',
           parts: [{
@@ -233,7 +235,7 @@ Provide a structured 3-part diagnostic response:
       });
       const diagnosis = response.text?.trim();
       if (diagnosis) {
-        res.json({ diagnosis, source: GEMINI_MODEL });
+        res.json({ diagnosis, source: model });
         return;
       }
     } catch (err) {
@@ -264,8 +266,7 @@ app.post('/api/generate-realtime-blog', rateLimiter.limit('admin-blog', 30, MINU
   }
 
   try {
-    const response = await ai.models.generateContent({
-      model: GEMINI_MODEL,
+    const { response, model } = await generateWithFallback(ai, {
       contents: [{
         role: 'user',
         parts: [{
@@ -429,8 +430,7 @@ app.post('/api/sync-realtime-feed', rateLimiter.limit('admin-sync', 10, MINUTES_
   }
 
   try {
-    const response = await ai.models.generateContent({
-      model: GEMINI_MODEL,
+    const { response, model } = await generateWithFallback(ai, {
       contents: [{
         role: 'user',
         parts: [{
@@ -571,7 +571,7 @@ async function startServer() {
 
   const port = resolvePort();
   const server = app.listen(port, '0.0.0.0', () => {
-    console.log(`DemaQ LED server listening on http://0.0.0.0:${port} (${IS_PRODUCTION ? 'production' : 'development'}, Gemini ${ai ? `enabled: ${GEMINI_MODEL}` : 'disabled'})`);
+    console.log(`DemaQ LED server listening on http://0.0.0.0:${port} (${IS_PRODUCTION ? 'production' : 'development'}, Gemini ${ai ? `enabled: ${GEMINI_MODEL}${GEMINI_FALLBACK_MODEL ? ` → ${GEMINI_FALLBACK_MODEL}` : ''}` : 'disabled'})`);
   });
   // Keep-alive must outlive the load balancer's idle timeout to avoid sporadic 502s.
   server.keepAliveTimeout = 65_000;
