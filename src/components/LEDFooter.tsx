@@ -2,6 +2,8 @@ import React from 'react';
 import { SiteConfig } from '../types';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
+import { useSectionText } from '../i18n/sectionText';
+import { footerText } from '../i18n/sections/footer';
 
 interface LEDFooterProps {
   config: SiteConfig;
@@ -12,6 +14,7 @@ interface LEDFooterProps {
 
 export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpenPortal, onOpenLegal }) => {
   const { theme, t } = useApp();
+  const f = useSectionText(footerText);
   const isLight = theme === 'light';
 
   return (
@@ -64,13 +67,13 @@ export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpen
             <div>
               <button onClick={() => onNavigate('products')} className="text-cyan-600 dark:text-cyan-300 hover:underline transition-colors cursor-pointer flex items-center gap-1">
                 <span>Nova-Pitch COB (P0.78-P1.87)</span>
-                <span className="text-[10px] bg-cyan-500/20 px-1 rounded font-mono">Import</span>
+                <span className="text-[10px] bg-cyan-500/20 px-1 rounded font-mono">{f.importBadge}</span>
               </button>
             </div>
             <div>
               <button onClick={() => onNavigate('products')} className="text-cyan-600 dark:text-cyan-300 hover:underline transition-colors cursor-pointer flex items-center gap-1">
                 <span>Cinema-XR Studio Volumes</span>
-                <span className="text-[10px] bg-cyan-500/20 px-1 rounded font-mono">Import</span>
+                <span className="text-[10px] bg-cyan-500/20 px-1 rounded font-mono">{f.importBadge}</span>
               </button>
             </div>
           </div>
@@ -107,7 +110,7 @@ export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpen
             </div>
             <div>
               <button onClick={() => onNavigate('proforma-matrix')} className="hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer">
-                📄 Commercial Proforma Generator
+                📄 {f.proforma}
               </button>
             </div>
             <div>
@@ -118,7 +121,7 @@ export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpen
             {onOpenPortal && (
               <div>
                 <button onClick={onOpenPortal} className="text-cyan-600 dark:text-cyan-400 font-bold hover:underline transition-colors cursor-pointer flex items-center gap-1 font-mono">
-                  🛡️ Secure Client Portal
+                  🛡️ {f.clientPortal}
                 </button>
               </div>
             )}
@@ -127,38 +130,38 @@ export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpen
           {/* Social Channels & Legal (2 cols) */}
           <div className="md:col-span-2 space-y-2 text-xs">
             <div className={`text-xs font-semibold uppercase tracking-wider mb-3 ${isLight ? 'text-slate-900' : 'text-slate-200'}`}>
-              Legal & Compliance
+              {f.legalTitle}
             </div>
             {onOpenLegal && (
               <>
                 <div>
                   <button onClick={() => onOpenLegal('privacy')} className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors block text-left">
-                    Privacy Policy
+                    {f.privacy}
                   </button>
                 </div>
                 <div>
                   <button onClick={() => onOpenLegal('terms')} className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors block text-left">
-                    Terms of Service
+                    {f.terms}
                   </button>
                 </div>
                 <div>
                   <button onClick={() => onOpenLegal('refund')} className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors block text-left">
-                    Refund & Warranty
+                    {f.refund}
                   </button>
                 </div>
                 <div>
                   <button onClick={() => onOpenLegal('cookies')} className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors block text-left">
-                    Cookie Policy
+                    {f.cookies}
                   </button>
                 </div>
                 <div>
                   <button onClick={() => onOpenLegal('business')} className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors block text-left">
-                    Business Details
+                    {f.business}
                   </button>
                 </div>
                 <div>
                   <button onClick={() => onOpenLegal('deletion')} className="text-rose-500 dark:text-rose-400 hover:underline transition-colors block text-left font-semibold">
-                    Data Deletion Request
+                    {f.deletion}
                   </button>
                 </div>
               </>
@@ -173,7 +176,7 @@ export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpen
           <div className="flex flex-wrap items-center gap-3">
             <span>{t.common.copyright}</span>
             <span>·</span>
-            <span>GDPR & Ethiopian Law Compliant</span>
+            <span>{f.compliance}</span>
           </div>
 
           <div className="flex items-center gap-4">

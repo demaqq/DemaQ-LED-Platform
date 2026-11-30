@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Layers, Check, Zap, Truck, Clock, Plus, Cpu, Monitor } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { fill, useSectionText } from '../i18n/sectionText';
+import { comparisonText } from '../i18n/sections/comparison';
 
 export type ComparisonCategory = 'fixed' | 'rental' | 'systems';
 
@@ -433,6 +435,8 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
   onNavigateToRFQ
 }) => {
   const { theme, t } = useApp();
+  const c = useSectionText(comparisonText);
+  const tr = (text: string) => (c.phrases as Record<string, string>)[text] ?? text;
   const isLight = theme === 'light';
 
   // Category Tab: Fixed vs Rental vs Systems
@@ -516,7 +520,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
           <div className="flex items-center gap-2 text-xs font-mono text-cyan-600 dark:text-cyan-400 font-bold mb-2 uppercase tracking-wider">
             <Layers className="w-4 h-4 text-cyan-500" />
             <span>{t.comparison.tag}</span>
-            <span>· Engineering Specifications & Ecosystem Comparison</span>
+            <span>· {c.tag}</span>
           </div>
 
           <h2 className={`text-xl sm:text-2xl lg:text-3xl font-extrabold font-display tracking-tight [text-wrap:balance] ${
@@ -528,7 +532,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
           <p className={`mt-3 text-sm sm:text-base leading-relaxed ${
             isLight ? 'text-slate-600' : 'text-slate-300'
           }`}>
-            Compare detailed engineering metrics across Fixed Commercial Installations, Rental Staging Systems, and Video Processor Controller Ecosystems without marketing hype.
+            {c.intro}
           </p>
         </div>
 
@@ -546,7 +550,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
             }`}
           >
             <Monitor className="w-4 h-4" />
-            <span>Fixed Installation Pitches (P0.78 – P10)</span>
+            <span>{c.tabFixed}</span>
             <span className="text-[10px] px-1.5 py-0.2 rounded bg-black/15 font-mono">{FIXED_MODELS.length}</span>
           </button>
 
@@ -562,7 +566,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
             }`}
           >
             <Zap className="w-4 h-4" />
-            <span>Rental & Staging Pitches (P1.95 – P4.81)</span>
+            <span>{c.tabRental}</span>
             <span className="text-[10px] px-1.5 py-0.2 rounded bg-black/15 font-mono">{RENTAL_MODELS.length}</span>
           </button>
 
@@ -578,8 +582,8 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
             }`}
           >
             <Cpu className="w-4 h-4" />
-            <span>Devices, Cards & Systems (NovaStar · Huidu · Colorlight · Linsn)</span>
-            <span className="text-[10px] px-1.5 py-0.2 rounded bg-black/15 font-mono">4 Systems</span>
+            <span>{c.tabSystems}</span>
+            <span className="text-[10px] px-1.5 py-0.2 rounded bg-black/15 font-mono">{fill(c.systemsCount, { count: 4 })}</span>
           </button>
         </div>
 
@@ -591,7 +595,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
               isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950/80 border-slate-800'
             }`}>
               <div className="text-xs font-bold font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Select up to 3 Fixed Display Series to compare:
+                {c.selectFixed}
               </div>
 
               <div className="flex flex-wrap gap-1.5">
@@ -629,7 +633,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                     <th className={`p-4 sm:p-5 text-xs font-mono font-bold uppercase tracking-wider w-1/4 ${
                       isLight ? 'text-slate-700' : 'text-slate-400'
                     }`}>
-                      Engineering Spec
+                      {c.specHeader}
                     </th>
                     {activeFixedList.map((m) => (
                       <th key={m.id} className="p-4 sm:p-5 w-1/4 align-top">
@@ -640,11 +644,11 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                                 ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                                 : 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-300'
                             }`}>
-                              {m.availability === 'in_stock' ? 'In-Stock Addis' : 'Import by Order'}
+                              {m.availability === 'in_stock' ? c.inStockAddis : c.importByOrder}
                             </span>
                             {m.isPopular && (
                               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold">
-                                ★ Popular
+                                {c.popular}
                               </span>
                             )}
                           </div>
@@ -652,7 +656,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                             {m.name}
                           </span>
                           <span className={`text-[11px] font-normal mt-0.5 leading-tight ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                            {m.tagline}
+                            {tr(m.tagline)}
                           </span>
                         </div>
                       </th>
@@ -662,7 +666,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
 
                 <tbody className={`divide-y text-xs ${isLight ? 'divide-slate-200' : 'divide-slate-800/80'}`}>
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Pixel Pitch & Density</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.pitchDensity}</td>
                     {activeFixedList.map((m) => (
                       <td key={m.id} className="p-4 font-mono font-bold text-cyan-600 dark:text-cyan-400">
                         <div>{m.pitch}</div>
@@ -672,7 +676,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Packaging Technology</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.packaging}</td>
                     {activeFixedList.map((m) => (
                       <td key={m.id} className={`p-4 font-medium ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
                         {m.packaging}
@@ -681,7 +685,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Scan Mode & Refresh Rate</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.scanRefresh}</td>
                     {activeFixedList.map((m) => (
                       <td key={m.id} className="p-4">
                         <div className="font-mono font-bold text-slate-900 dark:text-white">{m.refreshRate}</div>
@@ -691,7 +695,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Contrast & Peak Brightness</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.contrastBrightness}</td>
                     {activeFixedList.map((m) => (
                       <td key={m.id} className="p-4">
                         <div className="font-mono font-bold text-amber-600 dark:text-amber-400">{m.brightness}</div>
@@ -701,7 +705,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Surface Protection & Impact</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.protection}</td>
                     {activeFixedList.map((m) => (
                       <td key={m.id} className="p-4">
                         <span className={`font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>{m.protection}</span>
@@ -713,7 +717,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Power Draw (Avg / Peak)</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.power}</td>
                     {activeFixedList.map((m) => (
                       <td key={m.id} className={`p-4 font-mono ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
                         <div>Avg: {m.powerAvg}</div>
@@ -723,7 +727,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Inventory & Delivery</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.inventory}</td>
                     {activeFixedList.map((m) => (
                       <td key={m.id} className="p-4">
                         <div className="flex items-center gap-1.5 font-semibold">
@@ -732,23 +736,23 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                           ) : (
                             <Clock className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                           )}
-                          <span className={isLight ? 'text-slate-800' : 'text-slate-200'}>{m.leadTime}</span>
+                          <span className={isLight ? 'text-slate-800' : 'text-slate-200'}>{tr(m.leadTime)}</span>
                         </div>
                       </td>
                     ))}
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Ideal Venues & Applications</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.venues}</td>
                     {activeFixedList.map((m) => (
                       <td key={m.id} className={`p-4 text-[11px] leading-snug ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                        {m.idealVenues}
+                        {tr(m.idealVenues)}
                       </td>
                     ))}
                   </tr>
 
                   <tr className={isLight ? 'bg-slate-50/80' : 'bg-slate-900/40'}>
-                    <td className="p-4 font-semibold text-slate-400">Engineering Action</td>
+                    <td className="p-4 font-semibold text-slate-400">{c.rows.action}</td>
                     {activeFixedList.map((m) => (
                       <td key={m.id} className="p-4">
                         <div className="flex flex-col gap-1.5">
@@ -757,7 +761,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                               onClick={() => onSelectForCalculator(m.name)}
                               className="w-full py-2 px-3 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[11px] transition-colors cursor-pointer text-center shadow-xs"
                             >
-                              Configure in Calculator
+                              {c.configureCalc}
                             </button>
                           )}
                           {onNavigateToRFQ && (
@@ -769,7 +773,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                                   : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
                               }`}
                             >
-                              Request Technical RFQ
+                              {c.requestRfq}
                             </button>
                           )}
                         </div>
@@ -790,7 +794,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
               isLight ? 'bg-white/70 backdrop-blur-md border-slate-300/80 shadow-xs' : 'bg-slate-950/80 border-slate-800'
             }`}>
               <div className="text-xs font-bold font-mono uppercase tracking-wider text-slate-700 dark:text-slate-400">
-                Select up to 3 Rental & Staging Series to compare:
+                {c.selectRental}
               </div>
 
               <div className="flex flex-wrap gap-1.5">
@@ -828,7 +832,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                     <th className={`p-4 sm:p-5 text-xs font-mono font-bold uppercase tracking-wider w-1/4 ${
                       isLight ? 'text-slate-700' : 'text-slate-400'
                     }`}>
-                      Rental & Touring Metric
+                      {c.rows.rentalMetric}
                     </th>
                     {activeRentalList.map((m) => (
                       <th key={m.id} className="p-4 sm:p-5 w-1/4 align-top">
@@ -839,14 +843,14 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                                 ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                                 : 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-300'
                             }`}>
-                              {m.availability === 'in_stock' ? 'In-Stock Staging Ready' : 'Import by Order'}
+                              {m.availability === 'in_stock' ? c.inStockStaging : c.importByOrder}
                             </span>
                           </div>
                           <span className={`text-base font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>
                             {m.name}
                           </span>
                           <span className={`text-[11px] font-normal mt-0.5 leading-tight ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                            {m.tagline}
+                            {tr(m.tagline)}
                           </span>
                         </div>
                       </th>
@@ -856,7 +860,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
 
                 <tbody className={`divide-y text-xs ${isLight ? 'divide-slate-200' : 'divide-slate-800/80'}`}>
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Pixel Pitch & Array Density</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.arrayDensity}</td>
                     {activeRentalList.map((m) => (
                       <td key={m.id} className="p-4 font-mono font-bold text-cyan-600 dark:text-cyan-400">
                         <div>{m.pitch}</div>
@@ -866,7 +870,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Cabinet & Rigging Mechanics</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.rigging}</td>
                     {activeRentalList.map((m) => (
                       <td key={m.id} className={`p-4 font-medium ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
                         {m.packaging}
@@ -875,7 +879,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Camera Sync & Refresh Rate</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.cameraSync}</td>
                     {activeRentalList.map((m) => (
                       <td key={m.id} className="p-4">
                         <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{m.refreshRate}</div>
@@ -885,7 +889,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Brightness & Weatherproofing</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.weatherproofing}</td>
                     {activeRentalList.map((m) => (
                       <td key={m.id} className="p-4">
                         <div className="font-mono font-bold text-amber-600 dark:text-amber-400">{m.brightness}</div>
@@ -895,7 +899,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Touring Durability & Transport</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.touring}</td>
                     {activeRentalList.map((m) => (
                       <td key={m.id} className={`p-4 text-[11px] ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                         {m.impactResistance}
@@ -904,7 +908,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Power Draw (Avg / Peak)</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.power}</td>
                     {activeRentalList.map((m) => (
                       <td key={m.id} className={`p-4 font-mono ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
                         <div>Avg: {m.powerAvg}</div>
@@ -914,16 +918,16 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Best Suited Events</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.events}</td>
                     {activeRentalList.map((m) => (
                       <td key={m.id} className={`p-4 text-[11px] leading-snug ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                        {m.idealVenues}
+                        {tr(m.idealVenues)}
                       </td>
                     ))}
                   </tr>
 
                   <tr className={isLight ? 'bg-slate-50/80' : 'bg-slate-900/40'}>
-                    <td className="p-4 font-semibold text-slate-400">Action</td>
+                    <td className="p-4 font-semibold text-slate-400">{c.rows.rentalAction}</td>
                     {activeRentalList.map((m) => (
                       <td key={m.id} className="p-4">
                         <div className="flex flex-col gap-1.5">
@@ -932,7 +936,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                               onClick={() => onSelectForCalculator(m.name)}
                               className="w-full py-2 px-3 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[11px] transition-colors cursor-pointer text-center shadow-xs"
                             >
-                              Configure Rental Wall
+                              {c.configureRental}
                             </button>
                           )}
                           {onNavigateToRFQ && (
@@ -944,7 +948,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                                   : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
                               }`}
                             >
-                              Reserve Staging Flightcases
+                              {c.reserveStaging}
                             </button>
                           )}
                         </div>
@@ -965,7 +969,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
               isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-950/80 border-slate-800'
             }`}>
               <div className="text-xs font-bold font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Select up to 3 Controller & Card Ecosystems to compare:
+                {c.selectSystems}
               </div>
 
               <div className="flex flex-wrap gap-1.5">
@@ -1003,7 +1007,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                     <th className={`p-4 sm:p-5 text-xs font-mono font-bold uppercase tracking-wider w-1/4 ${
                       isLight ? 'text-slate-700' : 'text-slate-400'
                     }`}>
-                      Control Ecosystem
+                      {c.rows.ecosystem}
                     </th>
                     {activeSystemList.map((sys) => (
                       <th key={sys.id} className="p-4 sm:p-5 w-1/4 align-top">
@@ -1014,7 +1018,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                             </span>
                             {sys.isIndustryStandard && (
                               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold">
-                                #1 Global Standard
+                                {c.globalStandard}
                               </span>
                             )}
                           </div>
@@ -1022,7 +1026,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                             {sys.brand}
                           </span>
                           <span className={`text-[11px] font-normal mt-0.5 leading-tight ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                            {sys.tagline}
+                            {tr(sys.tagline)}
                           </span>
                         </div>
                       </th>
@@ -1032,7 +1036,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
 
                 <tbody className={`divide-y text-xs ${isLight ? 'divide-slate-200' : 'divide-slate-800/80'}`}>
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Primary Video Processors</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.processors}</td>
                     {activeSystemList.map((sys) => (
                       <td key={sys.id} className={`p-4 font-mono font-medium text-xs leading-relaxed ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
                         {sys.primaryControllers}
@@ -1041,7 +1045,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Receiving Cards & HUBs</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.receivingCards}</td>
                     {activeSystemList.map((sys) => (
                       <td key={sys.id} className="p-4 font-mono font-bold text-cyan-600 dark:text-cyan-400">
                         {sys.receivingCards}
@@ -1050,7 +1054,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Pixel Capacity & Ports</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.capacity}</td>
                     {activeSystemList.map((sys) => (
                       <td key={sys.id} className="p-4">
                         <div className="font-semibold text-slate-900 dark:text-white">{sys.maxPixelCap}</div>
@@ -1060,7 +1064,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Configuration Software Suite</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.software}</td>
                     {activeSystemList.map((sys) => (
                       <td key={sys.id} className={`p-4 font-medium ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
                         {sys.softwareSuite}
@@ -1069,7 +1073,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Cloud & Media Management</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.cloud}</td>
                     {activeSystemList.map((sys) => (
                       <td key={sys.id} className={`p-4 text-[11px] ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                         {sys.cloudPlatform}
@@ -1078,7 +1082,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Color Calibration & Grayscale</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.color}</td>
                     {activeSystemList.map((sys) => (
                       <td key={sys.id} className="p-4 font-mono text-emerald-600 dark:text-emerald-400 font-semibold">
                         {sys.colorDepth}
@@ -1087,7 +1091,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Driver IC Support</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.driverIc}</td>
                     {activeSystemList.map((sys) => (
                       <td key={sys.id} className="p-4 font-mono text-[11px] text-slate-500">
                         {sys.driverICSupport}
@@ -1096,7 +1100,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Audio & Phone App Control</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.audioApp}</td>
                     {activeSystemList.map((sys) => (
                       <td key={sys.id} className="p-4">
                         <div className="font-medium text-slate-900 dark:text-white">{sys.audioHandling}</div>
@@ -1106,7 +1110,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr>
-                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Stock in Addis Ababa</td>
+                    <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.stock}</td>
                     {activeSystemList.map((sys) => (
                       <td key={sys.id} className="p-4 font-mono text-[11px] font-bold text-amber-600 dark:text-amber-400">
                         {sys.addisStockStatus}
@@ -1115,7 +1119,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                   </tr>
 
                   <tr className={isLight ? 'bg-slate-50/80' : 'bg-slate-900/40'}>
-                    <td className="p-4 font-semibold text-slate-400">Integration Support</td>
+                    <td className="p-4 font-semibold text-slate-400">{c.rows.integration}</td>
                     {activeSystemList.map((sys) => (
                       <td key={sys.id} className="p-4">
                         {onNavigateToRFQ && (
@@ -1123,7 +1127,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                             onClick={() => onNavigateToRFQ(`${sys.brand} Controller & Card Integration`)}
                             className="w-full py-2 px-3 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[11px] transition-colors cursor-pointer text-center shadow-xs"
                           >
-                            Inquire {sys.brand.split(' ')[0]} Hardware
+                            {fill(c.inquireBrand, { brand: sys.brand.split(' ')[0] })}
                           </button>
                         )}
                       </td>

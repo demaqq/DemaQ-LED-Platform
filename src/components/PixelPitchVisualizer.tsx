@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { Eye, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { fill, useSectionText } from '../i18n/sectionText';
+import { pixelPitchText } from '../i18n/sections/visualizers';
 
 export const PixelPitchVisualizer: React.FC = () => {
   const { theme, t } = useApp();
+  const px = useSectionText(pixelPitchText);
   const isLight = theme === 'light';
   const [distanceM, setDistanceM] = useState<number>(3.5);
 
@@ -49,13 +52,13 @@ export const PixelPitchVisualizer: React.FC = () => {
               </span>
             </div>
             <div className="text-2xl font-extrabold text-cyan-600 dark:text-cyan-400 font-mono tabular-nums">
-              {distanceM.toFixed(1)} Meters ({Math.round(distanceM * 3.28084)} Feet)
+              {fill(px.distance, { m: distanceM.toFixed(1), ft: Math.round(distanceM * 3.28084) })}
             </div>
           </div>
 
           <input
             type="range"
-            aria-label="Viewer-to-screen distance in meters"
+            aria-label={px.sliderAria}
             min={0.8}
             max={25.0}
             step={0.2}
@@ -65,10 +68,10 @@ export const PixelPitchVisualizer: React.FC = () => {
           />
 
           <div className="flex justify-between text-[11px] text-slate-500 font-mono">
-            <span>0.8m (Desk / Boardroom)</span>
-            <span>5m (Control Room / Retail)</span>
-            <span>12m (Auditorium / Stage)</span>
-            <span>25m (Outdoor Plaza / Highway)</span>
+            <span>{px.scale[0]}</span>
+            <span>{px.scale[1]}</span>
+            <span>{px.scale[2]}</span>
+            <span>{px.scale[3]}</span>
           </div>
         </div>
 
