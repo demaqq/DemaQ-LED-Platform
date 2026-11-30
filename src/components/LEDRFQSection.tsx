@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { LEDInquiry, SiteConfig } from '../types';
 import { Mail, Phone, MapPin, Send, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { fill, useSectionText } from '../i18n/sectionText';
+import { rfqText } from '../i18n/sections/forms';
 
 interface LEDRFQSectionProps {
   config: SiteConfig;
@@ -12,6 +14,7 @@ interface LEDRFQSectionProps {
 
 export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureInquiry, prefilledSeries, onOpenProfile }) => {
   const { theme, t } = useApp();
+  const r = useSectionText(rfqText);
   const isLight = theme === 'light';
 
   const [clientName, setClientName] = useState('');
@@ -53,7 +56,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
     if (!clientName || !phone) return;
     // Firestore rules accept 0 < width/height <= 100 m; explain instead of failing with a generic error.
     if (!(widthM > 0 && widthM <= 100 && heightM > 0 && heightM <= 100)) {
-      setSubmitError('Enter the screen width and height in metres (between 0.1 and 100).');
+      setSubmitError(r.sizeError);
       return;
     }
 
@@ -79,7 +82,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
       setSubmitted(true);
     } catch (error) {
       console.error('Unable to submit quote request:', error);
-      setSubmitError('We could not submit your request. Please try again or contact us directly.');
+      setSubmitError(r.submitError);
     } finally {
       setIsSubmitting(false);
     }
@@ -116,7 +119,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
               isLight ? 'bg-white border-slate-200 text-slate-800' : 'bg-slate-950 border-slate-800 text-slate-100'
             }`}>
               <div className={`text-sm font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                Addis Ababa Engineering Headquarters
+                {r.hqTitle}
               </div>
               <div className="space-y-3 text-xs">
                 <div className="flex items-start gap-2.5">
@@ -140,23 +143,23 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
               isLight ? 'bg-white border-slate-200 text-slate-600' : 'bg-slate-950 border-slate-800 text-slate-400'
             }`}>
               <div className={`font-bold text-sm font-sans mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                What’s Included in Every DEMAQ Quote:
+                {r.includedTitle}
               </div>
               <div className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Pre-installed NovaStar / Huidu receiving cards</span>
+                <span>{r.included[0]}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>3% Free Spare Modules & Power harnesses</span>
+                <span>{r.included[1]}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>Local Structural Engineering & Steel Rigging Advice</span>
+                <span>{r.included[2]}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>3 to 5-Year Full Commercial Warranty</span>
+                <span>{r.included[3]}</span>
               </div>
             </div>
           </div>
@@ -171,8 +174,8 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                 {hasProfileLoaded && (
                   <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="font-bold">⚡ Fast RFQ Active:</span>
-                      <span className="text-slate-300">Pre-filled from My Profile ({company || 'Profile'} · {projectLocation || 'Addis Ababa'}).</span>
+                      <span className="font-bold">{r.fastActive}</span>
+                      <span className="text-slate-300">{fill(r.prefilled, { company: company || r.profileFallback, location: projectLocation || r.defaultCity })}</span>
                     </div>
                     {onOpenProfile && (
                       <button
@@ -180,7 +183,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                         onClick={onOpenProfile}
                         className="text-[11px] underline font-mono text-cyan-300 hover:text-white cursor-pointer"
                       >
-                        Edit Profile
+                        {r.editProfile}
                       </button>
                     )}
                   </div>
@@ -189,7 +192,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                 {/* Direct DM / Call Banner */}
                 <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="text-slate-300">
-                    <span className="font-bold text-amber-400">Direct Pricing Desk:</span> All prices are provided via official itemized proforma, direct WhatsApp DM, or phone call within 2 hours.
+                    <span className="font-bold text-amber-400">{r.pricingDesk}</span> {r.pricingDeskText}
                   </div>
                   <div className="flex items-center gap-2">
                     <a
@@ -198,13 +201,13 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       rel="noopener noreferrer"
                       className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold font-mono text-[11px] flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
                     >
-                      <span>💬 Direct WhatsApp DM</span>
+                      <span>{r.whatsapp}</span>
                     </a>
                     <a
                       href="tel:+251942992799"
                       className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold font-mono text-[11px] flex items-center gap-1 cursor-pointer transition-colors border border-slate-700"
                     >
-                      <span>📞 Call (+251 942 992 799)</span>
+                      <span>{r.call} (+251 942 992 799)</span>
                     </a>
                   </div>
                 </div>
@@ -219,7 +222,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       required
                       value={clientName}
                       onChange={(e) => setClientName(e.target.value)}
-                      placeholder="e.g. Solomon Gebre"
+                      placeholder={r.namePlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
                         isLight
                           ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-cyan-500'
@@ -235,7 +238,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       type="text"
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
-                      placeholder="e.g. CBE Tower / Luxury Mall"
+                      placeholder={r.companyPlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
                         isLight
                           ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-cyan-500'
@@ -285,14 +288,14 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="rfq-installation-venue-site-addr" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                      Installation Venue & Site Address *
+                      {r.venueLabel} *
                     </label>
                     <input id="rfq-installation-venue-site-addr"
                       type="text"
                       required
                       value={projectLocation}
                       onChange={(e) => setProjectLocation(e.target.value)}
-                      placeholder="e.g. Bole Medhanealem / Sarbet, Addis Ababa"
+                      placeholder={r.venuePlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
                         isLight
                           ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-cyan-500'
@@ -302,10 +305,9 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                   </div>
                   <div>
                     <label htmlFor="rfq-mounting-framework" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                      Mounting Framework
+                      {r.mountingLabel}
                     </label>
                     <select id="rfq-mounting-framework"
-                      aria-label="Mounting framework"
                       value={installationType}
                       onChange={(e: any) => setInstallationType(e.target.value)}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -314,11 +316,11 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                           : 'bg-slate-900 border-slate-800 text-white focus:border-cyan-400'
                       }`}
                     >
-                      <option value="Wall Mounted">Wall Mounted (Rigid Sub-frame)</option>
-                      <option value="Hanging Rig / Truss">Hanging Rig / Aluminum Box Truss</option>
-                      <option value="Ground Stack">Ground Stack / Mobile Stage</option>
-                      <option value="Curved / Architectural">Curved / 90° Architectural Corner</option>
-                      <option value="Pole Mount">Outdoor Steel Pylon / Pole Mount</option>
+                      <option value="Wall Mounted">{r.mounting.wall}</option>
+                      <option value="Hanging Rig / Truss">{r.mounting.hanging}</option>
+                      <option value="Ground Stack">{r.mounting.ground}</option>
+                      <option value="Curved / Architectural">{r.mounting.curved}</option>
+                      <option value="Pole Mount">{r.mounting.pole}</option>
                     </select>
                   </div>
                 </div>
@@ -326,7 +328,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label htmlFor="rfq-hardware-platform" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                      Hardware Platform
+                      {r.hardwareLabel}
                     </label>
                     <input id="rfq-hardware-platform"
                       type="text"
@@ -341,7 +343,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                   </div>
                   <div>
                     <label htmlFor="rfq-dimensions-width-m" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                      Dimensions Width (M)
+                      {r.widthLabel}
                     </label>
                     <input id="rfq-dimensions-width-m"
                       type="number"
@@ -361,7 +363,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                   </div>
                   <div>
                     <label htmlFor="rfq-dimensions-height-m" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                      Dimensions Height (M)
+                      {r.heightLabel}
                     </label>
                     <input id="rfq-dimensions-height-m"
                       type="number"
@@ -389,7 +391,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     rows={3}
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
-                    placeholder="Specify venue ceiling height, delivery deadlines, or generator integration requirements..."
+                    placeholder={r.notesPlaceholder}
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none ${
                       isLight
                         ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-cyan-500'
@@ -408,7 +410,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       className="mt-0.5 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500 shrink-0"
                     />
                     <span>
-                      I confirm I am 18+ and agree to DemaQ's Privacy Policy & Terms of Service for processing my quotation request.
+                      {r.consent}
                     </span>
                   </label>
                 </div>
@@ -419,7 +421,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                   className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-cyan-500 to-blue-600 hover:opacity-95 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
                 >
                   <Send className="w-4 h-4" aria-hidden="true" />
-                  <span>{isSubmitting ? 'Submitting…' : t.rfq.submitBtn}</span>
+                  <span>{isSubmitting ? r.submitting : t.rfq.submitBtn}</span>
                 </button>
                 {submitError && <p role="alert" className="text-sm text-rose-500">{submitError}</p>}
               </form>
@@ -443,7 +445,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     }}
                     className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold cursor-pointer"
                   >
-                    Submit Another Request
+                    {r.submitAnother}
                   </button>
                 </div>
               </div>

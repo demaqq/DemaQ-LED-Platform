@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { MaintenanceRequest } from '../types';
 import { Wrench, Check, ShieldAlert, Image as ImageIcon, Send } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { fill, useSectionText } from '../i18n/sectionText';
+import { maintenanceFormText } from '../i18n/sections/forms';
 
 interface LEDMaintenancePortalProps {
   onCaptureMaintenanceRequest: (request: Omit<MaintenanceRequest, 'id' | 'timestamp' | 'status'>) => Promise<string>;
@@ -11,6 +13,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
   onCaptureMaintenanceRequest
 }) => {
   const { theme, t } = useApp();
+  const m = useSectionText(maintenanceFormText);
   const isLight = theme === 'light';
 
   const [clientName, setClientName] = useState('');
@@ -32,7 +35,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
     const file = e.target.files?.[0];
     if (file) {
       if (file.size > 500 * 1024) {
-        setSubmitError('Choose an image smaller than 500 KB so it can be attached to your request.');
+        setSubmitError(m.sizeError);
         e.target.value = '';
         return;
       }
@@ -43,10 +46,10 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
           setSubmitError(null);
           setImagePreview(reader.result);
         } else {
-          setSubmitError('We could not read that image. Please choose another file.');
+          setSubmitError(m.readError);
         }
       };
-      reader.onerror = () => setSubmitError('We could not read that image. Please choose another file.');
+      reader.onerror = () => setSubmitError(m.readError);
       reader.readAsDataURL(file);
     }
   };
@@ -74,7 +77,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
       setTicketId(id);
     } catch (error) {
       console.error('Unable to submit maintenance request:', error);
-      setSubmitError('We could not submit your repair request. Please try again or call our service line.');
+      setSubmitError(m.submitError);
     } finally {
       setIsSubmitting(false);
     }
@@ -90,7 +93,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-12">
           <div className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 mb-2 uppercase tracking-wider">
-            07. Diagnostic & Field Engineering Service
+            07. {m.tag}
           </div>
           <h2 className={`text-3xl sm:text-4xl font-extrabold font-display tracking-tight [text-wrap:balance] ${
             isLight ? 'text-slate-900' : 'text-white'
@@ -186,7 +189,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       required
                       value={clientName}
                       onChange={(e) => setClientName(e.target.value)}
-                      placeholder="e.g. Dawit Alemayehu"
+                      placeholder={m.namePlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
                         isLight
                           ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-cyan-500'
@@ -202,7 +205,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       type="text"
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
-                      placeholder="e.g. Edna Mall Cinema / St. Paul Church"
+                      placeholder={m.companyPlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
                         isLight
                           ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-cyan-500'
@@ -290,7 +293,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       <option value="Colorlight">Colorlight (Z6 PRO, X8)</option>
                       <option value="Linsn">Linsn (TS802/TS901)</option>
                       <option value="Brompton">Brompton (Tessera SX40)</option>
-                      <option value="Unknown">Other / Not Sure</option>
+                      <option value="Unknown">{m.otherBrand}</option>
                     </select>
                   </div>
                   <div>
@@ -322,7 +325,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                     rows={3}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Describe which section of the wall is failing, recent power cuts, or error codes in NovaLCT..."
+                    placeholder={m.descriptionPlaceholder}
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none ${
                       isLight
                         ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-cyan-500'
@@ -345,11 +348,11 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                         <div className={`text-xs font-semibold ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
                           {t.maintenance.choosePhoto}
                         </div>
-                        <div className="text-[10px] text-slate-500">JPG, PNG, WebP up to 500 KB</div>
+                        <div className="text-[10px] text-slate-500">{m.fileHint}</div>
                       </div>
                     </div>
                     <label className="px-3.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:opacity-80 text-xs font-semibold cursor-pointer transition-opacity">
-                      <span>Browse Photo</span>
+                      <span>{m.browse}</span>
                       <input
                         type="file"
                             accept="image/jpeg,image/png,image/webp"
@@ -361,7 +364,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
 
                   {imagePreview && (
                     <div className="mt-2 relative w-24 h-24 rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700">
-                      <img src={imagePreview} alt="Fault Preview" className="w-full h-full object-cover" />
+                      <img src={imagePreview} alt={m.previewAlt} className="w-full h-full object-cover" />
                     </div>
                   )}
                 </div>
@@ -376,7 +379,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       className="mt-0.5 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500 shrink-0"
                     />
                     <span>
-                      I confirm I am 18+ and authorize DemaQ technicians to process this dispatch request under our Privacy Policy.
+                      {m.consent}
                     </span>
                   </label>
                 </div>
@@ -387,7 +390,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                   className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-cyan-500 to-blue-600 hover:opacity-95 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
                 >
                   <Send className="w-4 h-4" />
-                  <span>{isSubmitting ? 'Submitting…' : t.maintenance.submitBtn}</span>
+                  <span>{isSubmitting ? m.submitting : t.maintenance.submitBtn}</span>
                 </button>
                 {submitError && <p role="alert" className="text-sm text-rose-500">{submitError}</p>}
               </form>
@@ -400,7 +403,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                   {t.maintenance.trackingTitle}
                 </h3>
                 <div className="text-xs font-mono px-3 py-1 bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 rounded-lg inline-block">
-                  Reference: #{ticketId}
+                  {fill(m.reference, { id: ticketId })}
                 </div>
                 <p className={`text-xs max-w-md mx-auto ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
                   {t.maintenance.trackingDesc}
@@ -414,7 +417,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                     }}
                     className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold cursor-pointer"
                   >
-                    Submit Another Ticket
+                    {m.submitAnother}
                   </button>
                 </div>
               </div>
