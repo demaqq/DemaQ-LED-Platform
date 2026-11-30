@@ -1,12 +1,9 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import {
-  Search, X, Sparkles, Layers, Calculator, Camera, Eye,
-  Wrench, FileText, ArrowRight, Truck, Clock, Check,
-  Cpu, Building2, Briefcase, BookOpen, ShieldCheck, ChevronRight
-} from 'lucide-react';
+import { Search, X, Sparkles, Layers, Cpu, Building2, Briefcase, BookOpen, ChevronRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ledProducts, ledSolutions, ledCaseStudies, blogPosts, supportedControllers } from '../data/mockData';
 import { ScrollStrip } from './common/ScrollStrip';
+import { useDialog } from '../hooks/useDialog';
 
 export interface SearchResultItem {
   id: string;
@@ -41,21 +38,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsContainerRef = useRef<HTMLDivElement>(null);
 
-  // Focus input when opened
+  // Reset the query when opened; useDialog handles focus, Escape and scroll locking.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, isOpen, onClose);
   useEffect(() => {
     if (isOpen) {
       setQuery('');
       setSelectedIndex(0);
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 50);
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
     }
-    return () => {
-      document.body.style.overflow = '';
-    };
   }, [isOpen]);
 
   // Global index of searchable elements
@@ -303,9 +293,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   // Handle keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      onClose();
-    } else if (e.key === 'ArrowDown') {
+    if (e.key === 'ArrowDown') {
       e.preventDefault();
       setSelectedIndex((prev) => (prev < filteredResults.length - 1 ? prev + 1 : 0));
     } else if (e.key === 'ArrowUp') {
@@ -351,7 +339,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       onClick={onClose}
     >
       <div
-        className={`w-full max-w-3xl rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200 transition-colors ${
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search the site"
+        tabIndex={-1}
+        className={`outline-none w-full max-w-3xl rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200 transition-colors ${
           isLight
             ? 'bg-white border-slate-200 text-slate-900 shadow-slate-300/60'
             : 'bg-slate-950 border-slate-800 text-slate-100 shadow-cyan-950/20'
@@ -366,6 +359,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           <Search className="w-5 h-5 text-cyan-500 shrink-0" />
           <input
             ref={inputRef}
+            data-autofocus
+            aria-label="Search"
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}

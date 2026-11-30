@@ -1,8 +1,5 @@
 import React from 'react';
-import {
-  CheckCircle2, Clock, Truck, Wrench, ShieldCheck,
-  Package, MapPin, Calendar, FileText, ChevronRight, Sparkles, AlertCircle
-} from 'lucide-react';
+import { CheckCircle2, Clock, Truck, Wrench, ShieldCheck, Package, Sparkles } from 'lucide-react';
 import { LEDInquiry } from '../types';
 
 export interface OrderProgressTimelineProps {

@@ -1,16 +1,33 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { SiteConfig } from '../types';
 import {
-  Sliders, Calculator, Phone, Wrench, FileText,
-  Sparkles, BookOpen, ChevronDown, Layers, Eye, Cpu, Briefcase, Camera,
-  Sun, Moon, Check, ArrowRight, Search, Monitor, ShieldCheck, User as UserIcon
+  Calculator,
+  Phone,
+  Wrench,
+  FileText,
+  Sparkles,
+  BookOpen,
+  ChevronDown,
+  Layers,
+  Eye,
+  Cpu,
+  Briefcase,
+  Camera,
+  Sun,
+  Moon,
+  Check,
+  ArrowRight,
+  Search,
+  Monitor,
+  ShieldCheck,
+  User as UserIcon
 } from 'lucide-react';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
 import { SUPPORTED_LANGUAGES } from '../i18n/translations';
 import type { User } from '../lib/firebase';
 import { isAdminUser } from '../lib/adminAccess';
-import { PWAInstallButton } from './PWAInstallButton';
+
 import { whenIdle } from '../lib/idle';
 import { ScrollStrip } from './common/ScrollStrip';
 

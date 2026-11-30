@@ -1,10 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { LEDInquiry, AvailabilityStatus } from '../types';
-import {
-  Calculator, Check, Download, Layers, ShieldCheck,
-  Sparkles, Zap, Eye, Monitor, Maximize2, ArrowRight,
-  Truck, Clock, Cpu, Magnet, Box, Sliders, CheckCircle2, Shield
-} from 'lucide-react';
+import { Download, ArrowRight, Truck, Clock, Cpu, Magnet, Box, CheckCircle2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 interface LEDWallCalculatorProps {
@@ -302,7 +298,7 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
         : -1;
       setSelectedPitchIdx(pitchIndex >= 0 ? pitchIndex : 0);
     }
-  }, [initialSelection?.series, initialSelection?.widthM, initialSelection?.heightM, initialSelection?.pitch]);
+  }, [initialSelection]); // App passes a new object per click, so re-selecting the same product re-applies it
 
   const activePreset = useMemo(() => {
     return CABINET_PRESETS.find(p => p.id === selectedPresetId) || CABINET_PRESETS[0];

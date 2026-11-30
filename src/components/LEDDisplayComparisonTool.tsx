@@ -1,9 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Layers, Check, Sparkles, ArrowRight, ShieldCheck,
-  Eye, Zap, Truck, Clock, RefreshCw, Plus, Minus,
-  Cpu, Monitor, Radio, Server, Sliders, ExternalLink
-} from 'lucide-react';
+import { Layers, Check, Zap, Truck, Clock, Plus, Cpu, Monitor } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export type ComparisonCategory = 'fixed' | 'rental' | 'systems';

@@ -1,16 +1,48 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
-  SiteConfig, LEDInquiry, MaintenanceRequest, BlogPost, LEDCaseStudy,
-  AdminAlertSettings, AlertNotification, ProformaQuote, BlogCategory
+  SiteConfig,
+  LEDInquiry,
+  MaintenanceRequest,
+  BlogPost,
+  LEDCaseStudy,
+  AdminAlertSettings,
+  AlertNotification,
+  BlogCategory
 } from '../types';
 import {
-  X, Sliders, Users, Download, Save, Check, Trash2, Mail,
-  ExternalLink, ShieldCheck, Monitor, Truck, Clock, Wrench,
-  AlertCircle, Phone, FileText, Send, Plus, Edit3, MessageSquare,
-  Bell, BellRing, Smartphone, CheckCircle2, ChevronRight, Eye,
-  Sparkles, RefreshCw, Layers, Printer, Share2, Copy, Filter,
-  Building, MapPin, Hash, Zap, HelpCircle, LogIn, LogOut, User as UserIcon,
-  Bot, Wand2, Database, Globe, Lock, ChevronUp, ArrowUp
+  X,
+  Sliders,
+  Users,
+  Save,
+  Check,
+  Trash2,
+  Mail,
+  ShieldCheck,
+  Wrench,
+  AlertCircle,
+  Phone,
+  FileText,
+  Plus,
+  Edit3,
+  MessageSquare,
+  Bell,
+  BellRing,
+  Smartphone,
+  CheckCircle2,
+  ChevronRight,
+  Sparkles,
+  RefreshCw,
+  Layers,
+  Printer,
+  Zap,
+  LogIn,
+  LogOut,
+  User as UserIcon,
+  Bot,
+  Wand2,
+  Database,
+  Lock,
+  ChevronUp
 } from 'lucide-react';
 import {
   auth,
@@ -19,19 +51,18 @@ import {
   logoutUser,
   User,
   db,
-  collection,
   doc,
-  setDoc,
-  deleteDoc
+  setDoc
 } from '../lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { LEDAdminAnalyticsChart } from './LEDAdminAnalyticsChart';
 import { useApp } from '../context/AppContext';
 import { DemaqLogo } from './DemaqLogo';
-import { syncMarketTrendsToFirestore, SyncResult } from '../services/realtimeSyncService';
+import { syncMarketTrendsToFirestore } from '../services/realtimeSyncService';
 import { isAdminUser } from '../lib/adminAccess';
 import { fetchAdminApi } from '../services/adminApi';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
+import { useDialog } from '../hooks/useDialog';
 
 interface LEDAdminStudioDrawerProps {
   isOpen: boolean;
@@ -86,6 +117,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   onTriggerTestAlert,
   onClearAlertLogs
 }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, isOpen, onClose);
   const { theme, language, logoUrl, setLogoUrl, resetLogo } = useApp();
   const isLight = theme === 'light';
   const [activeTab, setActiveTab] = useState<'overview' | 'rfqs' | 'alerts' | 'blogs' | 'case_studies' | 'maintenance' | 'automation' | 'settings'>(initialTab);
@@ -855,8 +888,17 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/80 backdrop-blur-md animate-in fade-in">
-      <div className="absolute inset-y-0 right-0 max-w-full flex w-full">
-        <div className={`w-full max-w-5xl border-l shadow-2xl flex flex-col h-full ml-auto transition-colors ${
+      <div
+        className="absolute inset-y-0 right-0 max-w-full flex w-full"
+        onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      >
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="DemaQ Studio administration"
+          tabIndex={-1}
+          className={`outline-none w-full max-w-5xl border-l shadow-2xl flex flex-col h-full ml-auto transition-colors ${
           isLight ? 'bg-white border-slate-300 text-slate-900 shadow-2xl shadow-slate-900/20' : 'bg-slate-900 border-slate-800 text-slate-100'
         }`}>
           {/* Header with Live Status and Conditional Admin Controls */}
@@ -1819,8 +1861,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       </div>
 
                       <div>
-                        <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Category *</label>
-                        <select
+                        <label htmlFor="admin-category" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Category *</label>
+                        <select id="admin-category"
                           value={blogCategory}
                           onChange={(e: any) => setBlogCategory(e.target.value)}
                           className={`w-full border rounded-xl px-4 py-2.5 text-xs transition-colors cursor-pointer ${
@@ -1905,8 +1947,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       </div>
 
                       <div className="md:col-span-2">
-                        <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Full Article Content (Markdown / Text)</label>
-                        <textarea
+                        <label htmlFor="admin-full-article-content-markdow" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Full Article Content (Markdown / Text)</label>
+                        <textarea id="admin-full-article-content-markdow"
                           rows={6}
                           value={blogContent}
                           onChange={(e) => setBlogContent(e.target.value)}
@@ -1918,8 +1960,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       </div>
 
                       <div className="md:col-span-2">
-                        <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Tags (Comma separated)</label>
-                        <input
+                        <label htmlFor="admin-tags-comma-separated" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Tags (Comma separated)</label>
+                        <input id="admin-tags-comma-separated"
                           type="text"
                           value={blogTags}
                           onChange={(e) => setBlogTags(e.target.value)}
@@ -2106,8 +2148,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       </div>
 
                       <div>
-                        <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Client / Venue *</label>
-                        <input
+                        <label htmlFor="admin-client-venue" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Client / Venue *</label>
+                        <input id="admin-client-venue"
                           type="text"
                           required
                           value={caseClient}
@@ -2245,8 +2287,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       </div>
 
                       <div className="md:col-span-2">
-                        <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>DEMAQ Engineering Solution *</label>
-                        <textarea
+                        <label htmlFor="admin-demaq-engineering-solution" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>DEMAQ Engineering Solution *</label>
+                        <textarea id="admin-demaq-engineering-solution"
                           rows={2}
                           required
                           value={caseSolution}
@@ -2990,8 +3032,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                         />
                       </div>
                       <div>
-                        <label className={`text-[10px] font-mono uppercase block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Admin Mobile Number</label>
-                        <input
+                        <label htmlFor="admin-admin-mobile-number" className={`text-[10px] font-mono uppercase block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Admin Mobile Number</label>
+                        <input id="admin-admin-mobile-number"
                           type="text"
                           value={alertFormData.adminPhone}
                           onChange={(e) => setAlertFormData({ ...alertFormData, adminPhone: e.target.value })}
@@ -3002,8 +3044,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                         />
                       </div>
                       <div>
-                        <label className={`text-[10px] font-mono uppercase block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Gateway</label>
-                        <select
+                        <label htmlFor="admin-gateway" className={`text-[10px] font-mono uppercase block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Gateway</label>
+                        <select id="admin-gateway"
                           value={alertFormData.smsGateway}
                           onChange={(e: any) => setAlertFormData({ ...alertFormData, smsGateway: e.target.value })}
                           className={`w-full border rounded-lg px-3 py-1.5 text-xs font-mono transition-colors cursor-pointer ${
@@ -3036,8 +3078,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                         />
                       </div>
                       <div>
-                        <label className={`text-[10px] font-mono uppercase block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Admin Alert Email</label>
-                        <input
+                        <label htmlFor="admin-admin-alert-email" className={`text-[10px] font-mono uppercase block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Admin Alert Email</label>
+                        <input id="admin-admin-alert-email"
                           type="email"
                           value={alertFormData.adminEmail}
                           onChange={(e) => setAlertFormData({ ...alertFormData, adminEmail: e.target.value })}
@@ -3376,8 +3418,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   </div>
 
                   <div>
-                    <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Support Phone / Hotline</label>
-                    <input
+                    <label htmlFor="admin-support-phone-hotline" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Support Phone / Hotline</label>
+                    <input id="admin-support-phone-hotline"
                       type="text"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -3388,8 +3430,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   </div>
 
                   <div>
-                    <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Official Email</label>
-                    <input
+                    <label htmlFor="admin-official-email" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Official Email</label>
+                    <input id="admin-official-email"
                       type="email"
                       value={formData.contactEmail}
                       onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
@@ -3400,8 +3442,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   </div>
 
                   <div>
-                    <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Warehouse & Office Location</label>
-                    <input
+                    <label htmlFor="admin-warehouse-office-location" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Warehouse & Office Location</label>
+                    <input id="admin-warehouse-office-location"
                       type="text"
                       value={formData.location}
                       onChange={(e) => setFormData({ ...formData, location: e.target.value })}
@@ -3412,8 +3454,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Warranty Statement</label>
-                    <input
+                    <label htmlFor="admin-warranty-statement" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Warranty Statement</label>
+                    <input id="admin-warranty-statement"
                       type="text"
                       value={formData.warrantyPeriod}
                       onChange={(e) => setFormData({ ...formData, warrantyPeriod: e.target.value })}

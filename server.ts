@@ -266,7 +266,7 @@ app.post('/api/generate-realtime-blog', rateLimiter.limit('admin-blog', 30, MINU
   }
 
   try {
-    const { response, model } = await generateWithFallback(ai, {
+    const { response } = await generateWithFallback(ai, {
       contents: [{
         role: 'user',
         parts: [{
@@ -430,7 +430,7 @@ app.post('/api/sync-realtime-feed', rateLimiter.limit('admin-sync', 10, MINUTES_
   }
 
   try {
-    const { response, model } = await generateWithFallback(ai, {
+    const { response } = await generateWithFallback(ai, {
       contents: [{
         role: 'user',
         parts: [{

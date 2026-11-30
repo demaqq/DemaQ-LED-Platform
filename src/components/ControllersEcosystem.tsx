@@ -1,6 +1,6 @@
 import React from 'react';
 import { supportedControllers } from '../data/mockData';
-import { Cpu, CheckCircle2, Wrench, ShieldCheck, Zap } from 'lucide-react';
+import { Cpu, CheckCircle2, Wrench } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export const ControllersEcosystem: React.FC = () => {

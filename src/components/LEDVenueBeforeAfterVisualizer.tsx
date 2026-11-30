@@ -1,8 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  Sliders, ArrowRight, ShieldCheck, Zap, Sparkles, Eye,
-  Maximize2, CheckCircle2, ChevronRight, Sun, Moon, MapPin, Building2, Church, Radio
-} from 'lucide-react';
+import { Sliders, ArrowRight, Zap, Sparkles, Eye, Sun, Moon, Building2, Church, Radio } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { resolveImageSrc, resolveImageSrcSet } from '../lib/imageAssets';
 import { ScrollStrip } from './common/ScrollStrip';

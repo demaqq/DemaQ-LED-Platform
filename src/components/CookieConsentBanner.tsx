@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Cookie, X, Check } from 'lucide-react';
+import { Cookie, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { safeStorage } from '../lib/safeStorage';
 

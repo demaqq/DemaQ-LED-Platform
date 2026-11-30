@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { LEDProduct } from '../types';
-import { ArrowRight, CheckCircle2, ChevronRight, Truck, Clock, ShieldCheck, X } from 'lucide-react';
+import { CheckCircle2, Truck, Clock, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LazyImage } from './common/LazyImage';
 import { scrollToSection } from '../lib/sectionNavigation';
+import { useDialog } from '../hooks/useDialog';
 
 interface LEDProductCatalogProps {
   products: LEDProduct[];
@@ -21,6 +22,8 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
 
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [selectedProduct, setSelectedProduct] = useState<LEDProduct | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, selectedProduct !== null, () => setSelectedProduct(null));
 
   const filteredProducts = activeFilter === 'all'
     ? products
@@ -260,8 +263,16 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
 
       {/* Product Spec Detail Modal */}
       {selectedProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
-          <div className={`w-full max-w-2xl rounded-2xl border p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto ${
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedProduct(null); }}
+        >
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedProduct.seriesName}
+            tabIndex={-1}
+            className={`outline-none w-full max-w-2xl rounded-2xl border p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto ${
             isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-950 border-slate-800 text-slate-100'
           }`}>
             <button

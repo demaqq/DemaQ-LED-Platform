@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MaintenanceRequest } from '../types';
-import { Wrench, Upload, Check, AlertCircle, Phone, Clock, ShieldAlert, FileText, Image as ImageIcon, Send } from 'lucide-react';
+import { Wrench, Check, ShieldAlert, Image as ImageIcon, Send } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 interface LEDMaintenancePortalProps {
@@ -178,10 +178,10 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="maint-client-name" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {t.maintenance.clientName} *
                     </label>
-                    <input
+                    <input id="maint-client-name"
                       type="text"
                       required
                       value={clientName}
@@ -195,10 +195,10 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="maint-company" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {t.maintenance.company}
                     </label>
-                    <input
+                    <input id="maint-company"
                       type="text"
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
@@ -214,10 +214,10 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="maint-phone" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {t.maintenance.phone} *
                     </label>
-                    <input
+                    <input id="maint-phone"
                       type="tel"
                       required
                       value={phone}
@@ -231,10 +231,10 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                     />
                   </div>
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="maint-email" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {t.maintenance.email}
                     </label>
-                    <input
+                    <input id="maint-email"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -250,10 +250,10 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="maint-issue-type" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {t.maintenance.issueType}
                     </label>
-                    <select
+                    <select id="maint-issue-type"
                       aria-label={t.maintenance.issueType}
                       value={issueType}
                       onChange={(e) => setIssueType(e.target.value as any)}
@@ -272,10 +272,10 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="maint-controller-brand" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {t.maintenance.controllerBrand}
                     </label>
-                    <select
+                    <select id="maint-controller-brand"
                       aria-label={t.maintenance.controllerBrand}
                       value={controllerBrand}
                       onChange={(e) => setControllerBrand(e.target.value as any)}
@@ -294,10 +294,10 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="maint-urgency" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {t.maintenance.urgency}
                     </label>
-                    <select
+                    <select id="maint-urgency"
                       aria-label={t.maintenance.urgency}
                       value={urgency}
                       onChange={(e) => setUrgency(e.target.value as any)}
@@ -315,10 +315,10 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                 </div>
 
                 <div>
-                  <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                  <label htmlFor="maint-description" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                     {t.maintenance.description}
                   </label>
-                  <textarea
+                  <textarea id="maint-description"
                     rows={3}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}

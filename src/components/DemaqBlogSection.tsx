@@ -1,12 +1,27 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { blogPosts as defaultBlogPosts } from '../data/mockData';
-import { BlogPost, BlogCategory } from '../types';
-import { BookOpen, Calendar, Clock, ArrowUpRight, X, Tag, Sparkles, Filter, Search, Activity, Radio, ExternalLink, ShieldCheck, Database, RefreshCw, CheckCircle2, FlaskConical, Binary, Link2 } from 'lucide-react';
+import { BlogPost } from '../types';
+import {
+  BookOpen,
+  Calendar,
+  Clock,
+  ArrowUpRight,
+  X,
+  Filter,
+  Search,
+  Activity,
+  ExternalLink,
+  ShieldCheck,
+  Database,
+  RefreshCw,
+  FlaskConical
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { syncMarketTrendsToFirestore } from '../services/realtimeSyncService';
 import { LazyImage } from './common/LazyImage';
 import { resolveImageSrc } from '../lib/imageAssets';
 import { ScrollStrip } from './common/ScrollStrip';
+import { useDialog } from '../hooks/useDialog';
 
 // Helper to render markdown links [text](url) and bold text within article bodies
 const renderFormattedContent = (content: string) => {
@@ -55,6 +70,8 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
   const { theme, t, language } = useApp();
   const isLight = theme === 'light';
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, selectedPost !== null, () => setSelectedPost(null));
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [isRefreshingLive, setIsRefreshingLive] = useState(false);
@@ -382,8 +399,16 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
 
       {/* Reader Modal */}
       {selectedPost && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
-          <div className={`w-full max-w-3xl rounded-2xl border p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto ${
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedPost(null); }}
+        >
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedPost.title}
+            tabIndex={-1}
+            className={`outline-none w-full max-w-3xl rounded-2xl border p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto ${
             isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-950 border-slate-800 text-slate-100'
           }`}>
             <button

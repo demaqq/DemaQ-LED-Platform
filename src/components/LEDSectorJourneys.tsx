@@ -1,7 +1,16 @@
 import React, { useState } from 'react';
 import {
-  Church, Building2, Radio, Music, ShoppingBag, ShieldCheck,
-  CheckCircle2, ArrowRight, Sliders, Zap, Clock, MapPin, Sparkles, AlertTriangle
+  Church,
+  Building2,
+  Radio,
+  Music,
+  ShoppingBag,
+  CheckCircle2,
+  ArrowRight,
+  Sliders,
+  MapPin,
+  Sparkles,
+  AlertTriangle
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import worshipImage from '../assets/images/demaq_sanctuary_worship_1793720829466.webp';

@@ -1,9 +1,21 @@
 import React, { useState } from 'react';
 import {
-  Sparkles, Cpu, Zap, Shield, ArrowRight, CheckCircle2,
-  AlertTriangle, RefreshCw, Calculator, Send, Building2, Church,
-  Briefcase, ShoppingBag, Video, Sliders, Check, Music, Wine,
-  UtensilsCrossed, Trophy, Layers
+  Cpu,
+  Zap,
+  ArrowRight,
+  AlertTriangle,
+  RefreshCw,
+  Calculator,
+  Building2,
+  Church,
+  Briefcase,
+  ShoppingBag,
+  Video,
+  Sliders,
+  Music,
+  Wine,
+  UtensilsCrossed,
+  Trophy
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 

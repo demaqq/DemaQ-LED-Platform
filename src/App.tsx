@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import {
   SiteConfig, LEDInquiry, MaintenanceRequest, PortfolioItem,
   BlogPost, LEDCaseStudy, AdminAlertSettings, AlertNotification
@@ -16,7 +16,6 @@ import {
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { useApp } from './context/AppContext';
-import { PixelEyesBackground } from './components/PixelEyesBackground';
 const AILEDStudioArchitect = lazy(() => import('./components/AILEDStudioArchitect').then(m => ({ default: m.AILEDStudioArchitect })));
 const LEDDisplayComparisonTool = lazy(() => import('./components/LEDDisplayComparisonTool').then(m => ({ default: m.LEDDisplayComparisonTool })));
 const LEDWallCalculator = lazy(() => import('./components/LEDWallCalculator').then(m => ({ default: m.LEDWallCalculator })));
@@ -41,7 +40,7 @@ const LEDAdminStudioDrawer = lazy(() => import('./components/LEDAdminStudioDrawe
 const LegalComplianceModal = lazy(() => import('./components/LegalComplianceModal').then(m => ({ default: m.LegalComplianceModal })));
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { LegalTab } from './components/LegalComplianceModal';
-import { BellRing, X, ArrowRight, MessageSquare, Smartphone, Mail, Sparkles } from 'lucide-react';
+import { BellRing, X, ArrowRight } from 'lucide-react';
 import { isAdminUser } from './lib/adminAccess';
 import { DeferredSection, IdleMount } from './components/common/DeferredSection';
 import { scrollToSection } from './lib/sectionNavigation';

@@ -76,6 +76,7 @@
     --text-secondary: #94a3b8;
     --scrollbar-thumb: rgba(148, 163, 184, 0.35);
     --scrollbar-thumb-hover: rgba(34, 211, 238, 0.6);
+    --focus-ring: #22d3ee;
   }
 
   :root.light {
@@ -86,6 +87,7 @@
     --text-secondary: #765d4b;
     --scrollbar-thumb: rgba(120, 90, 70, 0.32);
     --scrollbar-thumb-hover: rgba(14, 116, 144, 0.65);
+    --focus-ring: #0e7490;
   }
 
   :root.dark {
@@ -772,4 +774,11 @@
   html.theme-switching body {
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Visible keyboard focus everywhere. Unlayered, so it wins over the many `focus:outline-none`
+   utilities in the components; :focus-visible keeps mouse clicks on buttons ring-free. */
+:where(a, button, input, select, textarea, summary, [role="button"], [role="tab"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }

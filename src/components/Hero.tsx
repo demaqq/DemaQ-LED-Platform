@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import { SiteConfig, PortfolioItem } from '../types';
 import { portfolioItems } from '../data/mockData';
-import {
-  ArrowRight, Calculator, ShieldCheck,
-  CheckCircle2, Eye, Wrench, Sparkles, MapPin, Camera
-} from 'lucide-react';
+import { ArrowRight, Calculator, ShieldCheck, Wrench, Sparkles, MapPin, Camera } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LazyImage } from './common/LazyImage';
 import { ScrollStrip } from './common/ScrollStrip';

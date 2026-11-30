@@ -1,9 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import {
-  FileText, Calculator, Printer, Copy,
-  Check, ArrowRight, Sparkles, Building2, MapPin,
-  Sliders, Send, CheckCircle2, MessageSquare, Phone
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { FileText, Printer, Copy, Check, ArrowRight, Sparkles, Sliders, MessageSquare, Phone } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { DemaqLogo } from './DemaqLogo';
 
@@ -154,10 +150,10 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
           isLight ? 'bg-white border-slate-200 shadow-sm' : 'bg-slate-950 border-slate-800 shadow-xl'
         }`}>
           <div>
-            <h4 className="text-sm font-bold font-display uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-1 flex items-center gap-2">
+            <h3 className="text-sm font-bold font-display uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-1 flex items-center gap-2">
               <Sliders className="w-4 h-4 text-cyan-500" />
               <span>Step 1: Screen Geometry & Dimensions</span>
-            </h4>
+            </h3>
             <p className="text-xs text-slate-400">Specify active visual canvas area in meters.</p>
           </div>
 
@@ -348,6 +344,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
 
               <button
                 onClick={() => window.print()}
+                aria-label="Print or save as PDF"
                 className="px-3 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors cursor-pointer hover:bg-slate-800"
               >
                 <Printer className="w-3.5 h-3.5 text-amber-400" />
