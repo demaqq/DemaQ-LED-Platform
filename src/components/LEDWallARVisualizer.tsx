@@ -1,9 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  Camera, Eye, Maximize2, Move, RotateCw, Video, Sparkles, Download,
-  CheckCircle2, Share2, Layers, RefreshCw, Sliders, ShieldCheck,
-  AlertCircle, Phone, ArrowRight, Zap, Monitor, Building2, Church, Briefcase, ShoppingBag
-} from 'lucide-react';
+import { Camera, Move, Download, Share2, RefreshCw, Sliders, ShieldCheck, AlertCircle, ArrowRight, Building2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { resolveImageSrc } from '../lib/imageAssets';
 
@@ -568,8 +564,8 @@ export const LEDWallARVisualizer: React.FC = () => {
 
               {/* Pixel Pitch Selection */}
               <div className="space-y-1.5 pt-1">
-                <label className={`block text-xs font-mono ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>LED Hardware Pitch & Series:</label>
-                <select
+                <label htmlFor="ar-led-hardware-pitch-series" className={`block text-xs font-mono ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>LED Hardware Pitch & Series:</label>
+                <select id="ar-led-hardware-pitch-series"
                   aria-label="LED hardware pitch and series"
                   value={config.pixelPitch}
                   onChange={(e) => setConfig({ ...config, pixelPitch: e.target.value })}
@@ -678,7 +674,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer text-xs"
+                  className="w-full py-2 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer text-xs"
                 >
                   <span>💬 Direct WhatsApp DM (+251 942 992 799)</span>
                 </a>

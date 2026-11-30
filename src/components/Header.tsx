@@ -1,16 +1,35 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { SiteConfig } from '../types';
 import {
-  Sliders, Calculator, Phone, Wrench, FileText,
-  Sparkles, BookOpen, ChevronDown, Layers, Eye, Cpu, Briefcase, Camera,
-  Sun, Moon, Check, ArrowRight, Search, Monitor, ShieldCheck, User as UserIcon
+  Calculator,
+  Phone,
+  Wrench,
+  FileText,
+  Sparkles,
+  BookOpen,
+  ChevronDown,
+  Layers,
+  Eye,
+  Cpu,
+  Briefcase,
+  Camera,
+  Sun,
+  Moon,
+  Check,
+  ArrowRight,
+  Search,
+  Monitor,
+  ShieldCheck,
+  User as UserIcon
 } from 'lucide-react';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
 import { SUPPORTED_LANGUAGES } from '../i18n/translations';
 import type { User } from '../lib/firebase';
 import { isAdminUser } from '../lib/adminAccess';
-import { PWAInstallButton } from './PWAInstallButton';
+
+import { whenIdle } from '../lib/idle';
+import { ScrollStrip } from './common/ScrollStrip';
 
 interface HeaderProps {
   config: SiteConfig;
@@ -96,7 +115,7 @@ export const Header: React.FC<HeaderProps> = ({
   useEffect(() => {
     let active = true;
     let unsubscribe = () => {};
-    void import('../lib/firebase').then(({ auth, onAuthStateChanged }) => {
+    void whenIdle().then(() => import('../lib/firebase')).then(({ auth, onAuthStateChanged }) => {
       if (!active) return;
       unsubscribe = onAuthStateChanged(auth, user => setCurrentUser(user));
     }).catch(error => console.warn('User profile is unavailable:', error));
@@ -382,35 +401,42 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Horizontal Navigation Strip (Touch-Optimized single row, horizontally scrollable) */}
-      <div
-        className={`nav-scroll px-3 sm:px-6 lg:px-8 py-1.5 border-t overflow-x-auto flex flex-nowrap items-center gap-1.5 text-xs transition-colors ${
+      {/* Horizontal navigation strip: no OS scrollbar; edge fades and arrows appear when items are off-screen */}
+      <ScrollStrip
+        activeKey={activeNavId}
+        fade={56}
+        ariaLabel="Page sections"
+        className="nav-scroll px-3 sm:px-6 lg:px-8 py-1.5 flex flex-nowrap items-center gap-1.5 text-xs"
+        wrapperClassName={`border-t transition-colors ${
           isLight ? 'bg-white/60 backdrop-blur-md border-slate-200/80' : 'bg-slate-900/60 border-slate-800/80'
         }`}
       >
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeNavId === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => handleNavClick(item.id)}
-              className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-medium text-[11px] transition-all cursor-pointer shrink-0 flex items-center gap-1.5 border ${
-                isActive
-                  ? isLight
-                    ? 'bg-cyan-600 border-cyan-600 text-white font-bold shadow-xs'
-                    : 'bg-cyan-500/25 border-cyan-400 text-cyan-200 font-bold'
-                  : isLight
-                  ? 'bg-white/70 hover:bg-white backdrop-blur-xs border-slate-300/70 text-slate-800 hover:text-cyan-700 shadow-2xs'
-                  : 'bg-slate-950/80 hover:bg-slate-800 border-slate-800/80 text-slate-300 hover:text-white'
-              }`}
-            >
-              <Icon className={`w-3 h-3 ${isActive ? 'text-white' : item.color}`} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </div>
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeNavId === item.id;
+            return (
+              <button
+                key={item.id}
+                data-nav-id={item.id}
+                data-strip-active={isActive}
+                onClick={() => handleNavClick(item.id)}
+                aria-current={isActive ? 'true' : undefined}
+                className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-medium text-[11px] transition-all cursor-pointer shrink-0 flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-500 ${
+                  isActive
+                    ? isLight
+                      ? 'bg-cyan-700 border-cyan-700 text-white font-bold shadow-xs'
+                      : 'bg-cyan-500/25 border-cyan-400 text-cyan-200 font-bold'
+                    : isLight
+                    ? 'bg-white/70 hover:bg-white backdrop-blur-xs border-slate-300/70 text-slate-800 hover:text-cyan-700 shadow-2xs'
+                    : 'bg-slate-950/80 hover:bg-slate-800 border-slate-800/80 text-slate-300 hover:text-white'
+                }`}
+              >
+                <Icon className={`w-3 h-3 ${isActive ? 'text-white' : item.color}`} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+      </ScrollStrip>
     </header>
   );
 };

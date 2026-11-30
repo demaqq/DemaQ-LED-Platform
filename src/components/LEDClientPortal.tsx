@@ -1,10 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
-  X, User as UserIcon, LogIn, LogOut, Mail, Lock, ShieldCheck,
-  FileText, Wrench, Clock, CheckCircle2, AlertCircle, Phone,
-  ChevronRight, ExternalLink, RefreshCw, Send, Plus, Sparkles,
-  Download, MessageSquare, MapPin, Monitor, Layers, Eye, Smartphone, Check,
-  Wifi, WifiOff
+  X,
+  LogOut,
+  Mail,
+  Lock,
+  ShieldCheck,
+  FileText,
+  Wrench,
+  CheckCircle2,
+  AlertCircle,
+  Phone,
+  ChevronRight,
+  Plus,
+  Sparkles,
+  MessageSquare,
+  MapPin,
+  Check,
+  Wifi,
+  WifiOff
 } from 'lucide-react';
 import {
   auth,
@@ -29,6 +42,8 @@ import { Building2, Save } from 'lucide-react';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
 import { OrderProgressTimeline } from './OrderProgressTimeline';
+import { safeStorage } from '../lib/safeStorage';
+import { useDialog } from '../hooks/useDialog';
 
 interface LEDClientPortalProps {
   isOpen: boolean;
@@ -55,6 +70,8 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
   onRequestNewQuote,
   onRequestNewMaintenance
 }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, isOpen, onClose);
   const { theme, t } = useApp();
   const isLight = theme === 'light';
 
@@ -111,7 +128,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
 
   // Profile Form State for Fast RFQ Processing
   const [profileData, setProfileData] = useState<ClientProfile>(() => {
-    const saved = localStorage.getItem('demaq_client_profile_v1');
+    const saved = safeStorage.getItem('demaq_client_profile_v1');
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -157,7 +174,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
           if (profileSnap.exists()) {
             const data = profileSnap.data() as ClientProfile;
             setProfileData((prev) => ({ ...prev, ...data }));
-            localStorage.setItem('demaq_client_profile_v1', JSON.stringify({ ...data }));
+            safeStorage.setItem('demaq_client_profile_v1', JSON.stringify({ ...data }));
           }
         } catch (err) {
           console.warn('Profile sync from Firestore notice:', err);
@@ -189,7 +206,8 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
       },
       (error) => console.error('Unable to load your quote requests:', error)
     );
-    const unsubscribeInquiriesByEmail = currentUser.email
+    // Email matching is only allowed by the rules once the address is verified.
+    const unsubscribeInquiriesByEmail = currentUser.email && currentUser.emailVerified
       ? onSnapshot(
         query(collection(db, 'inquiries'), where('email', '==', currentUser.email.trim().toLowerCase())),
         (snapshot) => {
@@ -215,7 +233,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
       },
       (error) => console.error('Unable to load your maintenance requests:', error)
     );
-    const unsubscribeMaintenanceByEmail = currentUser.email
+    const unsubscribeMaintenanceByEmail = currentUser.email && currentUser.emailVerified
       ? onSnapshot(
         query(collection(db, 'maintenanceRequests'), where('email', '==', currentUser.email.trim().toLowerCase())),
         (snapshot) => {
@@ -232,7 +250,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
       unsubscribeMaintenanceByOwner();
       unsubscribeMaintenanceByEmail();
     };
-  }, [currentUser?.uid, currentUser?.email]);
+  }, [currentUser?.uid, currentUser?.email, currentUser?.emailVerified]);
 
   // Handlers for Authentication
   const handleGoogleSignIn = async () => {
@@ -359,7 +377,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
       ...profileData,
       updatedAt: new Date().toISOString()
     };
-    localStorage.setItem('demaq_client_profile_v1', JSON.stringify(updated));
+    safeStorage.setItem('demaq_client_profile_v1', JSON.stringify(updated));
 
     if (currentUser && !currentUser.isAnonymous) {
       try {
@@ -472,9 +490,17 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/80 backdrop-blur-md animate-in fade-in flex items-center justify-center p-2 sm:p-4">
+    <div
+      className="fixed inset-0 z-50 overflow-hidden bg-slate-950/80 backdrop-blur-md animate-in fade-in flex items-center justify-center p-2 sm:p-4"
+      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
+    >
       <div
-        className={`w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border ${
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Client portal"
+        tabIndex={-1}
+        className={`outline-none w-full max-w-4xl max-h-[92vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border ${
           isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900 border-slate-800 text-slate-100'
         }`}
       >
@@ -607,8 +633,8 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
             <form onSubmit={handleEmailAuth} className="w-full space-y-3 mt-2">
               {authMode === 'signup' && (
                 <div>
-                  <label className="block text-[11px] font-mono text-slate-400 mb-1">Your Full Name / Organization</label>
-                  <input
+                  <label htmlFor="portal-your-full-name-organization" className="block text-[11px] font-mono text-slate-400 mb-1">Your Full Name / Organization</label>
+                  <input id="portal-your-full-name-organization"
                     type="text"
                     value={nameInput}
                     onChange={(e) => setNameInput(e.target.value)}
@@ -657,7 +683,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-700 to-blue-700 hover:from-cyan-800 hover:to-blue-800 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
               >
                 {authLoading ? 'Processing...' : authMode === 'signin' ? 'Sign In' : 'Create Account'}
               </button>
@@ -720,7 +746,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                   onClick={() => { setActiveTab('quotes'); setSelectedQuote(null); }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === 'quotes'
-                      ? 'bg-cyan-600 text-white shadow-xs'
+                      ? 'bg-cyan-700 text-white shadow-xs'
                       : isLight
                       ? 'text-slate-700 hover:bg-slate-200'
                       : 'text-slate-300 hover:bg-slate-800'
@@ -734,7 +760,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                   onClick={() => { setActiveTab('maintenance'); setSelectedTicket(null); }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === 'maintenance'
-                      ? 'bg-cyan-600 text-white shadow-xs'
+                      ? 'bg-cyan-700 text-white shadow-xs'
                       : isLight
                       ? 'text-slate-700 hover:bg-slate-200'
                       : 'text-slate-300 hover:bg-slate-800'
@@ -748,7 +774,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                   onClick={() => { setActiveTab('profile'); setSelectedQuote(null); setSelectedTicket(null); }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === 'profile'
-                      ? 'bg-cyan-600 text-white shadow-xs font-bold'
+                      ? 'bg-cyan-700 text-white shadow-xs font-bold'
                       : isLight
                       ? 'text-slate-700 hover:bg-slate-200'
                       : 'text-slate-300 hover:bg-slate-800'
@@ -856,7 +882,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                            className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
                             <span>Chat on WhatsApp</span>
@@ -892,7 +918,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                               onClose();
                               if (onNavigateToRFQ) onNavigateToRFQ();
                             }}
-                            className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs cursor-pointer"
+                            className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs cursor-pointer"
                           >
                             Launch Wall Calculator & Get Quote
                           </button>
@@ -1095,8 +1121,8 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-mono text-slate-400 mb-1">Pixel Pitch</label>
-                          <select
+                          <label htmlFor="portal-pixel-pitch" className="block text-[11px] font-mono text-slate-400 mb-1">Pixel Pitch</label>
+                          <select id="portal-pixel-pitch"
                             value={newTicketPitch}
                             onChange={(e) => setNewTicketPitch(e.target.value)}
                             className={`w-full px-3 py-2 rounded-xl text-xs border focus:outline-none focus:border-cyan-500 ${
@@ -1114,8 +1140,8 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[11px] font-mono text-slate-400 mb-1">Controller Brand</label>
-                          <select
+                          <label htmlFor="portal-controller-brand" className="block text-[11px] font-mono text-slate-400 mb-1">Controller Brand</label>
+                          <select id="portal-controller-brand"
                             value={newTicketController}
                             onChange={(e: any) => setNewTicketController(e.target.value)}
                             className={`w-full px-3 py-2 rounded-xl text-xs border focus:outline-none focus:border-cyan-500 ${
@@ -1131,8 +1157,8 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-mono text-slate-400 mb-1">Issue Category</label>
-                          <select
+                          <label htmlFor="portal-issue-category" className="block text-[11px] font-mono text-slate-400 mb-1">Issue Category</label>
+                          <select id="portal-issue-category"
                             value={newTicketIssue}
                             onChange={(e: any) => setNewTicketIssue(e.target.value)}
                             className={`w-full px-3 py-2 rounded-xl text-xs border focus:outline-none focus:border-cyan-500 ${
@@ -1150,8 +1176,8 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-mono text-slate-400 mb-1">Detailed Symptoms</label>
-                        <textarea
+                        <label htmlFor="portal-detailed-symptoms" className="block text-[11px] font-mono text-slate-400 mb-1">Detailed Symptoms</label>
+                        <textarea id="portal-detailed-symptoms"
                           rows={3}
                           required
                           value={newTicketDesc}
@@ -1174,7 +1200,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                         <button
                           type="submit"
                           disabled={ticketSubmitting}
-                          className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
+                          className="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-700 to-rose-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
                         >
                           {ticketSubmitting ? 'Submitting…' : 'Submit Service Ticket'}
                         </button>
@@ -1217,10 +1243,10 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                     {/* Organization & Lead Details */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-[11px] font-mono text-slate-400 mb-1">
+                        <label htmlFor="portal-full-name-project-director" className="block text-[11px] font-mono text-slate-400 mb-1">
                           Full Name / Project Director *
                         </label>
-                        <input
+                        <input id="portal-full-name-project-director"
                           type="text"
                           required
                           value={profileData.fullName}
@@ -1233,10 +1259,10 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-mono text-slate-400 mb-1">
+                        <label htmlFor="portal-company-organization-name" className="block text-[11px] font-mono text-slate-400 mb-1">
                           Company / Organization Name *
                         </label>
-                        <input
+                        <input id="portal-company-organization-name"
                           type="text"
                           required
                           value={profileData.company}
@@ -1312,10 +1338,10 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-mono text-slate-400 mb-1">
+                        <label htmlFor="portal-preferred-mounting-framework" className="block text-[11px] font-mono text-slate-400 mb-1">
                           Preferred Mounting Framework
                         </label>
-                        <select
+                        <select id="portal-preferred-mounting-framework"
                           value={profileData.mountingType}
                           onChange={(e) => setProfileData({ ...profileData, mountingType: e.target.value })}
                           className={`w-full px-3.5 py-2.5 rounded-xl border focus:outline-none focus:border-cyan-500 ${
@@ -1374,10 +1400,10 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-mono text-slate-400 mb-1">
+                        <label htmlFor="portal-tax-identification-number-ti" className="block text-[11px] font-mono text-slate-400 mb-1">
                           Tax Identification Number (TIN) — Optional
                         </label>
-                        <input
+                        <input id="portal-tax-identification-number-ti"
                           type="text"
                           value={profileData.tinNumber || ''}
                           onChange={(e) => setProfileData({ ...profileData, tinNumber: e.target.value })}

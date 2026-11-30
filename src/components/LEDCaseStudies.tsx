@@ -1,9 +1,22 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { LEDCaseStudy } from '../types';
-import { ArrowUpRight, X, Layers, MapPin, CheckCircle2, ShieldCheck, Cpu, Sparkles, RefreshCw, Activity, FlaskConical, ExternalLink } from 'lucide-react';
+import {
+  ArrowUpRight,
+  X,
+  Layers,
+  MapPin,
+  ShieldCheck,
+  Cpu,
+  Sparkles,
+  RefreshCw,
+  Activity,
+  FlaskConical,
+  ExternalLink
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { syncMarketTrendsToFirestore } from '../services/realtimeSyncService';
 import { LazyImage } from './common/LazyImage';
+import { useDialog } from '../hooks/useDialog';
 
 interface LEDCaseStudiesProps {
   caseStudies: LEDCaseStudy[];
@@ -14,6 +27,8 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies, isA
   const { theme, t, language } = useApp();
   const isLight = theme === 'light';
   const [activeModalCase, setActiveModalCase] = useState<LEDCaseStudy | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, activeModalCase !== null, () => setActiveModalCase(null));
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
   const visibleCaseStudies = caseStudies.filter(study =>
@@ -122,6 +137,7 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies, isA
                   isLight ? 'bg-slate-100' : 'bg-slate-950'
                 }`}>
                   <LazyImage
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     src={cs.image}
                     alt={cs.projectName}
                     aspectRatio="4/3"
@@ -225,8 +241,16 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies, isA
 
       {/* Case Study Modal */}
       {activeModalCase && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
-          <div className={`w-full max-w-2xl rounded-2xl border p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto ${
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setActiveModalCase(null); }}
+        >
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeModalCase.projectName}
+            tabIndex={-1}
+            className={`outline-none w-full max-w-2xl rounded-2xl border p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto ${
             isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-950 border-slate-800 text-slate-100'
           }`}>
             <button
@@ -263,6 +287,7 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies, isA
             </div>
 
             <LazyImage
+              sizes="(min-width: 768px) 720px, 100vw"
               src={activeModalCase.image}
               alt={activeModalCase.projectName}
               aspectRatio="16/9"
@@ -423,7 +448,7 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies, isA
             <div className="flex justify-end">
               <button
                 onClick={() => setActiveModalCase(null)}
-                className="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs cursor-pointer transition-colors"
+                className="px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs cursor-pointer transition-colors"
               >
                 {t.caseStudies?.closeBtn || 'Close Case Study'}
               </button>

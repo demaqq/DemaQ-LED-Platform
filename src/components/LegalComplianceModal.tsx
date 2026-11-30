@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { X, ShieldCheck, FileText, RefreshCw, Cookie, Trash2, CheckCircle2, Lock, Building, Mail, Phone } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, ShieldCheck, FileText, RefreshCw, Cookie, Trash2, CheckCircle2, Building } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { clearPersonalData } from '../lib/safeStorage';
+import { useDialog } from '../hooks/useDialog';
 
 export type LegalTab = 'privacy' | 'terms' | 'refund' | 'cookies' | 'business' | 'deletion';
 
@@ -29,15 +31,8 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
     setActiveTab(initialTab);
   }, [initialTab]);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, isOpen, onClose);
 
   if (!isOpen) return null;
 
@@ -46,14 +41,21 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
     if (!deletionEmail && !deletionPhone) return;
 
     // Clear local storage items associated with client user
-    localStorage.removeItem('demaq_client_profile');
-    localStorage.removeItem('demaq_last_inquiry');
+    clearPersonalData();
     
     setDeletionSubmitted(true);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-fadeIn" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+    <div
+      ref={dialogRef}
+      tabIndex={-1}
+      className="outline-none fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-fadeIn"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="legal-modal-title"
+      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
+    >
       <div className={`relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden transition-all ${
         isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-900 border-slate-700 text-slate-100'
       }`}>
@@ -315,7 +317,7 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+            className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
           >
             Close Disclosures
           </button>

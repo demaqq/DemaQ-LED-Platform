@@ -11,3 +11,4 @@ coverage/
 .runtimeconfig.json
 *.pem
 *service-account*.json
+dist-server/

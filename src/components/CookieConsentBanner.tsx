@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Cookie, X, Check } from 'lucide-react';
+import { Cookie, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { safeStorage } from '../lib/safeStorage';
 
 interface CookieConsentBannerProps {
   onOpenPrivacyPolicy: () => void;
@@ -18,7 +19,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
   });
 
   useEffect(() => {
-    const consent = localStorage.getItem('demaq_cookie_consent_v1');
+    const consent = safeStorage.getItem('demaq_cookie_consent_v1');
     if (!consent) {
       // Show banner after short delay for smooth entrance
       const timer = setTimeout(() => setIsVisible(true), 800);
@@ -28,19 +29,19 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
 
   const handleAcceptAll = () => {
     const fullConsent = { essential: true, analytics: true, preferences: true, timestamp: new Date().toISOString() };
-    localStorage.setItem('demaq_cookie_consent_v1', JSON.stringify(fullConsent));
+    safeStorage.setItem('demaq_cookie_consent_v1', JSON.stringify(fullConsent));
     setIsVisible(false);
   };
 
   const handleEssentialOnly = () => {
     const essentialConsent = { essential: true, analytics: false, preferences: true, timestamp: new Date().toISOString() };
-    localStorage.setItem('demaq_cookie_consent_v1', JSON.stringify(essentialConsent));
+    safeStorage.setItem('demaq_cookie_consent_v1', JSON.stringify(essentialConsent));
     setIsVisible(false);
   };
 
   const handleSaveCustom = () => {
     const customConsent = { ...preferences, timestamp: new Date().toISOString() };
-    localStorage.setItem('demaq_cookie_consent_v1', JSON.stringify(customConsent));
+    safeStorage.setItem('demaq_cookie_consent_v1', JSON.stringify(customConsent));
     setIsVisible(false);
   };
 
@@ -100,7 +101,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
             </button>
             <button
               onClick={handleAcceptAll}
-              className="px-4 py-2 text-xs font-bold rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white shadow-lg shadow-cyan-600/20 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-bold rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white shadow-lg shadow-cyan-600/20 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 flex items-center gap-1.5"
             >
               <Check className="w-4 h-4" aria-hidden="true" />
               Accept All
@@ -138,7 +139,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
             <div className="flex justify-end">
               <button
                 onClick={handleSaveCustom}
-                className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-all"
+                className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white transition-all"
               >
                 Save Preferences
               </button>

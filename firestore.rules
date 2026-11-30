@@ -11,6 +11,15 @@ service cloud.firestore {
         ];
     }
 
+    // A visitor can read a lead they created while signed in, or one submitted with their email,
+    // but only once Firebase has verified that they own that email address.
+    function isRecordOwner() {
+      return request.auth != null
+        && (resource.data.ownerUid == request.auth.uid
+          || (request.auth.token.email_verified == true
+            && resource.data.email == request.auth.token.email));
+    }
+
     function validOwner() {
       return request.resource.data.ownerUid == null
         || (request.auth != null
@@ -112,10 +121,7 @@ service cloud.firestore {
         && request.resource.data.dimensionsHeightM <= 100
         && request.resource.data.timestamp is string
         && request.resource.data.timestamp.size() <= 40;
-      allow read: if isAdmin()
-        || (request.auth != null
-          && (resource.data.ownerUid == request.auth.uid
-            || resource.data.email == request.auth.token.email));
+      allow read: if isAdmin() || isRecordOwner();
       allow update, delete: if isAdmin();
     }
 
@@ -164,10 +170,7 @@ service cloud.firestore {
         && (!('imageAttachment' in request.resource.data)
           || (request.resource.data.imageAttachment is string
             && request.resource.data.imageAttachment.size() <= 750000));
-      allow read: if isAdmin()
-        || (request.auth != null
-          && (resource.data.ownerUid == request.auth.uid
-            || resource.data.email == request.auth.token.email));
+      allow read: if isAdmin() || isRecordOwner();
       allow update, delete: if isAdmin();
     }
 

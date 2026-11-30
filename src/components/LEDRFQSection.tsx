@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { LEDInquiry, SiteConfig } from '../types';
-import { Mail, Phone, MapPin, Send, Check, ShieldCheck, FileCheck2, Truck, Clock } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 interface LEDRFQSectionProps {
@@ -51,6 +51,11 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!clientName || !phone) return;
+    // Firestore rules accept 0 < width/height <= 100 m; explain instead of failing with a generic error.
+    if (!(widthM > 0 && widthM <= 100 && heightM > 0 && heightM <= 100)) {
+      setSubmitError('Enter the screen width and height in metres (between 0.1 and 100).');
+      return;
+    }
 
     setIsSubmitting(true);
     setSubmitError(null);
@@ -191,7 +196,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       href="https://wa.me/251942992799?text=Hello%20DemaQ,%20I%20would%20like%20to%20request%20a%20direct%20quote%20and%20pricing%20for%20an%20LED%20video%20wall."
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold font-mono text-[11px] flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
+                      className="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold font-mono text-[11px] flex items-center gap-1 cursor-pointer transition-colors shadow-xs"
                     >
                       <span>💬 Direct WhatsApp DM</span>
                     </a>
@@ -206,10 +211,10 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="rfq-full-name" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {t.rfq.fullName} *
                     </label>
-                    <input
+                    <input id="rfq-full-name"
                       type="text"
                       required
                       value={clientName}
@@ -223,10 +228,10 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     />
                   </div>
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="rfq-company" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {t.rfq.company}
                     </label>
-                    <input
+                    <input id="rfq-company"
                       type="text"
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
@@ -242,10 +247,10 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="rfq-phone" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {t.rfq.phone} *
                     </label>
-                    <input
+                    <input id="rfq-phone"
                       type="tel"
                       required
                       value={phone}
@@ -259,10 +264,10 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     />
                   </div>
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="rfq-email" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       {t.rfq.email}
                     </label>
-                    <input
+                    <input id="rfq-email"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -279,10 +284,10 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                 {/* Installation Venue & Mounting Type */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="rfq-installation-venue-site-addr" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       Installation Venue & Site Address *
                     </label>
-                    <input
+                    <input id="rfq-installation-venue-site-addr"
                       type="text"
                       required
                       value={projectLocation}
@@ -296,10 +301,10 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     />
                   </div>
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="rfq-mounting-framework" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       Mounting Framework
                     </label>
-                    <select
+                    <select id="rfq-mounting-framework"
                       aria-label="Mounting framework"
                       value={installationType}
                       onChange={(e: any) => setInstallationType(e.target.value)}
@@ -320,10 +325,10 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="rfq-hardware-platform" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       Hardware Platform
                     </label>
-                    <input
+                    <input id="rfq-hardware-platform"
                       type="text"
                       value={seriesInterest}
                       onChange={(e) => setSeriesInterest(e.target.value)}
@@ -335,14 +340,18 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     />
                   </div>
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="rfq-dimensions-width-m" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       Dimensions Width (M)
                     </label>
-                    <input
+                    <input id="rfq-dimensions-width-m"
                       type="number"
                       step="0.1"
-                      value={widthM}
-                      onChange={(e) => setWidthM(parseFloat(e.target.value))}
+                      min="0.1"
+                      max="100"
+                      required
+                      inputMode="decimal"
+                      value={Number.isFinite(widthM) ? widthM : ''}
+                      onChange={(e) => setWidthM(e.target.value === '' ? Number.NaN : e.target.valueAsNumber)}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none ${
                         isLight
                           ? 'bg-slate-50 border-slate-300 text-slate-900'
@@ -351,14 +360,18 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     />
                   </div>
                   <div>
-                    <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                    <label htmlFor="rfq-dimensions-height-m" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                       Dimensions Height (M)
                     </label>
-                    <input
+                    <input id="rfq-dimensions-height-m"
                       type="number"
                       step="0.1"
-                      value={heightM}
-                      onChange={(e) => setHeightM(parseFloat(e.target.value))}
+                      min="0.1"
+                      max="100"
+                      required
+                      inputMode="decimal"
+                      value={Number.isFinite(heightM) ? heightM : ''}
+                      onChange={(e) => setHeightM(e.target.value === '' ? Number.NaN : e.target.valueAsNumber)}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none ${
                         isLight
                           ? 'bg-slate-50 border-slate-300 text-slate-900'
@@ -369,10 +382,10 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                 </div>
 
                 <div>
-                  <label className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                  <label htmlFor="rfq-notes" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
                     {t.rfq.notes}
                   </label>
-                  <textarea
+                  <textarea id="rfq-notes"
                     rows={3}
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}

@@ -1,7 +1,16 @@
 import React, { useState } from 'react';
 import {
-  Church, Building2, Radio, Music, ShoppingBag, ShieldCheck,
-  CheckCircle2, ArrowRight, Sliders, Zap, Clock, MapPin, Sparkles, AlertTriangle
+  Church,
+  Building2,
+  Radio,
+  Music,
+  ShoppingBag,
+  CheckCircle2,
+  ArrowRight,
+  Sliders,
+  MapPin,
+  Sparkles,
+  AlertTriangle
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import worshipImage from '../assets/images/demaq_sanctuary_worship_1793720829466.webp';
@@ -238,7 +247,7 @@ export const LEDSectorJourneys: React.FC<Props> = ({
             href="https://wa.me/251942992799?text=Hello%20DemaQ%20team,%20I%20would%20like%20to%20request%20an%20official%20quotation%20and%20pricing%20for%20an%20LED%20video%20wall."
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold flex items-center gap-1.5 transition-all shadow-xs"
+            className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-mono font-bold flex items-center gap-1.5 transition-all shadow-xs"
           >
             <span>💬 WhatsApp Direct DM</span>
           </a>
@@ -439,7 +448,7 @@ export const LEDSectorJourneys: React.FC<Props> = ({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 md:flex-none px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                className="flex-1 md:flex-none px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
               >
                 <span>💬 WhatsApp Direct DM</span>
               </a>
@@ -461,7 +470,7 @@ export const LEDSectorJourneys: React.FC<Props> = ({
               {onSelectSectorForRFQ && (
                 <button
                   onClick={() => onSelectSectorForRFQ(sector.name, `${sector.keySpecs.recommendedPitch} - ${sector.turnkeyQuotation.sampleDimensions}`)}
-                  className="flex-1 md:flex-none px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-500 hover:from-cyan-500 hover:to-teal-400 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 cursor-pointer"
+                  className="flex-1 md:flex-none px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 cursor-pointer"
                 >
                   <span>Request {sector.shortTitle} Quote</span>
                   <ArrowRight className="w-3.5 h-3.5" />

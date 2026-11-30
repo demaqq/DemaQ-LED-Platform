@@ -1,11 +1,27 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { blogPosts as defaultBlogPosts } from '../data/mockData';
-import { BlogPost, BlogCategory } from '../types';
-import { BookOpen, Calendar, Clock, ArrowUpRight, X, Tag, Sparkles, Filter, Search, Activity, Radio, ExternalLink, ShieldCheck, Database, RefreshCw, CheckCircle2, FlaskConical, Binary, Link2 } from 'lucide-react';
+import { BlogPost } from '../types';
+import {
+  BookOpen,
+  Calendar,
+  Clock,
+  ArrowUpRight,
+  X,
+  Filter,
+  Search,
+  Activity,
+  ExternalLink,
+  ShieldCheck,
+  Database,
+  RefreshCw,
+  FlaskConical
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { syncMarketTrendsToFirestore } from '../services/realtimeSyncService';
 import { LazyImage } from './common/LazyImage';
 import { resolveImageSrc } from '../lib/imageAssets';
+import { ScrollStrip } from './common/ScrollStrip';
+import { useDialog } from '../hooks/useDialog';
 
 // Helper to render markdown links [text](url) and bold text within article bodies
 const renderFormattedContent = (content: string) => {
@@ -54,6 +70,8 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
   const { theme, t, language } = useApp();
   const isLight = theme === 'light';
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, selectedPost !== null, () => setSelectedPost(null));
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [isRefreshingLive, setIsRefreshingLive] = useState(false);
@@ -200,7 +218,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
       )}
 
       {/* Category Pills Filter Bar */}
-      <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-4 mb-8">
+      <ScrollStrip wrapperClassName="mb-8" className="flex items-center gap-2 py-1" activeKey={selectedCategory} ariaLabel="Article categories">
         <span className="text-xs font-mono text-slate-400 flex items-center gap-1 shrink-0 mr-1">
           <Filter className="w-3 h-3 text-cyan-500" />
           <span>{t.blog?.categoryFilter || 'Category:'}</span>
@@ -213,6 +231,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
 
           return (
             <button
+                data-strip-active={isSelected}
               key={cat}
               onClick={() => setSelectedCategory(cat)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
@@ -232,7 +251,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
             </button>
           );
         })}
-      </div>
+      </ScrollStrip>
 
       {/* Articles Grid */}
       {filteredPosts.length === 0 ? (
@@ -260,6 +279,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
                     isLight ? 'bg-slate-100' : 'bg-slate-950'
                   }`}>
                     <LazyImage
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                       src={post.image}
                       alt={`Illustrative image for ${post.title}`}
                       aspectRatio="16/9"
@@ -379,8 +399,16 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
 
       {/* Reader Modal */}
       {selectedPost && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
-          <div className={`w-full max-w-3xl rounded-2xl border p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto ${
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedPost(null); }}
+        >
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedPost.title}
+            tabIndex={-1}
+            className={`outline-none w-full max-w-3xl rounded-2xl border p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto ${
             isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-950 border-slate-800 text-slate-100'
           }`}>
             <button
@@ -610,7 +638,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
               </span>
               <button
                 onClick={() => setSelectedPost(null)}
-                className="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs cursor-pointer transition-colors"
+                className="px-5 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs cursor-pointer transition-colors"
               >
                 {t.blog?.closeReader || 'Close Guide'}
               </button>

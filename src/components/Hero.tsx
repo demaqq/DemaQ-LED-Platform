@@ -1,13 +1,10 @@
 import React, { useState } from 'react';
 import { SiteConfig, PortfolioItem } from '../types';
 import { portfolioItems } from '../data/mockData';
-import {
-  ArrowRight, Calculator, ShieldCheck,
-  CheckCircle2, Eye, Wrench, Sparkles, MapPin, Camera
-} from 'lucide-react';
+import { ArrowRight, Calculator, ShieldCheck, Wrench, Sparkles, MapPin, Camera } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LazyImage } from './common/LazyImage';
-import { resolveImageSrc } from '../lib/imageAssets';
+import { ScrollStrip } from './common/ScrollStrip';
 
 interface HeroProps {
   config: SiteConfig;
@@ -28,9 +25,6 @@ export const Hero: React.FC<HeroProps> = ({
   const [selectedPortfolioIndex, setSelectedPortfolioIndex] = useState(0);
   const activePortfolio = portfolioItems[selectedPortfolioIndex] || portfolioItems[0];
   const isLight = theme === 'light';
-  const activePortfolioSrcSet = activePortfolio.id === 'port-1'
-    ? `/assets/demaq-port-1-960.webp 960w, ${resolveImageSrc(activePortfolio.image)} 1376w`
-    : undefined;
 
   return (
     <section id="hero" className="relative pt-6 pb-14 md:pt-12 md:pb-20 overflow-hidden">
@@ -206,11 +200,12 @@ export const Hero: React.FC<HeroProps> = ({
           </div>
 
           {/* Portfolio Tabs Navigation (Mobile Horizontally Scrollable) */}
-          <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-none mb-4">
+          <ScrollStrip wrapperClassName="mb-4" className="flex gap-2 py-1" activeKey={selectedPortfolioIndex} ariaLabel="Display application concepts">
             {portfolioItems.map((item, index) => {
               const isActive = index === selectedPortfolioIndex;
               return (
                 <button
+                  data-strip-active={isActive}
                   key={item.id}
                   onClick={() => setSelectedPortfolioIndex(index)}
                   className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
@@ -225,11 +220,11 @@ export const Hero: React.FC<HeroProps> = ({
                 >
                   <span className={`w-2 h-2 rounded-full ${isActive ? 'bg-cyan-500 animate-ping' : 'bg-slate-400 dark:bg-slate-600'}`} />
                   <span className="font-semibold">{item.category}</span>
-                  <span className="text-[10px] opacity-75 hidden sm:inline">({item.location.split(',')[0]})</span>
+                  <span className="text-[10px] opacity-90 hidden sm:inline">({item.location.split(',')[0]})</span>
                 </button>
               );
             })}
-          </div>
+          </ScrollStrip>
 
           {/* Active Portfolio Hero Display Card */}
           <div
@@ -246,7 +241,6 @@ export const Hero: React.FC<HeroProps> = ({
               }`}>
                 <LazyImage
                   src={activePortfolio.image}
-                  srcSet={activePortfolioSrcSet}
                   sizes="(min-width: 1024px) 66vw, 100vw"
                   alt={`Illustrative concept: ${activePortfolio.title}`}
                   aspectRatio="16/9"

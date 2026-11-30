@@ -1,34 +1,37 @@
-# Stage 1: Build the Vite production assets
-FROM node:22-alpine AS builder
+# ---- Build: install from the lockfile, build the SPA and bundle the server ----
+FROM oven/bun:1.4-alpine AS build
 WORKDIR /app
 
-# Install dependencies first for efficient caching
-COPY package.json package-lock.json* bun.lock* ./
-RUN npm install
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
 
-# Copy source code and build production bundle
 COPY . .
-RUN npm run build
+# Public reCAPTCHA v3 key for Firebase App Check; embedded in the frontend at build time.
+ARG VITE_RECAPTCHA_V3_SITE_KEY=""
+ENV VITE_RECAPTCHA_V3_SITE_KEY=${VITE_RECAPTCHA_V3_SITE_KEY}
+RUN bun run build
 
-# Stage 2: Production runtime image
-FROM node:22-alpine AS runner
+# ---- Production dependencies only ----
+FROM oven/bun:1.4-alpine AS prod-deps
 WORKDIR /app
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production
 
-ENV NODE_ENV=production
-ENV DEFAULT_APP_PORT=3000
-ENV PORT=3000
+# ---- Runtime ----
+FROM node:22-alpine AS runtime
+WORKDIR /app
+ENV NODE_ENV=production \
+    PORT=8080
 
-# Copy dependencies and built assets
-COPY package.json ./
-RUN npm install --omit=dev
+COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/package.json ./
+COPY --from=build --chown=node:node /app/firebase-applet-config.json ./
+COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=build --chown=node:node /app/dist-server ./dist-server
 
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/server.ts ./
-COPY --from=builder /app/firebase-applet-config.json ./
-COPY --from=builder /app/src ./src
+USER node
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD wget -qO- "http://127.0.0.1:${PORT}/api/health" > /dev/null || exit 1
 
-# Expose DemaQ LED Platform port
-EXPOSE 3000
-
-# Start server using tsx
-CMD ["npx", "tsx", "server.ts"]
+CMD ["node", "dist-server/server.mjs"]

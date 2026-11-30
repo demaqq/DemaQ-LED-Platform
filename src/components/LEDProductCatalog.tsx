@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { LEDProduct } from '../types';
-import { ArrowRight, CheckCircle2, ChevronRight, Truck, Clock, ShieldCheck, X } from 'lucide-react';
+import { CheckCircle2, Truck, Clock, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LazyImage } from './common/LazyImage';
+import { scrollToSection } from '../lib/sectionNavigation';
+import { useDialog } from '../hooks/useDialog';
 
 interface LEDProductCatalogProps {
   products: LEDProduct[];
@@ -20,6 +22,8 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
 
   const [activeFilter, setActiveFilter] = useState<string>('all');
   const [selectedProduct, setSelectedProduct] = useState<LEDProduct | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, selectedProduct !== null, () => setSelectedProduct(null));
 
   const filteredProducts = activeFilter === 'all'
     ? products
@@ -100,6 +104,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
                 isLight ? 'bg-slate-100' : 'bg-slate-950'
               }`}>
                 <LazyImage
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                   src={prod.image}
                   alt={prod.seriesName}
                   aspectRatio="4/3"
@@ -219,8 +224,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      const el = document.getElementById('comparison-matrix');
-                      if (el) el.scrollIntoView({ behavior: 'smooth' });
+                      scrollToSection('comparison-matrix');
                     }}
                     className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
                       isLight
@@ -246,7 +250,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
                   <button
                     type="button"
                     onClick={() => onNavigateToRFQ(prod.seriesName)}
-                    className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
+                    className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs"
                   >
                     {t.catalog.rfqBtn}
                   </button>
@@ -259,8 +263,16 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
 
       {/* Product Spec Detail Modal */}
       {selectedProduct && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
-          <div className={`w-full max-w-2xl rounded-2xl border p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto ${
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedProduct(null); }}
+        >
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedProduct.seriesName}
+            tabIndex={-1}
+            className={`outline-none w-full max-w-2xl rounded-2xl border p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto ${
             isLight ? 'bg-white border-slate-200 text-slate-900' : 'bg-slate-950 border-slate-800 text-slate-100'
           }`}>
             <button
@@ -333,7 +345,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
                   onNavigateToRFQ(selectedProduct.seriesName);
                   setSelectedProduct(null);
                 }}
-                className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold cursor-pointer"
               >
                 {t.catalog.rfqBtn}
               </button>

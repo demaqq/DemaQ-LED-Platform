@@ -1,16 +1,48 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
-  SiteConfig, LEDInquiry, MaintenanceRequest, BlogPost, LEDCaseStudy,
-  AdminAlertSettings, AlertNotification, ProformaQuote, BlogCategory
+  SiteConfig,
+  LEDInquiry,
+  MaintenanceRequest,
+  BlogPost,
+  LEDCaseStudy,
+  AdminAlertSettings,
+  AlertNotification,
+  BlogCategory
 } from '../types';
 import {
-  X, Sliders, Users, Download, Save, Check, Trash2, Mail,
-  ExternalLink, ShieldCheck, Monitor, Truck, Clock, Wrench,
-  AlertCircle, Phone, FileText, Send, Plus, Edit3, MessageSquare,
-  Bell, BellRing, Smartphone, CheckCircle2, ChevronRight, Eye,
-  Sparkles, RefreshCw, Layers, Printer, Share2, Copy, Filter,
-  Building, MapPin, Hash, Zap, HelpCircle, LogIn, LogOut, User as UserIcon,
-  Bot, Wand2, Database, Globe, Lock, ChevronUp, ArrowUp
+  X,
+  Sliders,
+  Users,
+  Save,
+  Check,
+  Trash2,
+  Mail,
+  ShieldCheck,
+  Wrench,
+  AlertCircle,
+  Phone,
+  FileText,
+  Plus,
+  Edit3,
+  MessageSquare,
+  Bell,
+  BellRing,
+  Smartphone,
+  CheckCircle2,
+  ChevronRight,
+  Sparkles,
+  RefreshCw,
+  Layers,
+  Printer,
+  Zap,
+  LogIn,
+  LogOut,
+  User as UserIcon,
+  Bot,
+  Wand2,
+  Database,
+  Lock,
+  ChevronUp
 } from 'lucide-react';
 import {
   auth,
@@ -19,19 +51,18 @@ import {
   logoutUser,
   User,
   db,
-  collection,
   doc,
-  setDoc,
-  deleteDoc
+  setDoc
 } from '../lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { LEDAdminAnalyticsChart } from './LEDAdminAnalyticsChart';
 import { useApp } from '../context/AppContext';
 import { DemaqLogo } from './DemaqLogo';
-import { syncMarketTrendsToFirestore, SyncResult } from '../services/realtimeSyncService';
+import { syncMarketTrendsToFirestore } from '../services/realtimeSyncService';
 import { isAdminUser } from '../lib/adminAccess';
 import { fetchAdminApi } from '../services/adminApi';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
+import { useDialog } from '../hooks/useDialog';
 
 interface LEDAdminStudioDrawerProps {
   isOpen: boolean;
@@ -86,6 +117,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   onTriggerTestAlert,
   onClearAlertLogs
 }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialog(dialogRef, isOpen, onClose);
   const { theme, language, logoUrl, setLogoUrl, resetLogo } = useApp();
   const isLight = theme === 'light';
   const [activeTab, setActiveTab] = useState<'overview' | 'rfqs' | 'alerts' | 'blogs' | 'case_studies' | 'maintenance' | 'automation' | 'settings'>(initialTab);
@@ -850,13 +883,22 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
 
     const cleanPhone = (inq.phone || '').replace(/[^\d]/g, '');
     const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
-    window.open(waUrl, '_blank');
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-slate-950/80 backdrop-blur-md animate-in fade-in">
-      <div className="absolute inset-y-0 right-0 max-w-full flex w-full">
-        <div className={`w-full max-w-5xl border-l shadow-2xl flex flex-col h-full ml-auto transition-colors ${
+      <div
+        className="absolute inset-y-0 right-0 max-w-full flex w-full"
+        onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      >
+        <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="DemaQ Studio administration"
+          tabIndex={-1}
+          className={`outline-none w-full max-w-5xl border-l shadow-2xl flex flex-col h-full ml-auto transition-colors ${
           isLight ? 'bg-white border-slate-300 text-slate-900 shadow-2xl shadow-slate-900/20' : 'bg-slate-900 border-slate-800 text-slate-100'
         }`}>
           {/* Header with Live Status and Conditional Admin Controls */}
@@ -1043,7 +1085,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   <button
                     type="submit"
                     disabled={authLoading}
-                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-500 hover:from-cyan-500 hover:to-teal-400 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
                   >
                     <LogIn className="w-4 h-4" />
                     <span>{authLoading ? 'Signing in...' : 'Sign in to DemaQ Studio'}</span>
@@ -1296,14 +1338,14 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={() => onTriggerTestAlert('All')}
-                      className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-cyan-600/20 cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-cyan-600/20 cursor-pointer"
                     >
                       <BellRing className="w-3.5 h-3.5" />
                       Trigger Test Alert
                     </button>
                     <button
                       onClick={() => setActiveTab('automation')}
-                      className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-md shadow-teal-600/20"
+                      className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-md shadow-teal-600/20"
                     >
                       <Wand2 className="w-3.5 h-3.5" />
                       Auto-Publish
@@ -1457,7 +1499,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleCopyWhatsAppQuote(activeProformaInquiry)}
-                            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                            className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <MessageSquare className="w-4 h-4" />
                             <span>{copiedText ? 'Copied!' : 'Send on WhatsApp'}</span>
@@ -1819,8 +1861,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       </div>
 
                       <div>
-                        <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Category *</label>
-                        <select
+                        <label htmlFor="admin-category" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Category *</label>
+                        <select id="admin-category"
                           value={blogCategory}
                           onChange={(e: any) => setBlogCategory(e.target.value)}
                           className={`w-full border rounded-xl px-4 py-2.5 text-xs transition-colors cursor-pointer ${
@@ -1873,7 +1915,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                           }`}
                           placeholder="/src/assets/images/led_hero_curved_stage_realistic_1790852865200.webp"
                         />
-                        <label className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] cursor-pointer shadow-xs transition-all">
+                        <label className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[11px] cursor-pointer shadow-xs transition-all">
                           <Sparkles className="w-3 h-3" />
                           <span>{isUploadingBlogImage ? 'Uploading...' : 'Upload Image'}</span>
                           <input
@@ -1905,8 +1947,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       </div>
 
                       <div className="md:col-span-2">
-                        <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Full Article Content (Markdown / Text)</label>
-                        <textarea
+                        <label htmlFor="admin-full-article-content-markdow" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Full Article Content (Markdown / Text)</label>
+                        <textarea id="admin-full-article-content-markdow"
                           rows={6}
                           value={blogContent}
                           onChange={(e) => setBlogContent(e.target.value)}
@@ -1918,8 +1960,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       </div>
 
                       <div className="md:col-span-2">
-                        <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Tags (Comma separated)</label>
-                        <input
+                        <label htmlFor="admin-tags-comma-separated" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Tags (Comma separated)</label>
+                        <input id="admin-tags-comma-separated"
                           type="text"
                           value={blogTags}
                           onChange={(e) => setBlogTags(e.target.value)}
@@ -2106,8 +2148,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       </div>
 
                       <div>
-                        <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Client / Venue *</label>
-                        <input
+                        <label htmlFor="admin-client-venue" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Client / Venue *</label>
+                        <input id="admin-client-venue"
                           type="text"
                           required
                           value={caseClient}
@@ -2213,7 +2255,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                             placeholder="/src/assets/images/led_church_sanctuary_real_1790750593649.webp"
                           />
                         </div>
-                        <label className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-[11px] cursor-pointer shadow-xs transition-all">
+                        <label className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[11px] cursor-pointer shadow-xs transition-all">
                           <Sparkles className="w-3 h-3" />
                           <span>{isUploadingCaseImage ? 'Uploading...' : 'Upload Image'}</span>
                           <input
@@ -2245,8 +2287,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       </div>
 
                       <div className="md:col-span-2">
-                        <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>DEMAQ Engineering Solution *</label>
-                        <textarea
+                        <label htmlFor="admin-demaq-engineering-solution" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>DEMAQ Engineering Solution *</label>
+                        <textarea id="admin-demaq-engineering-solution"
                           rows={2}
                           required
                           value={caseSolution}
@@ -2486,7 +2528,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                     <button
                       onClick={handleSyncMarketTrends}
                       disabled={isSyncingTrends}
-                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center justify-center gap-2 shrink-0 shadow-md shadow-emerald-500/20 transition-all cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shrink-0 shadow-md shadow-emerald-500/20 transition-all cursor-pointer disabled:opacity-50"
                     >
                       <RefreshCw className={`w-4 h-4 ${isSyncingTrends ? 'animate-spin' : ''}`} />
                       <span>{isSyncingTrends ? 'Fetching & Syncing to Firestore...' : 'Sync Market Trends to Firestore'}</span>
@@ -2990,8 +3032,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                         />
                       </div>
                       <div>
-                        <label className={`text-[10px] font-mono uppercase block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Admin Mobile Number</label>
-                        <input
+                        <label htmlFor="admin-admin-mobile-number" className={`text-[10px] font-mono uppercase block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Admin Mobile Number</label>
+                        <input id="admin-admin-mobile-number"
                           type="text"
                           value={alertFormData.adminPhone}
                           onChange={(e) => setAlertFormData({ ...alertFormData, adminPhone: e.target.value })}
@@ -3002,8 +3044,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                         />
                       </div>
                       <div>
-                        <label className={`text-[10px] font-mono uppercase block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Gateway</label>
-                        <select
+                        <label htmlFor="admin-gateway" className={`text-[10px] font-mono uppercase block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Gateway</label>
+                        <select id="admin-gateway"
                           value={alertFormData.smsGateway}
                           onChange={(e: any) => setAlertFormData({ ...alertFormData, smsGateway: e.target.value })}
                           className={`w-full border rounded-lg px-3 py-1.5 text-xs font-mono transition-colors cursor-pointer ${
@@ -3036,8 +3078,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                         />
                       </div>
                       <div>
-                        <label className={`text-[10px] font-mono uppercase block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Admin Alert Email</label>
-                        <input
+                        <label htmlFor="admin-admin-alert-email" className={`text-[10px] font-mono uppercase block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Admin Alert Email</label>
+                        <input id="admin-admin-alert-email"
                           type="email"
                           value={alertFormData.adminEmail}
                           onChange={(e) => setAlertFormData({ ...alertFormData, adminEmail: e.target.value })}
@@ -3268,7 +3310,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   </div>
                   <button
                     type="submit"
-                    className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs"
                   >
                     <Save className="w-4 h-4" />
                     Save Brand Settings
@@ -3292,7 +3334,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <label className="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-all">
+                    <label className="px-3.5 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-all">
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>Upload DEMAQ LOGO</span>
                       <input
@@ -3376,8 +3418,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   </div>
 
                   <div>
-                    <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Support Phone / Hotline</label>
-                    <input
+                    <label htmlFor="admin-support-phone-hotline" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Support Phone / Hotline</label>
+                    <input id="admin-support-phone-hotline"
                       type="text"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -3388,8 +3430,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   </div>
 
                   <div>
-                    <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Official Email</label>
-                    <input
+                    <label htmlFor="admin-official-email" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Official Email</label>
+                    <input id="admin-official-email"
                       type="email"
                       value={formData.contactEmail}
                       onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
@@ -3400,8 +3442,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   </div>
 
                   <div>
-                    <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Warehouse & Office Location</label>
-                    <input
+                    <label htmlFor="admin-warehouse-office-location" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Warehouse & Office Location</label>
+                    <input id="admin-warehouse-office-location"
                       type="text"
                       value={formData.location}
                       onChange={(e) => setFormData({ ...formData, location: e.target.value })}
@@ -3412,8 +3454,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Warranty Statement</label>
-                    <input
+                    <label htmlFor="admin-warranty-statement" className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Warranty Statement</label>
+                    <input id="admin-warranty-statement"
                       type="text"
                       value={formData.warrantyPeriod}
                       onChange={(e) => setFormData({ ...formData, warrantyPeriod: e.target.value })}
@@ -3562,7 +3604,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                     <button
                       type="button"
                       onClick={() => handleCopyWhatsAppQuote(activeProformaInquiry)}
-                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
                     >
                       <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       <span>{copiedText ? 'Copied!' : 'WhatsApp Quote'}</span>
@@ -3600,7 +3642,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       type="submit"
                       form="admin-settings-form"
                       onClick={(e) => handleSaveConfig(e)}
-                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
                     >
                       <Save className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       <span>Save Brand Settings</span>
@@ -3654,7 +3696,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       type="button"
                       onClick={handleSyncMarketTrends}
                       disabled={isSyncingTrends}
-                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isSyncingTrends ? 'animate-spin' : ''}`} />
                       <span>{isSyncingTrends ? 'Syncing...' : 'Sync Market Trends'}</span>
@@ -3700,7 +3742,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       type="button"
                       onClick={() => handleAutomateGenerateCaseStudy()}
                       disabled={isAutoGeneratingCase}
-                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
+                      className="px-3.5 sm:px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
                     >
                       <Wand2 className={`w-3.5 h-3.5 ${isAutoGeneratingCase ? 'animate-spin' : ''}`} />
                       <span>{isAutoGeneratingCase ? 'Generating...' : 'Run Auto-Architect'}</span>

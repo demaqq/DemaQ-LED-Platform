@@ -37,6 +37,8 @@ const COPY: Record<ChatbotLanguage, {
   outdoor: string;
   camera: string;
   technology: string;
+  controllers: string;
+  playback: string;
   general: string;
   quoteChip: string;
   calculatorChip: string;
@@ -59,6 +61,8 @@ const COPY: Record<ChatbotLanguage, {
     outdoor: 'Outdoor LED specifications depend on viewing distance, sunlight, weather exposure, local rules, structural wind loads, and service access. Confirm brightness, ingress protection, temperature range, and structural requirements from the product datasheet and a qualified site assessment; do not rely on a generic brightness or IP rating.',
     camera: 'Camera performance depends on the panel’s actual refresh/PWM behavior, scan configuration, shutter, frame rate, and brightness. There is no single refresh-rate value that guarantees flicker-free footage. Check the selected panel datasheet and test it with the intended camera and settings.',
     technology: 'SMD describes an LED package; COB and GOB describe different module construction/protection approaches, so they are not directly interchangeable ratings. Compare the specific product datasheets for pixel pitch, brightness, viewing angle, refresh behavior, protection, serviceability, warranty, and power.',
+    controllers: 'Common LED control platforms include NovaStar, Colorlight, Huidu and Linsn. Synchronous video processors take live HDMI/DVI/SDI input from a computer, media server or camera; asynchronous players store content and play it on a schedule without a PC. Size the controller from the wall’s total pixel count and the per-port load capacity on its datasheet, keep spare capacity for future expansion, and confirm it is compatible with the receiving cards in the chosen cabinets.',
+    playback: 'Content usually reaches an LED wall in one of three ways: a live source (laptop, media server or camera) connected by HDMI/DVI/SDI to a video processor; scheduled playback from an asynchronous player updated by USB, LAN, Wi-Fi or mobile data; or the controller vendor’s cloud/app management. Choose by whether content must be live, who updates it and how often, and what network is available on site. Confirm the exact player supports your file formats, resolution and scheduling needs.',
     general: 'I can guide the LED lifecycle: product and supplier evaluation, procurement/sales scope, site preparation, installation and commissioning, audience/operator experience, service, spares, and upgrades. Share your project stage and goal, venue, dimensions with units, viewing distance, environment, content/camera needs, budget, and timeline. I will separate planning estimates from verified product specifications.',
     quoteChip: 'Request a quote',
     calculatorChip: 'Open wall calculator',
@@ -81,6 +85,8 @@ const COPY: Record<ChatbotLanguage, {
     outdoor: 'የውጭ ስክሪን መስፈርቶች በእይታ ርቀት፣ በፀሐይ ብርሃን፣ በአየር ሁኔታ፣ በአካባቢው ደንብ፣ በንፋስ ጫናና በጥገና መዳረሻ ይወሰናሉ። ብሩህነት፣ የመግቢያ መከላከያ፣ የሙቀት ክልልና መዋቅሩ በምርት ሰነድና በባለሙያ የቦታ ግምገማ ይረጋገጡ።',
     camera: 'የካሜራ ውጤት በፓነሉ ትክክለኛ የሪፍሬሽ/PWM ባህሪ፣ የስካን አቀማመጥ፣ የካሜራ ሹተር፣ ፍሬም ሬትና ብሩህነት ይወሰናል። ቪዲዮ ሳይንበራበር እንዲቀረጽ የሚያረጋግጥ አንድ የሪፍሬሽ ቁጥር የለም። የምርቱን ሰነድ ይመልከቱና በታሰበው ካሜራ ይፈትኑ።',
     technology: 'SMD የ LED ፓኬጅ አይነትን ይገልጻል፤ COB እና GOB ደግሞ የሞጁል ግንባታ/ጥበቃ አቀራረቦች ናቸው፣ ስለዚህ በቀጥታ የሚነጻጸሩ ደረጃዎች አይደሉም። ትክክለኛ የምርት ሰነድ ላይ ፒች፣ ብሩህነት፣ የእይታ አንግል፣ ሪፍሬሽ፣ ጥበቃ፣ ጥገና ቀላልነት፣ ዋስትናና ኃይል ያነጻጽሩ።',
+    controllers: 'የተለመዱ የ LED መቆጣጠሪያ ስርዓቶች NovaStar፣ Colorlight፣ Huidu እና Linsn ናቸው። ሲንክሮናስ ቪዲዮ ፕሮሰሰሮች ከኮምፒውተር፣ ሚዲያ ሰርቨር ወይም ካሜራ የቀጥታ HDMI/DVI/SDI ግብዓት ይቀበላሉ፤ አሲንክሮናስ ማጫወቻዎች ደግሞ ይዘትን አስቀምጠው ያለ ኮምፒውተር በፕሮግራም ያጫውታሉ። ቆጣጠሪውን በግድግዳው አጠቃላይ የፒክስል ብዛትና በዳታሺቱ ላይ ባለው የእያንዳንዱ ፖርት አቅም ይምረጡ፣ ለወደፊት ማስፋፊያ ትርፍ አቅም ይተዉ፣ እንዲሁም ከካቢኔቶቹ መቀበያ ካርዶች ጋር መስማማቱን ያረጋግጡ።',
+    playback: 'ይዘት ወደ LED ስክሪን በአብዛኛው በሦስት መንገዶች ይደርሳል፦ የቀጥታ ምንጭ (ላፕቶፕ፣ ሚዲያ ሰርቨር ወይም ካሜራ) በ HDMI/DVI/SDI ወደ ቪዲዮ ፕሮሰሰር፤ በ USB፣ LAN፣ Wi-Fi ወይም የሞባይል ዳታ የሚዘመን አሲንክሮናስ ማጫወቻ በፕሮግራም፤ ወይም የቆጣጠሪው አምራች የክላውድ/አፕ አስተዳደር። ምርጫው ይዘቱ ቀጥታ መሆን አለበት ወይ፣ ማን እና በምን ያህል ጊዜ እንደሚያዘምነው እና በቦታው ያለው ኔትወርክ ላይ ይወሰናል። የተመረጠው ማጫወቻ የፋይል አይነቶችን፣ ጥራትንና የፕሮግራም ፍላጎትዎን እንደሚደግፍ ያረጋግጡ።',
     general: 'ከምርትና አቅራቢ ምርጫ እስከ ግዢ፣ የቦታ ዝግጅት፣ ተከላ/ማስነሳት፣ የተመልካችና ኦፕሬተር ተሞክሮ፣ ጥገናና ትርፍ እቃ መርዳት እችላለሁ። የፕሮጀክት ደረጃዎንና ግብዎን፣ ቦታ፣ መጠንና አሃድ፣ የእይታ ርቀት፣ ውስጥ/ውጭ አጠቃቀምና የካሜራ ፍላጎት ይንገሩ። ግምትን ከተረጋገጠ የምርት መረጃ እለያለሁ።',
     quoteChip: 'የዋጋ ጥያቄ ይላኩ',
     calculatorChip: 'የስክሪን ማስያ',
@@ -103,6 +109,8 @@ const COPY: Record<ChatbotLanguage, {
     outdoor: 'Ispeksiin LED alaa fageenya ilaalchaa, aduu, haala qilleensaa, seera naannoo, dhiibbaa bubbee fi karaa suphaa irratti hundaa’a. Ifa, eegumsa bishaanii/biyyoo, daangaa ho’aa fi caasaa datasheet fi sakatta’a bakkaatiin mirkaneessaa.',
     camera: 'Bu’aan kaameraa amala refresh/PWM paanaalii, scan configuration, shutter, frame rate fi ifa irratti hundaa’a. Lakkoofsi refresh tokko viidiyoon flicker-free akka ta’u hin mirkaneessu. Datasheet oomishaa ilaalaa; kaameraa fi qindaa’ina yaadameen qoradhaa.',
     technology: 'SMD gosa LED package ibsa; COB fi GOB ammoo mala ijaarsa/eegumsa moojulii adda addaa ibsu, kanaaf sadarkaa wal bira qabaman miti. Datasheet oomishaa irratti pixel pitch, ifa, viewing angle, refresh, eegumsa, suphamuu, wabii fi humna wal bira qabaa.',
+    controllers: 'Sirnoota to’annoo LED beekamoo keessaa NovaStar, Colorlight, Huidu fi Linsn ni argamu. Video processor synchronous ta’an galtee HDMI/DVI/SDI kallattii kompiitara, media server ykn kaameraa irraa fudhatu; player asynchronous ammoo qabiyyee kuusanii PC malee sagantaan taphachiisu. Controller lakkoofsa pikselii waliigalaa iskiriinii fi dandeettii port tokkoo datasheet irratti argamuun filadhaa, babal’ina gara fuulduraatiif dandeettii dabalataa dhiisaa, receiving cards kaabineetii filatame waliin walsimuu isaa mirkaneessaa.',
+    playback: 'Qabiyyeen iskiriinii LED irra karaa sadiin ga’a: madda kallattii (laptop, media server ykn kaameraa) HDMI/DVI/SDI dhaan gara video processor; player asynchronous USB, LAN, Wi-Fi ykn data mobaayilaan haaromfamu sagantaan; ykn bulchiinsa cloud/app kan dhiyeessaa controller. Filannoon qabiyyeen kallattii ta’uu qabaa, eenyu fi hammam yeroo haaromsa, akkasumas networkii bakka sanatti jiru irratti hundaa’a. Player filatame gosa faayilii, qulqullina fi sagantaa barbaaddan akka deeggaru mirkaneessaa.',
     general: 'Filannoo oomishaa fi dhiyeessaa irraa kaasee hanga bittaa, qophii bakka, installation/commissioning, muuxannoo daawwataa fi operator, suphaa fi spare parts nan gargaara. Sadarkaa pirojektii fi kaayyoo, bakka, safara fi unit, fageenya ilaalchaa, keessaa/alatti fi fedhii kaameraa ibsaa. Tilmaama fi odeeffannoo oomishaa mirkanaa’e adda nan baasa.',
     quoteChip: 'Gatii gaafadhaa',
     calculatorChip: 'Shallaggii iskiriinii',
@@ -125,6 +133,8 @@ const COPY: Record<ChatbotLanguage, {
     outdoor: 'ናይ ደገ LED መስፈርታት ኣብ ርሕቀት ምርኣይ፣ ጸሓይ፣ ኩነታት ኣየር፣ ሕጊ ከባቢ፣ ጸቕጢ ንፋስን መእተዊ ጽገናን ይምርኮሱ። ብርሃን፣ መከላኸሊ፣ ክልል ሙቐትን መዋቕርን ብሰነድ ፍርያትን ገምጋም ቦታን ኣረጋግጹ።',
     camera: 'ውጽኢት ካሜራ ኣብ refresh/PWM ባህሪ ፓነል፣ scan፣ shutter፣ frame rateን ብርሃንን ይምርኮስ። ንኹሉ ካሜራ ዘረጋግጽ ሓደ ቁጽሪ refresh የለን። ሰነድ ፍርያት ርኣዩ፣ ብዝተመርጸ ካሜራ ፈትኑ።',
     technology: 'SMD ናይ LED package ዓይነት ይገልጽ፤ COBን GOBን ዝተፈላለዩ ናይ ሞጁል ህንጸት/መከላኸሊ ኣገባባት እዮም፣ ብቐጥታ ዝነጻጸሩ ደረጃታት ኣይኮኑን። ፒች፣ ብርሃን፣ ርእይቶ፣ refresh፣ መከላኸሊ፣ ጽገና፣ ውሕስነትን ሓይልን ኣብ ሰነድ ፍርያት ኣነጻጽሩ።',
+    controllers: 'ልሙዳት ስርዓታት መቆጻጸሪ LED NovaStar፣ Colorlight፣ Huidu ከምኡውን Linsn እዮም። ሲንክሮናዊ ቪድዮ ፕሮሰሰራት ካብ ኮምፒተር፣ ሚድያ ሰርቨር ወይ ካሜራ ቀጥታ HDMI/DVI/SDI ይቕበሉ፤ ኣሲንክሮናዊ ተጻወትቲ ድማ ትሕዝቶ ዓቂቦም ብዘይ ኮምፒተር ብመደብ የጻውቱ። መቆጻጸሪ ብጠቕላላ ብዝሒ ፒክስል ስክሪንን ብዓቕሚ ነፍሲ ወከፍ ፖርት ኣብ ዳታሺትን ምረጹ፣ ንመጻኢ ምስፍሕፋሕ ተወሳኺ ዓቕሚ ግደፉ፣ ምስ መቐበሊ ካርድታት ናይ ዝተመርጹ ካቢኔታት ምስምማዑ ኣረጋግጹ።',
+    playback: 'ትሕዝቶ ናብ LED ስክሪን ብዙሕ ግዜ ብሰለስተ መንገዲ ይበጽሕ፦ ቀጥታ ምንጪ (ላፕቶፕ፣ ሚድያ ሰርቨር ወይ ካሜራ) ብ HDMI/DVI/SDI ናብ ቪድዮ ፕሮሰሰር፤ ብ USB፣ LAN፣ Wi-Fi ወይ ሞባይል ዳታ ዝሕደስ ኣሲንክሮናዊ ተጻዋቲ ብመደብ፤ ወይ ናይ ኣፍራዪ መቆጻጸሪ ክላውድ/ኣፕ ምሕደራ። ምርጫ ትሕዝቶ ቀጥታ ክኸውን ኣለዎ ድዩ፣ መን ከመይ ብዝሒ የሐድሶ፣ ኣብ ቦታ ዘሎ ኔትወርክን ይውስኖ። እቲ ዝተመርጸ ተጻዋቲ ዓይነት ፋይል፣ ጥራይን መደብን ከም ዝድግፍ ኣረጋግጹ።',
     general: 'ካብ ምርጫ ፍርያትን ኣቕራቢን ክሳብ ዕድጊ፣ ውጥን ቦታ፣ ተኸላ/ምጅማር፣ ተሞክሮ ተመልከቲን ኦፕሬተራትን፣ ጽገናን ተወሳኺ ኣቑሑን ክሕግዝ እኽእል። ደረጃን ዕላማን ፕሮጀክት፣ ቦታ፣ ስፍሓትን ኣሃድን፣ ርሕቀት ምርኣይ፣ ውሽጢ/ደገን ካሜራን ግለጹ። ግምትን ዝተረጋገጸ ዳታን እፈልዮም።',
     quoteChip: 'ዋጋ ሕተቱ',
     calculatorChip: 'ስሌት ስክሪን',
@@ -147,6 +157,8 @@ const COPY: Record<ChatbotLanguage, {
     outdoor: 'Shuruudaha LED-ka dibaddu waxay ku xiran yihiin masaafada daawashada, qorraxda, cimilada, xeerarka deegaanka, dabaysha iyo helitaanka dayactirka. Iftiinka, ilaalinta biyaha/boodhka, heerkulka iyo qaab-dhismeedka ka xaqiiji datasheet-ka iyo qiimayn goobta ah.',
     camera: 'Natiijada kamaraddu waxay ku xiran tahay refresh/PWM-ka panel-ka, scan configuration, shutter, frame rate iyo iftiinka. Hal tiro refresh ah ma dammaanad qaaddo muuqaal aan flicker lahayn. Hubi datasheet-ka badeecadda kuna tijaabi kamaradda iyo dejimaha la adeegsanayo.',
     technology: 'SMD wuxuu tilmaamaa nooca LED package-ka; COB iyo GOB waxay tilmaamayaan habab kala duwan oo dhismaha/ilaalinta module-ka ah, mana aha qiimayn toos ah oo la is barbar dhigo. Datasheet-ka badeecadda ka barbar dhig pitch, iftiin, viewing angle, refresh, ilaalin, dayactir, dammaanad iyo koronto.',
+    controllers: 'Nidaamyada xakamaynta LED ee caanka ah waxaa ka mid ah NovaStar, Colorlight, Huidu iyo Linsn. Video processor-yada synchronous-ka ah waxay si toos ah u qaataan HDMI/DVI/SDI kombiyuutar, media server ama kamarad; player-yada asynchronous-ka ah waxay kaydiyaan content-ka oo ku daaraan jadwal iyagoo aan PC u baahnayn. Controller-ka ku dooro tirada guud ee pixels-ka shaashadda iyo awoodda port kasta ee datasheet-ka, u reeb awood dheeraad ah balaadhinta mustaqbalka, xaqiijina inuu la jaanqaadayo receiving cards-ka kabinnada la doortay.',
+    playback: 'Content-ku badanaa saddex siyaabood ayuu ku gaaraa shaashadda LED: il toos ah (laptop, media server ama kamarad) oo HDMI/DVI/SDI ugu xiran video processor; player asynchronous ah oo lagu cusboonaysiiyo USB, LAN, Wi-Fi ama xog mobile, una shaqeeya jadwal; ama maamulka cloud/app ee shirkadda controller-ka. Ku dooro haddii content-ku uu noqonayo toos, cidda cusboonaysiinaysa iyo inta jeer, iyo shabakadda goobta ka jirta. Xaqiiji in player-ka la doortay uu taageerayo noocyada faylasha, xallinta iyo jadwalka aad u baahan tahay.',
     general: 'Waxaan kaa caawin karaa qiimaynta badeecadda iyo alaab-qeybiyaha, iibka iyo scope-ka, diyaarinta goobta, rakibidda/commissioning-ka, khibradda daawadaha iyo hawl-wadeenka, dayactirka iyo spare parts. Sheeg marxaladda iyo ujeeddada mashruuca, goobta, cabbirka iyo unit-ka, masaafada daawashada, gudaha/dibadda iyo baahida kamaradda. Qiyaasta waan ka sooci doonaa xogta la xaqiijiyey.',
     quoteChip: 'Dalbo qiimeyn',
     calculatorChip: 'Xisaabiyaha shaashadda',
@@ -240,6 +252,12 @@ export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en'):
   }
   if (/\b(camera|flicker|flickering|refresh|refresh rate|scanline|livestream|ካሜራ|ቪዲዮ|ሪፍሬሽ|kaamera|duub|kamarad|fiidiyow)\b/i.test(query)) {
     return { reply: copy.camera, chips };
+  }
+  if (/\b(usb|flash drive|wi-?fi|hdmi|dvi|sdi|playback|play (?:videos?|content)|upload (?:videos?|content)|content schedul\w*|media player|4g)\b|ፍላሽ|ማጫወ|ተጻዋቲ|taphachiis|daar(?:o|aan)/i.test(query)) {
+    return { reply: copy.playback, chips };
+  }
+  if (/\b(controllers?|processors?|novastar|colorlight|huidu|linsn|brompton|sender cards?|receiving cards?|vx\d+\w*|taurus|nova ?lct)\b|ኮንትሮለር|ቆጣጠሪ|መቆጻጸሪ|koontarool|to’annoo/i.test(query)) {
+    return { reply: copy.controllers, chips };
   }
   if (/\b(smd|cob|gob|compare|difference|technology|packaging|ንጽጽር|ልዩነት|teknoolojii|garaagarummaa|farqiga|teknoolajiyada)\b/i.test(query)) {
     return { reply: copy.technology, chips };

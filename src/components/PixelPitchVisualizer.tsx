@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, Info, CheckCircle2, AlertTriangle, Monitor, Sparkles } from 'lucide-react';
+import { Eye, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export const PixelPitchVisualizer: React.FC = () => {

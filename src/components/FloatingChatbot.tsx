@@ -1,14 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  X, Send, Phone, Sparkles,
-  ExternalLink, ChevronRight, RotateCcw,
-  Globe, Check
-} from 'lucide-react';
+import { X, Send, Phone, ExternalLink, ChevronRight, RotateCcw, Globe } from 'lucide-react';
 import { SiteConfig } from '../types';
 import { Language } from '../i18n/translations';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
 import { detectLanguage, getExtensiveChatbotReply, ChatActionChip } from '../lib/chatbotEngine';
+import { scrollToSection } from '../lib/sectionNavigation';
+import { useDialog } from '../hooks/useDialog';
 
 interface ChatMessage {
   id: string;
@@ -33,6 +31,18 @@ const SUPPORTED_LANGS: Array<{ code: Language; label: string; flag: string }> = 
 export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
   const { language, setLanguage, theme, t } = useApp();
   const [isOpen, setIsOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialog(panelRef, isOpen, () => setIsOpen(false), { modal: false });
+
+  // Show the full label near the top of the page; collapse to the round logo once the visitor
+  // scrolls into the content so the launcher stops covering text in the bottom-right corner.
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const update = () => setCompact(window.scrollY > 480);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
   const [activeLang, setActiveLang] = useState<Language>(language || 'en');
   const isLight = theme === 'light';
 
@@ -173,12 +183,9 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
     if (chip.actionType === 'prompt') {
       handleSend(chip.target);
     } else if (chip.actionType === 'external') {
-      window.open(chip.target, '_blank');
+      window.open(chip.target, '_blank', 'noopener,noreferrer');
     } else if (chip.actionType === 'navigate') {
-      const el = document.getElementById(chip.target);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
+      scrollToSection(chip.target);
     }
   };
 
@@ -360,11 +367,11 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
           aria-label={t.chatbot.openChat}
         >
           {/* Ambient Pulse Ring */}
-          <span className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-amber-500 via-cyan-500 to-blue-600 opacity-70 blur-sm group-hover:opacity-100 animate-pulse transition-opacity" />
+          <span className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-amber-500 via-cyan-500 to-blue-600 opacity-50 blur-sm group-hover:opacity-90 group-focus-visible:opacity-90 transition-opacity" />
 
           {/* Button Surface */}
           <div
-            className={`relative flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl transition-all duration-200 transform group-hover:scale-105 ${
+            className={`relative flex items-center gap-2.5 rounded-2xl border shadow-2xl transition-all duration-200 transform group-hover:scale-105 ${compact ? 'p-2.5' : 'px-4 py-3'} ${
               isLight
                 ? 'bg-white border-slate-200 text-slate-800'
                 : 'bg-slate-950 border-cyan-500/50 text-white'
@@ -376,7 +383,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
               <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-950 animate-pulse" />
             </div>
 
-            <div className="text-left hidden sm:block pr-1">
+            <div className={`text-left pr-1 hidden ${compact ? 'sm:group-hover:block sm:group-focus-visible:block' : 'sm:block'}`}>
               <div className="text-xs font-bold font-display flex items-center gap-1.5 leading-tight">
                 <span>{t.chatbot.title}</span>
                 <span className="text-[9px] px-1.5 py-0.2 rounded font-mono font-bold bg-cyan-500/20 text-cyan-600 dark:text-cyan-300">
@@ -394,7 +401,11 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
       {/* Chat Window Panel */}
       {isOpen && (
         <div
-          className={`fixed inset-x-3 bottom-3 sm:static sm:w-[420px] h-[580px] max-h-[88vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border z-50 animate-in fade-in slide-in-from-bottom-4 duration-200 ${
+          ref={panelRef}
+          role="dialog"
+          aria-label="DemaQ Bot chat"
+          tabIndex={-1}
+          className={`outline-none fixed inset-x-3 bottom-3 sm:static sm:w-[420px] h-[580px] max-h-[88vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border z-50 animate-in fade-in slide-in-from-bottom-4 duration-200 ${
             isLight
               ? 'bg-white border-slate-300 text-slate-900 shadow-slate-400/50'
               : 'bg-slate-950 border-slate-800 text-slate-100 shadow-cyan-950/50'
@@ -503,7 +514,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
                 <div
                   className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 leading-relaxed ${
                     msg.sender === 'user'
-                      ? 'bg-cyan-600 text-white font-medium rounded-br-xs shadow-sm'
+                      ? 'bg-cyan-700 text-white font-medium rounded-br-xs shadow-sm'
                       : isLight
                       ? 'bg-white text-slate-800 border border-slate-200/90 rounded-bl-xs shadow-xs'
                       : 'bg-slate-900 text-slate-200 border border-slate-800 rounded-bl-xs'
@@ -595,6 +606,8 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
             >
               <input
                 type="text"
+                data-autofocus
+                aria-label={t.chatbot.placeholder}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={t.chatbot.placeholder}

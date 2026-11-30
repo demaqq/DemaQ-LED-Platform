@@ -1,4 +1,5 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
+import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 import {
   getAuth,
   GoogleAuthProvider,
@@ -23,12 +24,36 @@ import {
   where,
   onSnapshot,
   getDocs,
-  serverTimestamp,
-  getDocFromServer
+  serverTimestamp
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+
+// Firestore rules reject public quote/maintenance submissions without an App Check token,
+// so App Check must be initialized before any Firestore call.
+const appCheckSiteKey = (import.meta.env.VITE_RECAPTCHA_V3_SITE_KEY || firebaseConfig.recaptchaSiteKey || '').trim();
+if (typeof window !== 'undefined') {
+  const debugToken = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN;
+  if (import.meta.env.DEV && debugToken) {
+    (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: string | boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN =
+      debugToken === 'true' ? true : debugToken;
+  }
+  if (appCheckSiteKey && !appCheckSiteKey.startsWith('YOUR_')) {
+    try {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider(appCheckSiteKey),
+        isTokenAutoRefreshEnabled: true
+      });
+    } catch (error) {
+      console.warn('Firebase App Check could not be initialized:', error);
+    }
+  } else if (import.meta.env.PROD) {
+    console.warn('VITE_RECAPTCHA_V3_SITE_KEY is not set: quote and maintenance submissions will be rejected by Firestore rules.');
+  }
+}
+
+export const isAppCheckConfigured = Boolean(appCheckSiteKey) && !appCheckSiteKey.startsWith('YOUR_');
 
 // CRITICAL: The app requires firestoreDatabaseId for custom provisioned databases
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
@@ -100,18 +125,6 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
   throw new Error(JSON.stringify(errInfo));
 }
 
-// Admin email list matching firestore.rules
-export const ADMIN_EMAILS = [
-  'makbelcj@gmail.com',
-  'admin@demaqdigital.com',
-  'admin@demaq.com'
-];
-
-export function isUserAdmin(email?: string | null): boolean {
-  if (!email) return false;
-  return ADMIN_EMAILS.includes(email.toLowerCase());
-}
-
 export async function loginWithGoogle() {
   try {
     const result = await signInWithPopup(auth, googleProvider);
@@ -173,19 +186,4 @@ export async function logoutUser() {
     console.error('Sign-out error:', error);
     throw error;
   }
-}
-
-// Test initial connection as per Firebase skill mandate
-async function testConnection() {
-  try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.warn('Firebase client is offline or network connecting...');
-    }
-  }
-}
-
-if (typeof window !== 'undefined') {
-  testConnection();
 }

@@ -1,9 +1,21 @@
 import React, { useState } from 'react';
 import {
-  Sparkles, Cpu, Zap, Shield, ArrowRight, CheckCircle2,
-  AlertTriangle, RefreshCw, Calculator, Send, Building2, Church,
-  Briefcase, ShoppingBag, Video, Sliders, Check, Music, Wine,
-  UtensilsCrossed, Trophy, Layers
+  Cpu,
+  Zap,
+  ArrowRight,
+  AlertTriangle,
+  RefreshCw,
+  Calculator,
+  Building2,
+  Church,
+  Briefcase,
+  ShoppingBag,
+  Video,
+  Sliders,
+  Music,
+  Wine,
+  UtensilsCrossed,
+  Trophy
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
@@ -691,7 +703,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                   {onLoadIntoCalculator && (
                     <button
                       onClick={() => onLoadIntoCalculator(proposal.widthM, proposal.heightM, proposal.pitch)}
-                      className="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                      className="px-4 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                     >
                       <Calculator className="w-4 h-4" />
                       <span>{t.aiArchitect.applyCalc}</span>
@@ -745,7 +757,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                 <button
                   onClick={handleRunDiagnosis}
                   disabled={!glitchDesc.trim() || isDiagnosing}
-                  className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors cursor-pointer shrink-0 disabled:opacity-40"
+                  className="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition-colors cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isDiagnosing ? '...' : t.aiArchitect.diagnoseBtn}
                 </button>
