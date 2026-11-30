@@ -18,6 +18,8 @@ import {
   Trophy
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { fill, useSectionText } from '../i18n/sectionText';
+import { architectText } from '../i18n/sections/architect';
 
 export type VenueType =
   | 'church'
@@ -65,6 +67,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
   onNavigateToRFQ
 }) => {
   const { theme, t, language } = useApp();
+  const a = useSectionText(architectText);
   const isLight = theme === 'light';
 
   // Venue planner form inputs
@@ -349,7 +352,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
           <div className="flex items-center gap-2 text-xs font-mono text-cyan-600 dark:text-cyan-400 font-bold mb-2 uppercase tracking-wider">
             <Cpu className="w-4 h-4 text-cyan-500" />
             <span>{t.aiArchitect.tag}</span>
-            <span>· Optical & Power Calculations</span>
+            <span>· {a.calcTag}</span>
           </div>
 
           <h2 className={`text-lg sm:text-xl lg:text-2xl font-bold font-display tracking-tight [text-wrap:balance] ${
@@ -373,7 +376,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
           }`}>
             <h3 className="text-base font-bold font-display mb-4 flex items-center gap-2">
               <Sliders className="w-4 h-4 text-cyan-500" />
-              <span>Venue Parameters</span>
+              <span>{a.venueParams}</span>
             </h3>
 
             {/* 1. Venue Type */}
@@ -423,12 +426,12 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
             <div className="grid grid-cols-2 gap-3 mb-4">
               <div>
                 <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="text-slate-500 dark:text-slate-400">Room Width</span>
+                  <span className="text-slate-500 dark:text-slate-400">{a.roomWidth}</span>
                   <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">{roomWidth}m</span>
                 </div>
                 <input
                   type="range"
-                  aria-label="Room width in meters"
+                  aria-label={a.roomWidthAria}
                   min="4"
                   max="35"
                   step="1"
@@ -440,12 +443,12 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
 
               <div>
                 <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="text-slate-500 dark:text-slate-400">Ceiling Height</span>
+                  <span className="text-slate-500 dark:text-slate-400">{a.ceilingHeight}</span>
                   <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">{roomHeight}m</span>
                 </div>
                 <input
                   type="range"
-                  aria-label="Ceiling height in meters"
+                  aria-label={a.ceilingHeightAria}
                   min="2.8"
                   max="14"
                   step="0.5"
@@ -464,7 +467,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
               </div>
               <input
                 type="range"
-                aria-label="Closest audience distance in meters"
+                aria-label={a.distanceAria}
                 min="1.0"
                 max="18.0"
                 step="0.5"
@@ -473,7 +476,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                 className="w-full accent-amber-500 cursor-pointer"
               />
               <div className="text-[10px] text-slate-400 font-mono mt-1">
-                Calculates retinal resolution threshold so audience cannot see pixels.
+                {a.distanceHint}
               </div>
             </div>
 
@@ -483,7 +486,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                 {t.aiArchitect.ambientLabel}
               </label>
               <select
-                aria-label="Ambient lighting condition"
+                aria-label={a.ambientAria}
                 value={ambientLight}
                 onChange={(e) => setAmbientLight(e.target.value as any)}
                 className={`w-full p-2.5 rounded-xl text-xs border focus:outline-none cursor-pointer ${
@@ -531,7 +534,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-4 mb-5 border-slate-200 dark:border-slate-800">
                   <div>
                     <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-bold">
-                      OPTIMIZED ENGINEERING BLUEPRINT
+                      {a.blueprint}
                     </span>
                     <h3 className="text-xl font-bold font-display mt-1 text-slate-900 dark:text-white">
                       {proposal.pitch}
@@ -539,12 +542,12 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                   </div>
 
                   <div className="text-right">
-                    <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 block font-medium">INVENTORY & DISPATCH</span>
+                    <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 block font-medium">{a.inventory}</span>
                     <span className="text-xs sm:text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400">
-                      {proposal.leadTime || 'In-Stock: 24–48h Delivery'}
+                      {proposal.leadTime || a.defaultLeadTime}
                     </span>
                     <span className="text-[11px] font-mono text-cyan-600 dark:text-cyan-400 block">
-                      5-Year Commercial Warranty
+                      {a.warranty}
                     </span>
                   </div>
                 </div>
@@ -557,7 +560,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                       {proposal.widthM}m × {proposal.heightM}m
                     </span>
                     <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5 font-medium">
-                      {(proposal.widthM * proposal.heightM).toFixed(1)} m² Active Surface
+                      {fill(a.activeSurface, { area: (proposal.widthM * proposal.heightM).toFixed(1) })}
                     </span>
                   </div>
 
@@ -567,33 +570,33 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                       {proposal.resW} × {proposal.resH} px
                     </span>
                     <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5 font-medium">
-                      {(proposal.totalPixels / 1000000).toFixed(2)} Megapixels
+                      {fill(a.megapixels, { mp: (proposal.totalPixels / 1000000).toFixed(2) })}
                     </span>
                   </div>
 
                   <div className={`p-3 rounded-xl border ${isLight ? 'bg-white border-slate-300 shadow-xs' : 'bg-slate-950/60 border-slate-800'}`}>
-                    <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 block font-medium">Cabinet Array</span>
+                    <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 block font-medium">{a.cabinetArray}</span>
                     <span className="text-sm font-bold font-mono text-amber-600 dark:text-amber-500">
-                      {proposal.cabinets} Panels
+                      {fill(a.panels, { count: proposal.cabinets })}
                     </span>
-                    <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5 font-medium">Die-Cast Aluminum</span>
+                    <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5 font-medium">{a.dieCast}</span>
                   </div>
 
                   <div className={`p-3 rounded-xl border col-span-2 sm:col-span-1 ${isLight ? 'bg-white border-slate-300 shadow-xs' : 'bg-slate-950/60 border-slate-800'}`}>
                     <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 block font-medium">{t.aiArchitect.elecPower}</span>
                     <span className="text-sm font-bold font-mono text-slate-900 dark:text-white">
-                      {proposal.avgKw} kW (Peak {proposal.peakKw} kW)
+                      {fill(a.power, { avg: proposal.avgKw, peak: proposal.peakKw })}
                     </span>
                     <span className="text-[10px] text-slate-600 dark:text-slate-400 block mt-0.5 font-medium">{proposal.breakerAmps}</span>
                   </div>
 
                   <div className={`p-3 rounded-xl border col-span-2 ${isLight ? 'bg-white border-slate-300 shadow-xs' : 'bg-slate-950/60 border-slate-800'}`}>
-                    <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 block font-medium">Surface Encapsulation & Durability</span>
+                    <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 block font-medium">{a.encapsulation}</span>
                     <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate block">
                       {proposal.packaging}
                     </span>
                     <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-medium block mt-0.5">
-                      ✓ Anti-knock · Dustproof & Wipe-Clean
+                      {a.durabilityNote}
                     </span>
                   </div>
                 </div>
@@ -604,11 +607,11 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                     <div className="flex items-center gap-1.5">
                       <Cpu className="w-4 h-4 text-cyan-500" />
                       <span className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white font-mono">
-                        Multi-Brand Video Processor & Controller Options
+                        {a.controllerOptions}
                       </span>
                     </div>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
-                      Matched to {(proposal.totalPixels / 1000000).toFixed(2)} MP Load
+                      {fill(a.matchedLoad, { mp: (proposal.totalPixels / 1000000).toFixed(2) })}
                     </span>
                   </div>
 
@@ -648,7 +651,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                           <span className="text-[10px] font-mono text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">NovaLCT Ready</span>
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Industry standard controller with ultra-low latency, SmartLCT mapping, 18-bit+ grayscale processing, and seamless cabinet cascading.
+                          {a.brands.novastar}
                         </p>
                       </div>
                     )}
@@ -659,7 +662,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                           <span className="text-[10px] font-mono text-purple-500 bg-purple-500/10 px-1.5 py-0.5 rounded">HDPlayer / 4G Cloud</span>
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Cost-effective video processor with built-in audio extraction, USB direct plug-and-play playback, and mobile phone app screen control.
+                          {a.brands.huidu}
                         </p>
                       </div>
                     )}
@@ -670,7 +673,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                           <span className="text-[10px] font-mono text-blue-500 bg-blue-500/10 px-1.5 py-0.5 rounded">LEDVISION Cloud</span>
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          High-end video processing with HDR10 enhancement, multi-window PiP layering, and Colorlight Cloud cluster synchronization.
+                          {a.brands.colorlight}
                         </p>
                       </div>
                     )}
@@ -681,7 +684,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                           <span className="text-[10px] font-mono text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded">LEDStudio Ready</span>
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Industrial-grade robust sending solution with RV908 receiver cards, long-distance gigabit transmission, and reliable hardware scaling.
+                          {a.brands.linsn}
                         </p>
                       </div>
                     )}
@@ -693,7 +696,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                   isLight ? 'bg-cyan-50/60 border-cyan-200 text-slate-700' : 'bg-cyan-950/30 border-cyan-800/50 text-slate-300'
                 }`}>
                   <strong className="text-cyan-700 dark:text-cyan-300 font-semibold block mb-1">
-                    Engineering Justification:
+                    {a.justification}
                   </strong>
                   {proposal.reasoning}
                 </div>

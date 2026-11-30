@@ -3,6 +3,8 @@ import { LEDSolution } from '../types';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LazyImage } from './common/LazyImage';
+import { fill, useSectionText } from '../i18n/sectionText';
+import { solutionsText } from '../i18n/sections/catalog';
 
 interface LEDSolutionsSectionProps {
   solutions: LEDSolution[];
@@ -14,6 +16,9 @@ export const LEDSolutionsSection: React.FC<LEDSolutionsSectionProps> = ({
   onSelectSolution
 }) => {
   const { theme, t } = useApp();
+  const so = useSectionText(solutionsText);
+  const solutionText = (sol: LEDSolution) => (so.solutions as Record<string, { title: string; subtitle: string; description: string; availabilityNote: string; features: readonly string[] } | undefined>)[sol.id]
+    ?? { title: sol.title, subtitle: sol.subtitle, description: sol.description, availabilityNote: sol.availabilityNote, features: sol.features };
   const isLight = theme === 'light';
 
   return (
@@ -59,7 +64,7 @@ export const LEDSolutionsSection: React.FC<LEDSolutionsSectionProps> = ({
                   <LazyImage
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     src={sol.image}
-                    alt={sol.title}
+                    alt={solutionText(sol).title}
                     aspectRatio="16/9"
                     imgClassName="group-hover:scale-105 transition-transform duration-500"
                   />
@@ -71,10 +76,10 @@ export const LEDSolutionsSection: React.FC<LEDSolutionsSectionProps> = ({
 
                   <div className="absolute bottom-3 left-4 flex flex-wrap items-center gap-2">
                     <span className="text-xs font-mono text-cyan-300 px-2.5 py-0.5 bg-slate-950/85 backdrop-blur-md rounded-lg border border-slate-800">
-                      Pitch: {sol.recommendedPitch}
+                      {fill(so.pitch, { pitch: sol.recommendedPitch })}
                     </span>
                     <span className="text-[11px] font-mono text-emerald-300 px-2 py-0.5 bg-emerald-950/80 backdrop-blur-md rounded-lg border border-emerald-800">
-                      {sol.availabilityNote}
+                      {solutionText(sol).availabilityNote}
                     </span>
                   </div>
                 </div>
@@ -83,11 +88,11 @@ export const LEDSolutionsSection: React.FC<LEDSolutionsSectionProps> = ({
                   <h3 className={`text-xl font-bold font-display mb-1 transition-colors ${
                     isLight ? 'text-slate-900 group-hover:text-cyan-700' : 'text-white group-hover:text-cyan-300'
                   }`}>
-                    {sol.title}
+                    {solutionText(sol).title}
                   </h3>
-                  <div className="text-xs text-cyan-600 dark:text-cyan-400 font-mono mb-3 font-semibold">{sol.subtitle}</div>
+                  <div className="text-xs text-cyan-600 dark:text-cyan-400 font-mono mb-3 font-semibold">{solutionText(sol).subtitle}</div>
                   <p className={`text-sm leading-relaxed mb-6 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                    {sol.description}
+                    {solutionText(sol).description}
                   </p>
 
                   <div className={`p-4 rounded-xl border mb-6 text-xs font-mono space-y-1.5 ${
@@ -96,7 +101,7 @@ export const LEDSolutionsSection: React.FC<LEDSolutionsSectionProps> = ({
                     <div className="text-cyan-600 dark:text-cyan-400 font-bold uppercase text-[10px] tracking-wider mb-2">
                       {t.solutions?.deliverablesTitle || 'Key Technical Deliverables:'}
                     </div>
-                    {sol.features.map((spec: string, i: number) => (
+                    {solutionText(sol).features.map((spec: string, i: number) => (
                       <div key={i} className="flex items-center gap-2">
                         <CheckCircle2 className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
                         <span className={isLight ? 'text-slate-800' : 'text-slate-200'}>{spec}</span>

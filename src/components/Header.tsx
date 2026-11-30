@@ -30,6 +30,8 @@ import { isAdminUser } from '../lib/adminAccess';
 
 import { whenIdle } from '../lib/idle';
 import { ScrollStrip } from './common/ScrollStrip';
+import { useSectionText } from '../i18n/sectionText';
+import { headerText } from '../i18n/sections/header';
 
 interface HeaderProps {
   config: SiteConfig;
@@ -49,6 +51,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenSearch
 }) => {
   const { language, setLanguage, theme, toggleTheme, t } = useApp();
+  const h = useSectionText(headerText);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [activeNavId, setActiveNavId] = useState<string>('');
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -161,14 +164,14 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'products', label: t.nav?.products || 'Products & Stock', icon: Monitor, color: 'text-blue-500' },
     { id: 'controllers', label: t.nav?.controllers || 'Controllers Ecosystem', icon: Cpu, color: 'text-purple-500' },
     { id: 'solutions', label: t.solutions?.title || 'Solutions', icon: Briefcase, color: 'text-indigo-500' },
-    { id: 'sector-journeys', label: 'Sector Journeys', icon: Briefcase, color: 'text-amber-400' },
+    { id: 'sector-journeys', label: h.nav.sectorJourneys, icon: Briefcase, color: 'text-amber-400' },
     { id: 'pixel-pitch-visualizer', label: t.nav?.distanceVisualizer || 'Acuity Simulator', icon: Eye, color: 'text-emerald-500' },
     { id: 'ar-visualizer', label: t.nav?.arVisualizer || 'AR Studio', icon: Camera, color: 'text-sky-500' },
-    { id: 'venue-visualizer', label: 'Before & After', icon: Eye, color: 'text-cyan-400' },
+    { id: 'venue-visualizer', label: h.nav.beforeAfter, icon: Eye, color: 'text-cyan-400' },
     { id: 'maintenance', label: t.nav?.maintenance || 'Maintenance', icon: Wrench, color: 'text-orange-500' },
     { id: 'case-studies', label: t.nav?.caseStudies || 'Case Studies', icon: ShieldCheck, color: 'text-cyan-400' },
     { id: 'blog', label: t.nav?.blog || 'Technical Guide', icon: BookOpen, color: 'text-slate-400' },
-    { id: 'proforma-matrix', label: 'Proforma Generator', icon: FileText, color: 'text-emerald-400' },
+    { id: 'proforma-matrix', label: h.nav.proforma, icon: FileText, color: 'text-emerald-400' },
   ];
 
   return (
@@ -190,11 +193,11 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-2 truncate">
           <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[10px] sm:text-xs">Nationwide Ethiopia Deployment</span>
+            <span className="text-[10px] sm:text-xs">{h.topBar.nationwide}</span>
           </span>
           <span className="hidden md:inline text-slate-300 dark:text-slate-700">|</span>
           <span className="hidden md:inline text-slate-500 dark:text-slate-400 text-[10px] sm:text-[11px] truncate">
-            In-Stock P2.5+ GOB & Custom Import Sub-P2.5 COB
+            {h.topBar.stock}
           </span>
         </div>
 
@@ -206,7 +209,7 @@ export const Header: React.FC<HeaderProps> = ({
             className="text-emerald-600 dark:text-emerald-400 hover:opacity-80 transition-opacity flex items-center gap-1 font-semibold text-[10px] sm:text-[11px]"
           >
             <Phone className="w-3 h-3" />
-            <span className="hidden sm:inline">WhatsApp / Call:</span>
+            <span className="hidden sm:inline">{h.topBar.call}</span>
             <span>{config.phone}</span>
           </a>
         </div>
@@ -227,7 +230,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <DemaqLogo size="sm" showText={true} theme={theme} />
             <span className="hidden md:inline-block text-[8px] font-mono px-1.5 py-0.5 rounded font-bold uppercase bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
-              Ethiopia
+              {h.countryBadge}
             </span>
           </a>
         </div>
@@ -242,11 +245,11 @@ export const Header: React.FC<HeaderProps> = ({
                 ? 'bg-cyan-50 hover:bg-cyan-100 border-cyan-300 text-cyan-900 shadow-xs font-bold'
                 : 'bg-cyan-950/60 hover:bg-cyan-900/80 border-cyan-500/50 text-cyan-300 font-bold'
             }`}
-            title="Open Client Portal & Order Tracker"
-            aria-label="Client Portal"
+            title={h.openClientPortal}
+            aria-label={h.clientPortal}
           >
             <UserIcon className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
-            <span className="hidden min-[480px]:inline font-bold">Client Portal</span>
+            <span className="hidden min-[480px]:inline font-bold">{h.clientPortal}</span>
             {currentUser && (
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             )}
@@ -261,12 +264,12 @@ export const Header: React.FC<HeaderProps> = ({
                   ? 'bg-violet-50 hover:bg-violet-100 border-violet-300 text-violet-900 shadow-xs'
                   : 'bg-violet-950/60 hover:bg-violet-900/80 border-violet-500/50 text-violet-300'
               }`}
-              title="Open Admin Portal"
-              aria-label="Open Admin Portal"
+              title={h.openAdminPortal}
+              aria-label={h.openAdminPortal}
             >
               <ShieldCheck className="w-3.5 h-3.5 text-violet-500 shrink-0" />
-              <span className="hidden min-[480px]:inline font-bold">Admin Portal</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-500" aria-label="Administrator signed in" />
+              <span className="hidden min-[480px]:inline font-bold">{h.adminPortal}</span>
+              <span className="w-2 h-2 rounded-full bg-emerald-500" aria-label={h.adminSignedIn} />
             </button>
           )}
 
@@ -278,11 +281,11 @@ export const Header: React.FC<HeaderProps> = ({
                   ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900 shadow-xs'
                   : 'bg-amber-950/60 hover:bg-amber-900/80 border-amber-500/50 text-amber-300'
               }`}
-              title="Open AI draft generation"
-              aria-label="Open AI draft generation"
+              title={h.openAiDrafts}
+              aria-label={h.openAiDrafts}
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              <span className="hidden min-[480px]:inline font-bold">AI Drafts</span>
+              <span className="hidden min-[480px]:inline font-bold">{h.aiDrafts}</span>
             </button>
           )}
 
@@ -296,8 +299,8 @@ export const Header: React.FC<HeaderProps> = ({
                 ? 'bg-white/70 hover:bg-white/95 backdrop-blur-md border-slate-300/80 text-slate-800 shadow-xs'
                 : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
             }`}
-            title="Search Products, Tools & Specs (Cmd+K)"
-            aria-label="Search"
+            title={h.searchHint}
+            aria-label={h.search}
           >
             <Search className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
             <kbd className="hidden lg:inline-flex items-center px-1 py-0.2 rounded text-[9px] font-mono border bg-slate-200/60 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400">
@@ -317,8 +320,8 @@ export const Header: React.FC<HeaderProps> = ({
                   ? 'bg-white/70 hover:bg-white/95 backdrop-blur-md border-slate-300/80 text-slate-800 shadow-xs'
                   : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
               }`}
-              title="Change Language"
-              aria-label="Change Language"
+              title={h.changeLanguage}
+              aria-label={h.changeLanguage}
             >
               {currentLangObj.flag && <span className="text-sm">{currentLangObj.flag}</span>}
               <span className="font-mono uppercase text-[10px] hidden sm:inline">{currentLangObj.code}</span>
@@ -334,7 +337,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <div className="px-2.5 py-1 text-[10px] font-mono text-slate-400 uppercase tracking-wider font-bold">
-                  Select Language / ቋንቋ ይምረጡ
+                  {h.selectLanguage}
                 </div>
                 <div className="space-y-1 mt-1">
                   {SUPPORTED_LANGUAGES.map((item) => (
@@ -378,8 +381,8 @@ export const Header: React.FC<HeaderProps> = ({
                 ? 'bg-white/70 hover:bg-white/95 backdrop-blur-md border-slate-300/80 text-amber-600 shadow-xs'
                 : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-amber-400'
             }`}
-            title={isLight ? 'Switch to Dark Theme' : 'Switch to Light Theme'}
-            aria-label="Toggle Theme"
+            title={isLight ? h.switchToDark : h.switchToLight}
+            aria-label={h.toggleTheme}
           >
             <span className="transition-transform duration-300 inline-flex items-center justify-center">
               {isLight ? (
@@ -405,7 +408,7 @@ export const Header: React.FC<HeaderProps> = ({
       <ScrollStrip
         activeKey={activeNavId}
         fade={56}
-        ariaLabel="Page sections"
+        ariaLabel={h.pageSections}
         className="nav-scroll px-3 sm:px-6 lg:px-8 py-1.5 flex flex-nowrap items-center gap-1.5 text-xs"
         wrapperClassName={`border-t transition-colors ${
           isLight ? 'bg-white/60 backdrop-blur-md border-slate-200/80' : 'bg-slate-900/60 border-slate-800/80'

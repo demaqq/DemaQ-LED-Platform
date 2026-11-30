@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Camera, Move, Download, Share2, RefreshCw, Sliders, ShieldCheck, AlertCircle, ArrowRight, Building2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { resolveImageSrc } from '../lib/imageAssets';
+import { useSectionText } from '../i18n/sectionText';
+import { arText } from '../i18n/sections/visualizers';
 
 interface ARWallConfig {
   widthM: number;
@@ -18,6 +20,7 @@ interface ARWallConfig {
 
 export const LEDWallARVisualizer: React.FC = () => {
   const { theme, t } = useApp();
+  const v = useSectionText(arText);
   const isLight = theme === 'light';
 
   const [activeMode, setActiveMode] = useState<'camera_ar' | 'virtual_room'>('virtual_room');
@@ -111,7 +114,7 @@ export const LEDWallARVisualizer: React.FC = () => {
       setActiveMode('camera_ar');
     } catch (err: any) {
       console.warn('Camera permission denied or unavailable:', err);
-      setCameraError('Camera access not available on this device or permission was denied. Falling back to the 3D Virtual Room Simulator.');
+      setCameraError(v.cameraError);
       setActiveMode('virtual_room');
       setCameraActive(false);
     }
@@ -191,7 +194,7 @@ export const LEDWallARVisualizer: React.FC = () => {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      setCameraError('Choose an image file for the room preview.');
+      setCameraError(v.imageOnly);
       return;
     }
     setUploadedRoomUrl(previous => {
@@ -228,9 +231,9 @@ export const LEDWallARVisualizer: React.FC = () => {
             <span className={`px-2 py-0.5 rounded border font-bold uppercase ${
               isLight ? 'bg-cyan-100 border-cyan-300 text-cyan-800' : 'bg-cyan-950/80 border-cyan-800 text-cyan-300'
             }`}>
-              NEW: AR Interactive Tool
+              {v.newTool}
             </span>
-            <span>· Live Camera & 3D Spatial Simulator</span>
+            <span>· {v.tag}</span>
           </div>
 
           <h2 className={`text-3xl sm:text-4xl lg:text-5xl font-extrabold font-display tracking-tight [text-wrap:balance] ${
@@ -310,10 +313,10 @@ export const LEDWallARVisualizer: React.FC = () => {
               className={`px-2.5 py-1 rounded transition-colors flex items-center gap-1 cursor-pointer ${
                 isLight ? 'text-slate-600 hover:text-slate-900 hover:bg-slate-100' : 'text-slate-400 hover:text-white hover:bg-slate-800'
               }`}
-              title="Reset position"
+              title={v.resetPosition}
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>Center</span>
+              <span>{v.center}</span>
             </button>
           </div>
         </div>
@@ -351,7 +354,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                 <div className="relative w-full h-full overflow-hidden">
                   <img
                     src={uploadedRoomUrl || resolveImageSrc(roomBackgrounds[roomPreset])}
-                    alt="Virtual Room Backdrop"
+                    alt={v.roomAlt}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover filter brightness-[0.75]"
                   />
@@ -365,7 +368,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                   <div style={{ height: `${personHeightPercent}%`, width: `${personHeightPercent * 0.24}%` }} className="min-w-[10px] border border-dashed border-cyan-400/80 rounded-t-full flex flex-col justify-end items-center pb-1 bg-cyan-950/20 backdrop-blur-xs">
                     <span className="text-[9px] font-mono text-cyan-300 font-bold">1.8m</span>
                   </div>
-                  <span className="text-[10px] text-slate-400 font-mono mt-0.5">Person</span>
+                  <span className="text-[10px] text-slate-400 font-mono mt-0.5">{v.person}</span>
                 </div>
               )}
 
@@ -417,7 +420,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                       NovaStar GenLock · 7,680Hz
                     </span>
                     <span className="bg-black/50 px-1.5 py-0.5 rounded text-amber-300">
-                      {isStock ? 'In-Stock: 24h Ready' : 'Custom Import COB'}
+                      {isStock ? v.readyIn24h : v.customImportCob}
                     </span>
                   </div>
                 </div>
@@ -438,37 +441,37 @@ export const LEDWallARVisualizer: React.FC = () => {
               {/* Move instruction badge */}
               <div className="absolute top-3 left-3 pointer-events-none bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-800 text-[11px] font-mono text-slate-300 flex items-center gap-1.5">
                 <Move className="w-3.5 h-3.5 text-cyan-400" />
-                <span>Drag to place on wall · Pinch/Slide to size</span>
+                <span>{v.dragHint}</span>
               </div>
 
               <input ref={roomPhotoInputRef} type="file" accept="image/*" className="hidden" onChange={handleRoomPhotoUpload} />
               <button type="button" onClick={() => roomPhotoInputRef.current?.click()} className="absolute bottom-3 right-3 z-20 rounded-lg border border-white/30 bg-slate-950/80 px-3 py-2 text-[11px] font-mono text-white shadow-lg backdrop-blur hover:bg-slate-900">
-                {uploadedRoomUrl ? 'Change room photo' : 'Upload room photo'}
+                {uploadedRoomUrl ? v.changePhoto : v.uploadPhoto}
               </button>
 
               {/* Live Status Tag */}
               <div className="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-800 text-[11px] font-mono text-cyan-300 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-                <span>AR Sizer Active</span>
+                <span>{v.sizerActive}</span>
               </div>
             </div>
 
             {/* Bottom Visualizer Toolbar */}
             <div className="p-4 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex flex-wrap items-center gap-2">
-                <label className="text-slate-400 font-mono text-[11px]" htmlFor="ar-environment">Environment:</label>
-                <select id="ar-environment" aria-label="AR environment" value={config.environment} onChange={e => setConfig({ ...config, environment: e.target.value as ARWallConfig['environment'] })} className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-[11px]">
-                  <option value="indoor">Indoor</option>
-                  <option value="outdoor">Outdoor</option>
+                <label className="text-slate-400 font-mono text-[11px]" htmlFor="ar-environment">{v.environment}</label>
+                <select id="ar-environment" aria-label={v.environmentAria} value={config.environment} onChange={e => setConfig({ ...config, environment: e.target.value as ARWallConfig['environment'] })} className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-[11px]">
+                  <option value="indoor">{v.indoor}</option>
+                  <option value="outdoor">{v.outdoor}</option>
                 </select>
-                <label className="text-slate-400 font-mono text-[11px]" htmlFor="ar-shape">Display shape:</label>
-                <select id="ar-shape" aria-label="Display shape" value={config.shape} onChange={e => setConfig({ ...config, shape: e.target.value as ARWallConfig['shape'] })} className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-[11px]">
-                  <option value="flat">2D flat</option>
-                  <option value="3d">3D perspective</option>
-                  <option value="curved">Curved</option>
-                  <option value="circular">Circular</option>
+                <label className="text-slate-400 font-mono text-[11px]" htmlFor="ar-shape">{v.shape}</label>
+                <select id="ar-shape" aria-label={v.shapeAria} value={config.shape} onChange={e => setConfig({ ...config, shape: e.target.value as ARWallConfig['shape'] })} className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-[11px]">
+                  <option value="flat">{v.shapes.flat}</option>
+                  <option value="3d">{v.shapes['3d']}</option>
+                  <option value="curved">{v.shapes.curved}</option>
+                  <option value="circular">{v.shapes.circular}</option>
                 </select>
-                <span className="text-slate-400 font-mono text-[11px]">Display Content:</span>
+                <span className="text-slate-400 font-mono text-[11px]">{v.content}</span>
                 {(['worship', 'commercial', 'cyberpunk', 'control_room'] as const).map(theme => (
                   <button
                     key={theme}
@@ -479,7 +482,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                         : 'text-slate-400 hover:text-white bg-slate-900 border border-slate-800'
                     }`}
                   >
-                    {theme.replace('_', ' ')}
+                    {v.contentTypes[theme]}
                   </button>
                 ))}
               </div>
@@ -490,7 +493,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                   className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer font-mono text-[11px]"
                 >
                   <Download className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>{snapshotTaken ? 'Saved!' : 'Snap AR Photo'}</span>
+                  <span>{snapshotTaken ? v.saved : v.snap}</span>
                 </button>
 
                 <a
@@ -502,7 +505,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                   className="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer text-xs"
                 >
                   <Share2 className="w-3.5 h-3.5" />
-                  <span>Send to WhatsApp</span>
+                  <span>{v.sendWhatsapp}</span>
                 </a>
               </div>
             </div>
@@ -521,20 +524,20 @@ export const LEDWallARVisualizer: React.FC = () => {
                   isLight ? 'text-slate-900' : 'text-white'
                 }`}>
                   <Sliders className="w-4 h-4 text-cyan-500" />
-                  <span>AR Wall Dimensions</span>
+                  <span>{v.dimensionsTitle}</span>
                 </span>
-                <span className="text-[11px] font-mono text-cyan-600 dark:text-cyan-300">Real-Time CAD</span>
+                <span className="text-[11px] font-mono text-cyan-600 dark:text-cyan-300">{v.realtimeCad}</span>
               </div>
 
               {/* Width Slider */}
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-mono">
-                  <span className={isLight ? 'text-slate-600' : 'text-slate-400'}>Screen Width:</span>
+                  <span className={isLight ? 'text-slate-600' : 'text-slate-400'}>{v.screenWidth}</span>
                   <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{config.widthM.toFixed(1)} meters ({(config.widthM * 3.28084).toFixed(1)} ft)</span>
                 </div>
                 <input
                   type="range"
-                  aria-label="AR screen width in meters"
+                  aria-label={v.screenWidthAria}
                   min={1.2}
                   max={16.0}
                   step={0.2}
@@ -547,12 +550,12 @@ export const LEDWallARVisualizer: React.FC = () => {
               {/* Height Slider */}
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-mono">
-                  <span className={isLight ? 'text-slate-600' : 'text-slate-400'}>Screen Height:</span>
+                  <span className={isLight ? 'text-slate-600' : 'text-slate-400'}>{v.screenHeight}</span>
                   <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{config.heightM.toFixed(1)} meters ({(config.heightM * 3.28084).toFixed(1)} ft)</span>
                 </div>
                 <input
                   type="range"
-                  aria-label="AR screen height in meters"
+                  aria-label={v.screenHeightAria}
                   min={0.9}
                   max={8.0}
                   step={0.1}
@@ -564,22 +567,22 @@ export const LEDWallARVisualizer: React.FC = () => {
 
               {/* Pixel Pitch Selection */}
               <div className="space-y-1.5 pt-1">
-                <label htmlFor="ar-led-hardware-pitch-series" className={`block text-xs font-mono ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>LED Hardware Pitch & Series:</label>
+                <label htmlFor="ar-led-hardware-pitch-series" className={`block text-xs font-mono ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{v.pitchSeries}</label>
                 <select id="ar-led-hardware-pitch-series"
-                  aria-label="LED hardware pitch and series"
+                  aria-label={v.pitchSeriesAria}
                   value={config.pixelPitch}
                   onChange={(e) => setConfig({ ...config, pixelPitch: e.target.value })}
                   className={`w-full px-3 py-2 text-xs border rounded-lg font-mono focus:outline-none focus:border-cyan-500 cursor-pointer ${
                     isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-950 border-slate-700 text-white'
                   }`}
                 >
-                  <option value="P2.5 GOB (In-Stock)">P2.5 Shield-GOB Armored (In-Stock Addis Ababa)</option>
-                  <option value="P3.0 GOB (In-Stock)">P3.0 Shield-GOB Retail (In-Stock)</option>
-                  <option value="P2.6 Rental (In-Stock)">P2.6 Apex-Rental Touring (In-Stock)</option>
-                  <option value="P4.81 Outdoor (In-Stock)">P4.81 Horizon-DOOH (In-Stock)</option>
-                  <option value="P0.93 COB (Custom Import)">P0.93 Nova-Pitch Flip-Chip COB (Custom Import)</option>
-                  <option value="P1.25 COB (Custom Import)">P1.25 Nova-Pitch Micro-LED (Custom Import)</option>
-                  <option value="P1.56 COB (Custom Import)">P1.56 Cinema-XR Studio (Custom Import)</option>
+                  <option value="P2.5 GOB (In-Stock)">P2.5 Shield-GOB Armored ({v.inStock})</option>
+                  <option value="P3.0 GOB (In-Stock)">P3.0 Shield-GOB Retail ({v.inStock})</option>
+                  <option value="P2.6 Rental (In-Stock)">P2.6 Apex-Rental Touring ({v.inStock})</option>
+                  <option value="P4.81 Outdoor (In-Stock)">P4.81 Horizon-DOOH ({v.inStock})</option>
+                  <option value="P0.93 COB (Custom Import)">P0.93 Nova-Pitch Flip-Chip COB ({v.customImport})</option>
+                  <option value="P1.25 COB (Custom Import)">P1.25 Nova-Pitch Micro-LED ({v.customImport})</option>
+                  <option value="P1.56 COB (Custom Import)">P1.56 Cinema-XR Studio ({v.customImport})</option>
                 </select>
               </div>
 
@@ -588,10 +591,10 @@ export const LEDWallARVisualizer: React.FC = () => {
                 isLight ? 'border-slate-200' : 'border-slate-800'
               }`}>
                 <div>
-                  <span className={`block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Perspective Tilt:</span>
+                  <span className={`block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{v.tilt}</span>
                   <input
                     type="range"
-                    aria-label="Perspective tilt"
+                    aria-label={v.tiltAria}
                     min={-35}
                     max={35}
                     value={config.perspectiveTiltY}
@@ -600,10 +603,10 @@ export const LEDWallARVisualizer: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <span className={`block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>Scale Zoom:</span>
+                  <span className={`block mb-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{v.scale}</span>
                   <input
                     type="range"
-                    aria-label="Scale zoom percentage"
+                    aria-label={v.scaleAria}
                     min={50}
                     max={150}
                     value={config.scalePercent}
@@ -622,41 +625,41 @@ export const LEDWallARVisualizer: React.FC = () => {
                 isLight ? 'text-slate-900' : 'text-white'
               }`}>
                 <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                <span>Calculated Engineering Specs</span>
+                <span>{v.specsTitle}</span>
               </div>
 
               <div className={`flex justify-between py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
-                <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>Total Active Area:</span>
+                <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{v.activeArea}</span>
                 <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{areaM2.toFixed(2)} m²</span>
               </div>
 
               <div className={`flex justify-between py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
-                <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>Pixel Resolution:</span>
+                <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{v.resolution}</span>
                 <span className="text-cyan-600 dark:text-cyan-300 font-bold">{resolutionW} × {resolutionH} px</span>
               </div>
 
               <div className={`flex justify-between py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
-                <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>Estimated Cabinets:</span>
+                <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{v.cabinets}</span>
                 <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{totalCabinets} units</span>
               </div>
 
               <div className={`flex justify-between py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
-                <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>Power Consumption:</span>
+                <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{v.power}</span>
                 <span className={isLight ? 'text-slate-700' : 'text-slate-200'}>{avgPowerKW} kW (Avg) / {maxPowerKW} kW (Peak)</span>
               </div>
 
               <div className={`flex justify-between py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
-                <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>Stock Availability:</span>
+                <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{v.stock}</span>
                 <span className={isStock ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-amber-600 dark:text-amber-400 font-bold'}>
-                  {isStock ? '24-48h Local Delivery' : '14-21 Days Air Import'}
+                  {isStock ? v.localDelivery : v.airImport}
                 </span>
               </div>
 
               <div className={`flex justify-between py-2 px-3 rounded-lg border text-xs ${
                 isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-900/80 border-slate-800'
               }`}>
-                <span className={isLight ? 'text-slate-600' : 'text-slate-300'}>Official Quotation:</span>
-                <span className="text-cyan-600 dark:text-cyan-400 font-bold">Quoted after Request / Direct DM</span>
+                <span className={isLight ? 'text-slate-600' : 'text-slate-300'}>{v.quotation}</span>
+                <span className="text-cyan-600 dark:text-cyan-400 font-bold">{v.quotationValue}</span>
               </div>
 
               <div className="flex flex-col gap-1.5 mt-2">
@@ -664,7 +667,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                   href="#rfq"
                   className="w-full py-2.5 px-4 bg-gradient-to-r from-cyan-400 to-amber-300 hover:opacity-90 text-slate-950 font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md text-xs font-sans"
                 >
-                  <span>Request Quotation for this Wall</span>
+                  <span>{v.requestQuote}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </a>
 
@@ -676,7 +679,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                   rel="noopener noreferrer"
                   className="w-full py-2 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer text-xs"
                 >
-                  <span>💬 Direct WhatsApp DM (+251 942 992 799)</span>
+                  <span>{v.whatsappDm}</span>
                 </a>
               </div>
             </div>

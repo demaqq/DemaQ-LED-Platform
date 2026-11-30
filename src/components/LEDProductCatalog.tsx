@@ -5,6 +5,8 @@ import { useApp } from '../context/AppContext';
 import { LazyImage } from './common/LazyImage';
 import { scrollToSection } from '../lib/sectionNavigation';
 import { useDialog } from '../hooks/useDialog';
+import { useSectionText } from '../i18n/sectionText';
+import { catalogText } from '../i18n/sections/catalog';
 
 interface LEDProductCatalogProps {
   products: LEDProduct[];
@@ -18,6 +20,10 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
   onNavigateToRFQ
 }) => {
   const { theme, t } = useApp();
+  const k = useSectionText(catalogText);
+  // Translated tagline/description/highlights for a product; falls back to the English data.
+  const productText = (product: LEDProduct) => (k.products as Record<string, { tagline: string; description: string; highlights: readonly string[] } | undefined>)[product.id]
+    ?? { tagline: product.tagline, description: product.description, highlights: product.highlights ?? [] };
   const isLight = theme === 'light';
 
   const [activeFilter, setActiveFilter] = useState<string>('all');
@@ -37,10 +43,10 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
     { id: 'all', label: t.catalog.allTab },
     { id: 'in_stock', label: `✓ ${t.catalog.inStockTab}` },
     { id: 'import_by_order', label: `✈ ${t.catalog.importTab}` },
-    { id: 'fine_pitch_cob', label: 'COB Micro-LED' },
-    { id: 'outdoor_dooh', label: 'Outdoor DOOH' },
-    { id: 'rental_staging', label: 'Staging & Rental' },
-    { id: 'xr_cinema', label: 'XR Virtual Studio' },
+    { id: 'fine_pitch_cob', label: k.tabs.cob },
+    { id: 'outdoor_dooh', label: k.tabs.dooh },
+    { id: 'rental_staging', label: k.tabs.staging },
+    { id: 'xr_cinema', label: k.tabs.xr },
   ];
 
   return (
@@ -143,11 +149,11 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
                 }`}>
                   {prod.seriesName}
                 </h3>
-                <p className="text-xs text-cyan-600 dark:text-cyan-400 font-mono mb-2 line-clamp-1">{prod.tagline}</p>
+                <p className="text-xs text-cyan-600 dark:text-cyan-400 font-mono mb-2 line-clamp-1">{productText(prod).tagline}</p>
                 <p className={`text-xs leading-relaxed mb-4 line-clamp-2 ${
                   isLight ? 'text-slate-700' : 'text-slate-300'
                 }`}>
-                  {prod.description}
+                  {productText(prod).description}
                 </p>
 
                 {/* Available Pitches */}
@@ -197,7 +203,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
 
                 {/* Key Advantages */}
                 <ul className="space-y-1.5 mb-5 text-xs">
-                  {prod.highlights?.slice(0, 3).map((feat: string, idx: number) => (
+                  {productText(prod).highlights.slice(0, 3).map((feat: string, idx: number) => (
                     <li key={idx} className="flex items-center gap-2">
                       <CheckCircle2 className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
                       <span className={isLight ? 'text-slate-600' : 'text-slate-300'}>{feat}</span>
@@ -231,7 +237,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
                         ? 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-900'
                         : 'bg-amber-950/40 hover:bg-amber-900/60 border-amber-700/60 text-amber-300'
                     }`}
-                    title="Compare this model side-by-side"
+                    title={k.compareModel}
                   >
                     <span>⚖️</span>
                     <span>{t.nav?.comparison || 'Compare'}</span>
@@ -300,30 +306,30 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
             <h3 className="text-2xl font-bold font-display text-slate-900 dark:text-white mb-2">
               {selectedProduct.seriesName}
             </h3>
-            <p className="text-sm text-cyan-600 dark:text-cyan-400 font-mono mb-4">{selectedProduct.tagline}</p>
+            <p className="text-sm text-cyan-600 dark:text-cyan-400 font-mono mb-4">{productText(selectedProduct).tagline}</p>
             <p className={`text-xs sm:text-sm leading-relaxed mb-6 ${
               isLight ? 'text-slate-600' : 'text-slate-300'
             }`}>
-              {selectedProduct.description}
+              {productText(selectedProduct).description}
             </p>
 
             <div className={`grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl border text-xs font-mono mb-6 ${
               isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-900 border-slate-800'
             }`}>
               <div>
-                <span className="text-slate-400 block text-[10px]">Brightness</span>
+                <span className="text-slate-400 block text-[10px]">{k.modal.brightness}</span>
                 <span className="font-bold">{selectedProduct.brightnessNits} Nits</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px]">Refresh</span>
+                <span className="text-slate-400 block text-[10px]">{k.modal.refresh}</span>
                 <span className="font-bold">{selectedProduct.refreshRateHz} Hz</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px]">Weight</span>
+                <span className="text-slate-400 block text-[10px]">{k.modal.weight}</span>
                 <span className="font-bold">{selectedProduct.weightPerCabinetKg} kg/panel</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px]">Protection</span>
+                <span className="text-slate-400 block text-[10px]">{k.modal.protection}</span>
                 <span className="font-bold">{selectedProduct.ipRating}</span>
               </div>
             </div>

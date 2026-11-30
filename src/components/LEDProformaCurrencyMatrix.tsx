@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { FileText, Printer, Copy, Check, ArrowRight, Sparkles, Sliders, MessageSquare, Phone } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { DemaqLogo } from './DemaqLogo';
+import { fill, useSectionText } from '../i18n/sectionText';
+import { proformaText } from '../i18n/sections/forms';
 
 export interface PitchConfig {
   pitch: string;
@@ -31,6 +33,7 @@ interface Props {
 
 export const LEDProformaCurrencyMatrix: React.FC<Props> = ({ onTransferToRFQ }) => {
   const { theme } = useApp();
+  const p = useSectionText(proformaText);
   const isLight = theme === 'light';
 
   // Proforma Specs State
@@ -46,6 +49,7 @@ export const LEDProformaCurrencyMatrix: React.FC<Props> = ({ onTransferToRFQ }) 
   const [vatIncluded, setVatIncluded] = useState<boolean>(true);
 
   const activePitch = PITCH_CATALOG[selectedPitchIndex] || PITCH_CATALOG[5];
+  const leadTime = (p.leadTimes as Record<string, string>)[activePitch.leadTime] ?? activePitch.leadTime;
   const areaM2 = Math.max(0.5, widthM * heightM);
   const pitchMM = parseFloat(activePitch.pitch.replace(/[^0-9.]/g, '')) || 2.5;
 
@@ -104,20 +108,20 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
         <div className="max-w-3xl">
           <div className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 mb-2 uppercase tracking-wider flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>03. Interactive Proforma Specification Generator</span>
+            <span>03. {p.tag}</span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-              PRICING UPON REQUEST / DIRECT DM
+              {p.badge}
             </span>
           </div>
           <h2 className={`text-3xl sm:text-4xl font-extrabold font-display tracking-tight [text-wrap:balance] ${
             isLight ? 'text-slate-900' : 'text-white'
           }`}>
-            Official Commercial Proforma & Specification Builder
+            {p.title}
           </h2>
           <p className={`mt-3 text-sm sm:text-base leading-relaxed ${
             isLight ? 'text-slate-600' : 'text-slate-300'
           }`}>
-            Configure your custom video wall geometry, pixel pitch, controller redundancy, and structural sub-frame. Generate an official specification and dispatch it directly to our engineering desk for an immediate proforma quote with 15% VAT breakdown via WhatsApp DM or Phone Call.
+            {p.intro}
           </p>
         </div>
 
@@ -130,7 +134,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
             className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-mono font-bold flex items-center gap-1.5 transition-all shadow-xs"
           >
             <MessageSquare className="w-3.5 h-3.5" />
-            <span>WhatsApp Direct DM</span>
+            <span>{p.whatsapp}</span>
           </a>
 
           <a
@@ -152,9 +156,9 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
           <div>
             <h3 className="text-sm font-bold font-display uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-1 flex items-center gap-2">
               <Sliders className="w-4 h-4 text-cyan-500" />
-              <span>Step 1: Screen Geometry & Dimensions</span>
+              <span>{p.step1}</span>
             </h3>
-            <p className="text-xs text-slate-400">Specify active visual canvas area in meters.</p>
+            <p className="text-xs text-slate-400">{p.step1Hint}</p>
           </div>
 
           {/* Quick Presets */}
@@ -163,25 +167,25 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
               onClick={() => handleApplyPreset(4.8, 2.7)}
               className="px-2.5 py-1 rounded-lg border text-xs font-mono hover:border-cyan-500 transition-colors"
             >
-              16:9 Small (4.8 × 2.7m)
+              {p.presets.small} (4.8 × 2.7m)
             </button>
             <button
               onClick={() => handleApplyPreset(6.4, 3.6)}
               className="px-2.5 py-1 rounded-lg border text-xs font-mono hover:border-cyan-500 transition-colors bg-cyan-500/10 border-cyan-500/40 text-cyan-300"
             >
-              16:9 Standard (6.4 × 3.6m)
+              {p.presets.standard} (6.4 × 3.6m)
             </button>
             <button
               onClick={() => handleApplyPreset(9.6, 3.84)}
               className="px-2.5 py-1 rounded-lg border text-xs font-mono hover:border-cyan-500 transition-colors"
             >
-              Sanctuary (9.6 × 3.84m)
+              {p.presets.sanctuary} (9.6 × 3.84m)
             </button>
             <button
               onClick={() => handleApplyPreset(14.0, 6.0)}
               className="px-2.5 py-1 rounded-lg border text-xs font-mono hover:border-cyan-500 transition-colors"
             >
-              DOOH (14 × 6m)
+              {p.presets.dooh} (14 × 6m)
             </button>
           </div>
 
@@ -189,12 +193,12 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
           <div className="space-y-4">
             <div>
               <div className="flex justify-between text-xs font-mono mb-1.5">
-                <span className="text-slate-400">Screen Width (Meters):</span>
+                <span className="text-slate-400">{p.width}</span>
                 <span className="font-bold text-cyan-400">{widthM.toFixed(2)} m</span>
               </div>
               <input
                 type="range"
-                aria-label="Screen width in meters"
+                aria-label={p.widthAria}
                 min="1.5"
                 max="24.0"
                 step="0.1"
@@ -206,12 +210,12 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
 
             <div>
               <div className="flex justify-between text-xs font-mono mb-1.5">
-                <span className="text-slate-400">Screen Height (Meters):</span>
+                <span className="text-slate-400">{p.height}</span>
                 <span className="font-bold text-cyan-400">{heightM.toFixed(2)} m</span>
               </div>
               <input
                 type="range"
-                aria-label="Screen height in meters"
+                aria-label={p.heightAria}
                 min="1.0"
                 max="12.0"
                 step="0.1"
@@ -225,20 +229,20 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
           {/* Pitch & Packaging Selection */}
           <div className="space-y-2">
             <label className="text-xs font-mono font-bold text-slate-400 block uppercase">
-              Step 2: Pixel Pitch & Packaging Architecture
+              {p.step2}
             </label>
             <div className="relative">
               <select
-                aria-label="LED pixel pitch and packaging architecture"
+                aria-label={p.pitchAria}
                 value={selectedPitchIndex}
                 onChange={(e) => setSelectedPitchIndex(parseInt(e.target.value))}
                 className={`w-full p-3 rounded-xl border text-xs font-mono transition-colors outline-hidden cursor-pointer ${
                   isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-700 text-slate-100'
                 }`}
               >
-                {PITCH_CATALOG.map((p, idx) => (
+                {PITCH_CATALOG.map((item, idx) => (
                   <option key={idx} value={idx}>
-                    {p.pitch} — {p.packaging} ({p.inStock ? 'In-Stock Addis Warehouse' : 'Custom Import'})
+                    {item.pitch} — {item.packaging} ({item.inStock ? p.inStock : p.customImport})
                   </option>
                 ))}
               </select>
@@ -247,14 +251,14 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
             <div className={`flex items-center justify-between text-[11px] font-mono p-2.5 rounded-xl border ${
               isLight ? 'bg-cyan-50 border-cyan-200 text-cyan-900' : 'bg-cyan-950/40 border-cyan-800/40 text-cyan-300'
             }`}>
-              <span>Delivery Timeframe:</span>
-              <strong className={isLight ? 'text-emerald-800' : 'text-emerald-400'}>{activePitch.leadTime}</strong>
+              <span>{p.delivery}</span>
+              <strong className={isLight ? 'text-emerald-800' : 'text-emerald-400'}>{leadTime}</strong>
             </div>
           </div>
 
           {/* Line Item Inclusions */}
           <div className="space-y-2 pt-2 border-t border-slate-800">
-            <span className="text-xs font-mono text-slate-400 block uppercase">Step 3: Turnkey Inclusions</span>
+            <span className="text-xs font-mono text-slate-400 block uppercase">{p.step3}</span>
             <div className="space-y-2">
               <label className="flex items-center gap-2.5 text-xs cursor-pointer">
                 <input
@@ -263,7 +267,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
                   onChange={(e) => setIncludeStructure(e.target.checked)}
                   className="rounded text-cyan-500 accent-cyan-500"
                 />
-                <span>Engineered Structural Steel Sub-frame & Laser Bracketry</span>
+                <span>{p.optStructure}</span>
               </label>
 
               <label className="flex items-center gap-2.5 text-xs cursor-pointer">
@@ -273,7 +277,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
                   onChange={(e) => setIncludeInstallation(e.target.checked)}
                   className="rounded text-cyan-500 accent-cyan-500"
                 />
-                <span>Turnkey On-Site Rigging, Cabling & NovaStar Color Calibration</span>
+                <span>{p.optInstall}</span>
               </label>
 
               <label className="flex items-center gap-2.5 text-xs cursor-pointer">
@@ -283,7 +287,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
                   onChange={(e) => setVatIncluded(e.target.checked)}
                   className="rounded text-cyan-500 accent-cyan-500"
                 />
-                <span>Include 15% Official Ethiopian VAT in Proforma Invoice</span>
+                <span>{p.optVat}</span>
               </label>
             </div>
           </div>
@@ -291,20 +295,20 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
           {/* Client Details for Proforma */}
           <div className="space-y-3 pt-2 border-t border-slate-800">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-slate-400 block uppercase">Recipient Information</span>
-              <span className="text-[10px] font-mono text-cyan-400">⚡ Saved Profile Auto-Synced</span>
+              <span className="text-xs font-mono text-slate-400 block uppercase">{p.recipient}</span>
+              <span className="text-[10px] font-mono text-cyan-400">{p.synced}</span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
-                placeholder="Client Contact Name"
+                placeholder={p.clientPlaceholder}
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 className={`p-2 rounded-lg border text-xs ${isLight ? 'bg-slate-50 border-slate-300' : 'bg-slate-900 border-slate-700 text-white'}`}
               />
               <input
                 type="text"
-                placeholder="Company / Church Name"
+                placeholder={p.companyPlaceholder}
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 className={`p-2 rounded-lg border text-xs ${isLight ? 'bg-slate-50 border-slate-300' : 'bg-slate-900 border-slate-700 text-white'}`}
@@ -312,7 +316,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
             </div>
             <input
               type="text"
-              placeholder="Installation Address (e.g. Bole Medhanealem)"
+              placeholder={p.addressPlaceholder}
               value={locationName}
               onChange={(e) => setLocationName(e.target.value)}
               className={`w-full p-2 rounded-lg border text-xs ${isLight ? 'bg-slate-50 border-slate-300' : 'bg-slate-900 border-slate-700 text-white'}`}
@@ -330,7 +334,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
           }`}>
             <div className="flex items-center gap-2 text-cyan-500 font-bold">
               <FileText className="w-4 h-4" />
-              <span>OFFICIAL COMMERCIAL PROFORMA SPECIFICATION</span>
+              <span>{p.docTitle}</span>
             </div>
 
             <div className="flex items-center gap-2">
@@ -339,16 +343,16 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
                 className="px-3 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors cursor-pointer hover:bg-slate-800"
               >
                 {copiedQuote ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-cyan-400" />}
-                <span>{copiedQuote ? 'Copied' : 'Copy Text'}</span>
+                <span>{copiedQuote ? p.copied : p.copy}</span>
               </button>
 
               <button
                 onClick={() => window.print()}
-                aria-label="Print or save as PDF"
+                aria-label={p.printAria}
                 className="px-3 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors cursor-pointer hover:bg-slate-800"
               >
                 <Printer className="w-3.5 h-3.5 text-amber-400" />
-                <span className="hidden sm:inline">Print / PDF</span>
+                <span className="hidden sm:inline">{p.print}</span>
               </button>
             </div>
           </div>
@@ -360,32 +364,32 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
               <div>
                 <DemaqLogo />
                 <p className="text-[11px] font-mono text-slate-400 mt-1">
-                  DemaQ Digital Solution · Addis Ababa, Ethiopia<br />
-                  Bole Road Landmark Corridor · Tel: +251 942 992 799
+                  {p.companyLine}<br />
+                  {p.addressLine}
                 </p>
               </div>
 
               <div className="text-left sm:text-right font-mono text-xs">
                 <div className="font-bold text-sm text-cyan-500">{proformaNumber}</div>
-                <div className="text-slate-400 mt-0.5">Date: {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
-                <div className="text-slate-400">Validity: 30 Calendar Days</div>
+                <div className="text-slate-400 mt-0.5">{fill(p.date, { date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) })}</div>
+                <div className="text-slate-400">{p.validity}</div>
               </div>
             </div>
 
             {/* Bill To & Project Info */}
             <div className="grid grid-cols-2 gap-4 text-xs font-mono p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
               <div>
-                <span className="text-slate-400 uppercase text-[10px] block">Prepared For:</span>
+                <span className="text-slate-400 uppercase text-[10px] block">{p.preparedFor}</span>
                 <div className="font-bold text-sm mt-0.5">{clientName}</div>
                 <div className="text-slate-400">{companyName}</div>
                 <div className="text-slate-400">{locationName}</div>
               </div>
 
               <div>
-                <span className="text-slate-400 uppercase text-[10px] block">Project Canvas:</span>
+                <span className="text-slate-400 uppercase text-[10px] block">{p.canvas}</span>
                 <div className="font-bold text-sm mt-0.5">{widthM}m × {heightM}m ({areaM2.toFixed(2)} m²)</div>
                 <div className="text-cyan-500 font-bold">{activePitch.pitch} ({activePitch.packaging})</div>
-                <div className="text-slate-400">{resolutionW} × {resolutionH} px Native</div>
+                <div className="text-slate-400">{fill(p.native, { w: resolutionW, h: resolutionH })}</div>
               </div>
             </div>
 
@@ -394,49 +398,49 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
               <table className="w-full text-left text-xs font-mono">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400">
-                    <th className="py-2.5">Item Description</th>
-                    <th className="py-2.5 text-center">Qty</th>
-                    <th className="py-2.5 text-right">Pricing Status</th>
+                    <th className="py-2.5">{p.thItem}</th>
+                    <th className="py-2.5 text-center">{p.thQty}</th>
+                    <th className="py-2.5 text-right">{p.thStatus}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
                   <tr>
                     <td className="py-3">
-                      <div className="font-bold text-slate-800 dark:text-white">{activePitch.pitch} Commercial Display Panels</div>
-                      <div className="text-[11px] text-slate-400">{activePitch.packaging} · MeanWell redundant 5V supplies · 3% free spare modules</div>
+                      <div className="font-bold text-slate-800 dark:text-white">{fill(p.panels, { pitch: activePitch.pitch })}</div>
+                      <div className="text-[11px] text-slate-400">{fill(p.panelsDetail, { packaging: activePitch.packaging })}</div>
                     </td>
                     <td className="py-3 text-center">{areaM2.toFixed(2)} m²</td>
-                    <td className="py-3 text-right font-bold text-cyan-400">Quoted upon Request / Direct DM</td>
+                    <td className="py-3 text-right font-bold text-cyan-400">{p.quotedOnRequest}</td>
                   </tr>
 
                   <tr>
                     <td className="py-3">
-                      <div className="font-bold text-slate-800 dark:text-white">NovaStar / Video Controller Processing Rack</div>
-                      <div className="text-[11px] text-slate-400">Gigabit Ethernet sending card, optical fiber isolation & calibrated SmartLCT configuration</div>
+                      <div className="font-bold text-slate-800 dark:text-white">{p.controller}</div>
+                      <div className="text-[11px] text-slate-400">{p.controllerDetail}</div>
                     </td>
-                    <td className="py-3 text-center">1 Set</td>
-                    <td className="py-3 text-right font-bold text-slate-300">Included in Custom Proforma</td>
+                    <td className="py-3 text-center">{p.oneSet}</td>
+                    <td className="py-3 text-right font-bold text-slate-300">{p.includedInProforma}</td>
                   </tr>
 
                   {includeStructure && (
                     <tr>
                       <td className="py-3">
-                        <div className="font-bold text-slate-800 dark:text-white">Engineered Structural Steel Sub-frame</div>
-                        <div className="text-[11px] text-slate-400">Laser-leveled precision mounting framework, seismic anchors & wind-tolerance hardware</div>
+                        <div className="font-bold text-slate-800 dark:text-white">{p.structure}</div>
+                        <div className="text-[11px] text-slate-400">{p.structureDetail}</div>
                       </td>
-                      <td className="py-3 text-center">Turnkey</td>
-                      <td className="py-3 text-right font-bold text-slate-300">Site-Engineered Quote</td>
+                      <td className="py-3 text-center">{p.turnkey}</td>
+                      <td className="py-3 text-right font-bold text-slate-300">{p.siteQuote}</td>
                     </tr>
                   )}
 
                   {includeInstallation && (
                     <tr>
                       <td className="py-3">
-                        <div className="font-bold text-slate-800 dark:text-white">Logistics & Certified Engineering Installation</div>
-                        <div className="text-[11px] text-slate-400">Local transport in Addis, crane hoisting, certified electrician tie-in & pixel calibration</div>
+                        <div className="font-bold text-slate-800 dark:text-white">{p.install}</div>
+                        <div className="text-[11px] text-slate-400">{p.installDetail}</div>
                       </td>
-                      <td className="py-3 text-center">1 Job</td>
-                      <td className="py-3 text-right font-bold text-slate-300">Quoted upon Site Assessment</td>
+                      <td className="py-3 text-center">{p.oneJob}</td>
+                      <td className="py-3 text-right font-bold text-slate-300">{p.siteAssessment}</td>
                     </tr>
                   )}
                 </tbody>
@@ -447,20 +451,20 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
             <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2 font-mono text-xs">
               <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
                 <div className="flex items-center justify-between text-slate-300 font-bold">
-                  <span>Proforma Pricing Policy:</span>
-                  <span className="text-emerald-400 font-mono">Direct DM / Call / Quote</span>
+                  <span>{p.policy}</span>
+                  <span className="text-emerald-400 font-mono">{p.policyChannels}</span>
                 </div>
                 <p className="text-[11px] text-slate-300 leading-relaxed">
-                  To ensure 100% accurate quotes without hidden fees, exact pricing is generated immediately upon request or direct discussion with our technical engineering desk. We provide formal Ethiopian Birr (ETB) and USD proformas with 15% VAT and bank letters.
+                  {p.policyText}
                 </p>
               </div>
             </div>
 
             {/* Terms & Warranty */}
             <div className="text-[10px] font-mono text-slate-400 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
-              <div>🛡️ <strong>Warranty:</strong> 5-Year Comprehensive Warranty with 3% free replacement modules provided on delivery.</div>
-              <div>⚡ <strong>Power Stability:</strong> MeanWell power architecture engineered for Ethiopian 180V–260V fluctuations.</div>
-              <div>🚚 <strong>Lead Time:</strong> {activePitch.leadTime}. Immediate inspection available at Addis Ababa warehouse.</div>
+              <div>🛡️ <strong>{p.warrantyLabel}</strong> {p.warrantyText}</div>
+              <div>⚡ <strong>{p.powerLabel}</strong> {p.powerText}</div>
+              <div>🚚 <strong>{p.leadLabel}</strong> {fill(p.leadText, { lead: leadTime })}</div>
             </div>
 
             {/* Action Bar */}
@@ -470,7 +474,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
                 className="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4" />
-                <span>Get Proforma via WhatsApp DM</span>
+                <span>{p.sendWhatsapp}</span>
               </button>
 
               <a
@@ -478,7 +482,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
                 className="w-full sm:w-auto px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors border border-slate-700"
               >
                 <Phone className="w-4 h-4 text-cyan-400" />
-                <span>Call Desk (+251 942 992 799)</span>
+                <span>{p.callDesk} (+251 942 992 799)</span>
               </a>
 
               {onTransferToRFQ && (
@@ -486,7 +490,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
                   onClick={() => onTransferToRFQ(`${companyName} Proforma Request: ${activePitch.pitch} (${widthM}m × ${heightM}m, Installation: ${locationName})`)}
                   className="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-cyan-500/20"
                 >
-                  <span>Submit to Fast RFQ</span>
+                  <span>{p.submitRfq}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               )}

@@ -5,6 +5,8 @@ import { ArrowRight, Calculator, ShieldCheck, Wrench, Sparkles, MapPin, Camera }
 import { useApp } from '../context/AppContext';
 import { LazyImage } from './common/LazyImage';
 import { ScrollStrip } from './common/ScrollStrip';
+import { useSectionText } from '../i18n/sectionText';
+import { heroText } from '../i18n/sections/hero';
 
 interface HeroProps {
   config: SiteConfig;
@@ -22,8 +24,16 @@ export const Hero: React.FC<HeroProps> = ({
   onSelectPortfolioForRFQ
 }) => {
   const { theme, t } = useApp();
+  const h = useSectionText(heroText);
+  // Display text for a portfolio item in the current language; callbacks still receive the original item.
+  const localize = (item: PortfolioItem) => ({
+    ...item,
+    ...h.common,
+    ...(h.portfolio as Record<string, { title: string; category: string; pitch: string } | undefined>)[item.id]
+  });
   const [selectedPortfolioIndex, setSelectedPortfolioIndex] = useState(0);
   const activePortfolio = portfolioItems[selectedPortfolioIndex] || portfolioItems[0];
+  const shown = localize(activePortfolio);
   const isLight = theme === 'light';
 
   return (
@@ -200,9 +210,10 @@ export const Hero: React.FC<HeroProps> = ({
           </div>
 
           {/* Portfolio Tabs Navigation (Mobile Horizontally Scrollable) */}
-          <ScrollStrip wrapperClassName="mb-4" className="flex gap-2 py-1" activeKey={selectedPortfolioIndex} ariaLabel="Display application concepts">
+          <ScrollStrip wrapperClassName="mb-4" className="flex gap-2 py-1" activeKey={selectedPortfolioIndex} ariaLabel={h.conceptsLabel}>
             {portfolioItems.map((item, index) => {
               const isActive = index === selectedPortfolioIndex;
+              const label = localize(item);
               return (
                 <button
                   data-strip-active={isActive}
@@ -219,8 +230,8 @@ export const Hero: React.FC<HeroProps> = ({
                   }`}
                 >
                   <span className={`w-2 h-2 rounded-full ${isActive ? 'bg-cyan-500 animate-ping' : 'bg-slate-400 dark:bg-slate-600'}`} />
-                  <span className="font-semibold">{item.category}</span>
-                  <span className="text-[10px] opacity-90 hidden sm:inline">({item.location.split(',')[0]})</span>
+                  <span className="font-semibold">{label.category}</span>
+                  <span className="text-[10px] opacity-90 hidden sm:inline">({label.location})</span>
                 </button>
               );
             })}
@@ -242,7 +253,7 @@ export const Hero: React.FC<HeroProps> = ({
                 <LazyImage
                   src={activePortfolio.image}
                   sizes="(min-width: 1024px) 66vw, 100vw"
-                  alt={`Illustrative concept: ${activePortfolio.title}`}
+                  alt={shown.title}
                   aspectRatio="16/9"
                   priority={true}
                   className="w-full h-full lg:h-[460px]"
@@ -259,10 +270,10 @@ export const Hero: React.FC<HeroProps> = ({
                 {/* Badges on Image */}
                 <div className="absolute top-4 left-4 flex flex-wrap gap-2">
                   <span className="px-3 py-1 bg-slate-950/90 backdrop-blur-md text-cyan-300 text-xs font-mono font-bold rounded-lg border border-cyan-800/80 shadow-md">
-                    {activePortfolio.category}
+                    {shown.category}
                   </span>
                   <span className="px-3 py-1 bg-emerald-950/90 backdrop-blur-md text-emerald-300 text-xs font-mono font-semibold rounded-lg border border-emerald-800/80 shadow-md">
-                    {activePortfolio.metric}
+                    {shown.metric}
                   </span>
                 </div>
               </div>
@@ -279,10 +290,10 @@ export const Hero: React.FC<HeroProps> = ({
                   <div>
                     <div className="flex items-center gap-1.5 text-xs text-cyan-600 dark:text-cyan-400 font-mono mb-1">
                       <MapPin className="w-3.5 h-3.5" />
-                      <span>{activePortfolio.venue} · {activePortfolio.location}</span>
+                      <span>{shown.venue} · {shown.location}</span>
                     </div>
                     <h3 className={`text-xl sm:text-2xl font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                      {activePortfolio.title}
+                      {shown.title}
                     </h3>
                   </div>
 
@@ -293,22 +304,22 @@ export const Hero: React.FC<HeroProps> = ({
                     }`}
                   >
                     <div className={`flex justify-between items-center py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
-                      <span className="text-slate-600 dark:text-slate-400">Screen Size</span>
+                      <span className="text-slate-600 dark:text-slate-400">{h.specs.screenSize}</span>
                       <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                        {activePortfolio.screenSize}
+                        {shown.screenSize}
                       </span>
                     </div>
                     <div className={`flex justify-between items-center py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
-                      <span className="text-slate-600 dark:text-slate-400">Pixel Pitch</span>
-                      <span className="text-cyan-600 dark:text-cyan-300 font-bold">{activePortfolio.pitch}</span>
+                      <span className="text-slate-600 dark:text-slate-400">{h.specs.pixelPitch}</span>
+                      <span className="text-cyan-600 dark:text-cyan-300 font-bold">{shown.pitch}</span>
                     </div>
                     <div className={`flex justify-between items-center py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
-                      <span className="text-slate-600 dark:text-slate-400">Controller compatibility</span>
-                      <span className={isLight ? 'text-slate-900 font-semibold' : 'text-slate-200'}>Confirm exact models and configuration</span>
+                      <span className="text-slate-600 dark:text-slate-400">{h.specs.controller}</span>
+                      <span className={isLight ? 'text-slate-900 font-semibold' : 'text-slate-200'}>{h.specs.controllerValue}</span>
                     </div>
                     <div className="flex justify-between items-center py-1.5">
-                      <span className="text-slate-600 dark:text-slate-400">Key Advantage</span>
-                      <span className="text-amber-600 dark:text-amber-400 font-semibold">{activePortfolio.metric}</span>
+                      <span className="text-slate-600 dark:text-slate-400">{h.specs.keyNote}</span>
+                      <span className="text-amber-600 dark:text-amber-400 font-semibold">{shown.metric}</span>
                     </div>
                   </div>
                 </div>
@@ -341,7 +352,7 @@ export const Hero: React.FC<HeroProps> = ({
                         : 'bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 hover:text-white border-emerald-700/60'
                     }`}
                   >
-                    <span>{t.nav.directCall || 'Inquire via WhatsApp'}</span>
+                    <span>{t.nav.directCall || h.whatsappCta}</span>
                   </a>
                 </div>
               </div>
@@ -372,7 +383,7 @@ export const Hero: React.FC<HeroProps> = ({
                     <img
                       src={`/assets/demaq-${item.id}-40.webp`}
                       srcSet={`/assets/demaq-${item.id}-40.webp 1x, /assets/demaq-${item.id}-80.webp 2x`}
-                      alt={`Illustrative concept: ${item.title}`}
+                      alt={localize(item).title}
                       width="40"
                       height="40"
                       loading="lazy"
@@ -382,10 +393,10 @@ export const Hero: React.FC<HeroProps> = ({
                     />
                     <div className="overflow-hidden">
                       <div className={`text-[11px] font-bold truncate font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                        {item.title}
+                        {localize(item).title}
                       </div>
                       <div className="text-[9px] text-cyan-600 dark:text-cyan-400 font-mono truncate">
-                        {item.pitch.split(' ')[0]} · {item.category}
+                        {localize(item).category}
                       </div>
                     </div>
                   </button>

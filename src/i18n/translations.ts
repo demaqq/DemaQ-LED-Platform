@@ -13,7 +13,7 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
   { code: 'am', name: 'Amharic', nativeName: 'አማርኛ', flag: '🇪🇹', region: 'ኢትዮጵያ' },
   { code: 'om', name: 'Oromo', nativeName: 'Afaan Oromoo', flag: '🇪🇹', region: 'Oromiyaa' },
   { code: 'ti', name: 'Tigrinya', nativeName: 'ትግርኛ', flag: '🇪🇹', region: 'ትግራይ' },
-  { code: 'so', name: 'Somali', nativeName: 'Soomaali', flag: '🇪🇹', region: 'Soomaaliya' },
+  { code: 'so', name: 'Somali', nativeName: 'Soomaali', flag: '🇪🇹', region: 'Deegaanka Soomaalida' },
 ];
 
 export const translations = {
