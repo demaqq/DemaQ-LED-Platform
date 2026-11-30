@@ -2,9 +2,13 @@ import React from 'react';
 import { supportedControllers } from '../data/mockData';
 import { Cpu, CheckCircle2, Wrench } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useSectionText } from '../i18n/sectionText';
+import { productExtrasText } from '../i18n/sections/venue';
 
 export const ControllersEcosystem: React.FC = () => {
   const { theme, t } = useApp();
+  const x = useSectionText(productExtrasText);
+  const tr = (text: string) => (x.phrases as Record<string, string>)[text] ?? text;
   const isLight = theme === 'light';
 
   return (
@@ -55,9 +59,9 @@ export const ControllersEcosystem: React.FC = () => {
                 <h3 className={`text-base font-bold font-display mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>
                   {ctrl.name}
                 </h3>
-                <div className="text-xs text-amber-500 font-mono mb-2">{ctrl.tagline}</div>
+                <div className="text-xs text-amber-500 font-mono mb-2">{tr(ctrl.tagline)}</div>
                 <p className={`text-xs leading-relaxed font-sans ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                  {ctrl.description}
+                  {tr(ctrl.description)}
                 </p>
               </div>
 

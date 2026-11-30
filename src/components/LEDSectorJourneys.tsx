@@ -18,6 +18,8 @@ import bankingImage from '../assets/images/demaq_boardroom_kazanchis_17937208316
 import doohImage from '../assets/images/demaq_dooh_bole_road_1793720830298.webp';
 import stagingImage from '../assets/images/demaq_concert_millennium_1793720831799.webp';
 import retailImage from '../assets/images/led_retail_flexible_real_1790853123520.webp';
+import { fill, useSectionText } from '../i18n/sectionText';
+import { sectorsText } from '../i18n/sections/sectors';
 
 const sectorImages: Record<string, string> = {
   worship: worshipImage,
@@ -211,11 +213,25 @@ export const LEDSectorJourneys: React.FC<Props> = ({
   onSelectSectorForCalc
 }) => {
   const { theme } = useApp();
+  const S = useSectionText(sectorsText);
+  // Display text for a sector in the current language; messages to DemaQ keep the original English.
+  const localizeSector = (sec: SectorJourney) => {
+    const text = (S.sectors as Record<string, typeof S.sectors.worship | undefined>)[sec.id];
+    if (!text) return sec;
+    return {
+      ...sec,
+      name: text.name, shortTitle: text.shortTitle, targetRole: text.targetRole, headline: text.headline,
+      coreChallenge: text.coreChallenge, solutionBlueprint: text.solutionBlueprint, ethiopianFactors: [...text.factors],
+      keySpecs: { ...sec.keySpecs, weatherRating: text.weatherRating, leadTime: text.leadTime },
+      turnkeyQuotation: { ...sec.turnkeyQuotation, warrantyNote: text.warrantyNote }
+    };
+  };
   const isLight = theme === 'light';
 
   const [activeSectorId, setActiveSectorId] = useState<string>('worship');
 
   const sector = SECTOR_JOURNEYS.find(s => s.id === activeSectorId) || SECTOR_JOURNEYS[0];
+  const view = localizeSector(sector);
 
   return (
     <section id="sector-journeys" className="py-20 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -224,20 +240,20 @@ export const LEDSectorJourneys: React.FC<Props> = ({
         <div className="max-w-3xl">
           <div className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 mb-2 uppercase tracking-wider flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>02. Tailored Client Sector Blueprints</span>
+            <span>02. {S.tag}</span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-500 border border-cyan-500/20">
-              ROLE-BASED ONBOARDING
+              {S.badge}
             </span>
           </div>
           <h2 className={`text-3xl sm:text-4xl font-extrabold font-display tracking-tight [text-wrap:balance] ${
             isLight ? 'text-slate-900' : 'text-white'
           }`}>
-            Engineered Specifically For Your Industry’s Demands
+            {S.title}
           </h2>
           <p className={`mt-3 text-sm sm:text-base leading-relaxed ${
             isLight ? 'text-slate-600' : 'text-slate-300'
           }`}>
-            Every deployment has different mission priorities. Select your sector to review tailored hardware blueprints, local Ethiopian field factors, and turnkey engineering solutions with immediate pricing via direct DM or phone call.
+            {S.intro}
           </p>
         </div>
 
@@ -249,13 +265,13 @@ export const LEDSectorJourneys: React.FC<Props> = ({
             rel="noopener noreferrer"
             className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-mono font-bold flex items-center gap-1.5 transition-all shadow-xs"
           >
-            <span>💬 WhatsApp Direct DM</span>
+            <span>{S.whatsapp}</span>
           </a>
           <a
             href="tel:+251942992799"
             className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-mono font-bold flex items-center gap-1.5 transition-all border border-slate-700"
           >
-            <span>📞 Call (+251 942 992 799)</span>
+            <span>{S.call}</span>
           </a>
         </div>
       </div>
@@ -295,10 +311,10 @@ export const LEDSectorJourneys: React.FC<Props> = ({
 
               <div>
                 <div className="text-xs font-bold leading-tight text-white drop-shadow-sm">
-                  {sec.name}
+                  {localizeSector(sec).name}
                 </div>
                 <div className="text-[10px] font-mono text-white/85 mt-0.5 truncate drop-shadow-sm">
-                  {sec.shortTitle}
+                  {localizeSector(sec).shortTitle}
                 </div>
               </div>
             </button>
@@ -316,18 +332,18 @@ export const LEDSectorJourneys: React.FC<Props> = ({
         }`}>
           <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
             <span className="text-xs font-mono font-bold text-cyan-500 uppercase tracking-wider flex items-center gap-2">
-              <span>Client Focus: {sector.targetRole}</span>
+              <span>{fill(S.clientFocus, { role: view.targetRole })}</span>
             </span>
 
             <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/10 border border-emerald-500/30 text-emerald-500">
-              {sector.keySpecs.leadTime}
+              {view.keySpecs.leadTime}
             </span>
           </div>
 
           <h3 className={`text-2xl sm:text-3xl font-extrabold font-display leading-tight [text-wrap:balance] ${
             isLight ? 'text-slate-900' : 'text-white'
           }`}>
-            {sector.headline}
+            {view.headline}
           </h3>
         </div>
 
@@ -340,9 +356,9 @@ export const LEDSectorJourneys: React.FC<Props> = ({
             }`}>
               <div className="flex items-center gap-2 font-bold text-rose-600 dark:text-rose-400 font-mono text-xs uppercase mb-2">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>The Industry Pain Point:</span>
+                <span>{S.painPoint}</span>
               </div>
-              <p className="text-xs sm:text-sm leading-relaxed">{sector.coreChallenge}</p>
+              <p className="text-xs sm:text-sm leading-relaxed">{view.coreChallenge}</p>
             </div>
 
             <div className={`p-5 rounded-2xl border ${
@@ -350,9 +366,9 @@ export const LEDSectorJourneys: React.FC<Props> = ({
             }`}>
               <div className="flex items-center gap-2 font-bold text-emerald-600 dark:text-emerald-400 font-mono text-xs uppercase mb-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>The DemaQ Turnkey Blueprint:</span>
+                <span>{S.blueprint}</span>
               </div>
-              <p className="text-xs sm:text-sm leading-relaxed">{sector.solutionBlueprint}</p>
+              <p className="text-xs sm:text-sm leading-relaxed">{view.solutionBlueprint}</p>
             </div>
           </div>
 
@@ -360,49 +376,49 @@ export const LEDSectorJourneys: React.FC<Props> = ({
           <div>
             <h4 className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2">
               <Sliders className="w-4 h-4 text-cyan-500" />
-              <span>Recommended Hardware Specification</span>
+              <span>{S.specsTitle}</span>
             </h4>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
               <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-900 border-slate-800'}`}>
-                <span className="text-[10px] font-mono text-slate-400 uppercase block">Optimal Pitch</span>
+                <span className="text-[10px] font-mono text-slate-400 uppercase block">{S.labels.pitch}</span>
                 <span className="text-xs font-bold text-cyan-600 dark:text-cyan-400 font-mono block mt-1">
                   {sector.keySpecs.recommendedPitch}
                 </span>
               </div>
 
               <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-900 border-slate-800'}`}>
-                <span className="text-[10px] font-mono text-slate-400 uppercase block">Packaging Armor</span>
+                <span className="text-[10px] font-mono text-slate-400 uppercase block">{S.labels.packaging}</span>
                 <span className="text-xs font-bold font-mono block mt-1">
                   {sector.keySpecs.packagingType}
                 </span>
               </div>
 
               <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-900 border-slate-800'}`}>
-                <span className="text-[10px] font-mono text-slate-400 uppercase block">Refresh Rate</span>
+                <span className="text-[10px] font-mono text-slate-400 uppercase block">{S.labels.refresh}</span>
                 <span className="text-xs font-bold text-emerald-500 font-mono block mt-1">
                   {sector.keySpecs.refreshRate}
                 </span>
               </div>
 
               <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-900 border-slate-800'}`}>
-                <span className="text-[10px] font-mono text-slate-400 uppercase block">Controller Stack</span>
+                <span className="text-[10px] font-mono text-slate-400 uppercase block">{S.labels.controller}</span>
                 <span className="text-xs font-bold font-mono block mt-1 truncate">
                   {sector.keySpecs.controllerStack}
                 </span>
               </div>
 
               <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-900 border-slate-800'}`}>
-                <span className="text-[10px] font-mono text-slate-400 uppercase block">Environmental</span>
+                <span className="text-[10px] font-mono text-slate-400 uppercase block">{S.labels.environmental}</span>
                 <span className="text-xs font-bold font-mono block mt-1">
-                  {sector.keySpecs.weatherRating}
+                  {view.keySpecs.weatherRating}
                 </span>
               </div>
 
               <div className={`p-3 rounded-xl border ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-900 border-slate-800'}`}>
-                <span className="text-[10px] font-mono text-slate-400 uppercase block">Turnkey Availability</span>
+                <span className="text-[10px] font-mono text-slate-400 uppercase block">{S.labels.availability}</span>
                 <span className="text-xs font-bold text-amber-500 font-mono block mt-1 truncate">
-                  {sector.keySpecs.leadTime.includes('In-Stock') ? '48h In-Stock' : '14-21d Import'}
+                  {sector.keySpecs.leadTime.includes('In-Stock') ? S.inStock48h : S.import1421}
                 </span>
               </div>
             </div>
@@ -414,11 +430,11 @@ export const LEDSectorJourneys: React.FC<Props> = ({
           }`}>
             <h4 className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
               <MapPin className="w-4 h-4 text-cyan-500" />
-              <span>Ethiopian Local Operating Realities Addressed by DemaQ:</span>
+              <span>{S.localTitle}</span>
             </h4>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {sector.ethiopianFactors.map((factor, idx) => (
+              {view.ethiopianFactors.map((factor, idx) => (
                 <div key={idx} className="flex items-start gap-2.5 text-xs">
                   <CheckCircle2 className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
                   <span className={`${isLight ? 'text-slate-700' : 'text-slate-300'}`}>{factor}</span>
@@ -431,13 +447,13 @@ export const LEDSectorJourneys: React.FC<Props> = ({
           <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
             <div>
               <span className="text-xs font-mono text-slate-400 uppercase block">
-                Turnkey Project Quotation ({sector.turnkeyQuotation.sampleDimensions}):
+                {fill(S.quotationTitle, { dims: sector.turnkeyQuotation.sampleDimensions })}
               </span>
               <div className="text-base sm:text-lg font-bold text-cyan-600 dark:text-cyan-400 mt-1">
-                Quoted after Official Request / Direct WhatsApp DM or Call
+                {S.quoteStatus}
               </div>
               <span className="text-[11px] font-mono text-slate-400">
-                {sector.turnkeyQuotation.warrantyNote}. Itemized proforma with 15% VAT delivered within 2 hours.
+                {view.turnkeyQuotation.warrantyNote}. {S.quoteNote}
               </span>
             </div>
 
@@ -450,7 +466,7 @@ export const LEDSectorJourneys: React.FC<Props> = ({
                 rel="noopener noreferrer"
                 className="flex-1 md:flex-none px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
               >
-                <span>💬 WhatsApp Direct DM</span>
+                <span>{S.whatsapp}</span>
               </a>
 
               {onSelectSectorForCalc && (
@@ -463,7 +479,7 @@ export const LEDSectorJourneys: React.FC<Props> = ({
                   }`}
                 >
                   <Sliders className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>Customize in Calculator</span>
+                  <span>{S.customize}</span>
                 </button>
               )}
 
@@ -472,7 +488,7 @@ export const LEDSectorJourneys: React.FC<Props> = ({
                   onClick={() => onSelectSectorForRFQ(sector.name, `${sector.keySpecs.recommendedPitch} - ${sector.turnkeyQuotation.sampleDimensions}`)}
                   className="flex-1 md:flex-none px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 cursor-pointer"
                 >
-                  <span>Request {sector.shortTitle} Quote</span>
+                  <span>{fill(S.request, { name: view.shortTitle })}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}

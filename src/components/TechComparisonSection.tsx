@@ -1,9 +1,12 @@
 import React from 'react';
 import { Shield, Sparkles, Cpu, Check, Clock, Truck, ShieldCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useSectionText } from '../i18n/sectionText';
+import { productExtrasText } from '../i18n/sections/venue';
 
 export const TechComparisonSection: React.FC = () => {
   const { theme, t } = useApp();
+  const x = useSectionText(productExtrasText);
   const isLight = theme === 'light';
 
   return (
@@ -52,7 +55,7 @@ export const TechComparisonSection: React.FC = () => {
                   <h3 className={`text-lg font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>
                     {t.tech.gobTitle}
                   </h3>
-                  <div className="text-xs text-cyan-600 dark:text-cyan-400 font-mono">P2.5 & Above In-Stock</div>
+                  <div className="text-xs text-cyan-600 dark:text-cyan-400 font-mono">{x.techBadges.gob}</div>
                 </div>
               </div>
 
@@ -110,7 +113,7 @@ export const TechComparisonSection: React.FC = () => {
                   <h3 className={`text-lg font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>
                     {t.tech.cobTitle}
                   </h3>
-                  <div className="text-xs text-amber-600 dark:text-amber-400 font-mono">&lt;P2.5 Custom Import</div>
+                  <div className="text-xs text-amber-600 dark:text-amber-400 font-mono">{x.techBadges.cob}</div>
                 </div>
               </div>
 
@@ -170,7 +173,7 @@ export const TechComparisonSection: React.FC = () => {
                   <h3 className={`text-lg font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>
                     {t.tech.smdTitle}
                   </h3>
-                  <div className="text-xs text-slate-600 dark:text-slate-400 font-mono font-semibold">Touring & Billboards</div>
+                  <div className="text-xs text-slate-600 dark:text-slate-400 font-mono font-semibold">{x.techBadges.smd}</div>
                 </div>
               </div>
 
