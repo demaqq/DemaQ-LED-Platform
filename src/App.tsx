@@ -468,6 +468,7 @@ export default function App() {
     widthM?: number;
     heightM?: number;
     pitch?: string;
+    specId?: string;
   }>();
 
   const handleSelectForCalculator = (series: string) => {
@@ -555,8 +556,8 @@ export default function App() {
         {/* 02. Interactive Side-by-Side Model Spec Comparison Matrix */}
         <DeferredSection id="comparison-matrix" minHeight={1340}>
           <LEDDisplayComparisonTool
-            onSelectForCalculator={(series) => {
-              setCalculatorSelection({ series });
+            onSelectForCalculator={(series, specId) => {
+              setCalculatorSelection({ series, specId });
               handleNavigate('calculator');
             }}
             onNavigateToRFQ={(series) => {

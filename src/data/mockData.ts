@@ -3,6 +3,26 @@ import {
   SiteConfig, PortfolioItem, BlogPost, MaintenanceRequest,
   AdminAlertSettings, AlertNotification
 } from '../types';
+import { CABINET_FORMATS, exactPitchMm, moduleById, pitchCode } from './ledModules';
+
+/** Spec fields of a product series, read from the module catalog so every tool quotes the same figures. */
+const fromCatalog = (moduleIds: readonly string[]) => {
+  const specs = moduleIds.map(id => {
+    const spec = moduleById(id);
+    if (!spec) throw new Error(`Unknown LED module ${id}`);
+    return spec;
+  });
+  const lo = Math.min(...specs.map(s => s.brightnessNits[0]));
+  const hi = Math.max(...specs.map(s => s.brightnessNits[1]));
+  return {
+    moduleIds,
+    pixelPitches: [...new Set(specs.map(pitchCode))],
+    brightnessNits: hi,
+    brightnessRangeNits: [lo, hi] as const,
+    refreshRateHz: Math.max(...specs.flatMap(s => s.refreshHz)),
+    viewingDistanceMinM: Math.round(Math.min(...specs.map(exactPitchMm)) * 10) / 10
+  };
+};
 
 export const initialSiteConfig: SiteConfig = {
   brandName: 'DemaQ Digital Solution',
@@ -280,21 +300,18 @@ export const ledProducts: LEDProduct[] = [
     deliveryLeadTime: 'In-Stock: Ships in 24 - 48 Hours',
     tagline: 'Armored Epoxy Surface · Impact & Collision Proof · High-Traffic Ready',
     description: 'Our most popular in-stock commercial screen. Features optical epoxy Glue-On-Board encapsulation protecting diodes from accidental knocks, moisture, and dust in retail stores, schools, and churches.',
-    pixelPitches: ['P2.5', 'P3.0'],
-    brightnessNits: 1400,
-    refreshRateHz: 3840,
-    contrastRatio: '6,500:1',
-    cabinetSize: '640 × 480 mm / 500 × 500 mm',
+    ...fromCatalog(['p2.5-gob', 'p3-gob']),
+    contrastRatio: '5,000:1',
+    cabinetSize: '640 × 480 mm',
     cabinetRatio: 'custom',
-    ipRating: 'IP54 Front Protection',
+    ipRating: 'IP65 surface / IP30 rear',
     maintenance: 'Toolless Magnetic Front',
     powerAvgW: 100,
     powerMaxW: 300,
-    weightPerCabinetKg: 5.8,
-    viewingDistanceMinM: 2.5,
+    weightPerCabinetKg: CABINET_FORMATS['indoor-640x480'].weightKg,
     highlights: [
       'In-stock locally in Addis Ababa for immediate dispatch with zero import delay',
-      'GOB armored glue coating: 100% anti-collision, anti-knock & wipe-clean moisture resistance',
+      'GOB glue coating: resists knocks, bumps & wipe-clean moisture resistance',
       'High refresh rate 3,840Hz for crystal-clear smartphone photo & video capture',
       'NovaStar receiving cards pre-installed, calibrated, and burned-in'
     ],
@@ -308,20 +325,17 @@ export const ledProducts: LEDProduct[] = [
     packagingTech: 'SMD Standard',
     availability: 'in_stock',
     deliveryLeadTime: 'In-Stock: Ready for Event Staging',
-    tagline: 'Touring Quick-Lock Curve Rigging (-10° to +10°) · Magnesium Alloy',
+    tagline: 'Touring Quick-Lock Curve Rigging (-10° to +10°) · Die-Cast Aluminium',
     description: 'In-stock touring workhorse for concert productions, exhibitions, and corporate live events. Features rapid 1-person quick lock mechanisms and drop-tested corner bumpers.',
-    pixelPitches: ['P2.6', 'P2.97', 'P3.91'],
-    brightnessNits: 4500,
-    refreshRateHz: 7680,
-    contrastRatio: '6,000:1',
+    ...fromCatalog(['p2.6-rental', 'p2.9-rental', 'p3.9-rental', 'p3.9-rental-out', 'p4.8-rental-out']),
+    contrastRatio: '5,000:1',
     cabinetSize: '500 × 500 mm / 500 × 1000 mm',
     cabinetRatio: '1:2',
-    ipRating: 'IP65 All-Weather Touring',
+    ipRating: 'IP30 indoor / IP65 outdoor versions',
     maintenance: 'Front & Rear',
     powerAvgW: 110,
     powerMaxW: 330,
-    weightPerCabinetKg: 6.8,
-    viewingDistanceMinM: 2.6,
+    weightPerCabinetKg: CABINET_FORMATS['rental-500x500'].weightKg,
     highlights: [
       'In-stock inventory with turnkey flight cases and rigging fly-bars',
       'High-precision rotary angle lock: -10°, -5°, 0°, +5°, +10° concave/convex',
@@ -338,24 +352,21 @@ export const ledProducts: LEDProduct[] = [
     packagingTech: 'SMD Standard',
     availability: 'in_stock',
     deliveryLeadTime: 'In-Stock: Fast Module & Cabinet Assembly (24-48 Hours)',
-    tagline: '960×960mm Standard Die-Cast Cabinet · P4.0 High Resolution · 8,500 Nits Direct Sunlight',
+    tagline: '960×960mm Standard Die-Cast Cabinet · P4.0 High Resolution · 5,000+ Nits Direct Sunlight',
     description: 'Our benchmark outdoor commercial video wall platform. Built on standard 960×960mm waterproof die-cast cabinets with P4.0 (240×240 px per cabinet) for high-impact commercial billboards, stadium peripheries, and building facades.',
-    pixelPitches: ['P4.0', 'P3.91', 'P4.81', 'P6.25', 'P8.0', 'P10.0'],
-    brightnessNits: 8500,
-    refreshRateHz: 3840,
-    contrastRatio: '8,000:1',
-    cabinetSize: '960 × 960 mm Die-Cast Waterproof Cabinet',
+    ...fromCatalog(['p4-out', 'p5-out', 'p6-out', 'p8-out', 'p10-out']),
+    contrastRatio: '5,000:1',
+    cabinetSize: '960 × 960 mm waterproof cabinet',
     cabinetRatio: '1:1',
-    ipRating: 'IP66 Waterproof Front / IP65 Rear',
+    ipRating: 'IP65 front & rear',
     maintenance: 'Front & Rear',
     powerAvgW: 115,
     powerMaxW: 340,
-    weightPerCabinetKg: 19.5,
-    viewingDistanceMinM: 4.0,
+    weightPerCabinetKg: CABINET_FORMATS['outdoor-960x960'].weightKg,
     highlights: [
       'Standard 960×960mm cabinet dimension with P4.0 (240×240 px resolution/cabinet)',
       'Immediate in-stock module & cabinet availability for 24-48h dispatch in Addis Ababa',
-      '8,500 - 10,000 nits high brightness for 100% direct sunlight legibility',
+      '5,000 - 7,500 nits typical brightness for direct-sunlight legibility',
       'Energy-saving common-cathode architecture decreases operating power draw by 35%'
     ],
     image: '/src/assets/images/led_commercial_dooh_real_1790750606061.webp',
@@ -370,21 +381,18 @@ export const ledProducts: LEDProduct[] = [
     deliveryLeadTime: 'Import by Order: 14 - 21 Days Custom Build',
     tagline: 'Sub-P2.5 Flip-Chip COB Micro-LED · 10,000:1 True Black · Cold Screen',
     description: 'Custom imported to exact project specification. Gold wire-free Flip-Chip COB technology delivers pitch options below P2.5 for mission-critical command rooms and executive suites.',
-    pixelPitches: ['P0.78', 'P0.93', 'P1.25', 'P1.56', 'P1.87'],
-    brightnessNits: 1000,
-    refreshRateHz: 7680,
+    ...fromCatalog(['p1.2-cob', 'p1.5-cob', 'p1.8-cob']),
     contrastRatio: '10,000:1',
     cabinetSize: '600 × 337.5 mm (Native 16:9)',
     cabinetRatio: '16:9',
-    ipRating: 'IP54 Optical Seal',
+    ipRating: 'IP65 surface / IP30 rear',
     maintenance: 'Toolless Magnetic Front',
     powerAvgW: 80,
     powerMaxW: 240,
-    weightPerCabinetKg: 4.2,
-    viewingDistanceMinM: 0.8,
+    weightPerCabinetKg: CABINET_FORMATS['cob-600x337'].weightKg,
     highlights: [
       'Bespoke production & air-freight imported to your exact dimensional brief',
-      'Flip-Chip COB: 10,000:1 contrast with pitch down to P0.78mm',
+      'Flip-Chip COB: 10,000:1 contrast with pitch down to P1.2mm',
       'Seamless 16:9 cabinet ratio creates 2K, 4K, 8K, 16K displays with zero scaling distortion',
       'Surface dust/moisture vacuum encapsulation with anti-glare optical finish'
     ],
@@ -398,20 +406,17 @@ export const ledProducts: LEDProduct[] = [
     packagingTech: 'COB (Flip-Chip Chip-On-Board)',
     availability: 'import_by_order',
     deliveryLeadTime: 'Import by Order: 18 - 25 Days Custom Build',
-    tagline: '7,680Hz Refresh · 240fps Shutter Sync · 99.8% DCI-P3 Color Gamut',
+    tagline: '7,680Hz Refresh · 240fps Shutter Sync · Wide DCI-P3 Color Gamut',
     description: 'Custom imported broadcast & cinema grade LED volume panels for in-camera visual effects (ICVFX). Engineered with matte diffuser masks eliminating moiré patterns on RED/ARRI cine cameras.',
-    pixelPitches: ['P1.56', 'P1.95', 'P2.3'],
-    brightnessNits: 1800,
-    refreshRateHz: 7680,
-    contrastRatio: '9,000:1',
+    ...fromCatalog(['p1.9-rental', 'p2.6-rental']),
+    contrastRatio: '5,000:1',
     cabinetSize: '500 × 500 mm',
     cabinetRatio: '1:1',
-    ipRating: 'IP40 Studio Grade',
+    ipRating: 'IP30 studio grade',
     maintenance: 'Toolless Magnetic Front',
     powerAvgW: 95,
     powerMaxW: 280,
-    weightPerCabinetKg: 5.9,
-    viewingDistanceMinM: 1.5,
+    weightPerCabinetKg: CABINET_FORMATS['rental-500x500'].weightKg,
     highlights: [
       'Bespoke virtual volume design with ceiling and curved wall configurations',
       '240Hz frame rate synchronization with Genlock & Phase Offset support',
@@ -469,8 +474,8 @@ export const ledSolutions: LEDSolution[] = [
     id: 'control-rooms',
     title: 'Command & Control Operations',
     subtitle: 'Bespoke Sub-P2.5 Flip-Chip COB for 24/7 Monitoring',
-    description: 'Mission-critical command centers demand sub-millimeter pixel pitch, zero-fatigue viewing, and dual power/signal loop redundancy. Custom imported to exact architectural dimensions.',
-    recommendedPitch: 'P0.78 - P1.56 COB (Custom Import)',
+    description: 'Mission-critical command centers demand fine pixel pitch (P1.2 – P1.8), zero-fatigue viewing, and dual power/signal loop redundancy. Custom imported to exact architectural dimensions.',
+    recommendedPitch: 'P1.2 - P1.5 COB (Custom Import)',
     availabilityNote: 'Import by Order: 14-21 Days Turnaround',
     features: ['10,000:1 contrast ratio with true inky blacks', 'Dual redundant power and data loops', 'Common-cathode cold screen runs 12°C cooler', '100,000-hour MTBF commercial reliability'],
     applications: ['Traffic Management Centers', 'Security Operations Centers (SOC)', 'Utility & Energy Grid Dispatch', 'Financial Trading Floors'],
@@ -483,7 +488,7 @@ export const ledSolutions: LEDSolution[] = [
     description: 'Outdoor commercial screens require daylight-conquering brightness and energy efficiency. Available with rapid module assembly from in-stock inventory for billboards and urban facades.',
     recommendedPitch: 'P3.91 - P8.0 Outdoor (In-Stock Modules)',
     availabilityNote: 'In-Stock: Assembled & Tested in 3-5 Days',
-    features: ['Up to 10,000 nits high brightness', 'Common-cathode energy saving architecture', 'IP66 storm & sea-salt corrosion resistance', '90° curved corner modules for 3D naked-eye effects'],
+    features: ['Up to 7,500 nits high brightness', 'Common-cathode energy saving architecture', 'IP65 storm & sea-salt corrosion resistance', '90° curved corner modules for 3D naked-eye effects'],
     applications: ['City Center Advertising Billboards', 'Highway DOOH Digital Networks', 'Airport & Transit Terminals', 'Stadium Exterior Displays'],
     image: '/src/assets/images/led_outdoor_dooh_bole_1793718498687.webp'
   },
@@ -530,7 +535,7 @@ export const sampleLEDInquiries: LEDInquiry[] = [
     phone: '+46 8 123 4567',
     application: 'Mission-Critical Control Room',
     seriesInterest: 'DEMAQ Nova-Pitch Micro-LED & COB Series',
-    pixelPitch: 'P0.93',
+    pixelPitch: 'P1.25',
     availabilityRequirement: 'Custom Import by Order (<P2.5 / COB)',
     dimensionsWidthM: 9.6,
     dimensionsHeightM: 2.7,
@@ -619,8 +624,8 @@ export const sampleAlertNotifications: AlertNotification[] = [
     inquiryType: 'RFQ / Proforma',
     clientName: 'Alemayehu Tadesse (Zemen Bank)',
     clientPhone: '+251 911 234 567',
-    summary: '8.4m × 2.7m P0.93 Nova-Pitch COB (Control Room)',
-    payloadText: '🚨 [DEMAQ PROFORMA ALERT] New Quote Request!\nClient: Alemayehu Tadesse (Zemen Bank)\nPhone: +251 911 234 567\nSpec: 8.4m x 2.7m P0.93 COB (22.68 m²)\nLocation: Kazanchis, Addis Ababa'
+    summary: '8.4m × 2.7m P1.25 Nova-Pitch COB (Control Room)',
+    payloadText: '🚨 [DEMAQ PROFORMA ALERT] New Quote Request!\nClient: Alemayehu Tadesse (Zemen Bank)\nPhone: +251 911 234 567\nSpec: 8.4m x 2.7m P1.25 COB (22.68 m²)\nLocation: Kazanchis, Addis Ababa'
   },
   {
     id: 'alert-002',

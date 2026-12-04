@@ -3,16 +3,19 @@ import { Layers, Check, Zap, Truck, Clock, Plus, Cpu, Monitor } from 'lucide-rea
 import { useApp } from '../context/AppContext';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { comparisonText } from '../i18n/sections/comparison';
+import { CABINET_FORMATS, exactPitchMm, moduleById, pitchCode, type LEDModuleSpec, type ModuleTechnology } from '../data/ledModules';
+import { useModuleStock } from '../hooks/useModuleStock';
+import { moduleText } from '../i18n/sections/modules';
 
 export type ComparisonCategory = 'fixed' | 'rental' | 'systems';
 
 export interface DisplaySpecModel {
   id: string;
+  spec: LEDModuleSpec;
   name: string;
   tagline: string;
   categoryType: 'fixed' | 'rental';
   pitch: string;
-  pitchMm: number;
   pixelDensity: string;
   packaging: string;
   scanMode: string;
@@ -23,8 +26,6 @@ export interface DisplaySpecModel {
   impactResistance: string;
   powerAvg: string;
   powerPeak: string;
-  availability: 'in_stock' | 'import_order';
-  leadTime: string;
   idealVenues: string;
   isPopular?: boolean;
 }
@@ -48,310 +49,176 @@ export interface SystemEcosystemModel {
   isIndustryStandard?: boolean;
 }
 
-const FIXED_MODELS: DisplaySpecModel[] = [
+interface ModelEntry {
+  specId: string;
+  series: string;
+  suffix?: string;
+  tagline: string;
+  impactResistance: string;
+  idealVenues: string;
+  isPopular?: boolean;
+}
+
+const TECH_LABEL: Record<ModuleTechnology, string> = {
+  SMD: 'SMD (surface-mount LEDs)',
+  GOB: 'GOB (glue-coated SMD)',
+  COB: 'COB (flip-chip chip-on-board)'
+};
+
+/** Typical native contrast by packaging; matte-black COB and glue-coated GOB beat bare SMD. */
+const TYPICAL_CONTRAST: Record<ModuleTechnology, string> = {
+  SMD: '4,000 : 1 typical',
+  GOB: '5,000 : 1 typical',
+  COB: '10,000 : 1 typical'
+};
+
+const num = (value: number) => value.toLocaleString('en-US');
+
+/** Turns a catalog module plus series copy into a comparison column; every spec figure comes from the catalog. */
+function buildModel(entry: ModelEntry, categoryType: DisplaySpecModel['categoryType']): DisplaySpecModel {
+  const spec = moduleById(entry.specId);
+  if (!spec) throw new Error(`Unknown LED module ${entry.specId}`);
+  const mm = exactPitchMm(spec);
+  const code = pitchCode(spec);
+  const [lo, hi] = spec.brightnessNits;
+  const cabinets = spec.cabinets.map(id => `${CABINET_FORMATS[id].widthMm} × ${CABINET_FORMATS[id].heightMm} mm`).join(' / ');
+  return {
+    id: spec.id,
+    spec,
+    name: [entry.series, code, entry.suffix].filter(Boolean).join(' '),
+    tagline: entry.tagline,
+    categoryType,
+    pitch: `${code} (${mm} mm)`,
+    pixelDensity: `${num(Math.round(1e6 / (mm * mm)))} px / m²`,
+    packaging: categoryType === 'rental'
+      ? `${TECH_LABEL[spec.technology]} · ${cabinets} ${CABINET_FORMATS[spec.cabinets[0]].material.toLowerCase()}`
+      : `${TECH_LABEL[spec.technology]} · ${spec.ledPackage}`,
+    scanMode: `${spec.scan} scan`,
+    refreshRate: `${spec.refreshHz.map(hz => `${num(hz)} Hz`).join(' / ')} typical`,
+    contrast: TYPICAL_CONTRAST[spec.technology],
+    brightness: `${num(lo)} – ${num(hi)} nits typical`,
+    protection: spec.ipRating,
+    impactResistance: entry.impactResistance,
+    powerAvg: `${spec.powerWPerM2.avg} W / m²`,
+    powerPeak: `${spec.powerWPerM2.max} W / m²`,
+    idealVenues: entry.idealVenues,
+    isPopular: entry.isPopular
+  };
+}
+
+const FIXED_MODELS: DisplaySpecModel[] = ([
   {
-    id: 'cob-p078',
-    name: 'DEMAQ Nova-Pitch COB P0.78',
-    tagline: 'Flagship Micro-LED Flip-Chip Ultra-Fine Matrix',
-    categoryType: 'fixed',
-    pitch: 'P0.78 mm',
-    pitchMm: 0.78,
-    pixelDensity: '1,642,850 px / m²',
-    packaging: 'COB (Flip-Chip Chip-On-Board Micro-LED)',
-    scanMode: '1/32 Scan Dynamic Constant Current',
-    refreshRate: '3,840 Hz (Optional 7,680 Hz XR)',
-    contrast: '10,000 : 1 (Cinema Deep Black)',
-    brightness: '600 – 800 nits (Cold-Screen Tech)',
-    protection: 'IP65 Full Front Surface Seal',
-    impactResistance: 'Solid-State Encapsulation (Wire-Free)',
-    powerAvg: '80 W / m²',
-    powerPeak: '240 W / m²',
-    availability: 'import_order',
-    leadTime: 'Import by Order (14–21 Days Air Cargo)',
+    specId: 'p1.2-cob',
+    series: 'DEMAQ Nova-Pitch COB',
+    tagline: 'Finest-Pitch Flip-Chip COB for Control Rooms & Studios',
+    impactResistance: 'Encapsulated surface, no exposed lamps',
     idealVenues: 'Executive Boardrooms, Mission-Critical NOCs, Premium TV Studios'
   },
   {
-    id: 'cob-p125',
-    name: 'DEMAQ Nova-Pitch COB P1.25',
-    tagline: 'High-Density Micro-LED Control Room Standard',
-    categoryType: 'fixed',
-    pitch: 'P1.25 mm',
-    pitchMm: 1.25,
-    pixelDensity: '640,000 px / m²',
-    packaging: 'COB (Flip-Chip Chip-On-Board)',
-    scanMode: '1/32 Scan High PWM Driver',
-    refreshRate: '3,840 Hz Refresh',
-    contrast: '10,000 : 1 (True Black Polycarbonate Mask)',
-    brightness: '800 nits (12°C Cooler Operation)',
-    protection: 'IP65 Front Water/Dust Seal',
-    impactResistance: 'Anti-Static & High Anti-Collision',
-    powerAvg: '95 W / m²',
-    powerPeak: '280 W / m²',
-    availability: 'import_order',
-    leadTime: 'Import by Order (14–21 Days Air Cargo)',
+    specId: 'p1.5-cob',
+    series: 'DEMAQ Nova-Pitch COB',
+    tagline: 'High-Density COB Control Room Standard',
+    impactResistance: 'Encapsulated surface, anti-static',
     idealVenues: 'Bank Command Centers, Traffic Control, Security Operations',
     isPopular: true
   },
   {
-    id: 'cob-p187',
-    name: 'DEMAQ Nova-Pitch COB P1.87',
-    tagline: 'Cost-Effective Fine Pitch Flip-Chip Micro Display',
-    categoryType: 'fixed',
-    pitch: 'P1.87 mm',
-    pitchMm: 1.87,
-    pixelDensity: '284,800 px / m²',
-    packaging: 'COB (Flip-Chip Multi-Chip Bonding)',
-    scanMode: '1/28 Scan PWM Drive',
-    refreshRate: '3,840 Hz',
-    contrast: '8,000 : 1',
-    brightness: '900 nits',
-    protection: 'IP54 Front Seal',
-    impactResistance: 'High Mechanical Shock Resistance',
-    powerAvg: '110 W / m²',
-    powerPeak: '310 W / m²',
-    availability: 'import_order',
-    leadTime: 'Import by Order (14–21 Days Air Cargo)',
+    specId: 'p1.8-cob',
+    series: 'DEMAQ Nova-Pitch COB',
+    tagline: 'Cost-Effective Fine-Pitch Flip-Chip COB Display',
+    impactResistance: 'Encapsulated surface, resists knocks',
     idealVenues: 'Luxury Conference Rooms, High-End Retail Flagships'
   },
   {
-    id: 'gob-p25',
-    name: 'DEMAQ Shield-GOB P2.5',
+    specId: 'p2.5-gob',
+    series: 'DEMAQ Shield-GOB',
     tagline: 'Optical Epoxy Armored Commercial & Worship Display',
-    categoryType: 'fixed',
-    pitch: 'P2.5 mm',
-    pitchMm: 2.5,
-    pixelDensity: '160,000 px / m²',
-    packaging: 'GOB (Glue-On-Board Optical Epoxy Resin)',
-    scanMode: '1/16 Scan Standard Constant Current',
-    refreshRate: '3,840 Hz High Refresh Rate',
-    contrast: '6,000 : 1',
-    brightness: '900 – 1,100 nits (Full Daylight Room Clear)',
-    protection: 'Front IP54 (Wipe-Clean Dust & Liquid Resistant)',
-    impactResistance: '100% Collision-Proof (Knock & Bump Resistant)',
-    powerAvg: '120 W / m²',
-    powerPeak: '360 W / m²',
-    availability: 'in_stock',
-    leadTime: 'In-Stock Addis Ababa (24–48h Delivery)',
+    impactResistance: 'Glue coat protects lamps from knocks and cleaning',
     idealVenues: 'Churches, Auditoriums, Malls, Supermarkets, Schools',
     isPopular: true
   },
   {
-    id: 'gob-p30',
-    name: 'DEMAQ Shield-GOB P3.0',
+    specId: 'p3-gob',
+    series: 'DEMAQ Shield-GOB',
     tagline: 'Rugged Commercial Epoxy Display for Large Sanctuaries',
-    categoryType: 'fixed',
-    pitch: 'P3.0 mm',
-    pitchMm: 3.0,
-    pixelDensity: '111,111 px / m²',
-    packaging: 'GOB (Glue-On-Board Polyurethane Armor)',
-    scanMode: '1/16 Scan',
-    refreshRate: '1,920 Hz – 3,840 Hz',
-    contrast: '5,500 : 1',
-    brightness: '1,000 – 1,200 nits',
-    protection: 'Front IP54 Wipe-Clean Armor',
-    impactResistance: '100% Anti-Knock Epoxy Bond',
-    powerAvg: '125 W / m²',
-    powerPeak: '370 W / m²',
-    availability: 'in_stock',
-    leadTime: 'In-Stock Addis Ababa (24–48h Delivery)',
+    impactResistance: 'Glue coat protects lamps from knocks and cleaning',
     idealVenues: 'Houses of Worship, Multipurpose Halls, Sports Lounges'
   },
   {
-    id: 'smd-p40',
-    name: 'DEMAQ Fixed-SMD P4.0',
+    specId: 'p4-smd',
+    series: 'DEMAQ Fixed-SMD',
     tagline: 'Standard Indoor Commercial Large-Scale Video Wall',
-    categoryType: 'fixed',
-    pitch: 'P4.0 mm',
-    pitchMm: 4.0,
-    pixelDensity: '62,500 px / m²',
-    packaging: 'SMD 2121 Black Body',
-    scanMode: '1/16 Scan',
-    refreshRate: '1,920 Hz',
-    contrast: '4,000 : 1',
-    brightness: '1,000 nits',
-    protection: 'Front IP40 Indoor',
-    impactResistance: 'Standard SMD with Louver Mask',
-    powerAvg: '130 W / m²',
-    powerPeak: '390 W / m²',
-    availability: 'in_stock',
-    leadTime: 'In-Stock Modules (Immediate Addis Assembly)',
+    impactResistance: 'Standard SMD; mount out of reach',
     idealVenues: 'Hotel Atriums, Exhibition Centers, Gymnasiums'
   },
   {
-    id: 'dooh-p481',
-    name: 'DEMAQ Horizon-DOOH P4.81',
+    specId: 'p5-out',
+    series: 'DEMAQ Horizon-DOOH',
     tagline: 'High-Brightness Outdoor Commercial Billboard',
-    categoryType: 'fixed',
-    pitch: 'P4.81 mm',
-    pitchMm: 4.81,
-    pixelDensity: '43,264 px / m²',
-    packaging: 'SMD 1921 High-Power Gold Wire',
-    scanMode: '1/8 Scan Common-Cathode Energy Saving',
-    refreshRate: '3,840 Hz Outdoor Flicker-Free',
-    contrast: '5,000 : 1',
-    brightness: '8,500 – 10,000 nits (Direct Sunlight Visible)',
-    protection: 'IP66 Industrial Storm & Torrential Rain Proof',
-    impactResistance: 'Heavy-Duty Die-Cast / Extruded Aluminum',
-    powerAvg: '180 W / m²',
-    powerPeak: '550 W / m²',
-    availability: 'in_stock',
-    leadTime: 'In-Stock Modules (Rapid Assembly in Addis)',
+    impactResistance: 'Sealed steel or aluminium cabinet',
     idealVenues: 'Building Facades, Shopping Plaza Pylons, Stadium Scoreboards',
     isPopular: true
   },
   {
-    id: 'dooh-p80',
-    name: 'DEMAQ Horizon-DOOH P8.0',
+    specId: 'p8-out',
+    series: 'DEMAQ Horizon-DOOH',
     tagline: 'Highway & Long-Distance Billboard Matrix',
-    categoryType: 'fixed',
-    pitch: 'P8.0 mm',
-    pitchMm: 8.0,
-    pixelDensity: '15,625 px / m²',
-    packaging: 'SMD 3535 High-Lumen Outdoor',
-    scanMode: '1/4 Scan High Efficiency',
-    refreshRate: '1,920 Hz',
-    contrast: '5,000 : 1',
-    brightness: '9,000 – 10,500 nits',
-    protection: 'IP66 Front / IP54 Rear Storm Proof',
-    impactResistance: 'Industrial Structural Steel / Aluminum Chassis',
-    powerAvg: '190 W / m²',
-    powerPeak: '580 W / m²',
-    availability: 'in_stock',
-    leadTime: 'In-Stock Modules (Addis Warehouse)',
+    impactResistance: 'Sealed steel or aluminium cabinet',
     idealVenues: 'Expressways, Roundabouts, Toll Stations, Airport Roads'
   },
   {
-    id: 'dooh-p10',
-    name: 'DEMAQ Horizon-DOOH P10.0',
+    specId: 'p10-out',
+    series: 'DEMAQ Horizon-DOOH',
     tagline: 'Massive Distance Outdoor Pylon & Stadium Wall',
-    categoryType: 'fixed',
-    pitch: 'P10.0 mm',
-    pitchMm: 10.0,
-    pixelDensity: '10,000 px / m²',
-    packaging: 'DIP / SMD 3535 Rugged Sealed',
-    scanMode: '1/2 or Static Drive',
-    refreshRate: '1,920 Hz',
-    contrast: '4,500 : 1',
-    brightness: '10,000 nits Ultra-Bright',
-    protection: 'IP68 Marine/Desert Ingress Rating',
-    impactResistance: 'Reinforced Aluminum Alloy',
-    powerAvg: '210 W / m²',
-    powerPeak: '620 W / m²',
-    availability: 'in_stock',
-    leadTime: 'In-Stock Addis Warehouse',
+    impactResistance: 'Sealed steel or aluminium cabinet',
     idealVenues: 'Mega Highway Gantries, Football Stadium Exterior Walls'
   }
-];
+] satisfies ModelEntry[]).map(entry => buildModel(entry, 'fixed'));
 
-const RENTAL_MODELS: DisplaySpecModel[] = [
+const RENTAL_MODELS: DisplaySpecModel[] = ([
   {
-    id: 'rental-p195',
-    name: 'DEMAQ Apex-Rental P1.95 Ultra',
+    specId: 'p1.9-rental',
+    series: 'DEMAQ Apex-Rental',
+    suffix: 'Ultra',
     tagline: 'Broadcast Studio & XR Virtual Production Stage',
-    categoryType: 'rental',
-    pitch: 'P1.95 mm',
-    pitchMm: 1.95,
-    pixelDensity: '262,144 px / m²',
-    packaging: 'Black SMD 1515 with Matte Mask',
-    scanMode: '1/32 Scan High Grayscale Drive',
-    refreshRate: '7,680 Hz (Camera Genlock 240fps)',
-    contrast: '8,000 : 1 (Non-Reflective Surface)',
-    brightness: '1,200 – 1,500 nits (Adjustable)',
-    protection: 'Front IP43 with Corner Protectors',
-    impactResistance: 'Flightcase Packed with Rapid Corner Bumpers',
-    powerAvg: '130 W / m²',
-    powerPeak: '390 W / m²',
-    availability: 'import_order',
-    leadTime: 'Import by Order (14–21 Days)',
+    impactResistance: 'Flight-case packed, corner protectors',
     idealVenues: 'Film XR Stages, Corporate Keynotes, TV Broadcast Sets'
   },
   {
-    id: 'rental-p260',
-    name: 'DEMAQ Apex-Rental P2.60 Curve-Lock',
+    specId: 'p2.6-rental',
+    series: 'DEMAQ Apex-Rental',
+    suffix: 'Curve-Lock',
     tagline: 'Fast-Rigging Touring Cabinet with -10° to +10° Arc Curve',
-    categoryType: 'rental',
-    pitch: 'P2.60 mm',
-    pitchMm: 2.60,
-    pixelDensity: '147,456 px / m²',
-    packaging: 'SMD 1515 Black Body Die-Cast Magnesium',
-    scanMode: '1/16 Scan PWM High Refresh',
-    refreshRate: '3,840 Hz Smooth Shutter',
-    contrast: '5,000 : 1',
-    brightness: '1,000 – 1,200 nits',
-    protection: 'IP43 Front / IP30 Rear',
-    impactResistance: 'Magnesium Alloy with Quick-Latch System',
-    powerAvg: '135 W / m²',
-    powerPeak: '410 W / m²',
-    availability: 'in_stock',
-    leadTime: 'In-Stock Addis Staging Inventory (Immediate)',
+    impactResistance: 'Quick-lock latches, flight-case packed',
     idealVenues: 'Indoor Concerts, Award Galas, Fashion Shows, Conferences',
     isPopular: true
   },
   {
-    id: 'rental-p297',
-    name: 'DEMAQ Apex-Rental P2.97 Event-Pro',
+    specId: 'p2.9-rental',
+    series: 'DEMAQ Apex-Rental',
+    suffix: 'Event-Pro',
     tagline: 'Workhorse Touring Screen for Staging & Concerts',
-    categoryType: 'rental',
-    pitch: 'P2.97 mm',
-    pitchMm: 2.97,
-    pixelDensity: '112,896 px / m²',
-    packaging: 'SMD 2020 Touring Enclosure 500x500mm',
-    scanMode: '1/14 Scan Dynamic Drive',
-    refreshRate: '3,840 Hz',
-    contrast: '4,500 : 1',
-    brightness: '1,200 nits',
-    protection: 'IP43 Front / Magnetic Fast Maintenance',
-    impactResistance: 'Die-Cast Magnesium with Flightcase Pack',
-    powerAvg: '135 W / m²',
-    powerPeak: '410 W / m²',
-    availability: 'in_stock',
-    leadTime: 'In-Stock Addis Warehouse (Same-Day Delivery)',
+    impactResistance: 'Quick-lock latches, flight-case packed',
     idealVenues: 'Corporate Conventions, Church Conferences, Music Festivals'
   },
   {
-    id: 'rental-p391',
-    name: 'DEMAQ Apex-Rental P3.91 All-Weather',
+    specId: 'p3.9-rental-out',
+    series: 'DEMAQ Apex-Rental',
+    suffix: 'All-Weather',
     tagline: 'Indoor/Outdoor Dual-Use Rainproof Touring System',
-    categoryType: 'rental',
-    pitch: 'P3.91 mm',
-    pitchMm: 3.91,
-    pixelDensity: '65,536 px / m²',
-    packaging: 'SMD 1921 Waterproof IP65 Front & Rear',
-    scanMode: '1/16 Scan High Voltage Common-Cathode',
-    refreshRate: '3,840 Hz Outdoor Camera Ready',
-    contrast: '4,500 : 1',
-    brightness: '4,500 – 5,500 nits (Full Daylight Outdoor)',
-    protection: 'IP65 Heavy Rainproof & Dust Tight',
-    impactResistance: 'Rugged Die-Cast Magnesium with Hang/Stack Bar',
-    powerAvg: '145 W / m²',
-    powerPeak: '450 W / m²',
-    availability: 'in_stock',
-    leadTime: 'In-Stock Addis Ababa (Immediate Staging Ready)',
+    impactResistance: 'Hang and stack bars, flight-case packed',
     idealVenues: 'Outdoor Concerts, Rallies, Sports Fan Zones, Festivals',
     isPopular: true
   },
   {
-    id: 'rental-p481',
-    name: 'DEMAQ Apex-Rental P4.81 Heavy-Touring',
+    specId: 'p4.8-rental-out',
+    series: 'DEMAQ Apex-Rental',
+    suffix: 'Heavy-Touring',
     tagline: 'High-Power Sunlight Outdoor Touring Stage Screen',
-    categoryType: 'rental',
-    pitch: 'P4.81 mm',
-    pitchMm: 4.81,
-    pixelDensity: '43,264 px / m²',
-    packaging: 'SMD 2727 High-Power Outdoor Die-Cast',
-    scanMode: '1/8 Scan High Brightness',
-    refreshRate: '3,840 Hz',
-    contrast: '5,000 : 1',
-    brightness: '6,500 – 7,500 nits',
-    protection: 'IP65 All-Weather Storm Proof',
-    impactResistance: 'Rigid Magnesium Touring Truss Fast-Locks',
-    powerAvg: '160 W / m²',
-    powerPeak: '490 W / m²',
-    availability: 'in_stock',
-    leadTime: 'In-Stock Addis Ababa Warehouse',
+    impactResistance: 'Hang and stack bars, flight-case packed',
     idealVenues: 'Stadium Stage Backdrops, Outdoor Political Rallies, Marathons'
   }
-];
+] satisfies ModelEntry[]).map(entry => buildModel(entry, 'rental'));
 
 const SYSTEM_ECOSYSTEMS: SystemEcosystemModel[] = [
   {
@@ -426,7 +293,7 @@ const SYSTEM_ECOSYSTEMS: SystemEcosystemModel[] = [
 ];
 
 interface LEDDisplayComparisonToolProps {
-  onSelectForCalculator?: (pitchSeries: string) => void;
+  onSelectForCalculator?: (pitchSeries: string, specId?: string) => void;
   onNavigateToRFQ?: (seriesName: string) => void;
 }
 
@@ -437,6 +304,8 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
   const { theme, t } = useApp();
   const c = useSectionText(comparisonText);
   const tr = (text: string) => (c.phrases as Record<string, string>)[text] ?? text;
+  const stock = useModuleStock();
+  const mt = useSectionText(moduleText);
   const isLight = theme === 'light';
 
   // Category Tab: Fixed vs Rental vs Systems
@@ -444,15 +313,15 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
 
   // Selected models for side-by-side comparison (max 3)
   const [selectedFixedIds, setSelectedFixedIds] = useState<string[]>([
-    'gob-p25',
-    'cob-p125',
-    'dooh-p481'
+    'p2.5-gob',
+    'p1.5-cob',
+    'p5-out'
   ]);
 
   const [selectedRentalIds, setSelectedRentalIds] = useState<string[]>([
-    'rental-p260',
-    'rental-p391',
-    'rental-p195'
+    'p2.6-rental',
+    'p3.9-rental-out',
+    'p1.9-rental'
   ]);
 
   const [selectedSystemIds, setSelectedSystemIds] = useState<string[]>([
@@ -640,11 +509,11 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                         <div className="flex flex-col">
                           <div className="flex items-center gap-1.5 mb-1">
                             <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase ${
-                              m.availability === 'in_stock'
+                              stock(m.spec).availability === 'in_stock'
                                 ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                                 : 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-300'
                             }`}>
-                              {m.availability === 'in_stock' ? c.inStockAddis : c.importByOrder}
+                              {stock(m.spec).availability === 'in_stock' ? c.inStockAddis : c.importByOrder}
                             </span>
                             {m.isPopular && (
                               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-600 dark:text-amber-400 font-bold">
@@ -731,12 +600,12 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                     {activeFixedList.map((m) => (
                       <td key={m.id} className="p-4">
                         <div className="flex items-center gap-1.5 font-semibold">
-                          {m.availability === 'in_stock' ? (
+                          {stock(m.spec).availability === 'in_stock' ? (
                             <Truck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                           ) : (
                             <Clock className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                           )}
-                          <span className={isLight ? 'text-slate-800' : 'text-slate-200'}>{tr(m.leadTime)}</span>
+                          <span className={isLight ? 'text-slate-800' : 'text-slate-200'}>{stock(m.spec).leadText}</span>
                         </div>
                       </td>
                     ))}
@@ -758,7 +627,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                         <div className="flex flex-col gap-1.5">
                           {onSelectForCalculator && (
                             <button
-                              onClick={() => onSelectForCalculator(m.name)}
+                              onClick={() => onSelectForCalculator(m.name, m.id)}
                               className="w-full py-2 px-3 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[11px] transition-colors cursor-pointer text-center shadow-xs"
                             >
                               {c.configureCalc}
@@ -839,11 +708,11 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                         <div className="flex flex-col">
                           <div className="flex items-center gap-1.5 mb-1">
                             <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase ${
-                              m.availability === 'in_stock'
+                              stock(m.spec).availability === 'in_stock'
                                 ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
                                 : 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-300'
                             }`}>
-                              {m.availability === 'in_stock' ? c.inStockStaging : c.importByOrder}
+                              {stock(m.spec).availability === 'in_stock' ? c.inStockStaging : c.importByOrder}
                             </span>
                           </div>
                           <span className={`text-base font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>
@@ -933,7 +802,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                         <div className="flex flex-col gap-1.5">
                           {onSelectForCalculator && (
                             <button
-                              onClick={() => onSelectForCalculator(m.name)}
+                              onClick={() => onSelectForCalculator(m.name, m.id)}
                               className="w-full py-2 px-3 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-[11px] transition-colors cursor-pointer text-center shadow-xs"
                             >
                               {c.configureRental}

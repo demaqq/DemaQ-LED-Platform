@@ -172,7 +172,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         id: `prod-${p.id}`,
         type: 'product',
         title: p.seriesName,
-        subtitle: `${p.tagline} · ${p.pixelPitches.join(', ')} · ${p.brightnessNits} Nits · ${p.packagingTech}`,
+        subtitle: `${p.tagline} · ${p.pixelPitches.join(', ')} · ${p.brightnessRangeNits ? p.brightnessRangeNits.join('–') : p.brightnessNits} nits · ${p.packagingTech}`,
         category: t.search?.categories?.products || 'Hardware Product',
         tag: p.availability === 'in_stock' ? (t.catalog?.inStockBadge || 'IN-STOCK ADDIS') : (t.catalog?.importBadge || 'IMPORT BY ORDER'),
         sectionId: 'products',

@@ -10,25 +10,25 @@ export const catalogText = defineSectionText({
       'shield-gob': {
         tagline: 'Armored Epoxy Surface · Impact & Collision Proof · High-Traffic Ready',
         description: 'Our most popular in-stock commercial screen. Features optical epoxy Glue-On-Board encapsulation protecting diodes from accidental knocks, moisture, and dust in retail stores, schools, and churches.',
-        highlights: ['In-stock locally in Addis Ababa for immediate dispatch with zero import delay', 'GOB armored glue coating: 100% anti-collision, anti-knock & wipe-clean moisture resistance', 'High refresh rate 3,840Hz for crystal-clear smartphone photo & video capture', 'NovaStar receiving cards pre-installed, calibrated, and burned-in']
+        highlights: ['In-stock locally in Addis Ababa for immediate dispatch with zero import delay', 'GOB glue coating: resists knocks, bumps & wipe-clean moisture resistance', 'High refresh rate 3,840Hz for crystal-clear smartphone photo & video capture', 'NovaStar receiving cards pre-installed, calibrated, and burned-in']
       },
       'apex-rental': {
-        tagline: 'Touring Quick-Lock Curve Rigging (-10° to +10°) · Magnesium Alloy',
+        tagline: 'Touring Quick-Lock Curve Rigging (-10° to +10°) · Die-Cast Aluminium',
         description: 'In-stock touring workhorse for concert productions, exhibitions, and corporate live events. Features rapid 1-person quick lock mechanisms and drop-tested corner bumpers.',
         highlights: ['In-stock inventory with turnkey flight cases and rigging fly-bars', 'High-precision rotary angle lock: -10°, -5°, 0°, +5°, +10° concave/convex', 'Magnetic module auto-alignment with single-operator 8-second cabinet hang', 'IP65 waterproof outdoor touring grade with integrated cable conduits']
       },
       'horizon-dooh': {
-        tagline: '960×960mm Standard Die-Cast Cabinet · P4.0 High Resolution · 8,500 Nits Direct Sunlight',
+        tagline: '960×960mm Standard Die-Cast Cabinet · P4.0 High Resolution · 5,000+ Nits Direct Sunlight',
         description: 'Our benchmark outdoor commercial video wall platform. Built on standard 960×960mm waterproof die-cast cabinets with P4.0 (240×240 px per cabinet) for high-impact commercial billboards, stadium peripheries, and building facades.',
-        highlights: ['Standard 960×960mm cabinet dimension with P4.0 (240×240 px resolution/cabinet)', 'Immediate in-stock module & cabinet availability for 24-48h dispatch in Addis Ababa', '8,500 - 10,000 nits high brightness for 100% direct sunlight legibility', 'Energy-saving common-cathode architecture decreases operating power draw by 35%']
+        highlights: ['Standard 960×960mm cabinet dimension with P4.0 (240×240 px resolution/cabinet)', 'Immediate in-stock module & cabinet availability for 24-48h dispatch in Addis Ababa', '5,000 - 7,500 nits typical brightness for direct-sunlight legibility', 'Energy-saving common-cathode architecture decreases operating power draw by 35%']
       },
       'nova-pitch-cob': {
         tagline: 'Sub-P2.5 Flip-Chip COB Micro-LED · 10,000:1 True Black · Cold Screen',
         description: 'Custom imported to exact project specification. Gold wire-free Flip-Chip COB technology delivers pitch options below P2.5 for mission-critical command rooms and executive suites.',
-        highlights: ['Bespoke production & air-freight imported to your exact dimensional brief', 'Flip-Chip COB: 10,000:1 contrast with pitch down to P0.78mm', 'Seamless 16:9 cabinet ratio creates 2K, 4K, 8K, 16K displays with zero scaling distortion', 'Surface dust/moisture vacuum encapsulation with anti-glare optical finish']
+        highlights: ['Bespoke production & air-freight imported to your exact dimensional brief', 'Flip-Chip COB: 10,000:1 contrast with pitch down to P1.2mm', 'Seamless 16:9 cabinet ratio creates 2K, 4K, 8K, 16K displays with zero scaling distortion', 'Surface dust/moisture vacuum encapsulation with anti-glare optical finish']
       },
       'matrix-xr': {
-        tagline: '7,680Hz Refresh · 240fps Shutter Sync · 99.8% DCI-P3 Color Gamut',
+        tagline: '7,680Hz Refresh · 240fps Shutter Sync · Wide DCI-P3 Color Gamut',
         description: 'Custom imported broadcast & cinema grade LED volume panels for in-camera visual effects (ICVFX). Engineered with matte diffuser masks eliminating moiré patterns on RED/ARRI cine cameras.',
         highlights: ['Bespoke virtual volume design with ceiling and curved wall configurations', '240Hz frame rate synchronization with Genlock & Phase Offset support', 'Brompton Tessera SX40 & NovaStar COEX native integration', '16-bit true grayscale at ultra-low brightness for cinematic HDR10+ gradients']
       },
@@ -50,22 +50,22 @@ export const catalogText = defineSectionText({
         highlights: ['አዲስ አበባ በክምችት ስላለ ያለ ማስመጣት መዘግየት ወዲያውኑ ይላካል', 'የGOB የኢፖክሲ ሽፋን: ግጭትን የሚቋቋም፣ በቀላሉ የሚጸዳ እና እርጥበትን የሚከላከል', '3,840Hz ሪፍሬሽ ሬት በስልክ ጥርት ያለ ፎቶ እና ቪዲዮ እንዲቀረጽ ያስችላል', 'የNovaStar መቀበያ ካርዶች ተገጥመው፣ ተስተካክለው እና ተፈትነው ይመጣሉ']
       },
       'apex-rental': {
-        tagline: 'በፍጥነት የሚቆለፍ የጉብኝት ተከላ (-10° እስከ +10°) · የማግኒዚየም ቅይጥ',
+        tagline: 'በፍጥነት የሚቆለፍ የጉብኝት ተከላ (-10° እስከ +10°) · በቅርጽ የተሠራ አሉሚኒየም',
         description: 'ለኮንሰርቶች፣ ለኤግዚቢሽኖች እና ለድርጅት ዝግጅቶች በክምችት ያለ አስተማማኝ የጉብኝት ስክሪን። በአንድ ሰው በፍጥነት የሚቆለፍ ዘዴ እና የመውደቅ ፈተና ያለፉ የማዕዘን መከላከያዎች አሉት።',
         highlights: ['ከመጓጓዣ ሳጥኖች እና ከማንጠልጠያ አሞሌዎች ጋር በክምችት ይገኛል', 'ትክክለኛ የማዕዘን መቆለፊያ: -10°፣ -5°፣ 0°፣ +5°፣ +10°', 'በማግኔት በራሱ የሚሰለፍ ሞጁል፣ አንድ ሰው በ8 ሰከንድ ካቢኔት መስቀል ይችላል', 'IP65 ውሃ የማያስገባ የውጭ የጉብኝት ደረጃ ከውስጥ የገመድ መተላለፊያ ጋር']
       },
       'horizon-dooh': {
-        tagline: '960×960 ሚ.ሜ መደበኛ ካቢኔት · P4.0 ከፍተኛ ጥራት · በቀጥታ ፀሐይ 8,500 ኒት',
+        tagline: '960×960 ሚ.ሜ መደበኛ ካቢኔት · P4.0 ከፍተኛ ጥራት · በቀጥታ ፀሐይ 5,000+ ኒት',
         description: 'የእኛ መለኪያ የውጭ የንግድ ቪዲዮ ግድግዳ። በመደበኛ 960×960 ሚ.ሜ ውሃ የማያስገቡ ካቢኔቶች ላይ P4.0 (በካቢኔት 240×240 px) ለንግድ ቢልቦርዶች፣ ለስታዲየም ዙሪያ እና ለሕንፃ ገጽታዎች።',
-        highlights: ['መደበኛ 960×960 ሚ.ሜ ካቢኔት ከP4.0 ጋር (በካቢኔት 240×240 px)', 'ሞጁሎች እና ካቢኔቶች አዲስ አበባ በክምችት፣ በ24–48 ሰዓት ይላካሉ', '8,500–10,000 ኒት ብሩህነት በቀጥታ የፀሐይ ብርሃን ለመነበብ', 'ኃይል ቆጣቢ common-cathode አሰራር የኃይል ፍጆታን በ35% ይቀንሳል']
+        highlights: ['መደበኛ 960×960 ሚ.ሜ ካቢኔት ከP4.0 ጋር (በካቢኔት 240×240 px)', 'ሞጁሎች እና ካቢኔቶች አዲስ አበባ በክምችት፣ በ24–48 ሰዓት ይላካሉ', '5,000–7,500 ኒት ብሩህነት በቀጥታ የፀሐይ ብርሃን ለመነበብ', 'ኃይል ቆጣቢ common-cathode አሰራር የኃይል ፍጆታን በ35% ይቀንሳል']
       },
       'nova-pitch-cob': {
         tagline: 'ከP2.5 በታች ፍሊፕ-ቺፕ COB ማይክሮ-LED · 10,000:1 ጥቁረት · ቀዝቃዛ ስክሪን',
         description: 'በፕሮጀክቱ ትክክለኛ ዝርዝር መሠረት በትዕዛዝ የሚመጣ። ያለ ወርቅ ሽቦ የሚሠራው ፍሊፕ-ቺፕ COB ቴክኖሎጂ ለወሳኝ የማዘዣ ክፍሎች እና ለሥራ አስፈጻሚ ቢሮዎች ከP2.5 በታች የፒች አማራጮችን ይሰጣል።',
-        highlights: ['በትክክለኛ መጠንዎ ተሠርቶ በአየር ጭነት ይመጣል', 'ፍሊፕ-ቺፕ COB: 10,000:1 ንፅፅር፣ እስከ P0.78 ሚ.ሜ ፒች', 'እንከን የለሽ 16:9 ካቢኔት 2K፣ 4K፣ 8K፣ 16K ማሳያዎችን ያለ ማዛባት ይፈጥራል', 'ከአቧራ እና እርጥበት የሚከላከል ሽፋን እና ነጸብራቅ የሚከላከል ገጽ']
+        highlights: ['በትክክለኛ መጠንዎ ተሠርቶ በአየር ጭነት ይመጣል', 'ፍሊፕ-ቺፕ COB: 10,000:1 ንፅፅር፣ እስከ P1.2 ሚ.ሜ ፒች', 'እንከን የለሽ 16:9 ካቢኔት 2K፣ 4K፣ 8K፣ 16K ማሳያዎችን ያለ ማዛባት ይፈጥራል', 'ከአቧራ እና እርጥበት የሚከላከል ሽፋን እና ነጸብራቅ የሚከላከል ገጽ']
       },
       'matrix-xr': {
-        tagline: '7,680Hz ሪፍሬሽ · 240fps የሹተር ማመሳሰል · 99.8% DCI-P3 ቀለም',
+        tagline: '7,680Hz ሪፍሬሽ · 240fps የሹተር ማመሳሰል · DCI-P3 ቀለም',
         description: 'ለካሜራ ውስጥ ምስላዊ ተፅዕኖዎች (ICVFX) በትዕዛዝ የሚመጡ የብሮድካስት እና የሲኒማ ደረጃ LED ፓነሎች። በRED/ARRI ካሜራዎች ላይ የሞዋሬ ንድፍን የሚያስወግድ ማት ሽፋን አላቸው።',
         highlights: ['ከጣሪያ እና ከተጠማዘዘ ግድግዳ ጋር ብጁ ምናባዊ ስቱዲዮ ንድፍ', '240Hz የፍሬም ማመሳሰል ከGenlock እና Phase Offset ድጋፍ ጋር', 'ከBrompton Tessera SX40 እና NovaStar COEX ጋር ቀጥታ ውህደት', 'በዝቅተኛ ብሩህነት 16-ቢት ግሬስኬል ለሲኒማ HDR10+ ቅልመቶች']
       },
@@ -87,22 +87,22 @@ export const catalogText = defineSectionText({
         highlights: ['Finfinnee kuusaa keessa jira; turtii galchuu malee battalumatti ergama', 'Haguuggii GOB: rukuttaa dandamata, salphaatti qulqullaa’a, jiidhina ittisa', 'Refresh 3,840Hz bilbilaan suuraa fi viidiyoo ifaa kaasuuf', 'Kaardiin fudhataa NovaStar dursee kaa’amee, sirreeffamee fi qoratameera']
       },
       'apex-rental': {
-        tagline: 'Dhaabbii imalaa dafee cufamu (-10° hanga +10°) · Sibiila magniiziyeemii',
+        tagline: 'Dhaabbii imalaa dafee cufamu (-10° hanga +10°) · Alumiiniyeemii bocame',
         description: 'Iskiriinii imalaa amanamaa kuusaa keessa jiru konsartii, agarsiisaa fi sagantaa dhaabbataatiif. Cufaa nama tokkoon dafee cufamu fi eegduu golee kufaatiin qorataman qaba.',
         highlights: ['Saanduqa geejjibaa fi ulee fannisaa waliin kuusaa keessa jira', 'Cufaa golee sirrii: -10°, -5°, 0°, +5°, +10°', 'Moojuliin maagneetiin of sirreessa; namni tokko sekondii 8 keessatti kaabineetii fannisa', 'Sadarkaa imalaa alaa IP65 bishaan hin seensifne, karaa kebilaa keessaa qabu']
       },
       'horizon-dooh': {
-        tagline: 'Kaabineetii idilee 960×960mm · P4.0 qulqullina olaanaa · Aduu kallattii nits 8,500',
+        tagline: 'Kaabineetii idilee 960×960mm · P4.0 qulqullina olaanaa · Aduu kallattii nits 5,000+',
         description: 'Waltajjii dallaa viidiyoo daldalaa alaa keenya safartuu ta’e. Kaabineetii idilee 960×960mm bishaan hin seensifne irratti P4.0 (kaabineetii tokkoof 240×240 px) billboordii daldalaa, naannoo istaadiyeemii fi fuula gamootiif.',
-        highlights: ['Kaabineetii idilee 960×960mm P4.0 waliin (kaabineetii tokkoof 240×240 px)', 'Moojulii fi kaabineetiin Finfinnee kuusaa keessa jiru, sa’aatii 24–48 keessatti ergamu', 'Ifa nits 8,500–10,000 aduu kallattii keessatti dubbifamuuf', 'Sirni common-cathode humna qusatu fayyadama humnaa %35 hir’isa']
+        highlights: ['Kaabineetii idilee 960×960mm P4.0 waliin (kaabineetii tokkoof 240×240 px)', 'Moojulii fi kaabineetiin Finfinnee kuusaa keessa jiru, sa’aatii 24–48 keessatti ergamu', 'Ifa nits 5,000–7,500 aduu kallattii keessatti dubbifamuuf', 'Sirni common-cathode humna qusatu fayyadama humnaa %35 hir’isa']
       },
       'nova-pitch-cob': {
         tagline: 'Flip-Chip COB Micro-LED P2.5 gadii · Gurraacha 10,000:1 · Iskiriinii qabbanaawaa',
         description: 'Akkaataa ibsa pirojektii sirrii ajajaan galfama. Teeknooloojiin Flip-Chip COB shiboo warqee malee hojjetu kutaa ajajaa murteessoo fi waajjira hoggantootaatiif pitch P2.5 gadii kenna.',
-        highlights: ['Akka hamma keessanii hojjetamee xiyyaaraan galfama', 'Flip-Chip COB: walfaallaa 10,000:1, pitch hanga P0.78mm', 'Kaabineetiin 16:9 agarsiisa 2K, 4K, 8K, 16K jallisuu malee uuma', 'Haguuggii awwaaraa fi jiidhina ittisu fi gubbaa calaqqee ittisu']
+        highlights: ['Akka hamma keessanii hojjetamee xiyyaaraan galfama', 'Flip-Chip COB: walfaallaa 10,000:1, pitch hanga P1.2mm', 'Kaabineetiin 16:9 agarsiisa 2K, 4K, 8K, 16K jallisuu malee uuma', 'Haguuggii awwaaraa fi jiidhina ittisu fi gubbaa calaqqee ittisu']
       },
       'matrix-xr': {
-        tagline: 'Refresh 7,680Hz · Walsimsiisa shutter 240fps · Halluu DCI-P3 99.8%',
+        tagline: 'Refresh 7,680Hz · Walsimsiisa shutter 240fps · Halluu DCI-P3',
         description: 'Paanaalii LED sadarkaa tamsaasaa fi siinamaa ajajaan galfaman dhiibbaa mul’ataa kaameraa keessaatiif (ICVFX). Haguuggii mat kan fakkii moiré kaameraa RED/ARRI irratti balleessu qabu.',
         highlights: ['Saganteessa istuudiyoo fakkeessaa baaxii fi dallaa goommaa waliin', 'Walsimsiisa fireemii 240Hz deeggarsa Genlock fi Phase Offset waliin', 'Walitti makamuu kallattii Brompton Tessera SX40 fi NovaStar COEX waliin', 'Grayscale 16-bit ifa gadii irratti tartiiba HDR10+ siinamaatiif']
       },
@@ -124,22 +124,22 @@ export const catalogText = defineSectionText({
         highlights: ['ኣብ ኣዲስ ኣበባ ክምችት ስለ ዘሎ ብዘይ መደንጐዪ ምእታው ብቕልጡፍ ይልኣኽ', 'ሽፋን GOB: ግጭት ዝጻወር፣ ብቐሊሉ ዝጽረን ርስሓት ዝከላኸልን', '3,840Hz ሪፍሬሽ ብተሌፎን ንጹህ ስእልን ቪድዮን ንምልዓል', 'መቐበሊ ካርድታት NovaStar ተተኺሎም፣ ተስተኻኺሎምን ተፈቲኖምን ይመጹ']
       },
       'apex-rental': {
-        tagline: 'ብቕልጡፍ ዝዕጸው ተኸላ ዑደት (-10° ክሳብ +10°) · ቅይጥ ማግኒዝየም',
+        tagline: 'ብቕልጡፍ ዝዕጸው ተኸላ ዑደት (-10° ክሳብ +10°) · ብቕርጺ ዝተሰርሐ ኣሉሚንየም',
         description: 'ንኮንሰርታት፣ ምርኢታትን ፍጻመታት ትካላትን ኣብ ክምችት ዘሎ እሙን ናይ ዑደት ስክሪን። ብሓደ ሰብ ብቕልጡፍ ዝዕጸው መዐጸዊን ፈተና ምውዳቕ ዝሓለፉ መከላኸሊ ኩርናዓትን ኣለዎ።',
         highlights: ['ምስ ሳንዱቓት መጓዓዝያን በትሪ መንጠልጠሊን ኣብ ክምችት ይርከብ', 'ትኽክለኛ መዐጸዊ ኩርናዕ: -10°፣ -5°፣ 0°፣ +5°፣ +10°', 'ብማግኔት ባዕሉ ዝሰርዕ ሞጁል፣ ሓደ ሰብ ኣብ 8 ካልኢት ካቢኔት ይሰቕል', 'ደረጃ ዑደት ደገ IP65 ማይ ዘይሰግሮ ምስ ውሽጣዊ መሕለፊ ገመድ']
       },
       'horizon-dooh': {
-        tagline: 'ልሙድ ካቢኔት 960×960 ሚ.ሜ · P4.0 ልዑል ጥራይ · ኣብ ቀጥታ ጸሓይ 8,500 ኒት',
+        tagline: 'ልሙድ ካቢኔት 960×960 ሚ.ሜ · P4.0 ልዑል ጥራይ · ኣብ ቀጥታ ጸሓይ 5,000+ ኒት',
         description: 'መለክዒና ናይ ደገ ንግዳዊ ቪድዮ መንደቕ። ኣብ ልሙዳት 960×960 ሚ.ሜ ማይ ዘይሰግሮም ካቢኔታት P4.0 (ንነፍሲ ወከፍ ካቢኔት 240×240 px) ንንግዳውያን ቢልቦርድታት፣ ዙርያ ስታድዮምን ገጻት ህንጻን።',
-        highlights: ['ልሙድ ካቢኔት 960×960 ሚ.ሜ ምስ P4.0 (ንካቢኔት 240×240 px)', 'ሞጁላትን ካቢኔታትን ኣብ ኣዲስ ኣበባ ክምችት፣ ኣብ 24–48 ሰዓት ይልኣኹ', '8,500–10,000 ኒት ብርሃን ኣብ ቀጥታ ጸሓይ ንምንባብ', 'ሓይሊ ዝቍጥብ common-cathode ኣሰራርሓ ፍጆታ ሓይሊ ብ35% ይንክዮ']
+        highlights: ['ልሙድ ካቢኔት 960×960 ሚ.ሜ ምስ P4.0 (ንካቢኔት 240×240 px)', 'ሞጁላትን ካቢኔታትን ኣብ ኣዲስ ኣበባ ክምችት፣ ኣብ 24–48 ሰዓት ይልኣኹ', '5,000–7,500 ኒት ብርሃን ኣብ ቀጥታ ጸሓይ ንምንባብ', 'ሓይሊ ዝቍጥብ common-cathode ኣሰራርሓ ፍጆታ ሓይሊ ብ35% ይንክዮ']
       },
       'nova-pitch-cob': {
         tagline: 'ትሕቲ P2.5 ፍሊፕ-ቺፕ COB ማይክሮ-LED · 10,000:1 ጸሊም · ዝዝሕል ስክሪን',
         description: 'ብመሰረት ትኽክለኛ ዝርዝር ፕሮጀክት ብትእዛዝ ዝመጽእ። ብዘይ ናይ ወርቂ ገመድ ዝሰርሕ ፍሊፕ-ቺፕ COB ንወሰንቲ ክፍልታት ትእዛዝን ቤት ጽሕፈት ሓለፍትን ትሕቲ P2.5 ፒች ይህብ።',
-        highlights: ['ብትኽክለኛ ዓቐንኩም ተሰሪሑ ብነፋሪት ይመጽእ', 'ፍሊፕ-ቺፕ COB: 10,000:1 ፍልልይ ሕብሪ፣ ክሳብ P0.78 ሚ.ሜ ፒች', 'ዘይተቋረጸ 16:9 ካቢኔት 2K፣ 4K፣ 8K፣ 16K ምርኢታት ብዘይ ምዝባዕ ይፈጥር', 'ካብ ደሮናን ርስሓትን ዝከላኸል ሽፋንን ነጸብራቕ ዝከላኸል ገጽን']
+        highlights: ['ብትኽክለኛ ዓቐንኩም ተሰሪሑ ብነፋሪት ይመጽእ', 'ፍሊፕ-ቺፕ COB: 10,000:1 ፍልልይ ሕብሪ፣ ክሳብ P1.2 ሚ.ሜ ፒች', 'ዘይተቋረጸ 16:9 ካቢኔት 2K፣ 4K፣ 8K፣ 16K ምርኢታት ብዘይ ምዝባዕ ይፈጥር', 'ካብ ደሮናን ርስሓትን ዝከላኸል ሽፋንን ነጸብራቕ ዝከላኸል ገጽን']
       },
       'matrix-xr': {
-        tagline: '7,680Hz ሪፍሬሽ · 240fps ምስምማዕ ሻተር · 99.8% DCI-P3 ሕብሪ',
+        tagline: '7,680Hz ሪፍሬሽ · 240fps ምስምማዕ ሻተር · DCI-P3 ሕብሪ',
         description: 'ንኣብ ውሽጢ ካሜራ ዝግበሩ ምስላዊ ጽልዋታት (ICVFX) ብትእዛዝ ዝመጽኡ ናይ ብሮድካስትን ሲነማን ደረጃ LED ፓነላት። ኣብ ካሜራታት RED/ARRI ንድፊ ሞዋሬ ዘጥፍእ ማት ሽፋን ኣለዎም።',
         highlights: ['ምስ ናሕስን ዝተጠውየ መንደቕን ፍሉይ ንድፊ ምናባዊ ስቱድዮ', '240Hz ምስምማዕ ፍሬም ምስ ደገፍ Genlockን Phase Offsetን', 'ቀጥታዊ ምትእስሳር ምስ Brompton Tessera SX40ን NovaStar COEXን', 'ኣብ ትሑት ብርሃን 16-ቢት grayscale ንሲነማዊ HDR10+']
       },
@@ -161,22 +161,22 @@ export const catalogText = defineSectionText({
         highlights: ['Waa diyaar Addis Ababa; isla markiiba waa la diraa iyadoo aan la sugin keenis', 'Dahaarka GOB: u adkaysta garaacista, si fudud loo tirtiro, qoyaankana diida', 'Refresh 3,840Hz si sawir iyo fiidiyow cad loogu qaado taleefanka', 'Kaararka qaabilaadda NovaStar waa la rakibay, la hagaajiyey oo la tijaabiyey']
       },
       'apex-rental': {
-        tagline: 'Rakibaad socdaal oo si dhakhso ah u xirma (-10° ilaa +10°) · Isku-dhaf magnesium',
+        tagline: 'Rakibaad socdaal oo si dhakhso ah u xirma (-10° ilaa +10°) · Aluminium la shubay',
         description: 'Shaashad socdaal oo la isku halleyn karo oo diyaar ah, riwaayadaha, bandhigyada iyo munaasabadaha shirkadaha. Waxay leedahay qufullo uu hal qof si dhakhso ah u xiro iyo ilaaliyeyaal geesaha oo dhicitaan lagu tijaabiyey.',
         highlights: ['Waa diyaar oo leh sanduuqyo gaadiid iyo ulo sudhid', 'Quful xagal sax ah: -10°, -5°, 0°, +5°, +10°', 'Module-ku magnet ahaan ayuu iskiis u toosiyaa; hal qof ayaa 8 ilbiriqsi kabin sudhi kara', 'Heer socdaal dibadda IP65 oo biyo-diid ah, leh marinno xadhkaha gudaha ah']
       },
       'horizon-dooh': {
-        tagline: 'Kabin caadi ah 960×960mm · P4.0 xallin sare · 8,500 nits qorraxda tooska ah',
+        tagline: 'Kabin caadi ah 960×960mm · P4.0 xallin sare · 5,000+ nits qorraxda tooska ah',
         description: 'Madal darbiga fiidiyowga ganacsi ee dibadda ee tusaalaha u ah. Waxaa lagu dhisay kabinno caadi ah oo 960×960mm ah oo biyo-diid ah, P4.0 (240×240 px kabin kasta), boodhadhka xayeysiiska, hareeraha garoomada iyo wejiyada dhismayaasha.',
-        highlights: ['Kabin caadi ah 960×960mm oo leh P4.0 (240×240 px kabin kasta)', 'Module-yada iyo kabinnadu waa diyaar Addis Ababa, waxaana la diraa 24–48 saacadood', 'Iftiin 8,500–10,000 nits si loogu akhriyo qorraxda tooska ah', 'Habka common-cathode ee koronto-badbaadinta wuxuu yareeyaa isticmaalka korontada 35%']
+        highlights: ['Kabin caadi ah 960×960mm oo leh P4.0 (240×240 px kabin kasta)', 'Module-yada iyo kabinnadu waa diyaar Addis Ababa, waxaana la diraa 24–48 saacadood', 'Iftiin 5,000–7,500 nits si loogu akhriyo qorraxda tooska ah', 'Habka common-cathode ee koronto-badbaadinta wuxuu yareeyaa isticmaalka korontada 35%']
       },
       'nova-pitch-cob': {
         tagline: 'Flip-Chip COB Micro-LED ka yar P2.5 · Madow 10,000:1 · Shaashad qabow',
         description: 'Waxaa lagu keenaa dalab sida faahfaahinta saxda ah ee mashruuca. Tignoolajiyada Flip-Chip COB ee aan lahayn silig dahab ah waxay bixisaa pitch ka yar P2.5 qolalka amarka muhiimka ah iyo xafiisyada maamulka.',
-        highlights: ['Waxaa loo sameeyaa cabbirkaaga saxda ah, diyaaradna lagu keenaa', 'Flip-Chip COB: kala-duwanaansho 10,000:1, pitch ilaa P0.78mm', 'Kabinka 16:9 wuxuu abuuraa shaashado 2K, 4K, 8K, 16K iyadoo aan la qallooocin', 'Dahaar ka ilaaliya boodhka iyo qoyaanka iyo dusha iftiin-celinta diida']
+        highlights: ['Waxaa loo sameeyaa cabbirkaaga saxda ah, diyaaradna lagu keenaa', 'Flip-Chip COB: kala-duwanaansho 10,000:1, pitch ilaa P1.2mm', 'Kabinka 16:9 wuxuu abuuraa shaashado 2K, 4K, 8K, 16K iyadoo aan la qallooocin', 'Dahaar ka ilaaliya boodhka iyo qoyaanka iyo dusha iftiin-celinta diida']
       },
       'matrix-xr': {
-        tagline: 'Refresh 7,680Hz · Isku-dubbaridka shutter 240fps · Midabka DCI-P3 99.8%',
+        tagline: 'Refresh 7,680Hz · Isku-dubbaridka shutter 240fps · Midabka DCI-P3',
         description: 'Panel-yo LED ah oo heer baahin iyo shineemo ah oo dalab lagu keeno, saamaynta muuqaalka ee kamaradda gudaheeda (ICVFX). Waxay leeyihiin dahaar mat ah oo ka saara qaababka moiré kamaradaha RED/ARRI.',
         highlights: ['Naqshad istuudiyo oo gaar ah oo leh saqaf iyo darbi qalloocan', 'Isku-dubbaridka fireemka 240Hz oo leh taageerada Genlock iyo Phase Offset', 'Isku-xidhka tooska ah ee Brompton Tessera SX40 iyo NovaStar COEX', 'Grayscale 16-bit oo iftiin hooseeya ah oo loogu talagalay HDR10+ shineemo']
       },
@@ -202,7 +202,7 @@ export const solutionsText = defineSectionText({
       },
       'control-rooms': {
         title: 'Command & Control Operations', subtitle: 'Bespoke Sub-P2.5 Flip-Chip COB for 24/7 Monitoring',
-        description: 'Mission-critical command centers demand sub-millimeter pixel pitch, zero-fatigue viewing, and dual power/signal loop redundancy. Custom imported to exact architectural dimensions.',
+        description: 'Mission-critical command centers demand fine pixel pitch (P1.2 – P1.8), zero-fatigue viewing, and dual power/signal loop redundancy. Custom imported to exact architectural dimensions.',
         availabilityNote: 'Import by Order: 14-21 Days Turnaround',
         features: ['10,000:1 contrast ratio with true inky blacks', 'Dual redundant power and data loops', 'Common-cathode cold screen runs 12°C cooler', '100,000-hour MTBF commercial reliability']
       },
@@ -210,7 +210,7 @@ export const solutionsText = defineSectionText({
         title: 'DOOH Mega Billboards & 3D Screens', subtitle: 'High-Brightness P3.9 to P10 Outdoor Screens in Stock',
         description: 'Outdoor commercial screens require daylight-conquering brightness and energy efficiency. Available with rapid module assembly from in-stock inventory for billboards and urban facades.',
         availabilityNote: 'In-Stock: Assembled & Tested in 3-5 Days',
-        features: ['Up to 10,000 nits high brightness', 'Common-cathode energy saving architecture', 'IP66 storm & sea-salt corrosion resistance', '90° curved corner modules for 3D naked-eye effects']
+        features: ['Up to 7,500 nits high brightness', 'Common-cathode energy saving architecture', 'IP65 storm & sea-salt corrosion resistance', '90° curved corner modules for 3D naked-eye effects']
       },
       'xr-studios': {
         title: 'XR & Virtual Production Volumes', subtitle: 'Broadcast ICVFX Volumes Built to Studio Specification',
@@ -231,7 +231,7 @@ export const solutionsText = defineSectionText({
       },
       'control-rooms': {
         title: 'የማዘዣ እና የመቆጣጠሪያ ኦፕሬሽኖች', subtitle: 'ለ24/7 ክትትል በትዕዛዝ የሚሠሩ ከP2.5 በታች ፍሊፕ-ቺፕ COB',
-        description: 'ወሳኝ የማዘዣ ማዕከላት ከሚሊሜትር በታች ፒክስል ፒች፣ ድካም የማያመጣ እይታ እና ባለሁለት የኃይል/ምልክት ዑደት ይፈልጋሉ። በሕንፃው ትክክለኛ መጠን በትዕዛዝ ይመጣል።',
+        description: 'ወሳኝ የማዘዣ ማዕከላት ትንሽ ፒክስል ፒች (P1.2 – P1.8)፣ ድካም የማያመጣ እይታ እና ባለሁለት የኃይል/ምልክት ዑደት ይፈልጋሉ። በሕንፃው ትክክለኛ መጠን በትዕዛዝ ይመጣል።',
         availabilityNote: 'በትዕዛዝ: በ14–21 ቀን',
         features: ['10,000:1 ንፅፅር ከእውነተኛ ጥቁር ጋር', 'ባለሁለት ተጠባባቂ የኃይል እና የመረጃ ዑደቶች', 'common-cathode ቀዝቃዛ ስክሪን በ12°C ቀዝቀዝ ይላል', 'የ100,000 ሰዓት MTBF የንግድ አስተማማኝነት']
       },
@@ -239,7 +239,7 @@ export const solutionsText = defineSectionText({
         title: 'ትላልቅ DOOH ቢልቦርዶች እና 3D ስክሪኖች', subtitle: 'ከፍተኛ ብሩህነት ያላቸው P3.9 እስከ P10 የውጭ ስክሪኖች በክምችት',
         description: 'የውጭ የንግድ ስክሪኖች የቀን ብርሃንን የሚያሸንፍ ብሩህነት እና የኃይል ቁጠባ ይፈልጋሉ። ለቢልቦርዶች እና ለከተማ ሕንፃ ገጽታዎች ከክምችት በፍጥነት ይገጣጠማሉ።',
         availabilityNote: 'በክምችት: በ3–5 ቀን ተገጣጥሞ ይፈተናል',
-        features: ['እስከ 10,000 ኒት ብሩህነት', 'ኃይል ቆጣቢ common-cathode አሰራር', 'IP66 ማዕበል እና የጨው ዝገትን የሚቋቋም', 'ለ3D ተፅዕኖዎች 90° የተጠማዘዙ የማዕዘን ሞጁሎች']
+        features: ['እስከ 7,500 ኒት ብሩህነት', 'ኃይል ቆጣቢ common-cathode አሰራር', 'IP65 ማዕበል እና የጨው ዝገትን የሚቋቋም', 'ለ3D ተፅዕኖዎች 90° የተጠማዘዙ የማዕዘን ሞጁሎች']
       },
       'xr-studios': {
         title: 'XR እና ምናባዊ ፕሮዳክሽን ስቱዲዮዎች', subtitle: 'በስቱዲዮ ዝርዝር የሚሠሩ የብሮድካስት ICVFX ስቱዲዮዎች',
@@ -260,7 +260,7 @@ export const solutionsText = defineSectionText({
       },
       'control-rooms': {
         title: 'Hojii Ajajaa fi To’annoo', subtitle: 'Flip-Chip COB P2.5 gadii hordoffii 24/7 tiif ajajaan hojjetamu',
-        description: 'Wiirtuuleen ajajaa murteessoon pixel pitch millimeetira gadii, ilaalcha dadhabsiisaa hin taane fi marsaa humnaa/mallattoo lama barbaadu. Hamma gamoo sirriin ajajaan galfama.',
+        description: 'Wiirtuuleen ajajaa murteessoon pixel pitch xiqqaa (P1.2 – P1.8), ilaalcha dadhabsiisaa hin taane fi marsaa humnaa/mallattoo lama barbaadu. Hamma gamoo sirriin ajajaan galfama.',
         availabilityNote: 'Ajajaan: guyyaa 14–21',
         features: ['Walfaallaa 10,000:1 gurraacha dhugaa waliin', 'Marsaa humnaa fi daataa lama', 'Iskiriiniin qabbanaawaan common-cathode 12°C qabbanaawaa hojjeta', 'Amanamummaa daldalaa MTBF sa’aatii 100,000']
       },
@@ -268,7 +268,7 @@ export const solutionsText = defineSectionText({
         title: 'Billboordii DOOH Gurguddaa fi Iskiriinii 3D', subtitle: 'Iskiriinii alaa P3.9 hanga P10 ifa olaanaa kuusaa keessa',
         description: 'Iskiriiniin daldalaa alaa ifa aduu mo’atuu fi qusannaa humnaa barbaada. Billboordii fi fuula gamoo magaalaatiif kuusaa keessaa dafee walitti qabama.',
         availabilityNote: 'Kuusaa keessa: guyyaa 3–5 keessatti walitti qabamee qorama',
-        features: ['Ifa hanga nits 10,000', 'Sirna common-cathode humna qusatu', 'IP66 bubbee fi daadhii soogiddaa dandamata', 'Moojulii golee 90° goommaa dhiibbaa 3D tiif']
+        features: ['Ifa hanga nits 7,500', 'Sirna common-cathode humna qusatu', 'IP65 bubbee fi daadhii soogiddaa dandamata', 'Moojulii golee 90° goommaa dhiibbaa 3D tiif']
       },
       'xr-studios': {
         title: 'Istuudiyoo XR fi Oomisha Fakkeessaa', subtitle: 'Istuudiyoo ICVFX tamsaasaa ibsa istuudiyootiin ijaaraman',
@@ -289,7 +289,7 @@ export const solutionsText = defineSectionText({
       },
       'control-rooms': {
         title: 'ስራሓት ትእዛዝን ቁጽጽርን', subtitle: 'ንክትትል 24/7 ብትእዛዝ ዝስርሑ ትሕቲ P2.5 ፍሊፕ-ቺፕ COB',
-        description: 'ወሰንቲ ማእከላት ትእዛዝ ትሕቲ ሚሊሜትር ፒክስል ፒች፣ ድኻም ዘየምጽእ ትርኢትን ክልተ ዑደት ሓይልን ምልክትን የድልዮም። ብትኽክለኛ ዓቐን ህንጻ ብትእዛዝ ይመጽእ።',
+        description: 'ወሰንቲ ማእከላት ትእዛዝ ንኡስ ፒክስል ፒች (P1.2 – P1.8)፣ ድኻም ዘየምጽእ ትርኢትን ክልተ ዑደት ሓይልን ምልክትን የድልዮም። ብትኽክለኛ ዓቐን ህንጻ ብትእዛዝ ይመጽእ።',
         availabilityNote: 'ብትእዛዝ: ኣብ 14–21 መዓልቲ',
         features: ['10,000:1 ፍልልይ ሕብሪ ምስ ሓቀኛ ጸሊም', 'ክልተ ተጠባባቒ ዑደታት ሓይልን ዳታን', 'common-cathode ዝዝሕል ስክሪን ብ12°C ይዝሕል', 'ናይ 100,000 ሰዓት MTBF ንግዳዊ እሙንነት']
       },
@@ -297,7 +297,7 @@ export const solutionsText = defineSectionText({
         title: 'ዓበይቲ DOOH ቢልቦርድታትን 3D ስክሪናትን', subtitle: 'ልዑል ብርሃን ዘለዎም P3.9 ክሳብ P10 ናይ ደገ ስክሪናት ኣብ ክምችት',
         description: 'ናይ ደገ ንግዳውያን ስክሪናት ብርሃን መዓልቲ ዝስዕር ብርሃንን ምቁጣብ ሓይልን የድልዮም። ንቢልቦርድታትን ገጻት ህንጻ ከተማን ካብ ክምችት ብቕልጡፍ ይእከቡ።',
         availabilityNote: 'ኣብ ክምችት: ኣብ 3–5 መዓልቲ ተኣኪቡ ይፍተን',
-        features: ['ክሳብ 10,000 ኒት ብርሃን', 'ሓይሊ ዝቍጥብ common-cathode ኣሰራርሓ', 'IP66 ህቦብላን ዝገት ጨውን ዝጻወር', 'ን 3D ጽልዋታት 90° ዝተጠውዩ ሞጁላት ኩርናዕ']
+        features: ['ክሳብ 7,500 ኒት ብርሃን', 'ሓይሊ ዝቍጥብ common-cathode ኣሰራርሓ', 'IP65 ህቦብላን ዝገት ጨውን ዝጻወር', 'ን 3D ጽልዋታት 90° ዝተጠውዩ ሞጁላት ኩርናዕ']
       },
       'xr-studios': {
         title: 'XRን ምናባዊ ፕሮዳክሽንን ስቱድዮታት', subtitle: 'ብዝርዝር ስቱድዮ ዝህነጹ ናይ ብሮድካስት ICVFX ስቱድዮታት',
@@ -318,7 +318,7 @@ export const solutionsText = defineSectionText({
       },
       'control-rooms': {
         title: 'Hawlaha Amarka iyo Xakamaynta', subtitle: 'Flip-Chip COB ka yar P2.5 oo la dalbado, kormeerka 24/7',
-        description: 'Xarumaha amarka muhiimka ahi waxay u baahan yihiin pixel pitch ka yar millimitir, daawasho aan daal keenin iyo wareegyo koronto/signal oo laba ah. Waxaa lagu keenaa dalab sida cabbirka saxda ah ee dhismaha.',
+        description: 'Xarumaha amarka muhiimka ahi waxay u baahan yihiin pixel pitch yar (P1.2 – P1.8), daawasho aan daal keenin iyo wareegyo koronto/signal oo laba ah. Waxaa lagu keenaa dalab sida cabbirka saxda ah ee dhismaha.',
         availabilityNote: 'Dalab: 14–21 maalmood',
         features: ['Kala-duwanaansho 10,000:1 oo madow dhab ah leh', 'Laba wareeg oo koronto iyo xog kayd ah', 'Shaashadda qabow ee common-cathode waxay 12°C ka qaboobtaa', 'Isku-halleyn ganacsi MTBF 100,000 saacadood']
       },
@@ -326,7 +326,7 @@ export const solutionsText = defineSectionText({
         title: 'Boodhadh DOOH Waaweyn iyo Shaashado 3D', subtitle: 'Shaashado dibadda ah oo P3.9 ilaa P10 ah oo iftiin sare leh, waa diyaar',
         description: 'Shaashadaha ganacsiga dibadda waxay u baahan yihiin iftiin ka adkaada maalinta iyo koronto-badbaadin. Si dhakhso ah ayaa looga habeeyaa kaydka boodhadhka iyo wejiyada dhismayaasha magaalada.',
         availabilityNote: 'Waa diyaar: waxaa la habeeyaa laguna tijaabiyaa 3–5 maalmood',
-        features: ['Iftiin ilaa 10,000 nits', 'Habka common-cathode ee koronto-badbaadinta', 'IP66 duufaanta iyo daxalka cusbada u adkaysta', 'Module-yo geesaha 90° qalloocan oo saamaynta 3D ah']
+        features: ['Iftiin ilaa 7,500 nits', 'Habka common-cathode ee koronto-badbaadinta', 'IP65 duufaanta iyo daxalka cusbada u adkaysta', 'Module-yo geesaha 90° qalloocan oo saamaynta 3D ah']
       },
       'xr-studios': {
         title: 'Istuudiyaha XR iyo Wax-soo-saarka Farsamada', subtitle: 'Istuudiyo ICVFX baahin oo loo dhisay sida faahfaahinta istuudiyaha',

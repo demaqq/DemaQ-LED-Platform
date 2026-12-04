@@ -66,7 +66,7 @@ export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpen
             </div>
             <div>
               <button onClick={() => onNavigate('products')} className="text-cyan-600 dark:text-cyan-300 hover:underline transition-colors cursor-pointer flex items-center gap-1">
-                <span>Nova-Pitch COB (P0.78-P1.87)</span>
+                <span>Nova-Pitch COB (P1.2 – P1.8)</span>
                 <span className="text-[10px] bg-cyan-500/20 px-1 rounded font-mono">{f.importBadge}</span>
               </button>
             </div>

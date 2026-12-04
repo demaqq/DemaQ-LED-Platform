@@ -2846,7 +2846,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                           <option value="" disabled>Select the actual pixel pitch</option>
                           <option value="P2.5">P2.5</option>
                           <option value="P1.86">P1.86</option>
-                          <option value="P0.93">P0.93</option>
+                          <option value="P1.25">P1.25</option>
                           <option value="P2.6">P2.6</option>
                           <option value="P4.81">P4.81</option>
                         </select>

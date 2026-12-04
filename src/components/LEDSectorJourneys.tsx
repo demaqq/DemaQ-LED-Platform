@@ -96,7 +96,7 @@ export const SECTOR_JOURNEYS: SectorJourney[] = [
     coreChallenge: 'Executives sit under 1.5m from boardroom walls; visible pixel grids and acoustic fan drone cause meeting fatigue. Command centers cannot tolerate even 1 second of downtime.',
     solutionBlueprint: 'Sub-millimeter Flip-Chip COB (Chip-on-Board) with zero wire bonding, 10,000:1 deep black contrast, runs 12°C cooler, and operates in total 0 dB fanless silence.',
     keySpecs: {
-      recommendedPitch: 'P0.93 – P1.56 Nova-Pitch COB',
+      recommendedPitch: 'P1.2 – P1.5 Nova-Pitch COB',
       packagingType: 'Flip-Chip Chip-On-Board (COB)',
       refreshRate: '3,840Hz – 7,680Hz Micro Precision',
       controllerStack: 'NovaPro UHD Jr + Redundant Power PSUs',

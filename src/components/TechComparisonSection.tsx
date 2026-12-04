@@ -140,7 +140,7 @@ export const TechComparisonSection: React.FC = () => {
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                  <span>{t.tech?.cobPitch || 'Ultra-Fine Pitches: Flawless pixel pitch from P0.78mm to P1.87mm.'}</span>
+                  <span>{t.tech?.cobPitch || 'Ultra-Fine Pitches: Flawless pixel pitch from P1.2mm to P1.8mm.'}</span>
                 </div>
               </div>
             </div>
@@ -194,7 +194,7 @@ export const TechComparisonSection: React.FC = () => {
               }`}>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0 mt-0.5" />
-                  <span>{t.tech?.smdBright || 'High Brightness: Up to 10,000 Nits for outdoor full daylight viewability.'}</span>
+                  <span>{t.tech?.smdBright || 'High Brightness: Up to 7,500 Nits for outdoor full daylight viewability.'}</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0 mt-0.5" />

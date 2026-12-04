@@ -364,12 +364,7 @@ export const proformaText = defineSectionText({
     leadText: '{lead}. Immediate inspection available at Addis Ababa warehouse.',
     sendWhatsapp: 'Get Proforma via WhatsApp DM',
     callDesk: 'Call Desk',
-    submitRfq: 'Submit to Fast RFQ',
-    leadTimes: {
-      '14–21 Days Air Import': '14–21 Days Air Import',
-      '24–48h In-Stock Addis': '24–48h In-Stock Addis',
-      '18–24 Days Sea/Air': '18–24 Days Sea/Air'
-    }
+    submitRfq: 'Submit to Fast RFQ'
   },
   am: {
     tag: 'በይነተገናኝ የፕሮፎርማ ዝርዝር አዘጋጅ',
@@ -439,12 +434,7 @@ export const proformaText = defineSectionText({
     leadText: '{lead}። በአዲስ አበባ መጋዘን ወዲያውኑ መመርመር ይቻላል።',
     sendWhatsapp: 'ፕሮፎርማ በWhatsApp ያግኙ',
     callDesk: 'ወደ ዴስክ ይደውሉ',
-    submitRfq: 'ወደ ፈጣን የዋጋ ጥያቄ ላክ',
-    leadTimes: {
-      '14–21 Days Air Import': '14–21 ቀናት በአየር የሚገባ',
-      '24–48h In-Stock Addis': '24–48 ሰዓት ከአዲስ ክምችት',
-      '18–24 Days Sea/Air': '18–24 ቀናት በባሕር/በአየር'
-    }
+    submitRfq: 'ወደ ፈጣን የዋጋ ጥያቄ ላክ'
   },
   om: {
     tag: 'Qopheessaa ibsa proformaa walqunnamtii',
@@ -514,12 +504,7 @@ export const proformaText = defineSectionText({
     leadText: '{lead}. Kuusaa Finfinnee keessatti battalumatti ilaaluun ni danda’ama.',
     sendWhatsapp: 'Proformaa WhatsAppn argadhu',
     callDesk: 'Deeskii bilbili',
-    submitRfq: 'Gaaffii gatii saffisaatti ergi',
-    leadTimes: {
-      '14–21 Days Air Import': 'Guyyoota 14–21 qilleensaan galu',
-      '24–48h In-Stock Addis': 'Sa’aatii 24–48 kuusaa Finfinnee irraa',
-      '18–24 Days Sea/Air': 'Guyyoota 18–24 galaanaan/qilleensaan'
-    }
+    submitRfq: 'Gaaffii gatii saffisaatti ergi'
   },
   ti: {
     tag: 'ተግባራዊ ኣዳላዊ ዝርዝር ፕሮፎርማ',
@@ -589,12 +574,7 @@ export const proformaText = defineSectionText({
     leadText: '{lead}። ኣብ መኽዘን ኣዲስ ኣበባ ብቕጽበት ምርኣይ ይከኣል።',
     sendWhatsapp: 'ፕሮፎርማ ብWhatsApp ርኸቡ',
     callDesk: 'ናብ ደስክ ደውሉ',
-    submitRfq: 'ናብ ቅልጡፍ ሕቶ ዋጋ ስደድ',
-    leadTimes: {
-      '14–21 Days Air Import': '14–21 መዓልታት ብኣየር ዝኣቱ',
-      '24–48h In-Stock Addis': '24–48 ሰዓት ካብ ክምችት ኣዲስ',
-      '18–24 Days Sea/Air': '18–24 መዓልታት ብባሕሪ/ብኣየር'
-    }
+    submitRfq: 'ናብ ቅልጡፍ ሕቶ ዋጋ ስደድ'
   },
   so: {
     tag: 'Diyaariyaha faahfaahinta proforma ee is-dhexgalka ah',
@@ -664,11 +644,6 @@ export const proformaText = defineSectionText({
     leadText: '{lead}. Kormeer degdeg ah ayaa laga heli karaa bakhaarka Addis Ababa.',
     sendWhatsapp: 'Hel proforma WhatsApp',
     callDesk: 'Wac miiska',
-    submitRfq: 'U dir codsiga qiimaynta degdegga ah',
-    leadTimes: {
-      '14–21 Days Air Import': '14–21 maalmood oo hawada laga soo dejiyo',
-      '24–48h In-Stock Addis': '24–48 saacadood kaydka Addis',
-      '18–24 Days Sea/Air': '18–24 maalmood badda/hawada'
-    }
+    submitRfq: 'U dir codsiga qiimaynta degdegga ah'
   }
 });

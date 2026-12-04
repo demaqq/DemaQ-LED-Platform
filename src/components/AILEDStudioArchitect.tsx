@@ -20,6 +20,8 @@ import {
 import { useApp } from '../context/AppContext';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { architectText } from '../i18n/sections/architect';
+import { CABINET_FORMATS, exactPitchMm, moduleById, pitchCode } from '../data/ledModules';
+import { useModuleStock } from '../hooks/useModuleStock';
 
 export type VenueType =
   | 'church'
@@ -68,6 +70,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
 }) => {
   const { theme, t, language } = useApp();
   const a = useSectionText(architectText);
+  const stock = useModuleStock();
   const isLight = theme === 'light';
 
   // Venue planner form inputs
@@ -103,7 +106,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
         linsn: 'Linsn X200 (2.3M px, 4x Gigabit RJ45 Ports, Hardware Scaling)'
       },
       leadTime: 'In-Stock Ethiopia Warehouse (24–48h Dispatch)',
-      reasoning: 'At 3.5m closest viewing distance, P2.5 reaches human retinal acuity limits while GOB epoxy provides 100% collision proofing against accidental pulpit or event bumps.'
+      reasoning: 'At 3.5m closest viewing distance, P2.5 keeps individual pixels from being visible, and the GOB epoxy surface protects the LEDs against accidental knocks during events.'
     };
   });
 
@@ -215,47 +218,45 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
 
     // Local Mathematical & Engineering Rules Algorithm Fallback
     setTimeout(() => {
-      let recPitch = 2.5;
+      // Pick a catalog module from the venue and the closest viewer distance (≈1 m per mm of pitch).
+      const outdoor = venueType === 'dooh' || ambientLight === 'ambientOutdoor';
+      let specId = 'p2.5-gob';
       let platform = 'DEMAQ Shield-GOB (In-Stock Ethiopia)';
-      let packaging = 'Glue-On-Board (GOB Optical Polyurethane Epoxy Armor)';
-      let leadTime = 'In-Stock Ethiopia Warehouse (24–48h Dispatch)';
+      let packaging = 'Glue-On-Board (GOB Optical Epoxy Surface Protection)';
 
-      if (venueType === 'club') {
-        recPitch = closestAudienceDist <= 2.2 ? 2.0 : 2.5;
-        platform = 'DEMAQ Shield-GOB Nightlife Pro (In-Stock Ethiopia)';
-        packaging = 'GOB Optical Epoxy Polymer (Resists Bass Vibration, Strobe Sync & Liquid Drops)';
-        leadTime = 'In-Stock Ethiopia (24–48h Setup)';
+      if (outdoor) {
+        specId = closestAudienceDist <= 5 ? 'p4-out' : closestAudienceDist <= 7 ? 'p5-out' : closestAudienceDist <= 10 ? 'p6-out' : closestAudienceDist <= 14 ? 'p8-out' : 'p10-out';
+        platform = 'DEMAQ Horizon-DOOH (Outdoor, 5,000+ nits)';
+        packaging = 'SMD High-Brightness Outdoor IP65';
+      } else if (venueType === 'club') {
+        specId = closestAudienceDist <= 2.2 ? 'p2.0-gob' : 'p2.5-gob';
+        platform = 'DEMAQ Shield-GOB Nightlife Pro';
+        packaging = 'GOB Optical Epoxy (Protects LEDs from Knocks, Vibration & Liquid Splashes)';
       } else if (venueType === 'lounge') {
-        recPitch = closestAudienceDist <= 1.8 ? 1.25 : (closestAudienceDist <= 2.5 ? 1.87 : 2.0);
-        platform = 'DEMAQ Nova-Pitch COB / GOB VIP Lounge Matrix';
-        packaging = 'High-Contrast True Black Polycarbonate (Warm Ambient Dimming & Anti-Glare)';
-        leadTime = recPitch <= 1.87 ? 'Import by Order (14–21 Days Air Cargo)' : 'In-Stock Ethiopia';
+        specId = closestAudienceDist <= 1.8 ? 'p1.2-cob' : closestAudienceDist <= 2.5 ? 'p1.8-cob' : 'p2.0-gob';
+        platform = specId.endsWith('cob') ? 'DEMAQ Nova-Pitch COB VIP Lounge Matrix' : 'DEMAQ Shield-GOB VIP Lounge Matrix';
+        packaging = 'High-Contrast Black Surface (Warm Ambient Dimming & Anti-Glare)';
       } else if (venueType === 'restaurant') {
-        recPitch = closestAudienceDist <= 2.0 ? 1.87 : 2.5;
+        specId = closestAudienceDist <= 2.0 ? 'p1.8-gob' : 'p2.5-gob';
         platform = 'DEMAQ Slim-Profile Commercial GOB (Dining Series)';
-        packaging = 'Wipe-Clean Anti-Reflective Optical Epoxy Armor';
-        leadTime = 'In-Stock Ethiopia (24–48h Setup)';
+        packaging = 'Wipe-Clean Anti-Reflective Optical Epoxy Surface';
       } else if (venueType === 'sportsbar') {
-        recPitch = closestAudienceDist <= 2.5 ? 2.5 : 3.0;
-        platform = 'DEMAQ Shield-GOB 3840Hz Sports Arena Display';
-        packaging = 'High-Refresh 3,840Hz SMD/GOB (Motion-Blur Free Fast Sports & 160° Viewing)';
-        leadTime = 'In-Stock Ethiopia (24–48h Setup)';
+        specId = closestAudienceDist <= 2.5 ? 'p2.5-gob' : 'p3-gob';
+        platform = 'DEMAQ Shield-GOB 3840Hz Sports Display';
+        packaging = 'High-Refresh 3,840Hz GOB (Smooth Fast Sports & Wide Viewing Angle)';
       } else if (closestAudienceDist <= 1.8) {
-        recPitch = 1.25;
+        specId = 'p1.2-cob';
         platform = 'DEMAQ Nova-Pitch COB (Custom Import)';
-        packaging = 'COB (Flip-Chip Chip-On-Board Micro-LED)';
-        leadTime = 'Import by Order (14–21 Days Air Cargo)';
+        packaging = 'COB (Flip-Chip Chip-On-Board)';
       } else if (closestAudienceDist <= 2.8) {
-        recPitch = 1.87;
+        specId = 'p1.8-cob';
         platform = 'DEMAQ Nova-Pitch COB (Custom Import)';
-        packaging = 'COB (Flip-Chip Chip-On-Board Micro-LED)';
-        leadTime = 'Import by Order (14–21 Days Air Cargo)';
-      } else if (venueType === 'dooh' || ambientLight === 'ambientOutdoor') {
-        recPitch = 4.81;
-        platform = 'DEMAQ Horizon-DOOH (Outdoor 10,000 Nits)';
-        packaging = 'SMD High-Brightness Outdoor IP66';
-        leadTime = 'In-Stock Modules (Rapid Assembly in Ethiopia)';
+        packaging = 'COB (Flip-Chip Chip-On-Board)';
       }
+
+      const spec = moduleById(specId)!;
+      const recPitch = exactPitchMm(spec);
+      const leadTime = stock(spec).leadText;
 
       const targetW = Math.max(2.4, Math.min(10.0, +(roomWidth * 0.4).toFixed(1)));
       const targetH = +(targetW * (9 / 16)).toFixed(2);
@@ -265,20 +266,19 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
       const resH = Math.round((targetH * 1000) / recPitch);
       const totalPixels = resW * resH;
 
-      const cabW = recPitch < 2.0 ? 0.60 : (recPitch >= 4.0 ? 0.96 : 0.64);
-      const cabH = recPitch < 2.0 ? 0.3375 : (recPitch >= 4.0 ? 0.96 : 0.48);
-      const cabinets = Math.ceil(targetW / cabW) * Math.ceil(targetH / cabH);
+      const cabinet = CABINET_FORMATS[spec.cabinets[0]];
+      const cabinets = Math.ceil(targetW / (cabinet.widthMm / 1000)) * Math.ceil(targetH / (cabinet.heightMm / 1000));
 
-      const avgKw = +((area * 120) / 1000).toFixed(2);
-      const peakKw = +((area * 320) / 1000).toFixed(2);
+      const avgKw = +((area * spec.powerWPerM2.avg) / 1000).toFixed(2);
+      const peakKw = +((area * spec.powerWPerM2.max) / 1000).toFixed(2);
       const breakerAmps = peakKw > 6 ? '32A 3-Phase 380V/220V Grid' : '32A Single-Phase 220V Grid';
 
       const eco = getControllerEcosystems(totalPixels);
 
       setProposal({
-        pitch: `${platform} (Pitch: P${recPitch}mm)`,
+        pitch: `${platform} (Pitch: ${pitchCode(spec)} ${spec.technology})`,
         pitchMm: recPitch,
-        packaging,
+        packaging: `${packaging} · ${spec.ledPackage}`,
         widthM: targetW,
         heightM: targetH,
         resW,
@@ -296,7 +296,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
           linsn: eco.linsn
         },
         leadTime,
-        reasoning: `Based on an audience distance of ${closestAudienceDist}m in a ${roomWidth}m wide ${venueType}, a ${targetW}m × ${targetH}m screen achieves full optical clarity without individual diode grain. Packaging with ${packaging} guarantees structural longevity in Ethiopian venues.`
+        reasoning: `Based on an audience distance of ${closestAudienceDist}m in a ${roomWidth}m wide ${venueType}, a ${targetW}m × ${targetH}m screen keeps individual pixels from being visible at that distance. ${packaging} suits the venue; final specifications are confirmed on site.`
       });
 
       setIsGenerating(false);

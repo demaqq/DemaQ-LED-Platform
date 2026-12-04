@@ -4,6 +4,9 @@ import { useApp } from '../context/AppContext';
 import { resolveImageSrc } from '../lib/imageAssets';
 import { useSectionText } from '../i18n/sectionText';
 import { arText } from '../i18n/sections/visualizers';
+import { CABINET_FORMATS, LED_MODULES, exactPitchMm, moduleById, pitchCode } from '../data/ledModules';
+import { useModuleStock } from '../hooks/useModuleStock';
+import { moduleText } from '../i18n/sections/modules';
 
 interface ARWallConfig {
   widthM: number;
@@ -18,9 +21,14 @@ interface ARWallConfig {
   shape: 'flat' | '3d' | 'curved' | 'circular';
 }
 
+const AR_SPECS = LED_MODULES.slice().sort((a, b) =>
+  exactPitchMm(a) - exactPitchMm(b) || a.environment.localeCompare(b.environment) || a.technology.localeCompare(b.technology));
+
 export const LEDWallARVisualizer: React.FC = () => {
   const { theme, t } = useApp();
   const v = useSectionText(arText);
+  const mt = useSectionText(moduleText);
+  const stock = useModuleStock();
   const isLight = theme === 'light';
 
   const [activeMode, setActiveMode] = useState<'camera_ar' | 'virtual_room'>('virtual_room');
@@ -33,7 +41,7 @@ export const LEDWallARVisualizer: React.FC = () => {
   const [config, setConfig] = useState<ARWallConfig>({
     widthM: 4.8,
     heightM: 2.7,
-    pixelPitch: 'P2.5 GOB (In-Stock)',
+    pixelPitch: 'p2.5-gob', // catalog module id
     contentType: 'worship',
     perspectiveTiltX: 0,
     perspectiveTiltY: 0,
@@ -55,14 +63,19 @@ export const LEDWallARVisualizer: React.FC = () => {
   const [snapshotTaken, setSnapshotTaken] = useState(false);
 
   // Pitch calculation specs
-  const pitchMM = parseFloat(config.pixelPitch.replace(/[^0-9.]/g, '')) || 2.5;
+  const arSpec = moduleById(config.pixelPitch) ?? moduleById('p2.5-gob')!;
+  const arStock = stock(arSpec);
+  const pitchLabel = `${pitchCode(arSpec)} ${arSpec.technology}${arSpec.environment === 'outdoor' ? ' Outdoor' : ''}`;
+  const pitchSummary = `${pitchLabel} (${arStock.availability === 'in_stock' ? 'In-Stock' : 'Import by Order'})`;
+  const pitchMM = exactPitchMm(arSpec);
   const areaM2 = config.widthM * config.heightM;
   const resolutionW = Math.round((config.widthM * 1000) / pitchMM);
   const resolutionH = Math.round((config.heightM * 1000) / pitchMM);
 
   // Cabinet estimations (assuming standard 640x480mm or 500x500mm)
-  const cabinetsWide = Math.ceil(config.widthM / 0.64);
-  const cabinetsHigh = Math.ceil(config.heightM / 0.48);
+  const arCabinet = CABINET_FORMATS[arSpec.cabinets[0]];
+  const cabinetsWide = Math.ceil(config.widthM / (arCabinet.widthMm / 1000));
+  const cabinetsHigh = Math.ceil(config.heightM / (arCabinet.heightMm / 1000));
   const totalCabinets = cabinetsWide * cabinetsHigh;
 
   // Power load calculations
@@ -70,7 +83,7 @@ export const LEDWallARVisualizer: React.FC = () => {
   const maxPowerKW = ((areaM2 * 320) / 1000).toFixed(1);
 
   // Availability determination
-  const isStock = config.pixelPitch.includes('In-Stock');
+  const isStock = arStock.availability === 'in_stock';
   const wallShapeStyle: React.CSSProperties = config.shape === 'circular'
     ? { borderRadius: '50%' }
     : config.shape === 'curved'
@@ -397,7 +410,7 @@ export const LEDWallARVisualizer: React.FC = () => {
                   <div className="flex justify-between items-center text-white/90 font-mono text-[10px] z-10">
                     <span className="bg-black/60 px-2 py-0.5 rounded backdrop-blur-xs flex items-center gap-1 font-bold">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      <span>DEMAQ LED · {config.pixelPitch.split(' ')[0]}</span>
+                      <span>DEMAQ LED · {pitchCode(arSpec)}</span>
                     </span>
                     <span className="bg-black/60 px-2 py-0.5 rounded backdrop-blur-xs">
                       {resolutionW} × {resolutionH} px
@@ -498,7 +511,7 @@ export const LEDWallARVisualizer: React.FC = () => {
 
                 <a
                   href={`https://wa.me/251942992799?text=${encodeURIComponent(
-                    `Hello DemaQ! I tested my wall in your AR Visualizer with dimensions: ${config.widthM}m (W) × ${config.heightM}m (H) · ${config.pixelPitch}. Estimated Area: ${areaM2.toFixed(1)} m². Could you quote for our venue in Addis Ababa?`
+                    `Hello DemaQ! I tested my wall in your AR Visualizer with dimensions: ${config.widthM}m (W) × ${config.heightM}m (H) · ${pitchSummary}. Estimated Area: ${areaM2.toFixed(1)} m². Could you quote for our venue in Addis Ababa?`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -576,13 +589,11 @@ export const LEDWallARVisualizer: React.FC = () => {
                     isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-950 border-slate-700 text-white'
                   }`}
                 >
-                  <option value="P2.5 GOB (In-Stock)">P2.5 Shield-GOB Armored ({v.inStock})</option>
-                  <option value="P3.0 GOB (In-Stock)">P3.0 Shield-GOB Retail ({v.inStock})</option>
-                  <option value="P2.6 Rental (In-Stock)">P2.6 Apex-Rental Touring ({v.inStock})</option>
-                  <option value="P4.81 Outdoor (In-Stock)">P4.81 Horizon-DOOH ({v.inStock})</option>
-                  <option value="P0.93 COB (Custom Import)">P0.93 Nova-Pitch Flip-Chip COB ({v.customImport})</option>
-                  <option value="P1.25 COB (Custom Import)">P1.25 Nova-Pitch Micro-LED ({v.customImport})</option>
-                  <option value="P1.56 COB (Custom Import)">P1.56 Cinema-XR Studio ({v.customImport})</option>
+                  {AR_SPECS.map(spec => (
+                    <option key={spec.id} value={spec.id}>
+                      {pitchCode(spec)} {spec.technology} · {mt.env[spec.environment]} ({stock(spec).availability === 'in_stock' ? v.inStock : v.customImport})
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -673,7 +684,7 @@ export const LEDWallARVisualizer: React.FC = () => {
 
                 <a
                   href={`https://wa.me/251942992799?text=${encodeURIComponent(
-                    `Hello DemaQ, I tested a ${config.widthM}m x ${config.heightM}m wall in AR (${config.pixelPitch}). Please provide an official quotation and proforma.`
+                    `Hello DemaQ, I tested a ${config.widthM}m x ${config.heightM}m wall in AR (${pitchSummary}). Please provide an official quotation and proforma.`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

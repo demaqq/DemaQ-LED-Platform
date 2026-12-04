@@ -56,6 +56,7 @@ export const calculatorText = defineSectionText({
     thanks: 'Thank you! Your configuration was submitted. Our lead engineer will contact you within 2 hours.',
     submitError: 'We could not submit your request. Please try again.',
     phrases: {
+      'Corporate, Education & Venues': 'Corporate, Education & Venues',
       'Commercial Retail / Houses of Worship': 'Commercial Retail / Houses of Worship',
       'Event Staging & Concert Touring': 'Event Staging & Concert Touring',
       'Mission-Critical Control & Boardroom': 'Mission-Critical Control & Boardroom',
@@ -132,6 +133,7 @@ export const calculatorText = defineSectionText({
     thanks: 'እናመሰግናለን! ውቅርዎ ተልኳል። ዋና መሐንዲሳችን በ2 ሰዓት ውስጥ ያነጋግርዎታል።',
     submitError: 'ጥያቄዎን መላክ አልቻልንም። እባክዎ እንደገና ይሞክሩ።',
     phrases: {
+      'Corporate, Education & Venues': 'ድርጅቶች፣ ትምህርት ቤቶች እና አዳራሾች',
       'Commercial Retail / Houses of Worship': 'የንግድ ሱቆች / የአምልኮ ቦታዎች',
       'Event Staging & Concert Touring': 'የዝግጅት መድረክ እና የኮንሰርት ጉብኝት',
       'Mission-Critical Control & Boardroom': 'ወሳኝ የመቆጣጠሪያ ክፍሎች እና የስብሰባ ክፍሎች',
@@ -208,6 +210,7 @@ export const calculatorText = defineSectionText({
     thanks: 'Galatoomaa! Qindaa’inni keessan ergameera. Injinariin keenya sa’aatii 2 keessatti isin quunnama.',
     submitError: 'Gaaffii keessan erguu hin dandeenye. Maaloo irra deebi’aa yaalaa.',
     phrases: {
+      'Corporate, Education & Venues': 'Dhaabbilee, barnoota fi galmawwan',
       'Commercial Retail / Houses of Worship': 'Suuqiiwwan daldalaa / Mana waaqeffannaa',
       'Event Staging & Concert Touring': 'Waltajjii sagantaa fi imala konsartii',
       'Mission-Critical Control & Boardroom': 'Kutaa to’annoo murteessoo fi kutaa walgahii',
@@ -284,6 +287,7 @@ export const calculatorText = defineSectionText({
     thanks: 'የቐንየልና! ኣሰራርዓኹም ተላኢኹ ኣሎ። ቀንዲ መሃንድስና ኣብ 2 ሰዓት ክረኽበኩም እዩ።',
     submitError: 'ሕቶኹም ክንሰድድ ኣይከኣልናን። በጃኹም እንደገና ፈትኑ።',
     phrases: {
+      'Corporate, Education & Venues': 'ትካላት፣ ትምህርትን ኣዳራሻትን',
       'Commercial Retail / Houses of Worship': 'ንግዳውያን ድኳናት / ቦታታት ኣምልኾ',
       'Event Staging & Concert Touring': 'መድረኽ ፍጻመን ዑደት ኮንሰርትን',
       'Mission-Critical Control & Boardroom': 'ወሰንቲ ክፍልታት ቁጽጽርን ክፍልታት ኣኼባን',
@@ -360,6 +364,7 @@ export const calculatorText = defineSectionText({
     thanks: 'Mahadsanid! Habayntaada waa la diray. Injineerkayaga sare ayaa kula soo xiriiri doona 2 saacadood gudahood.',
     submitError: 'Ma awoodin inaan codsigaaga dirno. Fadlan isku day mar kale.',
     phrases: {
+      'Corporate, Education & Venues': 'Shirkadaha, waxbarashada iyo hoolalka',
       'Commercial Retail / Houses of Worship': 'Dukaamada ganacsiga / Goobaha cibaadada',
       'Event Staging & Concert Touring': 'Masraxa munaasabadaha iyo socdaalka riwaayadaha',
       'Mission-Critical Control & Boardroom': 'Qolalka xakamaynta muhiimka ah iyo qolalka shirarka',

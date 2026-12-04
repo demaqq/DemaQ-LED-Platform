@@ -1,9 +1,12 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { LEDInquiry, AvailabilityStatus } from '../types';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import { LEDInquiry } from '../types';
 import { Download, ArrowRight, Truck, Clock, Cpu, Magnet, Box, CheckCircle2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { calculatorText } from '../i18n/sections/calculator';
+import { CABINET_FORMATS, LED_MODULES, cabinetPowerW, exactPitchMm, moduleById, modulesFor, nearestModule, pitchCode, type CabinetFormatId, type LEDModuleSpec } from '../data/ledModules';
+import { useModuleStock } from '../hooks/useModuleStock';
+import { moduleText } from '../i18n/sections/modules';
 
 interface LEDWallCalculatorProps {
   onCaptureInquiry: (inquiry: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => Promise<void>;
@@ -13,6 +16,8 @@ interface LEDWallCalculatorProps {
     widthM?: number;
     heightM?: number;
     pitch?: string;
+    /** Catalog module id; when given it picks the matching series and pitch directly. */
+    specId?: string;
   };
 }
 
@@ -21,227 +26,28 @@ interface CabinetPreset {
   name: string;
   category: string;
   packagingTech: string;
-  cabWidthMm: number;
-  cabHeightMm: number;
+  cabinet: CabinetFormatId;
+  filter: Parameters<typeof modulesFor>[0];
   defaultPitchMm: number;
-  availablePitches: {
-    pitch: string;
-    mm: number;
-    availability: AvailabilityStatus;
-    leadTime: string;
-  }[];
-  weightKgPerCab: number;
-  powerMaxWPerCab: number;
-  powerAvgWPerCab: number;
 }
 
-interface ModularPitchOption {
-  pitch: string;
-  mm: number;
-  name: string;
-  packaging: string;
-  availability: AvailabilityStatus;
-  leadTime: string;
-  weightKgPerMod: number;
-  powerMaxWPerMod: number;
-  powerAvgWPerMod: number;
-}
-
+/** Cabinet series; their pitches, stock, weight and power come from the module catalog. */
 const CABINET_PRESETS: CabinetPreset[] = [
-  {
-    id: 'shield-gob',
-    name: 'DEMAQ Shield-GOB (P2.5+ In-Stock)',
-    category: 'Commercial Retail / Houses of Worship',
-    packagingTech: 'GOB (Glue-On-Board Epoxy Armor)',
-    cabWidthMm: 640,
-    cabHeightMm: 480,
-    defaultPitchMm: 2.5,
-    availablePitches: [
-      { pitch: 'P2.5', mm: 2.5, availability: 'in_stock', leadTime: 'In-Stock Addis: Ships in 24 - 48h' },
-      { pitch: 'P3.0', mm: 3.0, availability: 'in_stock', leadTime: 'In-Stock Addis: Ships in 24 - 48h' },
-    ],
-    weightKgPerCab: 5.8,
-    powerMaxWPerCab: 110,
-    powerAvgWPerCab: 38,
-  },
-  {
-    id: 'demaq-p4-outdoor-960',
-    name: 'DEMAQ Outdoor P4 Standard DOOH (960×960mm Cabinet)',
-    category: 'Outdoor Commercial Billboards & Stadiums',
-    packagingTech: 'SMD High-Brightness IP66 Waterproof',
-    cabWidthMm: 960,
-    cabHeightMm: 960,
-    defaultPitchMm: 4.0,
-    availablePitches: [
-      { pitch: 'P4.0', mm: 4.0, availability: 'in_stock', leadTime: 'In-Stock Addis: Fast 24-48h Assembly (240×240 px/cab)' },
-      { pitch: 'P4.81', mm: 4.81, availability: 'in_stock', leadTime: 'In-Stock Addis: Fast Assembly (200×200 px/cab)' },
-      { pitch: 'P6.00', mm: 6.0, availability: 'in_stock', leadTime: 'In-Stock Addis: Fast Assembly (160×160 px/cab)' },
-      { pitch: 'P8.00', mm: 8.0, availability: 'in_stock', leadTime: 'In-Stock Addis: Fast Assembly (120×120 px/cab)' },
-      { pitch: 'P10.0', mm: 10.0, availability: 'in_stock', leadTime: 'In-Stock Addis: Fast Assembly (96×96 px/cab)' },
-    ],
-    weightKgPerCab: 19.5,
-    powerMaxWPerCab: 340,
-    powerAvgWPerCab: 115,
-  },
-  {
-    id: 'nova-pitch-cob',
-    name: 'DEMAQ Nova-Pitch (<P2.5 COB Micro-LED)',
-    category: 'Mission-Critical Control & Boardroom',
-    packagingTech: 'COB (Flip-Chip Chip-On-Board)',
-    cabWidthMm: 600,
-    cabHeightMm: 337.5,
-    defaultPitchMm: 1.25,
-    availablePitches: [
-      { pitch: 'P0.78', mm: 0.78, availability: 'import_by_order', leadTime: 'Import by Order: 14 - 21 Days' },
-      { pitch: 'P0.93', mm: 0.93, availability: 'import_by_order', leadTime: 'Import by Order: 14 - 21 Days' },
-      { pitch: 'P1.25', mm: 1.25, availability: 'import_by_order', leadTime: 'Import by Order: 14 - 21 Days' },
-      { pitch: 'P1.56', mm: 1.56, availability: 'import_by_order', leadTime: 'Import by Order: 14 - 21 Days' },
-      { pitch: 'P1.87', mm: 1.87, availability: 'import_by_order', leadTime: 'Import by Order: 14 - 21 Days' },
-    ],
-    weightKgPerCab: 4.2,
-    powerMaxWPerCab: 75,
-    powerAvgWPerCab: 25,
-  },
-  {
-    id: 'apex-rental',
-    name: 'DEMAQ Apex-Rental (P2.6 - P3.91 Staging)',
-    category: 'Event Staging & Concert Touring',
-    packagingTech: 'SMD Touring Grade Magnesium',
-    cabWidthMm: 500,
-    cabHeightMm: 500,
-    defaultPitchMm: 2.6,
-    availablePitches: [
-      { pitch: 'P2.60', mm: 2.60, availability: 'in_stock', leadTime: 'In-Stock Addis: Event Staging Ready' },
-      { pitch: 'P2.97', mm: 2.97, availability: 'in_stock', leadTime: 'In-Stock Addis: Event Staging Ready' },
-      { pitch: 'P3.91', mm: 3.91, availability: 'in_stock', leadTime: 'In-Stock Addis: Event Staging Ready' },
-    ],
-    weightKgPerCab: 6.8,
-    powerMaxWPerCab: 120,
-    powerAvgWPerCab: 40,
-  },
-  {
-    id: 'horizon-dooh',
-    name: 'DEMAQ Horizon-DOOH (P3.9 - P10 Outdoor)',
-    category: 'Outdoor Commercial Billboards',
-    packagingTech: 'SMD High-Brightness IP66',
-    cabWidthMm: 960,
-    cabHeightMm: 960,
-    defaultPitchMm: 4.81,
-    availablePitches: [
-      { pitch: 'P3.91', mm: 3.91, availability: 'in_stock', leadTime: 'In-Stock Modules: Fast Assembly' },
-      { pitch: 'P4.81', mm: 4.81, availability: 'in_stock', leadTime: 'In-Stock Modules: Fast Assembly' },
-      { pitch: 'P6.25', mm: 6.25, availability: 'in_stock', leadTime: 'In-Stock Modules: Fast Assembly' },
-      { pitch: 'P8.00', mm: 8.00, availability: 'in_stock', leadTime: 'In-Stock Modules: Fast Assembly' },
-      { pitch: 'P10.0', mm: 10.0, availability: 'in_stock', leadTime: 'In-Stock Modules: Fast Assembly' },
-    ],
-    weightKgPerCab: 18.5,
-    powerMaxWPerCab: 320,
-    powerAvgWPerCab: 110,
-  }
+  { id: 'shield-gob', name: 'DEMAQ Shield-GOB (P1.2 – P3 Indoor)', category: 'Commercial Retail / Houses of Worship', packagingTech: 'GOB (Glue-On-Board Epoxy Armor)', cabinet: 'indoor-640x480', filter: { technology: 'GOB', cabinet: 'indoor-640x480' }, defaultPitchMm: 2.5 },
+  { id: 'commercial-smd', name: 'DEMAQ Commercial SMD (P1.2 – P5 Indoor)', category: 'Corporate, Education & Venues', packagingTech: 'SMD Black-Face LEDs', cabinet: 'indoor-640x480', filter: { technology: 'SMD', cabinet: 'indoor-640x480' }, defaultPitchMm: 2.5 },
+  { id: 'nova-pitch-cob', name: 'DEMAQ Nova-Pitch (P1.2 – P1.8 COB)', category: 'Mission-Critical Control & Boardroom', packagingTech: 'COB (Flip-Chip Chip-On-Board)', cabinet: 'cob-600x337', filter: { technology: 'COB' }, defaultPitchMm: 1.25 },
+  { id: 'apex-rental', name: 'DEMAQ Apex-Rental (P1.9 – P4.8 Staging)', category: 'Event Staging & Concert Touring', packagingTech: 'SMD / GOB Touring Aluminium', cabinet: 'rental-500x500', filter: { cabinet: 'rental-500x500' }, defaultPitchMm: 2.6 },
+  { id: 'horizon-dooh', name: 'DEMAQ Horizon-DOOH (P4 – P10 Outdoor)', category: 'Outdoor Commercial Billboards & Stadiums', packagingTech: 'SMD High-Brightness IP65', cabinet: 'outdoor-960x960', filter: { environment: 'outdoor', cabinet: 'outdoor-960x960' }, defaultPitchMm: 4 }
 ];
 
-// Universal industry standard modular direct mounting (32cm x 16cm / 320mm x 160mm)
-const MODULAR_PITCH_OPTIONS: ModularPitchOption[] = [
-  {
-    pitch: 'P1.86',
-    mm: 1.86,
-    name: 'Universal Modular P1.86 High-Definition',
-    packaging: 'SMD 1515 Matte Black / GOB',
-    availability: 'import_by_order',
-    leadTime: 'Import by Order (14–21 Days)',
-    weightKgPerMod: 0.45,
-    powerMaxWPerMod: 22,
-    powerAvgWPerMod: 7.5
-  },
-  {
-    pitch: 'P2.0',
-    mm: 2.0,
-    name: 'Universal Modular P2.0 Fine-Pitch',
-    packaging: 'SMD 1515 / GOB Resin',
-    availability: 'import_by_order',
-    leadTime: 'Import by Order (14–21 Days)',
-    weightKgPerMod: 0.45,
-    powerMaxWPerMod: 20,
-    powerAvgWPerMod: 7.0
-  },
-  {
-    pitch: 'P2.5',
-    mm: 2.5,
-    name: 'DEMAQ Shield-GOB P2.5 Module (32×16cm)',
-    packaging: 'GOB Optical Epoxy Polymer Armor',
-    availability: 'in_stock',
-    leadTime: 'IN-STOCK ADDIS ABABA (Immediate Dispatch)',
-    weightKgPerMod: 0.48,
-    powerMaxWPerMod: 18,
-    powerAvgWPerMod: 6.2
-  },
-  {
-    pitch: 'P3.0',
-    mm: 3.0,
-    name: 'DEMAQ Shield-GOB P3.0 Module (32×16cm)',
-    packaging: 'GOB Anti-Collision Epoxy Armor',
-    availability: 'in_stock',
-    leadTime: 'IN-STOCK ADDIS ABABA (Immediate Dispatch)',
-    weightKgPerMod: 0.48,
-    powerMaxWPerMod: 18,
-    powerAvgWPerMod: 6.0
-  },
-  {
-    pitch: 'P3.076',
-    mm: 3.076,
-    name: 'Universal Standard P3.076 Module (32×16cm)',
-    packaging: 'SMD 2121 Black Face',
-    availability: 'in_stock',
-    leadTime: 'IN-STOCK ADDIS ABABA (24–48h Delivery)',
-    weightKgPerMod: 0.42,
-    powerMaxWPerMod: 17,
-    powerAvgWPerMod: 5.8
-  },
-  {
-    pitch: 'P4.0',
-    mm: 4.0,
-    name: 'Universal Indoor/Outdoor P4.0 Module (32×16cm)',
-    packaging: 'SMD 2121 / SMD 1921',
-    availability: 'in_stock',
-    leadTime: 'IN-STOCK ADDIS ABABA (Immediate Dispatch)',
-    weightKgPerMod: 0.44,
-    powerMaxWPerMod: 19,
-    powerAvgWPerMod: 6.5
-  },
-  {
-    pitch: 'P5.0',
-    mm: 5.0,
-    name: 'Universal Outdoor High-Bright P5.0 Module (32×16cm)',
-    packaging: 'SMD 2727 Waterproof IP65 Face',
-    availability: 'in_stock',
-    leadTime: 'IN-STOCK ADDIS ABABA',
-    weightKgPerMod: 0.52,
-    powerMaxWPerMod: 24,
-    powerAvgWPerMod: 8.0
-  },
-  {
-    pitch: 'P8.0',
-    mm: 8.0,
-    name: 'Universal Outdoor Billboard P8.0 Module (32×16cm)',
-    packaging: 'SMD 3535 IP66 Outdoor',
-    availability: 'in_stock',
-    leadTime: 'IN-STOCK ADDIS ABABA',
-    weightKgPerMod: 0.55,
-    powerMaxWPerMod: 26,
-    powerAvgWPerMod: 9.0
-  },
-  {
-    pitch: 'P10.0',
-    mm: 10.0,
-    name: 'Universal Outdoor Highway P10.0 Module (32×16cm)',
-    packaging: 'SMD 3535 / DIP IP68 Sealed',
-    availability: 'in_stock',
-    leadTime: 'IN-STOCK ADDIS ABABA',
-    weightKgPerMod: 0.58,
-    powerMaxWPerMod: 28,
-    powerAvgWPerMod: 9.5
-  }
-];
+/** Frameless installs use the standard 320 × 160 mm modules directly. */
+const MODULAR_SPECS = LED_MODULES
+  .filter(spec => spec.module.widthMm === 320 && spec.module.heightMm === 160)
+  .slice()
+  .sort((a, b) => exactPitchMm(a) - exactPitchMm(b) || a.environment.localeCompare(b.environment) || a.technology.localeCompare(b.technology));
+const MODULE_AREA_M2 = 0.32 * 0.16;
+
+const defaultSpecId = (preset: CabinetPreset) => nearestModule(preset.defaultPitchMm, preset.filter)?.id ?? '';
 
 export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureInquiry, onNavigateToRFQ, initialSelection }) => {
   const { theme, t } = useApp();
@@ -254,10 +60,33 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
 
   // Cabinet Mode States
   const [selectedPresetId, setSelectedPresetId] = useState<string>('shield-gob');
-  const [selectedPitchIdx, setSelectedPitchIdx] = useState<number>(0);
+  const [selectedCabinetSpecId, setSelectedCabinetSpecId] = useState<string>('p2.5-gob');
 
   // Modular Mode States
-  const [selectedModularPitchIdx, setSelectedModularPitchIdx] = useState<number>(2); // Default to in-stock P2.5
+  const [selectedModularSpecId, setSelectedModularSpecId] = useState<string>('p2.5-gob');
+
+  const stock = useModuleStock();
+  const mt = useSectionText(moduleText);
+  const describe = useCallback((spec: LEDModuleSpec, showTech: boolean, showEnv: boolean) => {
+    const status = stock(spec);
+    return {
+      spec,
+      pitch: pitchCode(spec),
+      tag: [showTech ? spec.technology : '', showEnv ? mt.env[spec.environment] : ''].filter(Boolean).join(' · '),
+      mm: exactPitchMm(spec),
+      availability: status.availability,
+      leadTime: status.leadEnglish,
+      leadText: status.leadText
+    };
+  }, [stock, mt]);
+  const presets = useMemo(() => CABINET_PRESETS.map(preset => {
+    const specs = modulesFor(preset.filter);
+    const mixedTech = new Set(specs.map(spec => spec.technology)).size > 1;
+    const mixedEnv = new Set(specs.map(spec => spec.environment)).size > 1;
+    const cab = CABINET_FORMATS[preset.cabinet];
+    return { ...preset, cabWidthMm: cab.widthMm, cabHeightMm: cab.heightMm, weightKgPerCab: cab.weightKg, availablePitches: specs.map(spec => describe(spec, mixedTech, mixedEnv)) };
+  }), [describe]);
+  const modularOptions = useMemo(() => MODULAR_SPECS.map(spec => describe(spec, true, true)), [describe]);
 
   // Sizing Targets
   const [targetWidthM, setTargetWidthM] = useState<number>(5.12);
@@ -279,6 +108,15 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
     if (initialSelection.widthM && initialSelection.widthM > 0) setTargetWidthM(initialSelection.widthM);
     if (initialSelection.heightM && initialSelection.heightM > 0) setTargetHeightM(initialSelection.heightM);
 
+    const spec = initialSelection.specId ? moduleById(initialSelection.specId) : undefined;
+    const specPreset = spec && CABINET_PRESETS.find(preset => modulesFor(preset.filter).some(s => s.id === spec.id));
+    if (spec && specPreset) {
+      setCalcMode('cabinet');
+      setSelectedPresetId(specPreset.id);
+      setSelectedCabinetSpecId(spec.id);
+      return;
+    }
+
     const series = initialSelection.series?.toLowerCase() ?? '';
     const presetId = series.includes('outdoor') || series.includes('horizon') || series.includes('billboard')
       ? 'horizon-dooh'
@@ -290,31 +128,41 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
       ? 'apex-rental'
       : series.includes('shield') || series.includes('gob')
       ? 'shield-gob'
+      : series.includes('smd') || series.includes('commercial')
+      ? 'commercial-smd'
       : series;
     const matchedPreset = CABINET_PRESETS.find((preset) => preset.id === presetId);
     if (matchedPreset) {
       setCalcMode('cabinet');
       setSelectedPresetId(matchedPreset.id);
 
-      const pitchValue = initialSelection.pitch?.match(/p\s*(\d+(?:\.\d+)?)/i)?.[1];
-      const pitchIndex = pitchValue
-        ? matchedPreset.availablePitches.findIndex((option) => Number(pitchValue) === option.mm)
-        : -1;
-      setSelectedPitchIdx(pitchIndex >= 0 ? pitchIndex : 0);
+      const pitchValue = Number((initialSelection.pitch ?? initialSelection.series)?.match(/p\s*(\d+(?:\.\d+)?)/i)?.[1]);
+      const matched = pitchValue ? nearestModule(pitchValue, matchedPreset.filter) : undefined;
+      setSelectedCabinetSpecId(matched?.id ?? defaultSpecId(matchedPreset));
     }
   }, [initialSelection]); // App passes a new object per click, so re-selecting the same product re-applies it
 
   const activePreset = useMemo(() => {
-    return CABINET_PRESETS.find(p => p.id === selectedPresetId) || CABINET_PRESETS[0];
-  }, [selectedPresetId]);
+    return presets.find(p => p.id === selectedPresetId) || presets[0];
+  }, [presets, selectedPresetId]);
 
   const activeCabinetPitch = useMemo(() => {
-    return activePreset.availablePitches[selectedPitchIdx] || activePreset.availablePitches[0];
-  }, [activePreset, selectedPitchIdx]);
+    return activePreset.availablePitches.find(p => p.spec.id === selectedCabinetSpecId)
+      || activePreset.availablePitches.find(p => p.spec.id === defaultSpecId(activePreset))
+      || activePreset.availablePitches[0];
+  }, [activePreset, selectedCabinetSpecId]);
 
   const activeModularPitch = useMemo(() => {
-    return MODULAR_PITCH_OPTIONS[selectedModularPitchIdx] || MODULAR_PITCH_OPTIONS[2];
-  }, [selectedModularPitchIdx]);
+    const found = modularOptions.find(o => o.spec.id === selectedModularSpecId) || modularOptions[0];
+    return {
+      ...found,
+      name: `${found.pitch} ${found.spec.environment === 'outdoor' ? 'Outdoor' : 'Indoor'} ${found.spec.technology} Module (32×16cm)`,
+      packaging: `${found.spec.ledPackage} · ${found.spec.technology}`,
+      weightKgPerMod: found.spec.environment === 'outdoor' ? 0.55 : 0.45,
+      powerMaxWPerMod: +(found.spec.powerWPerM2.max * MODULE_AREA_M2).toFixed(1),
+      powerAvgWPerMod: +(found.spec.powerWPerM2.avg * MODULE_AREA_M2).toFixed(1)
+    };
+  }, [modularOptions, selectedModularSpecId]);
 
   // Comprehensive Calculations
   const calc = useMemo(() => {
@@ -345,9 +193,10 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
       else if (Math.abs(ratioVal - 21 / 9) < 0.1) aspectRatioStr = '21 : 9 (Ultrawide)';
       else if (Math.abs(ratioVal - 1) < 0.05) aspectRatioStr = '1 : 1 (Square)';
 
+      const cabPower = cabinetPowerW(activeCabinetPitch.spec, CABINET_FORMATS[activePreset.cabinet]);
       const totalWeightKg = Math.round(totalUnits * activePreset.weightKgPerCab);
-      const powerMaxKW = +((totalUnits * activePreset.powerMaxWPerCab) / 1000).toFixed(1);
-      const powerAvgKW = +((totalUnits * activePreset.powerAvgWPerCab) / 1000).toFixed(1);
+      const powerMaxKW = +((totalUnits * cabPower.max) / 1000).toFixed(1);
+      const powerAvgKW = +((totalUnits * cabPower.avg) / 1000).toFixed(1);
 
       const minViewingDistM = +(pitchMm * 1.0).toFixed(1);
       const optViewingDistM = +(pitchMm * 2.5).toFixed(1);
@@ -371,7 +220,7 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
         pitchLabel: activeCabinetPitch.pitch,
         pitchMm,
         seriesName: activePreset.name,
-        packagingTech: activePreset.packagingTech,
+        packagingTech: `${activePreset.packagingTech} · ${activeCabinetPitch.spec.ledPackage}`,
         unitsWide,
         unitsHigh,
         totalUnits,
@@ -393,6 +242,7 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
         optViewingDistM,
         availability: activeCabinetPitch.availability,
         leadTime: activeCabinetPitch.leadTime,
+        leadText: activeCabinetPitch.leadText,
         powerSuppliesCount,
         receivingCardsCount,
         magnetsCount: 0,
@@ -479,6 +329,7 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
         optViewingDistM,
         availability: activeModularPitch.availability,
         leadTime: activeModularPitch.leadTime,
+        leadText: activeModularPitch.leadText,
         powerSuppliesCount,
         receivingCardsCount,
         magnetsCount,
@@ -536,7 +387,7 @@ Installation Mode: ${calc.mode === 'cabinet' ? 'Standard Die-Cast Aluminum Cabin
 - Pixel Pitch: ${calc.pitchLabel} (${calc.pitchMm} mm)
 - Unit Dimension: ${calc.unitWidthMm}mm (W) × ${calc.unitHeightMm}mm (H)
 - Unit Array: ${calc.unitsWide} Wide × ${calc.unitsHigh} High (${calc.totalUnits} ${calc.unitLabel} Total)
-- Inventory Lead Time: ${tr(calc.leadTime)}
+- Inventory Lead Time: ${calc.leadText}
 
 ## 2. OPTICAL & RESOLUTION METRICS
 - Active Dimensions: ${calc.actualWidthM} m (W) × ${calc.actualHeightM} m (H)
@@ -645,7 +496,7 @@ Generated by DEMAQ Video Wall Engineering Configurator.
                   {w.stepCabinet}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {CABINET_PRESETS.map((preset) => {
+                  {presets.map((preset) => {
                     const isSelected = preset.id === selectedPresetId;
                     const isInStock = preset.availablePitches.some(p => p.availability === 'in_stock');
 
@@ -655,7 +506,7 @@ Generated by DEMAQ Video Wall Engineering Configurator.
                         type="button"
                         onClick={() => {
                           setSelectedPresetId(preset.id);
-                          setSelectedPitchIdx(0);
+                          setSelectedCabinetSpecId(defaultSpecId(preset));
                         }}
                         className={`p-3.5 text-left rounded-xl border transition-all cursor-pointer ${
                           isSelected
@@ -714,13 +565,14 @@ Generated by DEMAQ Video Wall Engineering Configurator.
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {MODULAR_PITCH_OPTIONS.map((mOpt, idx) => {
-                    const isSelected = idx === selectedModularPitchIdx;
+                  {modularOptions.map((mOpt) => {
+                    const isSelected = mOpt.spec.id === activeModularPitch.spec.id;
                     return (
                       <button
-                        key={mOpt.pitch}
+                        key={mOpt.spec.id}
                         type="button"
-                        onClick={() => setSelectedModularPitchIdx(idx)}
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedModularSpecId(mOpt.spec.id)}
                         className={`p-3 text-left rounded-xl border transition-all cursor-pointer ${
                           isSelected
                             ? isLight
@@ -738,11 +590,11 @@ Generated by DEMAQ Video Wall Engineering Configurator.
                               ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
                               : 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-300'
                           }`}>
-                            {mOpt.availability === 'in_stock' ? 'IN-STOCK' : 'IMPORT'}
+                            {mt.badge[mOpt.availability]}
                           </span>
                         </div>
                         <div className="text-[10px] text-slate-500 mt-1 font-mono">
-                          320×160mm · {Math.round(320/mOpt.mm)}×{Math.round(160/mOpt.mm)}px
+                          {mOpt.tag} · {mOpt.spec.module.pixelsW}×{mOpt.spec.module.pixelsH}px
                         </div>
                       </button>
                     );
@@ -763,24 +615,25 @@ Generated by DEMAQ Video Wall Engineering Configurator.
                   <div className="text-xs font-mono">
                     {activeCabinetPitch.availability === 'in_stock' ? (
                       <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-semibold">
-                        <Truck className="w-3.5 h-3.5" /> {w.inStockFast}
+                        <Truck className="w-3.5 h-3.5" /> {activeCabinetPitch.leadText}
                       </span>
                     ) : (
                       <span className="text-cyan-600 dark:text-cyan-400 flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" /> {w.importDays}
+                        <Clock className="w-3.5 h-3.5" /> {activeCabinetPitch.leadText}
                       </span>
                     )}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {activePreset.availablePitches.map((p, idx) => {
-                    const isSelected = idx === selectedPitchIdx;
+                  {activePreset.availablePitches.map((p) => {
+                    const isSelected = p.spec.id === activeCabinetPitch.spec.id;
                     return (
                       <button
-                        key={p.pitch}
+                        key={p.spec.id}
                         type="button"
-                        onClick={() => setSelectedPitchIdx(idx)}
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedCabinetSpecId(p.spec.id)}
                         className={`p-3 text-center rounded-xl border transition-all cursor-pointer ${
                           isSelected
                             ? 'bg-cyan-500 text-slate-950 border-cyan-500 font-bold shadow-sm'
@@ -790,6 +643,7 @@ Generated by DEMAQ Video Wall Engineering Configurator.
                         }`}
                       >
                         <div className="text-base font-mono">{p.pitch}</div>
+                        {p.tag && <div className={`text-[10px] font-mono ${isSelected ? 'text-slate-950' : 'text-cyan-600 dark:text-cyan-400'}`}>{p.tag}</div>}
                         <div className={`text-[10px] mt-0.5 ${
                           isSelected ? 'text-slate-950 font-medium' : isLight ? 'text-slate-500' : 'text-slate-400'
                         }`}>
@@ -905,7 +759,7 @@ Generated by DEMAQ Video Wall Engineering Configurator.
                 <div className="text-right">
                   <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 block font-medium">{w.inventoryStatus}</span>
                   <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                    {calc.leadTime}
+                    {calc.leadText}
                   </span>
                 </div>
               </div>
