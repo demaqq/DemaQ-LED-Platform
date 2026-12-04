@@ -127,6 +127,22 @@ export const exactPitchMm = (spec: Pick<LEDModuleSpec, 'module'>) => round(spec.
 /** Datasheet-style code, e.g. "P1.25", "P6.67", "P10". */
 export const pitchCode = (spec: Pick<LEDModuleSpec, 'module'>) => `P${round(exactPitchMm(spec), 2)}`;
 
+/**
+ * Typical grayscale depth in bits for the module's refresh tier: 1920 Hz drivers run about
+ * 13–14 bit, 3840 Hz PWM drivers 14–16 bit, 7680 Hz 16 bit. The receiving card and its
+ * settings set the final value (some cards extend to 18 bit+), so it is confirmed per order.
+ */
+export const grayscaleBits = (spec: Pick<LEDModuleSpec, 'refreshHz'>): readonly [number, number] => {
+  const tier = (hz: number) => (hz >= 7680 ? [16, 16] : hz >= 3840 ? [14, 16] : [13, 14]);
+  return [tier(Math.min(...spec.refreshHz))[0], tier(Math.max(...spec.refreshHz))[1]];
+};
+
+/** "13–16 bit" or "16 bit". */
+export const grayscaleLabel = (spec: Pick<LEDModuleSpec, 'refreshHz'>) => {
+  const [lo, hi] = grayscaleBits(spec);
+  return lo === hi ? `${lo} bit` : `${lo}–${hi} bit`;
+};
+
 /** Viewing distance rule of thumb: ≈1 m per mm of pitch minimum, ≈2.5 m per mm comfortable. */
 export const viewingDistanceM = (pitchMm: number) => ({ min: round(pitchMm, 1), comfortable: round(pitchMm * 2.5, 1) });
 
@@ -220,7 +236,7 @@ export const catalogFactSheet = () => {
     const { module: m } = spec;
     const rental = spec.cabinets.some(id => id.startsWith('rental')) ? ' rental' : '';
     const stock = defaultAvailability(spec) === 'in_stock' ? 'usually in stock in Addis (1–2 days)' : 'imported to order (14–21 days)';
-    return `- ${pitchCode(spec)} ${spec.technology} ${spec.environment}${rental}: ${m.pixelsW}×${m.pixelsH} px on a ${m.widthMm}×${m.heightMm} mm module, ${spec.ledPackage}, ${spec.scan} scan, ${lo}–${hi} nits, ${spec.refreshHz.join('/')} Hz, ${spec.ipRating}, ${spec.powerWPerM2.avg}/${spec.powerWPerM2.max} W/m² avg/max, ${stock}`;
+    return `- ${pitchCode(spec)} ${spec.technology} ${spec.environment}${rental}: ${m.pixelsW}×${m.pixelsH} px on a ${m.widthMm}×${m.heightMm} mm module, ${spec.ledPackage}, ${spec.scan} scan, ${lo}–${hi} nits, ${spec.refreshHz.join('/')} Hz, ${grayscaleLabel(spec)} grayscale, ${spec.ipRating}, ${spec.powerWPerM2.avg}/${spec.powerWPerM2.max} W/m² avg/max, ${stock}`;
   });
   const cabinets = Object.values(CABINET_FORMATS).map(c => `- ${c.widthMm}×${c.heightMm} mm ${c.environment} cabinet, ${c.material}, about ${c.weightKg} kg`);
   return [

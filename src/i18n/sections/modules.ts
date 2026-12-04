@@ -3,6 +3,19 @@ import { defineSectionText } from '../sectionText';
 /** Shared wording for catalog modules: environment, lead times and typical uses. */
 export const moduleText = defineSectionText({
   en: {
+    refresh: 'Refresh rate',
+    grayscale: 'Grayscale',
+    players: {
+      heading: 'Recommended player for this wall',
+      media: 'Media player · USB, Wi-Fi, 4G, scheduled content',
+      controller: 'Video controller · live HDMI input for events and worship',
+      resolution: 'Wall {w} × {h} px = {px} pixels · needs {ports} Gigabit port(s)',
+      tooLarge: 'Larger than one unit; split across units or use a higher-capacity processor',
+      capacity: '{px} px capacity',
+      note: 'Capacities assume ≈650,000 px per Gigabit port at 8-bit, 60 Hz; higher grayscale or frame rates lower them. We confirm the final port map.',
+      areaHeading: 'Screen one player drives at this pitch',
+      area: 'up to {area} m²'
+    },
     env: { indoor: 'Indoor', outdoor: 'Outdoor' },
     lead: {
       fast: 'In stock in Addis · ships in 24–48h',
@@ -18,6 +31,19 @@ export const moduleText = defineSectionText({
     }
   },
   am: {
+    refresh: 'የማደሻ መጠን',
+    grayscale: 'ግሬይስኬል',
+    players: {
+      heading: 'ለዚህ ግድግዳ የሚመከር ማጫወቻ',
+      media: 'ሚዲያ ማጫወቻ · USB፣ Wi-Fi፣ 4G፣ በፕሮግራም የሚጫወት ይዘት',
+      controller: 'የቪዲዮ መቆጣጠሪያ · ለዝግጅቶች እና ለአምልኮ የቀጥታ HDMI ግብዓት',
+      resolution: 'ግድግዳ {w} × {h} px = {px} ፒክስሎች · {ports} Gigabit ፖርት ያስፈልጋል',
+      tooLarge: 'ከአንድ መሣሪያ አቅም በላይ ነው፤ በብዙ መሣሪያዎች ይከፋፈሉ ወይም ከፍተኛ አቅም ያለው ፕሮሰሰር ይጠቀሙ',
+      capacity: '{px} px አቅም',
+      note: 'አቅሞቹ በ8-ቢት፣ 60 Hz በአንድ Gigabit ፖርት ≈650,000 px ይገምታሉ፤ ከፍ ያለ ግሬይስኬል ወይም ፍሬም ሬት ይቀንሳቸዋል። የመጨረሻውን የፖርት ካርታ እናረጋግጣለን።',
+      areaHeading: 'አንድ ማጫወቻ በዚህ ፒች የሚያሳየው የስክሪን መጠን',
+      area: 'እስከ {area} ሜ²'
+    },
     env: { indoor: 'የውስጥ', outdoor: 'የውጭ' },
     lead: {
       fast: 'አዲስ አበባ በክምችት · በ24–48 ሰዓት ይላካል',
@@ -33,6 +59,19 @@ export const moduleText = defineSectionText({
     }
   },
   om: {
+    refresh: 'Refresh rate',
+    grayscale: 'Grayscale',
+    players: {
+      heading: 'Taphachiisaa dallaa kanaaf gorfamu',
+      media: 'Taphachiisaa miidiyaa · USB, Wi-Fi, 4G, qabiyyee sagantaa',
+      controller: 'To’ataa viidiyoo · galtee HDMI kallattii sagantaalee fi waaqeffannaaf',
+      resolution: 'Dallaa {w} × {h} px = pixels {px} · poortii Gigabit {ports} barbaachisa',
+      tooLarge: 'Dandeettii meeshaa tokkoo ni caala; meeshaalee hedduutti qoodaa yookaan processor dandeettii olaanaa qabu fayyadamaa',
+      capacity: 'dandeettii px {px}',
+      note: 'Dandeettiin poortii Gigabit tokkoon ≈650,000 px (8-bit, 60 Hz) yaada; grayscale yookaan frame rate olaanaan ni hir’isa. Kaartaa poortii dhumaa nuti ni mirkaneessina.',
+      areaHeading: 'Iskiriinii taphachiisaan tokko pitch kanaan oofu',
+      area: 'hanga m² {area}'
+    },
     env: { indoor: 'Keessaa', outdoor: 'Alaa' },
     lead: {
       fast: 'Kuusaa Finfinnee keessa jira · sa’aatii 24–48 keessatti ergama',
@@ -48,6 +87,19 @@ export const moduleText = defineSectionText({
     }
   },
   ti: {
+    refresh: 'ናይ ምሕዳስ መጠን',
+    grayscale: 'ግሬይስኬል',
+    players: {
+      heading: 'ነዚ መንደቕ ዝምከር ተጻዋቲ',
+      media: 'ሚድያ ተጻዋቲ · USB፣ Wi-Fi፣ 4G፣ ብመደብ ዝጻወት ትሕዝቶ',
+      controller: 'ቪድዮ መቆጻጸሪ · ንፍጻመታትን ኣምልኾን ቀጥታ HDMI እታዊ',
+      resolution: 'መንደቕ {w} × {h} px = {px} ፒክስላት · {ports} Gigabit ፖርት የድሊ',
+      tooLarge: 'ካብ ዓቕሚ ሓደ መሳርሒ ይበዝሕ፤ ኣብ ብዙሓት መሳርሒታት ምቅሉ ወይ ልዑል ዓቕሚ ዘለዎ ፕሮሰሰር ተጠቐሙ',
+      capacity: '{px} px ዓቕሚ',
+      note: 'ዓቕምታት ብ8-ቢት፣ 60 Hz ኣብ ሓደ Gigabit ፖርት ≈650,000 px ይግምቱ፤ ዝለዓለ ግሬይስኬል ወይ ፍሬም ሬት የጉድሎም። ናይ መወዳእታ ካርታ ፖርት ነረጋግጽ።',
+      areaHeading: 'ሓደ ተጻዋቲ ብዚ ፒች ዘርኢ ስክሪን',
+      area: 'ክሳብ {area} ሜ²'
+    },
     env: { indoor: 'ውሽጣዊ', outdoor: 'ደጋዊ' },
     lead: {
       fast: 'ኣብ ክምችት ኣዲስ ኣበባ · ኣብ 24–48 ሰዓት ይለኣኽ',
@@ -63,6 +115,19 @@ export const moduleText = defineSectionText({
     }
   },
   so: {
+    refresh: 'Refresh rate',
+    grayscale: 'Grayscale',
+    players: {
+      heading: 'Ciyaariyaha lagu taliyay darbigan',
+      media: 'Ciyaariye warbaahineed · USB, Wi-Fi, 4G, nuxur la jadwaleeyay',
+      controller: 'Xakameeye fiidiyow · gelin HDMI toos ah oo munaasabadaha iyo cibaadada',
+      resolution: 'Darbiga {w} × {h} px = {px} pixels · wuxuu u baahan yahay {ports} port Gigabit',
+      tooLarge: 'Wuu ka weyn yahay awoodda hal qalab; u qaybi qalabyo badan ama isticmaal processor awood sare leh',
+      capacity: 'awood {px} px',
+      note: 'Awooduhu waxay u qaataan ≈650,000 px port Gigabit kasta (8-bit, 60 Hz); grayscale ama frame rate sare ayaa yareeya. Khariidadda port-ka ugu dambaysa waan xaqiijinaa.',
+      areaHeading: 'Shaashadda hal ciyaariye ku wado pitch-kan',
+      area: 'ilaa {area} m²'
+    },
     env: { indoor: 'Gudaha', outdoor: 'Dibadda' },
     lead: {
       fast: 'Waa yaal Addis · waxaa la diraa 24–48 saacadood',

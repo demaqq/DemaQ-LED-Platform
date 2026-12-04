@@ -5,9 +5,10 @@ import { fill, useSectionText } from '../i18n/sectionText';
 import { moduleGuideText } from '../i18n/sections/moduleGuide';
 import { moduleText } from '../i18n/sections/modules';
 import { useModuleStock } from '../hooks/useModuleStock';
+import { LED_PLAYERS, PLAYER_BRANDS, playerAreaM2, type LEDPlayer } from '../data/ledPlayers';
 import {
   CABINET_FORMATS, CORE_PITCH_CLASSES, LED_MODULES, RENTAL_PITCH_CLASSES,
-  cabinetPixels, exactPitchMm, moduleById, pitchCode, recommendPitchClasses, viewingDistanceM,
+  cabinetPixels, exactPitchMm, grayscaleLabel, moduleById, pitchCode, recommendPitchClasses, viewingDistanceM,
   type LEDModuleSpec, type ModuleEnvironment, type ModuleTechnology, type PitchClass
 } from '../data/ledModules';
 
@@ -75,6 +76,7 @@ export const LEDModuleGuide: React.FC<LEDModuleGuideProps> = ({ onSelectForCalcu
     [g.card.scan, selected.scan],
     [g.card.brightness, `${num(selected.brightnessNits[0])} – ${num(selected.brightnessNits[1])} nits`],
     [g.card.refresh, selected.refreshHz.map(hz => `${num(hz)} Hz`).join(' / ')],
+    [mt.grayscale, grayscaleLabel(selected)],
     [g.card.protection, selected.ipRating],
     [g.card.power, `${selected.powerWPerM2.avg} / ${selected.powerWPerM2.max} W/m²`],
     ...selected.cabinets.map((id): [string, string] => {
@@ -83,6 +85,12 @@ export const LEDModuleGuide: React.FC<LEDModuleGuideProps> = ({ onSelectForCalcu
       return [g.card.cabinet, fill(g.card.cabinetValue, { size: `${cab.widthMm} × ${cab.heightMm} mm`, w: px.w, h: px.h, kg: cab.weightKg })];
     }),
     [g.card.viewing, fill(g.card.viewingValue, { min: viewing.min, comfortable: viewing.comfortable })]
+  ];
+
+  // Screen area each player drives at this pitch, grouped by brand; live controllers listed last.
+  const playerGroups: Array<[string, LEDPlayer[]]> = [
+    ...PLAYER_BRANDS.map((brand): [string, LEDPlayer[]] => [brand, LED_PLAYERS.filter(p => p.brand === brand && p.role === 'media')]),
+    ['NovaStar VX', LED_PLAYERS.filter(p => p.role === 'controller')]
   ];
 
   return (
@@ -203,6 +211,7 @@ export const LEDModuleGuide: React.FC<LEDModuleGuideProps> = ({ onSelectForCalcu
                             }`}
                           >
                             <span className="block font-bold">{pitchCode(spec)}</span>
+                            <span className={`block text-[10px] ${active ? 'opacity-90' : muted}`}>{num(Math.max(...spec.refreshHz))} Hz</span>
                             <span className={`block text-[10px] ${active ? 'opacity-90' : s.availability === 'in_stock' ? 'text-emerald-600 dark:text-emerald-400' : 'text-cyan-700 dark:text-cyan-300'}`}>
                               {s.badge}
                             </span>
@@ -245,6 +254,19 @@ export const LEDModuleGuide: React.FC<LEDModuleGuideProps> = ({ onSelectForCalcu
             ))}
           </dl>
           {selected.note && <p className={`mt-3 text-xs ${muted}`}>{selected.note}</p>}
+          <div className="mt-4">
+            <div className={`text-xs font-semibold mb-1.5 ${muted}`}>{mt.players.areaHeading}</div>
+            <dl className="space-y-1 text-[11px]">
+              {playerGroups.map(([group, players]) => (
+                <div key={group} className="flex gap-2">
+                  <dt className="font-semibold shrink-0 w-24">{group}</dt>
+                  <dd className="font-mono">
+                    {players.map(p => `${p.model.replace('Taurus ', '')} ${fill(mt.players.area, { area: playerAreaM2(p, mm) })}`).join(' · ')}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
           <div className="mt-4">
             <div className={`text-xs font-semibold mb-1.5 ${muted}`}>{g.card.uses}</div>
             <div className="flex flex-wrap gap-1.5">

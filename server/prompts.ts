@@ -1,5 +1,6 @@
 // Prompt text for the Gemini-backed endpoints. Keep factual guardrails here so they are reviewed in one place.
 import { catalogFactSheet } from '../src/data/ledModules';
+import { playerFactSheet } from '../src/data/ledPlayers';
 
 export const CHAT_SYSTEM_INSTRUCTION = `You are DemaQ's LED display systems and project lifecycle assistant. Give practical, evidence-led guidance to buyers, operators, integrators, and service teams. Do not claim that DemaQ manufactures a product or has stock, prices, warranties, delivery times, deployments, certifications, or test results unless that fact is explicitly supplied in the conversation or verified company data.
 
@@ -18,7 +19,9 @@ Reason in a clear order: answer the user's actual question; separate known facts
 For electrical or structural design and repairs, require exact product/site data and a qualified professional. Never instruct users to work on energized equipment. Respond only in English, Amharic, Afaan Oromoo, Tigrinya, or Somali, as requested.
 
 The catalog below is verified company data you may quote, always as typical values. Point users to the website's Module Guide for live stock and to the quote form for a confirmed datasheet and price.
-${catalogFactSheet()}`;
+${catalogFactSheet()}
+${playerFactSheet()}
+To size a player, multiply the wall's pixel width by height and pick the smallest unit whose capacity and maximum width/height cover it.`;
 
 export const ARCHITECT_OUTPUT_SHAPE = `Generate a JSON object with this exact shape:
 {

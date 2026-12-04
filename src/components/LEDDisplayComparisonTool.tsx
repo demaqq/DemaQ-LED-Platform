@@ -3,7 +3,7 @@ import { Layers, Check, Zap, Truck, Clock, Plus, Cpu, Monitor } from 'lucide-rea
 import { useApp } from '../context/AppContext';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { comparisonText } from '../i18n/sections/comparison';
-import { CABINET_FORMATS, exactPitchMm, moduleById, pitchCode, type LEDModuleSpec, type ModuleTechnology } from '../data/ledModules';
+import { CABINET_FORMATS, exactPitchMm, grayscaleLabel, moduleById, pitchCode, type LEDModuleSpec, type ModuleTechnology } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 import { moduleText } from '../i18n/sections/modules';
 
@@ -93,7 +93,7 @@ function buildModel(entry: ModelEntry, categoryType: DisplaySpecModel['categoryT
     packaging: categoryType === 'rental'
       ? `${TECH_LABEL[spec.technology]} · ${cabinets} ${CABINET_FORMATS[spec.cabinets[0]].material.toLowerCase()}`
       : `${TECH_LABEL[spec.technology]} · ${spec.ledPackage}`,
-    scanMode: `${spec.scan} scan`,
+    scanMode: `${spec.scan} scan · ${grayscaleLabel(spec)} grayscale typical`,
     refreshRate: `${spec.refreshHz.map(hz => `${num(hz)} Hz`).join(' / ')} typical`,
     contrast: TYPICAL_CONTRAST[spec.technology],
     brightness: `${num(lo)} – ${num(hi)} nits typical`,

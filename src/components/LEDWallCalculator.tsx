@@ -4,8 +4,10 @@ import { Download, ArrowRight, Truck, Clock, Cpu, Magnet, Box, CheckCircle2 } fr
 import { useApp } from '../context/AppContext';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { calculatorText } from '../i18n/sections/calculator';
-import { CABINET_FORMATS, LED_MODULES, cabinetPowerW, exactPitchMm, moduleById, modulesFor, nearestModule, pitchCode, type CabinetFormatId, type LEDModuleSpec } from '../data/ledModules';
+import { CABINET_FORMATS, LED_MODULES, cabinetPowerW, exactPitchMm, grayscaleLabel, moduleById, modulesFor, nearestModule, pitchCode, type CabinetFormatId, type LEDModuleSpec } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
+import { playerSummaryEnglish } from '../data/ledPlayers';
+import { PlayerRecommendation } from './PlayerRecommendation';
 import { moduleText } from '../i18n/sections/modules';
 
 interface LEDWallCalculatorProps {
@@ -74,6 +76,8 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
       pitch: pitchCode(spec),
       tag: [showTech ? spec.technology : '', showEnv ? mt.env[spec.environment] : ''].filter(Boolean).join(' · '),
       mm: exactPitchMm(spec),
+      refresh: `${spec.refreshHz.map(hz => hz.toLocaleString('en-US')).join(' / ')} Hz`,
+      grayscale: grayscaleLabel(spec),
       availability: status.availability,
       leadTime: status.leadEnglish,
       leadText: status.leadText
@@ -206,14 +210,7 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
       const powerSuppliesCount = totalUnits; // 1 PSU per cabinet
 
       // Controller selection by pixel capacity
-      let recommendedController = 'NovaStar VX400 (2.6M px, 4x RJ45)';
-      if (totalPixels <= 650000) recommendedController = 'NovaStar TB1 / Taurus TB30 (650K px)';
-      else if (totalPixels <= 1300000) recommendedController = 'NovaStar VX400 / TB2 (1.3M px)';
-      else if (totalPixels <= 2600000) recommendedController = 'NovaStar VX400 (2.6M px, 4-Port Output)';
-      else if (totalPixels <= 3900000) recommendedController = 'NovaStar VX600 (3.9M px, 6-Port Output)';
-      else if (totalPixels <= 6500000) recommendedController = 'NovaStar VX1000 (6.5M px, 10-Port Output, 4K In)';
-      else if (totalPixels <= 10400000) recommendedController = 'NovaStar VX16s / NovaPro UHD Jr (10.4M px, 16-Port 4K)';
-      else recommendedController = 'NovaStar MX40 Pro COEX Modular System';
+      const recommendedController = playerSummaryEnglish(resolutionW, resolutionH);
 
       return {
         mode: 'cabinet' as const,
@@ -243,6 +240,8 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
         availability: activeCabinetPitch.availability,
         leadTime: activeCabinetPitch.leadTime,
         leadText: activeCabinetPitch.leadText,
+        refresh: activeCabinetPitch.refresh,
+        grayscale: activeCabinetPitch.grayscale,
         powerSuppliesCount,
         receivingCardsCount,
         magnetsCount: 0,
@@ -293,14 +292,7 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
       const magnetsCount = totalUnits * 4;
 
       // Controller selection by pixel capacity
-      let recommendedController = 'NovaStar VX400 (2.6M px, 4x RJ45)';
-      if (totalPixels <= 650000) recommendedController = 'NovaStar TB1 / Taurus TB30 (650K px)';
-      else if (totalPixels <= 1300000) recommendedController = 'NovaStar VX400 / TB2 (1.3M px)';
-      else if (totalPixels <= 2600000) recommendedController = 'NovaStar VX400 (2.6M px, 4-Port Output)';
-      else if (totalPixels <= 3900000) recommendedController = 'NovaStar VX600 (3.9M px, 6-Port Output)';
-      else if (totalPixels <= 6500000) recommendedController = 'NovaStar VX1000 (6.5M px, 10-Port Output, 4K In)';
-      else if (totalPixels <= 10400000) recommendedController = 'NovaStar VX16s / NovaPro UHD Jr (10.4M px, 16-Port 4K)';
-      else recommendedController = 'NovaStar MX40 Pro COEX Modular System';
+      const recommendedController = playerSummaryEnglish(resolutionW, resolutionH);
 
       return {
         mode: 'modular' as const,
@@ -330,6 +322,8 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
         availability: activeModularPitch.availability,
         leadTime: activeModularPitch.leadTime,
         leadText: activeModularPitch.leadText,
+        refresh: activeModularPitch.refresh,
+        grayscale: activeModularPitch.grayscale,
         powerSuppliesCount,
         receivingCardsCount,
         magnetsCount,
@@ -385,6 +379,8 @@ Installation Mode: ${calc.mode === 'cabinet' ? 'Standard Die-Cast Aluminum Cabin
 - Product Series: ${calc.seriesName}
 - Packaging Technology: ${calc.packagingTech}
 - Pixel Pitch: ${calc.pitchLabel} (${calc.pitchMm} mm)
+- Refresh Rate: ${calc.refresh} (typical)
+- Grayscale: ${calc.grayscale} (typical, set by receiving card)
 - Unit Dimension: ${calc.unitWidthMm}mm (W) × ${calc.unitHeightMm}mm (H)
 - Unit Array: ${calc.unitsWide} Wide × ${calc.unitsHigh} High (${calc.totalUnits} ${calc.unitLabel} Total)
 - Inventory Lead Time: ${calc.leadText}
@@ -808,6 +804,8 @@ Generated by DEMAQ Video Wall Engineering Configurator.
               </div>
               <p className="-mt-2 mb-5 text-[11px] leading-snug text-slate-600 dark:text-slate-400">{mt.typicalNote}</p>
 
+              <PlayerRecommendation widthPx={calc.resolutionW} heightPx={calc.resolutionH} isLight={isLight} />
+
               {/* Hardware Bill of Materials Box */}
               <div className={`p-3.5 rounded-xl border mb-5 text-xs ${
                 isLight ? 'bg-slate-100/70 border-slate-300 shadow-xs text-slate-800' : 'bg-slate-900/80 border-slate-800 text-slate-200'
@@ -831,9 +829,13 @@ Generated by DEMAQ Video Wall Engineering Configurator.
                       <span className="font-bold text-slate-900 dark:text-white">{calc.magnetsCount} Studs</span>
                     </div>
                   )}
-                  <div className="flex justify-between">
-                    <span className="text-slate-600 dark:text-slate-400">{w.processor}</span>
-                    <span className="font-bold text-cyan-600 dark:text-cyan-400 truncate max-w-[200px]">{calc.recommendedController}</span>
+                  <div className="flex justify-between gap-3">
+                    <span className="text-slate-600 dark:text-slate-400">{mt.refresh} · {mt.grayscale}</span>
+                    <span className="font-bold font-mono text-slate-900 dark:text-white text-right">{calc.refresh} · {calc.grayscale}</span>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <span className="text-slate-600 dark:text-slate-400 shrink-0">{w.processor}</span>
+                    <span className="font-bold text-cyan-600 dark:text-cyan-400 text-right">{calc.recommendedController}</span>
                   </div>
                 </div>
               </div>

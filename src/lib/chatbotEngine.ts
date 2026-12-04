@@ -1,3 +1,4 @@
+import { playerSummaryEnglish } from '../data/ledPlayers';
 import { LED_MODULES, defaultAvailability, exactPitchMm, pitchCode, recommendPitchClasses, viewingDistanceM } from '../data/ledModules';
 
 export type ChatbotLanguage = 'en' | 'am' | 'om' | 'ti' | 'so';
@@ -54,6 +55,7 @@ const COPY: Record<ChatbotLanguage, {
   inStock: string;
   imported: string;
   guideChip: string;
+  playerFit: string;
 }> = {
   en: {
     calculation: 'Screen area estimate: {width} m × {height} m = {area} m².\n• This is area only. A pixel grid needs the exact pixel pitch, and the finished resolution must fit whole modules/cabinets and controller capacity.\n• Share the pitch or exact product model to estimate the theoretical grid. This is not a quotation or electrical/structural design.',
@@ -85,7 +87,8 @@ const COPY: Record<ChatbotLanguage, {
     tooFine: 'We supply P1.2 to P10. Pitches finer than P1.2 are not offered; P1.2 COB is our finest option.',
     inStock: 'usually in stock in Addis',
     imported: 'imported to order, 14–21 days',
-    guideChip: 'Open the Module Guide'
+    guideChip: 'Open the Module Guide',
+    playerFit: 'Player sizing for {px} pixels: {summary}. We confirm the final port map.'
   },
   am: {
     calculation: 'የስክሪኑ ስፋት ግምት፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• ይህ የስፋት ስሌት ብቻ ነው። የፒክስል ፍርግርግ ለማስላት ትክክለኛው ፒክስል ፒች ያስፈልጋል፤ የመጨረሻው ጥራትም ከሞጁል/ካቢኔት ብዛትና ከቆጣጠሪው ጋር መጣጣም አለበት።\n• የፒክስል ፒችን ወይም የምርት ሞዴሉን ያጋሩ። ይህ ግምት ነው፤ የዋጋ ጥቅስ ወይም የኤሌክትሪክ/መዋቅር ዲዛይን አይደለም።',
@@ -117,7 +120,8 @@ const COPY: Record<ChatbotLanguage, {
     tooFine: 'የምናቀርበው ከP1.2 እስከ P10 ነው። ከP1.2 ያነሰ ፒች አናቀርብም፤ P1.2 COB በጣም ትንሹ አማራጫችን ነው።',
     inStock: 'ብዙ ጊዜ አዲስ አበባ በክምችት',
     imported: 'በትዕዛዝ የሚመጣ፣ 14–21 ቀናት',
-    guideChip: 'የሞጁል መመሪያን ክፈት'
+    guideChip: 'የሞጁል መመሪያን ክፈት',
+    playerFit: 'ለ{px} ፒክስሎች የማጫወቻ ምርጫ፡ {summary}። የመጨረሻውን የፖርት ካርታ እናረጋግጣለን።'
   },
   om: {
     calculation: 'Tilmaama bal’ina iskiriinii: {width} m × {height} m = {area} m².\n• Kun bal’ina qofa. Grid pikselii shallaguuf pixel pitch sirrii barbaachisa; qulqullinni xumuraa baay’ina moojuulii/kaabineetii guutuu fi dandeettii controller waliin wal simuu qaba.\n• Pixel pitch ykn moodeela oomishaa ergaa. Kun tilmaama qofa; gatii ykn dizaayinii elektirikii/caasaa miti.',
@@ -149,7 +153,8 @@ const COPY: Record<ChatbotLanguage, {
     tooFine: 'Nuti P1.2 hanga P10 dhiyeessina. Pitch P1.2 gadii hin dhiyeessinu; P1.2 COB filannoo keenya isa xiqqaadha.',
     inStock: 'yeroo baay’ee Finfinnee kuusaa keessa jira',
     imported: 'ajajaan gala, guyyoota 14–21',
-    guideChip: 'Qajeelfama Moojuulii bani'
+    guideChip: 'Qajeelfama Moojuulii bani',
+    playerFit: 'Filannoo taphachiisaa pixels {px}f: {summary}. Kaartaa poortii dhumaa ni mirkaneessina.'
   },
   ti: {
     calculation: 'ግምት ስፍሓት ስክሪን፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• እዚ ስፍሓት ጥራይ እዩ። ፒክስል ግሪድ ንምስላ ትኽክለኛ ፒክስል ፒች የድሊ፤ ናይ መወዳእታ ጥራይ ምስ ምሉእ ሞጁላት/ካቢኔታትን ዓቕሚ ኮንትሮለርን ክሰማማዕ ኣለዎ።\n• ፒች ወይ ሞዴል ፍርያት ስደዱ። እዚ ግምት እዩ፤ ዋጋ ወይ ኤሌክትሪካዊ/መዋቕራዊ ዲዛይን ኣይኮነን።',
@@ -181,7 +186,8 @@ const COPY: Record<ChatbotLanguage, {
     tooFine: 'ንሕና ካብ P1.2 ክሳብ P10 ነቕርብ። ካብ P1.2 ዝነኣሰ ፒች ኣይነቕርብን፤ P1.2 COB ዝነኣሰ ምርጫና እዩ።',
     inStock: 'መብዛሕትኡ ግዜ ኣብ ኣዲስ ኣበባ ኣብ ክምችት',
     imported: 'ብትእዛዝ ዝመጽእ፣ 14–21 መዓልታት',
-    guideChip: 'መምርሒ ሞጁል ክፈት'
+    guideChip: 'መምርሒ ሞጁል ክፈት',
+    playerFit: 'ምርጫ ተጻዋቲ ን{px} ፒክስላት፡ {summary}። ናይ መወዳእታ ካርታ ፖርት ነረጋግጽ።'
   },
   so: {
     calculation: 'Qiyaasta aagga shaashadda: {width} m × {height} m = {area} m².\n• Tani waa aagga oo keliya. Xisaabinta grid-ka pixels-ku waxay u baahan tahay pixel pitch-ka saxda ah; xallinta shaashadda dhammaatayna waa inay la jaanqaaddaa modules/kabinnada buuxa iyo awoodda controller-ka.\n• Soo sheeg pitch-ka ama model-ka badeecadda. Tani waa qiyaas; ma aha qiime ama naqshad koronto/qaab-dhismeed.',
@@ -213,7 +219,8 @@ const COPY: Record<ChatbotLanguage, {
     tooFine: 'Waxaan bixinaa P1.2 ilaa P10. Pitch ka yar P1.2 lama bixiyo; P1.2 COB waa doorashadayada ugu yar.',
     inStock: 'badanaa wuu yaal Addis',
     imported: 'dalab ayaa lagu keenaa, 14–21 maalmood',
-    guideChip: 'Fur Hagaha Moduulka'
+    guideChip: 'Fur Hagaha Moduulka',
+    playerFit: 'Doorashada ciyaariyaha {px} pixels: {summary}. Khariidadda port-ka ugu dambaysa waan xaqiijinaa.'
   }
 };
 
@@ -391,6 +398,7 @@ export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en'):
         pixels: spec.totalPixels.toLocaleString()
       };
       reply += `\n• ${copy.pixelEstimate.replace(/\{(\w+)\}/g, (placeholder, key: string) => pixelValues[key] ?? placeholder)}`;
+      reply += `\n• ${fillCopy(copy.playerFit, { px: spec.totalPixels.toLocaleString('en-US'), summary: playerSummaryEnglish(spec.resW, spec.resH) })}`;
     }
     return { reply, chips };
   }
