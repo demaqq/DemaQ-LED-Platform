@@ -50,11 +50,11 @@ export const sectorsText = defineSectionText({
       },
       dooh: {
         name: 'Outdoor Commercial DOOH', shortTitle: 'Digital billboards & facades', targetRole: 'Media agency owners, real-estate developers & malls',
-        headline: '9,500-nit visibility in direct sunlight with automatic dimming',
+        headline: '7,500-nit visibility in direct sunlight with automatic dimming',
         coreChallenge: 'Direct equatorial sunlight makes standard screens unreadable, heavy rainy seasons corrode cheap modules, and night-time brightness has to be dimmed.',
         solutionBlueprint: 'High-brightness common-cathode outdoor modules that use less power, IP65 waterproof cabinets front and rear, a built-in light sensor, and Huidu 4G multi-screen cloud management.',
         weatherRating: 'IP65 weather- & dust-sealed', leadTime: 'P4.81 in stock (48h) or 21-day air import',
-        factors: ['Structural steel engineered for 120 km/h wind loads', 'Automatic brightness ramp from 9,500 nits down to 1,200 nits at night', 'Cloud scheduling lets you sell ad slots to many brands at once'],
+        factors: ['Structural steel engineered for 120 km/h wind loads', 'Automatic brightness ramp from 7,500 nits down to 1,200 nits at night', 'Cloud scheduling lets you sell ad slots to many brands at once'],
         warrantyNote: 'Includes structural pylon calculations, 4G cluster gateway, IP65 cabinets & brightness calibration'
       },
       staging: {
@@ -125,11 +125,11 @@ export const sectorsText = defineSectionText({
       },
       dooh: {
         name: 'የውጭ የንግድ ማስታወቂያ (DOOH)', shortTitle: 'ዲጂታል ቢልቦርዶች እና የሕንፃ ገጽታዎች', targetRole: 'የሚዲያ ኤጀንሲ ባለቤቶች፣ የሪል እስቴት አልሚዎች እና የገበያ ማዕከላት',
-        headline: 'በቀጥታ የፀሐይ ብርሃን የሚታይ 9,500-ኒት ስክሪን ከራስ-ሰር ማደብዘዝ ጋር',
+        headline: 'በቀጥታ የፀሐይ ብርሃን የሚታይ 7,500-ኒት ስክሪን ከራስ-ሰር ማደብዘዝ ጋር',
         coreChallenge: 'ቀጥተኛ የፀሐይ ብርሃን መደበኛ ስክሪኖችን የማይነበቡ ያደርጋል፣ ከባድ ዝናብ ርካሽ ሞጁሎችን ያበላሻል፣ በምሽትም ብሩህነት መቀነስ አለበት።',
         solutionBlueprint: 'አነስተኛ ኃይል የሚጠቀሙ ከፍተኛ ብሩህነት ያላቸው common-cathode የውጭ ሞጁሎች፣ ከፊትና ከኋላ IP65 ውሃ የማያስገቡ ካቢኔቶች፣ አብሮ የተሰራ የብርሃን ዳሳሽ እና የHuidu 4G ክላውድ አስተዳደር።',
         weatherRating: 'IP65 ከአየር ሁኔታ እና ከአቧራ የተጠበቀ', leadTime: 'P4.81 በክምችት (48 ሰዓት) ወይም በ21 ቀን በአየር የሚመጣ',
-        factors: ['ለ120 ኪ.ሜ/ሰ የንፋስ ጫና የተቀረጸ የብረት መዋቅር', 'ብሩህነት በምሽት ከ9,500 ኒት ወደ 1,200 ኒት በራስ-ሰር ይቀንሳል', 'የክላውድ መርሐግብር የማስታወቂያ ቦታዎችን ለብዙ ብራንዶች በአንድ ጊዜ መሸጥ ያስችላል'],
+        factors: ['ለ120 ኪ.ሜ/ሰ የንፋስ ጫና የተቀረጸ የብረት መዋቅር', 'ብሩህነት በምሽት ከ7,500 ኒት ወደ 1,200 ኒት በራስ-ሰር ይቀንሳል', 'የክላውድ መርሐግብር የማስታወቂያ ቦታዎችን ለብዙ ብራንዶች በአንድ ጊዜ መሸጥ ያስችላል'],
         warrantyNote: 'የመዋቅር ስሌቶች፣ 4G መቆጣጠሪያ፣ IP65 ካቢኔቶች እና የብሩህነት ማስተካከያ ያካትታል'
       },
       staging: {
@@ -200,11 +200,11 @@ export const sectorsText = defineSectionText({
       },
       dooh: {
         name: 'Beeksisa Daldalaa Alaa (DOOH)', shortTitle: 'Billboordii dijitaalaa fi fuula gamoo', targetRole: 'Abbootii ejansii miidiyaa, misoomsitoota qabeenyaa fi gabaa daldalaa',
-        headline: 'Iskiriinii nits 9,500 aduu kallattii keessatti mul’atu, of-danda’ee dimmisu',
+        headline: 'Iskiriinii nits 7,500 aduu kallattii keessatti mul’atu, of-danda’ee dimmisu',
         coreChallenge: 'Aduun kallattii iskiriinii idilee dubbisuu dadhabsiisa, roobni cimaan moojulii gatii gadii ni balleessa, halkan immoo ifni hir’isuu qaba.',
         solutionBlueprint: 'Moojulii alaa common-cathode ifa olaanaa humna xiqqaa fayyadaman, kaabineetii IP65 bishaan hin seensifne fuulaa fi duubaan, sensarii ifaa ijaarame fi bulchiinsa cloud Huidu 4G.',
         weatherRating: 'IP65 qilleensaa fi awwaara irraa eegame', leadTime: 'P4.81 kuusaa keessa (sa’aatii 48) ykn guyyaa 21 xiyyaaraan',
-        factors: ['Caasaan sibiilaa dhiibbaa bubbee 120 km/h dandamachuuf qophaa’e', 'Ifni halkan nits 9,500 irraa gara 1,200 of-danda’ee gadi bu’a', 'Sagantaan cloud bakka beeksisaa maqaalee hedduuf yeroo tokkotti gurguruu dandeessisa'],
+        factors: ['Caasaan sibiilaa dhiibbaa bubbee 120 km/h dandamachuuf qophaa’e', 'Ifni halkan nits 7,500 irraa gara 1,200 of-danda’ee gadi bu’a', 'Sagantaan cloud bakka beeksisaa maqaalee hedduuf yeroo tokkotti gurguruu dandeessisa'],
         warrantyNote: 'Shallaggii caasaa, karra 4G, kaabineetii IP65 fi sirreeffama ifaa of keessatti qaba'
       },
       staging: {
@@ -275,11 +275,11 @@ export const sectorsText = defineSectionText({
       },
       dooh: {
         name: 'ናይ ደገ ንግዳዊ ምልክታ (DOOH)', shortTitle: 'ዲጂታል ቢልቦርድታትን ገጻት ህንጻን', targetRole: 'ወነንቲ ኤጀንሲ ሚድያ፣ ሰራሕቲ ንብረትን ማእከላት ዕዳጋን',
-        headline: 'ኣብ ቀጥታ ብርሃን ጸሓይ ዝረአ 9,500 ኒት ስክሪን ምስ ባዕሉ ምድብዛዝ',
+        headline: 'ኣብ ቀጥታ ብርሃን ጸሓይ ዝረአ 7,500 ኒት ስክሪን ምስ ባዕሉ ምድብዛዝ',
         coreChallenge: 'ቀጥታ ብርሃን ጸሓይ ልሙዳት ስክሪናት ዘይንበቡ ይገብር፣ ከቢድ ዝናብ ሕሱራት ሞጁላት የበላሽው፣ ብለይቲ ድማ ብርሃን ክንክይ ኣለዎ።',
         solutionBlueprint: 'ውሑድ ሓይሊ ዝጥቀሙ ልዑል ብርሃን ዘለዎም common-cathode ናይ ደገ ሞጁላት፣ ቅድምን ድሕሪትን IP65 ማይ ዘይሰግሮም ካቢኔታት፣ ዝተሃንጸ መለለዪ ብርሃንን ምሕደራ ክላውድ Huidu 4Gን።',
         weatherRating: 'IP65 ካብ ኩነታት ኣየርን ደሮናን ዝተሓለወ', leadTime: 'P4.81 ኣብ ክምችት (48 ሰዓት) ወይ ብ21 መዓልቲ ብነፋሪት',
-        factors: ['ንጸቕጢ ንፋስ 120 ኪ.ሜ/ሰ ዝተቐረጸ መዋቕር ሓጺን', 'ብለይቲ ብርሃን ካብ 9,500 ኒት ናብ 1,200 ኒት ባዕሉ ይንኪ', 'መደብ ክላውድ ቦታታት ምልክታ ንብዙሓት ብራንድታት ብሓደ ግዜ ንምሻጥ የኽእል'],
+        factors: ['ንጸቕጢ ንፋስ 120 ኪ.ሜ/ሰ ዝተቐረጸ መዋቕር ሓጺን', 'ብለይቲ ብርሃን ካብ 7,500 ኒት ናብ 1,200 ኒት ባዕሉ ይንኪ', 'መደብ ክላውድ ቦታታት ምልክታ ንብዙሓት ብራንድታት ብሓደ ግዜ ንምሻጥ የኽእል'],
         warrantyNote: 'ስሌታት መዋቕር፣ 4G መቆጻጸሪ፣ IP65 ካቢኔታትን ምስትኽኻል ብርሃንን የጠቓልል'
       },
       staging: {
@@ -350,11 +350,11 @@ export const sectorsText = defineSectionText({
       },
       dooh: {
         name: 'Xayeysiiska Ganacsiga Dibadda (DOOH)', shortTitle: 'Boodhadh dijitaal ah iyo wejiyada dhismayaasha', targetRole: 'Milkiilayaasha hay’adaha warbaahinta, horumariyayaasha hantida iyo suuqyada waaweyn',
-        headline: 'Shaashad 9,500 nits ah oo qorraxda tooska ah lagu arko, iftiinkeeduna iskiis u yaraado',
+        headline: 'Shaashad 7,500 nits ah oo qorraxda tooska ah lagu arko, iftiinkeeduna iskiis u yaraado',
         coreChallenge: 'Qorraxda tooska ah ayaa shaashadaha caadiga ah ka dhigta kuwo aan la akhrin karin, roobabka culus waxay dumiyaan module-yada jaban, habeenkiina iftiinku waa inuu yaraado.',
         solutionBlueprint: 'Module-yo dibadda ah oo common-cathode ah oo iftiin sare leh koronto yarna isticmaala, kabinno IP65 ah oo biyo-diid ah hore iyo gadaal, dareeme iftiin oo ku dhex jira iyo maamulka cloud ee Huidu 4G.',
         weatherRating: 'IP65 oo cimilada iyo boodhka ka xiran', leadTime: 'P4.81 waa diyaar (48 saacadood) ama keenis diyaarad 21 maalmood',
-        factors: ['Qaab-dhismeed bir ah oo loogu talagalay culayska dabaysha 120 km/saacaddii', 'Iftiinka habeenkii wuxuu iskiis uga dhacaa 9,500 nits ilaa 1,200 nits', 'Jadwalka cloud-ku wuxuu kuu suurtageliyaa inaad meelaha xayeysiiska u iibiso summado badan isla mar'],
+        factors: ['Qaab-dhismeed bir ah oo loogu talagalay culayska dabaysha 120 km/saacaddii', 'Iftiinka habeenkii wuxuu iskiis uga dhacaa 7,500 nits ilaa 1,200 nits', 'Jadwalka cloud-ku wuxuu kuu suurtageliyaa inaad meelaha xayeysiiska u iibiso summado badan isla mar'],
         warrantyNote: 'Waxaa ku jira xisaabinta qaab-dhismeedka, albaabka 4G, kabinnada IP65 iyo hagaajinta iftiinka'
       },
       staging: {

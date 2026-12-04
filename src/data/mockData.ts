@@ -298,7 +298,7 @@ export const ledProducts: LEDProduct[] = [
     packagingTech: 'GOB (Glue-On-Board)',
     availability: 'in_stock',
     deliveryLeadTime: 'In-Stock: Ships in 24 - 48 Hours',
-    tagline: 'Armored Epoxy Surface · Impact & Collision Proof · High-Traffic Ready',
+    tagline: 'Armored Epoxy Surface · Knock-Resistant · High-Traffic Ready',
     description: 'Our most popular in-stock commercial screen. Features optical epoxy Glue-On-Board encapsulation protecting diodes from accidental knocks, moisture, and dust in retail stores, schools, and churches.',
     ...fromCatalog(['p2.5-gob', 'p3-gob']),
     contrastRatio: '5,000:1',

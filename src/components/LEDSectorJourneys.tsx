@@ -121,7 +121,7 @@ export const SECTOR_JOURNEYS: SectorJourney[] = [
     targetRole: 'Media Agency Owners, Real Estate Developers & Malls',
     icon: Radio,
     accentColor: 'from-emerald-500 to-teal-500',
-    headline: '9,500 Nits Direct Sunlight Visibility with EMA-Compliant Automatic Dimming',
+    headline: '7,500 Nits Direct Sunlight Visibility with EMA-Compliant Automatic Dimming',
     coreChallenge: 'Equatorial direct sunlight renders standard screens unreadable. Heavy rainy seasons corrode cheap modules, while Ethiopian Media Authority mandates nighttime photodiode dimming.',
     solutionBlueprint: 'High-brightness common-cathode outdoor modules saving 35% power, IP65 waterproof front & rear cabinets, integrated photodiode light sensor, and Huidu 4G multi-screen cloud clustering.',
     keySpecs: {
@@ -134,7 +134,7 @@ export const SECTOR_JOURNEYS: SectorJourney[] = [
     },
     ethiopianFactors: [
       'Certified structural steel engineering signed off for 120 km/h wind loads',
-      'Automatic brightness ramp from 9,500 nits down to 1,200 nits to comply with EMA laws',
+      'Automatic brightness ramp from 7,500 nits down to 1,200 nits to comply with EMA laws',
       'Cloud scheduling allows selling ad slots to 20+ national brands simultaneously'
     ],
     turnkeyQuotation: {

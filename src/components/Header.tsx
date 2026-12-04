@@ -9,6 +9,7 @@ import {
   BookOpen,
   ChevronDown,
   Layers,
+  Boxes,
   Eye,
   Cpu,
   Briefcase,
@@ -160,6 +161,7 @@ export const Header: React.FC<HeaderProps> = ({
   const NAV_ITEMS = [
     { id: 'ai-architect', label: t.nav?.aiArchitect || 'AI Architect', icon: Sparkles, color: 'text-amber-500' },
     { id: 'comparison-matrix', label: t.nav?.comparison || 'Spec Comparison', icon: Layers, color: 'text-cyan-500' },
+    { id: 'module-guide', label: h.nav.moduleGuide, icon: Boxes, color: 'text-cyan-400' },
     { id: 'calculator', label: t.nav?.calculator || 'Wall Calculator', icon: Calculator, color: 'text-teal-500' },
     { id: 'products', label: t.nav?.products || 'Products & Stock', icon: Monitor, color: 'text-blue-500' },
     { id: 'controllers', label: t.nav?.controllers || 'Controllers Ecosystem', icon: Cpu, color: 'text-purple-500' },

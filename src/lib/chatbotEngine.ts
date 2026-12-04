@@ -1,3 +1,5 @@
+import { LED_MODULES, defaultAvailability, exactPitchMm, pitchCode, recommendPitchClasses, viewingDistanceM } from '../data/ledModules';
+
 export type ChatbotLanguage = 'en' | 'am' | 'om' | 'ti' | 'so';
 
 export interface ChatbotSpecResult {
@@ -44,6 +46,14 @@ const COPY: Record<ChatbotLanguage, {
   calculatorChip: string;
   maintenanceChip: string;
   whatsappChip: string;
+  moduleIntro: string;
+  viewingRule: string;
+  distanceFit: string;
+  distanceNone: string;
+  tooFine: string;
+  inStock: string;
+  imported: string;
+  guideChip: string;
 }> = {
   en: {
     calculation: 'Screen area estimate: {width} m × {height} m = {area} m².\n• This is area only. A pixel grid needs the exact pixel pitch, and the finished resolution must fit whole modules/cabinets and controller capacity.\n• Share the pitch or exact product model to estimate the theoretical grid. This is not a quotation or electrical/structural design.',
@@ -67,7 +77,15 @@ const COPY: Record<ChatbotLanguage, {
     quoteChip: 'Request a quote',
     calculatorChip: 'Open wall calculator',
     maintenanceChip: 'Open maintenance',
-    whatsappChip: 'WhatsApp DemaQ'
+    whatsappChip: 'WhatsApp DemaQ',
+    moduleIntro: 'Our {pitch} modules (typical values; the quoted datasheet is final):',
+    viewingRule: 'Closest comfortable viewing ≈ {min} m; smooth from ≈ {comfortable} m.',
+    distanceFit: 'For viewers from about {distance} m, these pitches fit: {pitches}. A finer pitch looks sharper but costs more.',
+    distanceNone: 'No pitch in our P1.2 – P10 range is a natural fit for {distance} m. Share the venue details and we will advise.',
+    tooFine: 'We supply P1.2 to P10. Pitches finer than P1.2 are not offered; P1.2 COB is our finest option.',
+    inStock: 'usually in stock in Addis',
+    imported: 'imported to order, 14–21 days',
+    guideChip: 'Open the Module Guide'
   },
   am: {
     calculation: 'የስክሪኑ ስፋት ግምት፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• ይህ የስፋት ስሌት ብቻ ነው። የፒክስል ፍርግርግ ለማስላት ትክክለኛው ፒክስል ፒች ያስፈልጋል፤ የመጨረሻው ጥራትም ከሞጁል/ካቢኔት ብዛትና ከቆጣጠሪው ጋር መጣጣም አለበት።\n• የፒክስል ፒችን ወይም የምርት ሞዴሉን ያጋሩ። ይህ ግምት ነው፤ የዋጋ ጥቅስ ወይም የኤሌክትሪክ/መዋቅር ዲዛይን አይደለም።',
@@ -91,7 +109,15 @@ const COPY: Record<ChatbotLanguage, {
     quoteChip: 'የዋጋ ጥያቄ ይላኩ',
     calculatorChip: 'የስክሪን ማስያ',
     maintenanceChip: 'የጥገና ገጽ',
-    whatsappChip: 'DemaQ WhatsApp'
+    whatsappChip: 'DemaQ WhatsApp',
+    moduleIntro: 'የእኛ {pitch} ሞጁሎች (የተለመዱ እሴቶች፤ የመጨረሻው በዋጋ ማቅረቢያው ዝርዝር ይረጋገጣል)፡',
+    viewingRule: 'ምቹ የቅርብ እይታ ≈ {min} ሜ፤ ለስላሳ እይታ ከ ≈ {comfortable} ሜ።',
+    distanceFit: 'ከ{distance} ሜ ገደማ ለሚመለከቱ የሚስማሙ ፒቾች፡ {pitches}። ትንሹ ፒች የበለጠ ጥርት ያለ ቢሆንም ዋጋው ከፍ ይላል።',
+    distanceNone: 'በP1.2 – P10 ክልላችን ውስጥ ለ{distance} ሜ በቀጥታ የሚስማማ ፒች የለም። የቦታውን ዝርዝር ያጋሩን፤ እንመክራለን።',
+    tooFine: 'የምናቀርበው ከP1.2 እስከ P10 ነው። ከP1.2 ያነሰ ፒች አናቀርብም፤ P1.2 COB በጣም ትንሹ አማራጫችን ነው።',
+    inStock: 'ብዙ ጊዜ አዲስ አበባ በክምችት',
+    imported: 'በትዕዛዝ የሚመጣ፣ 14–21 ቀናት',
+    guideChip: 'የሞጁል መመሪያን ክፈት'
   },
   om: {
     calculation: 'Tilmaama bal’ina iskiriinii: {width} m × {height} m = {area} m².\n• Kun bal’ina qofa. Grid pikselii shallaguuf pixel pitch sirrii barbaachisa; qulqullinni xumuraa baay’ina moojuulii/kaabineetii guutuu fi dandeettii controller waliin wal simuu qaba.\n• Pixel pitch ykn moodeela oomishaa ergaa. Kun tilmaama qofa; gatii ykn dizaayinii elektirikii/caasaa miti.',
@@ -115,7 +141,15 @@ const COPY: Record<ChatbotLanguage, {
     quoteChip: 'Gatii gaafadhaa',
     calculatorChip: 'Shallaggii iskiriinii',
     maintenanceChip: 'Suphaa bani',
-    whatsappChip: 'WhatsApp DemaQ'
+    whatsappChip: 'WhatsApp DemaQ',
+    moduleIntro: 'Moojuulota {pitch} keenya (gatii idilee; ibsi gatii waliin kennamu isa dhumaati):',
+    viewingRule: 'Daawwannaa dhiyoo mijataa ≈ m {min}; daawwannaa miidhagaa ≈ m {comfortable} irraa.',
+    distanceFit: 'Daawwattoota m {distance} irraa ilaalaniif pitch armaan gadii ni ta’u: {pitches}. Pitch xiqqaan ifa caalaa qaba garuu gatiin isaa ol ka’a.',
+    distanceNone: 'Daangaa keenya P1.2 – P10 keessatti pitch m {distance}f kallattiin ta’u hin jiru. Odeeffannoo bakkichaa nuuf qoodaa; ni gorsina.',
+    tooFine: 'Nuti P1.2 hanga P10 dhiyeessina. Pitch P1.2 gadii hin dhiyeessinu; P1.2 COB filannoo keenya isa xiqqaadha.',
+    inStock: 'yeroo baay’ee Finfinnee kuusaa keessa jira',
+    imported: 'ajajaan gala, guyyoota 14–21',
+    guideChip: 'Qajeelfama Moojuulii bani'
   },
   ti: {
     calculation: 'ግምት ስፍሓት ስክሪን፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• እዚ ስፍሓት ጥራይ እዩ። ፒክስል ግሪድ ንምስላ ትኽክለኛ ፒክስል ፒች የድሊ፤ ናይ መወዳእታ ጥራይ ምስ ምሉእ ሞጁላት/ካቢኔታትን ዓቕሚ ኮንትሮለርን ክሰማማዕ ኣለዎ።\n• ፒች ወይ ሞዴል ፍርያት ስደዱ። እዚ ግምት እዩ፤ ዋጋ ወይ ኤሌክትሪካዊ/መዋቕራዊ ዲዛይን ኣይኮነን።',
@@ -139,7 +173,15 @@ const COPY: Record<ChatbotLanguage, {
     quoteChip: 'ዋጋ ሕተቱ',
     calculatorChip: 'ስሌት ስክሪን',
     maintenanceChip: 'ገጽ ጽገና',
-    whatsappChip: 'DemaQ WhatsApp'
+    whatsappChip: 'DemaQ WhatsApp',
+    moduleIntro: 'ናይና {pitch} ሞጁላት (ልሙዳት ዋጋታት፤ እቲ ምስ ዋጋ ዝቐርብ ዝርዝር መወዳእታ እዩ)፡',
+    viewingRule: 'ምቹእ ቀረባ ትርኢት ≈ {min} ሜ፤ ልሙጽ ትርኢት ካብ ≈ {comfortable} ሜ።',
+    distanceFit: 'ካብ {distance} ሜ ኣቢሉ ንዝርእዩ ዝሰማምዑ ፒቻት፡ {pitches}። ንኡስ ፒች ዝጸረየ እዩ ግን ዋጋኡ ይልዓል።',
+    distanceNone: 'ኣብ ክልልና P1.2 – P10 ን{distance} ሜ ብቐጥታ ዝሰማማዕ ፒች የለን። ዝርዝር ቦታ ኣካፍሉና፤ ክንመኽር ኢና።',
+    tooFine: 'ንሕና ካብ P1.2 ክሳብ P10 ነቕርብ። ካብ P1.2 ዝነኣሰ ፒች ኣይነቕርብን፤ P1.2 COB ዝነኣሰ ምርጫና እዩ።',
+    inStock: 'መብዛሕትኡ ግዜ ኣብ ኣዲስ ኣበባ ኣብ ክምችት',
+    imported: 'ብትእዛዝ ዝመጽእ፣ 14–21 መዓልታት',
+    guideChip: 'መምርሒ ሞጁል ክፈት'
   },
   so: {
     calculation: 'Qiyaasta aagga shaashadda: {width} m × {height} m = {area} m².\n• Tani waa aagga oo keliya. Xisaabinta grid-ka pixels-ku waxay u baahan tahay pixel pitch-ka saxda ah; xallinta shaashadda dhammaatayna waa inay la jaanqaaddaa modules/kabinnada buuxa iyo awoodda controller-ka.\n• Soo sheeg pitch-ka ama model-ka badeecadda. Tani waa qiyaas; ma aha qiime ama naqshad koronto/qaab-dhismeed.',
@@ -163,7 +205,15 @@ const COPY: Record<ChatbotLanguage, {
     quoteChip: 'Dalbo qiimeyn',
     calculatorChip: 'Xisaabiyaha shaashadda',
     maintenanceChip: 'Dayactirka fur',
-    whatsappChip: 'WhatsApp DemaQ'
+    whatsappChip: 'WhatsApp DemaQ',
+    moduleIntro: 'Moduulladayada {pitch} (qiyamyo caadi ah; xogta qiimaynta la socota ayaa ugu dambaysa):',
+    viewingRule: 'Daawashada ugu dhow ee raaxada leh ≈ {min} m; daawasho siman laga bilaabo ≈ {comfortable} m.',
+    distanceFit: 'Daawadayaasha qiyaastii {distance} m u jira, pitch-yadan ayaa ku habboon: {pitches}. Pitch yar ayaa ka fiiqan laakiin qiimihiisu waa sarreeyaa.',
+    distanceNone: 'Xadkayaga P1.2 – P10 kuma jiro pitch si dabiici ah ugu habboon {distance} m. Noo soo dir faahfaahinta goobta, waan ku talin doonnaa.',
+    tooFine: 'Waxaan bixinaa P1.2 ilaa P10. Pitch ka yar P1.2 lama bixiyo; P1.2 COB waa doorashadayada ugu yar.',
+    inStock: 'badanaa wuu yaal Addis',
+    imported: 'dalab ayaa lagu keenaa, 14–21 maalmood',
+    guideChip: 'Fur Hagaha Moduulka'
   }
 };
 
@@ -209,6 +259,44 @@ function extractPitch(text: string): number | undefined {
   return Number.isFinite(pitch) && pitch >= 0.1 && pitch <= 100 ? pitch : undefined;
 }
 
+
+const fillCopy = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (placeholder, key: string) => (key in values ? String(values[key]) : placeholder));
+
+const DIMENSIONS = /(\d+(?:\.\d+)?)\s*(cm|centimeters?|centimetres?|m|meters?|metres?|ሜትር|mitira|mitir)?\s*(?:x|×|\*|by|በ|fi|iyo)\s*(\d+(?:\.\d+)?)\s*(cm|centimeters?|centimetres?|m|meters?|metres?|ሜትር|mitira|mitir)?/i;
+
+/** Answers "tell me about P2.5" and "viewers 6 m away" from the module catalog; undefined when the query is neither. */
+function catalogReply(userQuery: string, copy: typeof COPY[ChatbotLanguage]): string | undefined {
+  const outdoor = /\b(outdoor|outside|billboard|dooh|facade)\b|የውጭ|ደጋዊ|alaa|dibadda/i.test(userQuery);
+  const pitchMatch = userQuery.match(/\bp\s?(\d{1,2}(?:\.\d{1,3})?)\b/i);
+  if (pitchMatch) {
+    const mm = Number(pitchMatch[1]);
+    if (mm < 1.15) return copy.tooFine;
+    const specs = LED_MODULES.filter(spec => Math.abs(exactPitchMm(spec) - mm) / mm < 0.08 && (!outdoor || spec.environment === 'outdoor'));
+    if (!specs.length) return undefined;
+    const lines = specs.map(spec => {
+      const [lo, hi] = spec.brightnessNits;
+      const rental = spec.cabinets.some(id => id.startsWith('rental')) ? ' rental' : '';
+      const stock = defaultAvailability(spec) === 'in_stock' ? copy.inStock : copy.imported;
+      return `• ${pitchCode(spec)} ${spec.technology} ${spec.environment}${rental} · ${spec.ledPackage} · ${lo.toLocaleString('en-US')}–${hi.toLocaleString('en-US')} nits · ${spec.ipRating} · ${stock}`;
+    });
+    const viewing = viewingDistanceM(exactPitchMm(specs[0]));
+    return [fillCopy(copy.moduleIntro, { pitch: pitchCode(specs[0]) }), ...lines, fillCopy(copy.viewingRule, viewing)].join('\n');
+  }
+  const distanceMatch = /\b(distance|away|viewers?|audience|seats?|back row|front row)\b|ርቀት|ርሕቀት|fageenya|masaafad/i.test(userQuery)
+    ? userQuery.match(/(\d+(?:\.\d+)?)\s*(?:m|meters?|metres?|ሜትር|ሜ|meetira|mitir)(?=\s|$|[.,?!።])/i)
+    : null;
+  if (distanceMatch) {
+    const distance = Number(distanceMatch[1]);
+    if (!Number.isFinite(distance) || distance <= 0 || distance > 300) return undefined;
+    const pitches = recommendPitchClasses(distance, outdoor ? 'outdoor' : 'indoor');
+    return pitches.length
+      ? fillCopy(copy.distanceFit, { distance, pitches: pitches.join(' · ') })
+      : fillCopy(copy.distanceNone, { distance });
+  }
+  return undefined;
+}
+
 export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en'): ChatbotResponse {
   const lang = detectLanguage(userQuery, currentLang);
   const copy = COPY[lang];
@@ -231,6 +319,12 @@ export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en'):
   }
   if (/\b(install(?:ation)?|commission(?:ing)?|site survey|site readiness|mounting|rigging|structure|receiver card mapping|calibrat(?:e|ion)|handover)\b|ተከላ|ተኸላ|ማስነሳት|መዋቅር|rakibid|dejinta goobta|dhaabuu|qindeessuu/i.test(query)) {
     return { reply: copy.installation, chips };
+  }
+  if (!DIMENSIONS.test(userQuery)) {
+    const fromCatalog = catalogReply(userQuery, copy);
+    if (fromCatalog) {
+      return { reply: fromCatalog, chips: [{ label: copy.guideChip, actionType: 'navigate', target: 'module-guide' }, ...chips] };
+    }
   }
   if (/\b(user experience|customer experience|viewer experience|audience|viewing angle|viewing distance|readability|readable content|operator workflow|glare|visual comfort|content design)\b|የተመልካች ተሞክሮ|ተመልካች|ተመልከቲ|khibradda daawad|muuxannoo daawataa|ኦፕሬተር/i.test(query)) {
     return { reply: copy.experience, chips };
@@ -260,10 +354,10 @@ export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en'):
     return { reply: copy.controllers, chips };
   }
   if (/\b(smd|cob|gob|compare|difference|technology|packaging|ንጽጽር|ልዩነት|teknoolojii|garaagarummaa|farqiga|teknoolajiyada)\b/i.test(query)) {
-    return { reply: copy.technology, chips };
+    return { reply: copy.technology, chips: [{ label: copy.guideChip, actionType: 'navigate', target: 'module-guide' }, ...chips] };
   }
 
-  const dimensions = userQuery.match(/(\d+(?:\.\d+)?)\s*(cm|centimeters?|centimetres?|m|meters?|metres?|ሜትር|mitira|mitir)?\s*(?:x|×|\*|by|በ|fi|iyo)\s*(\d+(?:\.\d+)?)\s*(cm|centimeters?|centimetres?|m|meters?|metres?|ሜትር|mitira|mitir)?/i);
+  const dimensions = userQuery.match(DIMENSIONS);
   if (dimensions) {
     const firstUnit = dimensions[2];
     const secondUnit = dimensions[4];

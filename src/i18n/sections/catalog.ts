@@ -8,7 +8,7 @@ export const catalogText = defineSectionText({
     modal: { brightness: 'Brightness', refresh: 'Refresh', weight: 'Weight', protection: 'Protection' },
     products: {
       'shield-gob': {
-        tagline: 'Armored Epoxy Surface · Impact & Collision Proof · High-Traffic Ready',
+        tagline: 'Armored Epoxy Surface · Knock-Resistant · High-Traffic Ready',
         description: 'Our most popular in-stock commercial screen. Features optical epoxy Glue-On-Board encapsulation protecting diodes from accidental knocks, moisture, and dust in retail stores, schools, and churches.',
         highlights: ['In-stock locally in Addis Ababa for immediate dispatch with zero import delay', 'GOB glue coating: resists knocks, bumps & wipe-clean moisture resistance', 'High refresh rate 3,840Hz for crystal-clear smartphone photo & video capture', 'NovaStar receiving cards pre-installed, calibrated, and burned-in']
       },

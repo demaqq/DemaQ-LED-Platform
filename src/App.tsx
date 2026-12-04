@@ -20,6 +20,7 @@ const AILEDStudioArchitect = lazy(() => import('./components/AILEDStudioArchitec
 const LEDDisplayComparisonTool = lazy(() => import('./components/LEDDisplayComparisonTool').then(m => ({ default: m.LEDDisplayComparisonTool })));
 const LEDWallCalculator = lazy(() => import('./components/LEDWallCalculator').then(m => ({ default: m.LEDWallCalculator })));
 const TechComparisonSection = lazy(() => import('./components/TechComparisonSection').then(m => ({ default: m.TechComparisonSection })));
+const LEDModuleGuide = lazy(() => import('./components/LEDModuleGuide').then(m => ({ default: m.LEDModuleGuide })));
 const LEDProductCatalog = lazy(() => import('./components/LEDProductCatalog').then(m => ({ default: m.LEDProductCatalog })));
 const ControllersEcosystem = lazy(() => import('./components/ControllersEcosystem').then(m => ({ default: m.ControllersEcosystem })));
 const LEDSolutionsSection = lazy(() => import('./components/LEDSolutionsSection').then(m => ({ default: m.LEDSolutionsSection })));
@@ -579,6 +580,17 @@ export default function App() {
         {/* 04. GOB vs COB vs SMD Hardware Architecture Guide */}
         <DeferredSection id="technology-guide" minHeight={900}>
           <TechComparisonSection />
+        </DeferredSection>
+
+        {/* 04b. Module guide: SMD / GOB / COB by pitch, from the module catalog */}
+        <DeferredSection id="module-guide" minHeight={1500}>
+          <LEDModuleGuide
+            onSelectForCalculator={(series, specId) => {
+              setCalculatorSelection({ series, specId });
+              handleNavigate('calculator');
+            }}
+            onNavigateToRFQ={handleSelectForRFQ}
+          />
         </DeferredSection>
 
         {/* 05. Hardware Catalog & Stock Matrix (In-Stock vs Import by Order) */}

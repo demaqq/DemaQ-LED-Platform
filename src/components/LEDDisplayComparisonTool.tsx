@@ -830,6 +830,10 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
           </div>
         )}
 
+        {activeCategory !== 'systems' && (
+          <p className={`mt-3 text-[11px] leading-snug ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{mt.typicalNote}</p>
+        )}
+
         {/* 3. DEVICES, CARDS & SYSTEMS COMPARISON VIEW */}
         {activeCategory === 'systems' && (
           <div>

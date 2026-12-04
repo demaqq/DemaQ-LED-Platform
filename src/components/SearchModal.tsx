@@ -155,6 +155,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         meta: 'proforma invoice quotation quote vat tax structure brackets installation direct dm call'
       },
       {
+        id: 'tool-module-guide',
+        type: 'tool',
+        title: 'Module Guide: SMD, GOB & COB from P1.2 to P10',
+        subtitle: 'Pitch × technology matrix with typical specs, stock status and viewing distance',
+        category: t.search?.categories?.tools || 'Engineering Tool',
+        tag: 'Module Guide',
+        sectionId: 'module-guide',
+        meta: 'module smd gob cob mip p1.2 p1.5 p1.8 p2 p2.5 p3 p4 p5 p6 p8 p10 pitch scan nits cabinet rental outdoor indoor stock'
+      },
+      {
         id: 'tool-tech-guide',
         type: 'tool',
         title: t.nav?.techGuide || 'Hardware Architecture: GOB vs COB vs SMD Guide',

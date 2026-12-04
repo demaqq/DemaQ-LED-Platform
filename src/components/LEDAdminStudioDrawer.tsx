@@ -55,6 +55,7 @@ import {
   setDoc
 } from '../lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
+import { ModuleStockEditor } from './ModuleStockEditor';
 import { LEDAdminAnalyticsChart } from './LEDAdminAnalyticsChart';
 import { useApp } from '../context/AppContext';
 import { DemaqLogo } from './DemaqLogo';
@@ -3467,6 +3468,8 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                 </div>
               </form>
             )}
+
+            {activeTab === 'settings' && <ModuleStockEditor isLight={isLight} userId={currentUser?.uid} />}
 
           </div>
 

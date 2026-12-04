@@ -212,3 +212,22 @@ export const sanitizeStockOverrides = (raw: unknown): StockOverrides => {
   }
   return result;
 };
+
+/** Plain-English summary of the catalog for the AI assistant's system prompt (typical values, default stock rule). */
+export const catalogFactSheet = () => {
+  const lines = LED_MODULES.map(spec => {
+    const [lo, hi] = spec.brightnessNits;
+    const { module: m } = spec;
+    const rental = spec.cabinets.some(id => id.startsWith('rental')) ? ' rental' : '';
+    const stock = defaultAvailability(spec) === 'in_stock' ? 'usually in stock in Addis (1–2 days)' : 'imported to order (14–21 days)';
+    return `- ${pitchCode(spec)} ${spec.technology} ${spec.environment}${rental}: ${m.pixelsW}×${m.pixelsH} px on a ${m.widthMm}×${m.heightMm} mm module, ${spec.ledPackage}, ${spec.scan} scan, ${lo}–${hi} nits, ${spec.refreshHz.join('/')} Hz, ${spec.ipRating}, ${spec.powerWPerM2.avg}/${spec.powerWPerM2.max} W/m² avg/max, ${stock}`;
+  });
+  const cabinets = Object.values(CABINET_FORMATS).map(c => `- ${c.widthMm}×${c.heightMm} mm ${c.environment} cabinet, ${c.material}, about ${c.weightKg} kg`);
+  return [
+    'DemaQ module catalog, P1.2 to P10 (typical values; the supplier datasheet for the quoted model is final; live stock on the website can differ from the default shown here; nothing finer than P1.2 is offered):',
+    ...lines,
+    'Cabinets:',
+    ...cabinets,
+    'Starting-point viewing rule used on the website: closest comfortable distance ≈ 1 m per mm of pitch, smooth viewing from ≈ 2.5× that; refine with content and audience.'
+  ].join('\n');
+};

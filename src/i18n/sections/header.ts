@@ -2,7 +2,7 @@ import { defineSectionText } from '../sectionText';
 
 export const headerText = defineSectionText({
   en: {
-    nav: { sectorJourneys: 'Sector Journeys', beforeAfter: 'Before & After', proforma: 'Proforma Generator' },
+    nav: { sectorJourneys: 'Sector Journeys', moduleGuide: 'Module Guide', beforeAfter: 'Before & After', proforma: 'Proforma Generator' },
     topBar: {
       nationwide: 'Nationwide Ethiopia Deployment',
       stock: 'In-Stock P2.5+ GOB & Custom Import Sub-P2.5 COB',
@@ -26,7 +26,7 @@ export const headerText = defineSectionText({
     pageSections: 'Page sections'
   },
   am: {
-    nav: { sectorJourneys: 'የዘርፍ መፍትሄዎች', beforeAfter: 'በፊት እና በኋላ', proforma: 'ፕሮፎርማ ማዘጋጃ' },
+    nav: { sectorJourneys: 'የዘርፍ መፍትሄዎች', moduleGuide: 'የሞጁል መመሪያ', beforeAfter: 'በፊት እና በኋላ', proforma: 'ፕሮፎርማ ማዘጋጃ' },
     topBar: {
       nationwide: 'በመላው ኢትዮጵያ ተከላ',
       stock: 'P2.5+ GOB በክምችት · ከP2.5 በታች COB በትዕዛዝ ይመጣል',
@@ -50,7 +50,7 @@ export const headerText = defineSectionText({
     pageSections: 'የገጹ ክፍሎች'
   },
   om: {
-    nav: { sectorJourneys: 'Furmaata Damee', beforeAfter: 'Dura fi Booda', proforma: 'Qopheessaa Proformaa' },
+    nav: { sectorJourneys: 'Furmaata Damee', moduleGuide: 'Qajeelfama Moojuulii', beforeAfter: 'Dura fi Booda', proforma: 'Qopheessaa Proformaa' },
     topBar: {
       nationwide: 'Itoophiyaa guutuu keessatti ni dhaabna',
       stock: 'P2.5+ GOB kuusaa keessa jira · COB P2.5 gadii ajajaan galfama',
@@ -74,7 +74,7 @@ export const headerText = defineSectionText({
     pageSections: 'Kutaalee fuulaa'
   },
   ti: {
-    nav: { sectorJourneys: 'ፍታሓት ብዘርፊ', beforeAfter: 'ቅድሚን ድሕሪን', proforma: 'ፕሮፎርማ መዳለዊ' },
+    nav: { sectorJourneys: 'ፍታሓት ብዘርፊ', moduleGuide: 'መምርሒ ሞጁል', beforeAfter: 'ቅድሚን ድሕሪን', proforma: 'ፕሮፎርማ መዳለዊ' },
     topBar: {
       nationwide: 'ኣብ መላእ ኢትዮጵያ ንተኽል',
       stock: 'P2.5+ GOB ኣብ ክምችት · ትሕቲ P2.5 COB ብትእዛዝ ይመጽእ',
@@ -98,7 +98,7 @@ export const headerText = defineSectionText({
     pageSections: 'ክፍልታት ገጽ'
   },
   so: {
-    nav: { sectorJourneys: 'Xalal Qaybeed', beforeAfter: 'Ka Hor iyo Ka Dib', proforma: 'Diyaariyaha Proforma' },
+    nav: { sectorJourneys: 'Xalal Qaybeed', moduleGuide: 'Hagaha Moduulka', beforeAfter: 'Ka Hor iyo Ka Dib', proforma: 'Diyaariyaha Proforma' },
     topBar: {
       nationwide: 'Rakibid Itoobiya oo dhan ah',
       stock: 'P2.5+ GOB waa diyaar · COB ka yar P2.5 dalab ayaa lagu keenaa',
