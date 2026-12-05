@@ -5,6 +5,8 @@ export const moduleText = defineSectionText({
   en: {
     refresh: 'Refresh rate',
     grayscale: 'Grayscale',
+    colour: { label: 'Colour', full: 'Full colour', dual: 'Dual colour', mono: 'Single colour' },
+    signModule: 'sign',
     players: {
       heading: 'Recommended player for this wall',
       media: 'Media player · USB, Wi-Fi, 4G, scheduled content',
@@ -14,7 +16,11 @@ export const moduleText = defineSectionText({
       capacity: '{px} px capacity',
       note: 'Capacities assume ≈650,000 px per Gigabit port at 8-bit, 60 Hz; higher grayscale or frame rates lower them. We confirm the final port map.',
       areaHeading: 'Screen one player drives at this pitch',
-      area: 'up to {area} m²'
+      area: 'up to {area} m²',
+      sign: 'Sign card · single / dual colour, USB & Wi-Fi',
+      signResolution: 'Sign {w} × {h} px = {px} pixels',
+      signNote: 'Sign-card ranges are for single colour; dual colour drives about half the width. Larger signs are split into zones or built with full-colour modules.',
+      live: 'live'
     },
     env: { indoor: 'Indoor', outdoor: 'Outdoor' },
     lead: {
@@ -27,12 +33,14 @@ export const moduleText = defineSectionText({
     uses: {
       boardroom: 'Boardrooms', controlRoom: 'Control rooms', retail: 'Retail', worship: 'Houses of worship',
       education: 'Education', hospitality: 'Hotels & hospitality', events: 'Events & concerts', studio: 'Studios & broadcast',
-      dooh: 'Billboards (DOOH)', stadium: 'Stadiums', transport: 'Transport hubs', facade: 'Building facades'
+      dooh: 'Billboards (DOOH)', stadium: 'Stadiums', transport: 'Transport hubs', facade: 'Building facades', signage: 'Shop & street signs'
     }
   },
   am: {
     refresh: 'የማደሻ መጠን',
     grayscale: 'ግሬይስኬል',
+    colour: { label: 'ቀለም', full: 'ሙሉ ቀለም', dual: 'ባለ ሁለት ቀለም', mono: 'ባለ አንድ ቀለም' },
+    signModule: 'ሰሌዳ',
     players: {
       heading: 'ለዚህ ግድግዳ የሚመከር ማጫወቻ',
       media: 'ሚዲያ ማጫወቻ · USB፣ Wi-Fi፣ 4G፣ በፕሮግራም የሚጫወት ይዘት',
@@ -42,7 +50,11 @@ export const moduleText = defineSectionText({
       capacity: '{px} px አቅም',
       note: 'አቅሞቹ በ8-ቢት፣ 60 Hz በአንድ Gigabit ፖርት ≈650,000 px ይገምታሉ፤ ከፍ ያለ ግሬይስኬል ወይም ፍሬም ሬት ይቀንሳቸዋል። የመጨረሻውን የፖርት ካርታ እናረጋግጣለን።',
       areaHeading: 'አንድ ማጫወቻ በዚህ ፒች የሚያሳየው የስክሪን መጠን',
-      area: 'እስከ {area} ሜ²'
+      area: 'እስከ {area} ሜ²',
+      sign: 'የሰሌዳ ካርድ · ባለ አንድ / ሁለት ቀለም፣ USB እና Wi-Fi',
+      signResolution: 'ሰሌዳ {w} × {h} px = {px} ፒክስሎች',
+      signNote: 'የሰሌዳ ካርድ አቅሞች ለባለ አንድ ቀለም ናቸው፤ ባለ ሁለት ቀለም የግማሽ ስፋት ያህል ይችላል። ትላልቅ ሰሌዳዎች በክፍሎች ይከፈላሉ ወይም በሙሉ ቀለም ሞጁሎች ይሠራሉ።',
+      live: 'ቀጥታ'
     },
     env: { indoor: 'የውስጥ', outdoor: 'የውጭ' },
     lead: {
@@ -55,12 +67,14 @@ export const moduleText = defineSectionText({
     uses: {
       boardroom: 'የስብሰባ ክፍሎች', controlRoom: 'የመቆጣጠሪያ ክፍሎች', retail: 'የንግድ ሱቆች', worship: 'የአምልኮ ቦታዎች',
       education: 'ትምህርት ቤቶች', hospitality: 'ሆቴሎች', events: 'ዝግጅቶች እና ኮንሰርቶች', studio: 'ስቱዲዮ እና ብሮድካስት',
-      dooh: 'ቢልቦርዶች (DOOH)', stadium: 'ስታዲየሞች', transport: 'የትራንስፖርት ማዕከላት', facade: 'የሕንፃ ፊት ለፊት'
+      dooh: 'ቢልቦርዶች (DOOH)', stadium: 'ስታዲየሞች', transport: 'የትራንስፖርት ማዕከላት', facade: 'የሕንፃ ፊት ለፊት', signage: 'የሱቅ እና የመንገድ ሰሌዳዎች'
     }
   },
   om: {
     refresh: 'Refresh rate',
     grayscale: 'Grayscale',
+    colour: { label: 'Halluu', full: 'Halluu guutuu', dual: 'Halluu lama', mono: 'Halluu tokko' },
+    signModule: 'beeksisa',
     players: {
       heading: 'Taphachiisaa dallaa kanaaf gorfamu',
       media: 'Taphachiisaa miidiyaa · USB, Wi-Fi, 4G, qabiyyee sagantaa',
@@ -70,7 +84,11 @@ export const moduleText = defineSectionText({
       capacity: 'dandeettii px {px}',
       note: 'Dandeettiin poortii Gigabit tokkoon ≈650,000 px (8-bit, 60 Hz) yaada; grayscale yookaan frame rate olaanaan ni hir’isa. Kaartaa poortii dhumaa nuti ni mirkaneessina.',
       areaHeading: 'Iskiriinii taphachiisaan tokko pitch kanaan oofu',
-      area: 'hanga m² {area}'
+      area: 'hanga m² {area}',
+      sign: 'Kaardii beeksisaa · halluu tokko / lama, USB fi Wi-Fi',
+      signResolution: 'Beeksisa {w} × {h} px = pixels {px}',
+      signNote: "Dandeettiin kaardii beeksisaa halluu tokkoof kenname; halluun lama bal'ina walakkaa qofa oofa. Beeksisni gurguddoon kutaatti qoodamu ykn moojuulota halluu guutuun hojjetamu.",
+      live: 'kallattii'
     },
     env: { indoor: 'Keessaa', outdoor: 'Alaa' },
     lead: {
@@ -83,12 +101,14 @@ export const moduleText = defineSectionText({
     uses: {
       boardroom: 'Kutaa walgahii', controlRoom: 'Kutaa to’annoo', retail: 'Daldala', worship: 'Bakka waaqeffannaa',
       education: 'Barnoota', hospitality: 'Hoteela', events: 'Sagantaa fi konsartii', studio: 'Istuudiyoo fi tamsaasa',
-      dooh: 'Billboordii (DOOH)', stadium: 'Istaadiyeemii', transport: 'Buufata geejjibaa', facade: 'Fuula gamoo'
+      dooh: 'Billboordii (DOOH)', stadium: 'Istaadiyeemii', transport: 'Buufata geejjibaa', facade: 'Fuula gamoo', signage: 'Beeksisa suuqii fi daandii'
     }
   },
   ti: {
     refresh: 'ናይ ምሕዳስ መጠን',
     grayscale: 'ግሬይስኬል',
+    colour: { label: 'ሕብሪ', full: 'ምሉእ ሕብሪ', dual: 'ክልተ ሕብሪ', mono: 'ሓደ ሕብሪ' },
+    signModule: 'ሰሌዳ',
     players: {
       heading: 'ነዚ መንደቕ ዝምከር ተጻዋቲ',
       media: 'ሚድያ ተጻዋቲ · USB፣ Wi-Fi፣ 4G፣ ብመደብ ዝጻወት ትሕዝቶ',
@@ -98,7 +118,11 @@ export const moduleText = defineSectionText({
       capacity: '{px} px ዓቕሚ',
       note: 'ዓቕምታት ብ8-ቢት፣ 60 Hz ኣብ ሓደ Gigabit ፖርት ≈650,000 px ይግምቱ፤ ዝለዓለ ግሬይስኬል ወይ ፍሬም ሬት የጉድሎም። ናይ መወዳእታ ካርታ ፖርት ነረጋግጽ።',
       areaHeading: 'ሓደ ተጻዋቲ ብዚ ፒች ዘርኢ ስክሪን',
-      area: 'ክሳብ {area} ሜ²'
+      area: 'ክሳብ {area} ሜ²',
+      sign: 'ካርድ ሰሌዳ · ሓደ / ክልተ ሕብሪ፣ USB ን Wi-Fi ን',
+      signResolution: 'ሰሌዳ {w} × {h} px = {px} ፒክስላት',
+      signNote: 'ዓቕሚ ካርድ ሰሌዳ ንሓደ ሕብሪ እዩ፤ ክልተ ሕብሪ ፍርቂ ስፍሓት ጥራይ የንቀሳቕስ። ዓበይቲ ሰሌዳታት ብክፋላት ይመቓቐሉ ወይ ብሞጁላት ምሉእ ሕብሪ ይስርሑ።',
+      live: 'ቀጥታ'
     },
     env: { indoor: 'ውሽጣዊ', outdoor: 'ደጋዊ' },
     lead: {
@@ -111,12 +135,14 @@ export const moduleText = defineSectionText({
     uses: {
       boardroom: 'ክፍልታት ኣኼባ', controlRoom: 'ክፍልታት ቁጽጽር', retail: 'ድኳናት', worship: 'ቦታታት ኣምልኾ',
       education: 'ትምህርቲ', hospitality: 'ሆቴላት', events: 'ፍጻመታትን ኮንሰርታትን', studio: 'ስቱድዮን ብሮድካስትን',
-      dooh: 'ቢልቦርድታት (DOOH)', stadium: 'ስታድዮማት', transport: 'ማእከላት መጓዓዝያ', facade: 'ገጽ ህንጻታት'
+      dooh: 'ቢልቦርድታት (DOOH)', stadium: 'ስታድዮማት', transport: 'ማእከላት መጓዓዝያ', facade: 'ገጽ ህንጻታት', signage: 'ሰሌዳታት ድኳንን ጎደናን'
     }
   },
   so: {
     refresh: 'Refresh rate',
     grayscale: 'Grayscale',
+    colour: { label: 'Midab', full: 'Midab buuxa', dual: 'Laba midab', mono: 'Hal midab' },
+    signModule: 'calaamad',
     players: {
       heading: 'Ciyaariyaha lagu taliyay darbigan',
       media: 'Ciyaariye warbaahineed · USB, Wi-Fi, 4G, nuxur la jadwaleeyay',
@@ -126,7 +152,11 @@ export const moduleText = defineSectionText({
       capacity: 'awood {px} px',
       note: 'Awooduhu waxay u qaataan ≈650,000 px port Gigabit kasta (8-bit, 60 Hz); grayscale ama frame rate sare ayaa yareeya. Khariidadda port-ka ugu dambaysa waan xaqiijinaa.',
       areaHeading: 'Shaashadda hal ciyaariye ku wado pitch-kan',
-      area: 'ilaa {area} m²'
+      area: 'ilaa {area} m²',
+      sign: 'Kaarka calaamadda · hal / laba midab, USB iyo Wi-Fi',
+      signResolution: 'Calaamad {w} × {h} px = {px} pixels',
+      signNote: 'Awoodda kaarka calaamaddu waa hal midab; laba midab waxay wadaa qiyaastii kala badh ballaca. Calaamadaha waaweyn waa la qaybiyaa ama waxaa lagu dhisaa moduullo midab buuxa ah.',
+      live: 'toos'
     },
     env: { indoor: 'Gudaha', outdoor: 'Dibadda' },
     lead: {
@@ -139,7 +169,7 @@ export const moduleText = defineSectionText({
     uses: {
       boardroom: 'Qolalka shirarka', controlRoom: 'Qolalka xakamaynta', retail: 'Tukaamada', worship: 'Goobaha cibaadada',
       education: 'Waxbarasho', hospitality: 'Hoteelada', events: 'Munaasabado iyo riwaayado', studio: 'Istuudiyo iyo baahin',
-      dooh: 'Boodhadhka (DOOH)', stadium: 'Garoomada', transport: 'Xarumaha gaadiidka', facade: 'Wejiga dhismayaasha'
+      dooh: 'Boodhadhka (DOOH)', stadium: 'Garoomada', transport: 'Xarumaha gaadiidka', facade: 'Wejiga dhismayaasha', signage: 'Calaamadaha dukaanka iyo waddada'
     }
   }
 });

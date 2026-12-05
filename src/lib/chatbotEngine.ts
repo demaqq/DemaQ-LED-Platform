@@ -1,5 +1,5 @@
-import { playerSummaryEnglish } from '../data/ledPlayers';
-import { LED_MODULES, defaultAvailability, exactPitchMm, pitchCode, recommendPitchClasses, viewingDistanceM } from '../data/ledModules';
+import { LED_PLAYERS, playerSummaryEnglish } from '../data/ledPlayers';
+import { COLOUR_ENGLISH, LED_MODULES, defaultAvailability, exactPitchMm, isSignModule, moduleColour, pitchCode, recommendPitchClasses, viewingDistanceM } from '../data/ledModules';
 
 export type ChatbotLanguage = 'en' | 'am' | 'om' | 'ti' | 'so';
 
@@ -56,6 +56,8 @@ const COPY: Record<ChatbotLanguage, {
   imported: string;
   guideChip: string;
   playerFit: string;
+  signIntro: string;
+  signCards: string;
 }> = {
   en: {
     calculation: 'Screen area estimate: {width} m × {height} m = {area} m².\n• This is area only. A pixel grid needs the exact pixel pitch, and the finished resolution must fit whole modules/cabinets and controller capacity.\n• Share the pitch or exact product model to estimate the theoretical grid. This is not a quotation or electrical/structural design.',
@@ -88,7 +90,9 @@ const COPY: Record<ChatbotLanguage, {
     inStock: 'usually in stock in Addis',
     imported: 'imported to order, 14–21 days',
     guideChip: 'Open the Module Guide',
-    playerFit: 'Player sizing for {px} pixels: {summary}. We confirm the final port map.'
+    playerFit: 'Player sizing for {px} pixels: {summary}. We confirm the final port map.',
+    signIntro: 'P10 sign modules (320 × 160 mm, 32 × 16 px, 1/4 scan; typical values):',
+    signCards: 'Single/dual-colour signs run on a Huidu sign card ({mono}); full-colour signs and small screens on a compact card ({full}). Send the sign size and we size the card.'
   },
   am: {
     calculation: 'የስክሪኑ ስፋት ግምት፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• ይህ የስፋት ስሌት ብቻ ነው። የፒክስል ፍርግርግ ለማስላት ትክክለኛው ፒክስል ፒች ያስፈልጋል፤ የመጨረሻው ጥራትም ከሞጁል/ካቢኔት ብዛትና ከቆጣጠሪው ጋር መጣጣም አለበት።\n• የፒክስል ፒችን ወይም የምርት ሞዴሉን ያጋሩ። ይህ ግምት ነው፤ የዋጋ ጥቅስ ወይም የኤሌክትሪክ/መዋቅር ዲዛይን አይደለም።',
@@ -121,7 +125,9 @@ const COPY: Record<ChatbotLanguage, {
     inStock: 'ብዙ ጊዜ አዲስ አበባ በክምችት',
     imported: 'በትዕዛዝ የሚመጣ፣ 14–21 ቀናት',
     guideChip: 'የሞጁል መመሪያን ክፈት',
-    playerFit: 'ለ{px} ፒክስሎች የማጫወቻ ምርጫ፡ {summary}። የመጨረሻውን የፖርት ካርታ እናረጋግጣለን።'
+    playerFit: 'ለ{px} ፒክስሎች የማጫወቻ ምርጫ፡ {summary}። የመጨረሻውን የፖርት ካርታ እናረጋግጣለን።',
+    signIntro: 'P10 የሰሌዳ ሞጁሎች (320 × 160 mm፣ 32 × 16 px፣ 1/4 scan፤ የተለመዱ እሴቶች)፡',
+    signCards: 'ባለ አንድ/ሁለት ቀለም ሰሌዳዎች በHuidu የሰሌዳ ካርድ ({mono}) ይሠራሉ፤ ሙሉ ቀለም ሰሌዳዎች እና ትናንሽ ስክሪኖች በትንሽ ካርድ ({full})። የሰሌዳውን መጠን ይላኩልን፣ ካርዱን እንመርጣለን።'
   },
   om: {
     calculation: 'Tilmaama bal’ina iskiriinii: {width} m × {height} m = {area} m².\n• Kun bal’ina qofa. Grid pikselii shallaguuf pixel pitch sirrii barbaachisa; qulqullinni xumuraa baay’ina moojuulii/kaabineetii guutuu fi dandeettii controller waliin wal simuu qaba.\n• Pixel pitch ykn moodeela oomishaa ergaa. Kun tilmaama qofa; gatii ykn dizaayinii elektirikii/caasaa miti.',
@@ -154,7 +160,9 @@ const COPY: Record<ChatbotLanguage, {
     inStock: 'yeroo baay’ee Finfinnee kuusaa keessa jira',
     imported: 'ajajaan gala, guyyoota 14–21',
     guideChip: 'Qajeelfama Moojuulii bani',
-    playerFit: 'Filannoo taphachiisaa pixels {px}f: {summary}. Kaartaa poortii dhumaa ni mirkaneessina.'
+    playerFit: 'Filannoo taphachiisaa pixels {px}f: {summary}. Kaartaa poortii dhumaa ni mirkaneessina.',
+    signIntro: 'Moojuulota beeksisaa P10 (320 × 160 mm, 32 × 16 px, 1/4 scan; gatii idilee):',
+    signCards: 'Beeksisni halluu tokko/lama kaardii beeksisaa Huidu ({mono})n hojjeta; beeksisni halluu guutuu fi iskiriinonni xixiqqaan kaardii xiqqaa ({full})n. Hamma beeksisaa nuuf ergaa, kaardii ni filanna.'
   },
   ti: {
     calculation: 'ግምት ስፍሓት ስክሪን፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• እዚ ስፍሓት ጥራይ እዩ። ፒክስል ግሪድ ንምስላ ትኽክለኛ ፒክስል ፒች የድሊ፤ ናይ መወዳእታ ጥራይ ምስ ምሉእ ሞጁላት/ካቢኔታትን ዓቕሚ ኮንትሮለርን ክሰማማዕ ኣለዎ።\n• ፒች ወይ ሞዴል ፍርያት ስደዱ። እዚ ግምት እዩ፤ ዋጋ ወይ ኤሌክትሪካዊ/መዋቕራዊ ዲዛይን ኣይኮነን።',
@@ -187,7 +195,9 @@ const COPY: Record<ChatbotLanguage, {
     inStock: 'መብዛሕትኡ ግዜ ኣብ ኣዲስ ኣበባ ኣብ ክምችት',
     imported: 'ብትእዛዝ ዝመጽእ፣ 14–21 መዓልታት',
     guideChip: 'መምርሒ ሞጁል ክፈት',
-    playerFit: 'ምርጫ ተጻዋቲ ን{px} ፒክስላት፡ {summary}። ናይ መወዳእታ ካርታ ፖርት ነረጋግጽ።'
+    playerFit: 'ምርጫ ተጻዋቲ ን{px} ፒክስላት፡ {summary}። ናይ መወዳእታ ካርታ ፖርት ነረጋግጽ።',
+    signIntro: 'ሞጁላት ሰሌዳ P10 (320 × 160 mm፣ 32 × 16 px፣ 1/4 scan፤ ልሙዳት ዋጋታት)፡',
+    signCards: 'ሰሌዳታት ሓደ/ክልተ ሕብሪ ብካርድ ሰሌዳ Huidu ({mono}) ይሰርሑ፤ ሰሌዳታት ምሉእ ሕብሪን ንኣሽቱ ስክሪናትን ብንእሽቶ ካርድ ({full})። ዓቐን ሰሌዳ ስደዱልና፣ ካርድ ንመርጽ።'
   },
   so: {
     calculation: 'Qiyaasta aagga shaashadda: {width} m × {height} m = {area} m².\n• Tani waa aagga oo keliya. Xisaabinta grid-ka pixels-ku waxay u baahan tahay pixel pitch-ka saxda ah; xallinta shaashadda dhammaatayna waa inay la jaanqaaddaa modules/kabinnada buuxa iyo awoodda controller-ka.\n• Soo sheeg pitch-ka ama model-ka badeecadda. Tani waa qiyaas; ma aha qiime ama naqshad koronto/qaab-dhismeed.',
@@ -220,7 +230,9 @@ const COPY: Record<ChatbotLanguage, {
     inStock: 'badanaa wuu yaal Addis',
     imported: 'dalab ayaa lagu keenaa, 14–21 maalmood',
     guideChip: 'Fur Hagaha Moduulka',
-    playerFit: 'Doorashada ciyaariyaha {px} pixels: {summary}. Khariidadda port-ka ugu dambaysa waan xaqiijinaa.'
+    playerFit: 'Doorashada ciyaariyaha {px} pixels: {summary}. Khariidadda port-ka ugu dambaysa waan xaqiijinaa.',
+    signIntro: 'Moduullada calaamadda P10 (320 × 160 mm, 32 × 16 px, 1/4 scan; qiyamyo caadi ah):',
+    signCards: 'Calaamadaha hal/laba midab waxay ku shaqeeyaan kaarka calaamadda Huidu ({mono}); calaamadaha midabka buuxa iyo shaashadaha yaryar kaar yar ({full}). Noo soo dir cabbirka calaamadda, kaarka ayaan kuu doorannaa.'
   }
 };
 
@@ -273,7 +285,25 @@ const fillCopy = (template: string, values: Record<string, string | number>) =>
 const DIMENSIONS = /(\d+(?:\.\d+)?)\s*(cm|centimeters?|centimetres?|m|meters?|metres?|ሜትር|mitira|mitir)?\s*(?:x|×|\*|by|በ|fi|iyo)\s*(\d+(?:\.\d+)?)\s*(cm|centimeters?|centimetres?|m|meters?|metres?|ሜትር|mitira|mitir)?/i;
 
 /** Answers "tell me about P2.5" and "viewers 6 m away" from the module catalog; undefined when the query is neither. */
+const SIGN_QUERY = /single[- ]?colou?r|one[- ]colou?r|monochrome|dual[- ]colou?r|two[- ]colou?r|bi-?colou?r|red\s*(?:\+|and|&)?\s*green|scrolling|text sign|moving message|ባለ ?አንድ ቀለም|ባለ ?ሁለት ቀለም|halluu (?:tokko|lama)|ሓደ ሕብሪ|ክልተ ሕብሪ|hal midab|laba midab/i;
+
+const modelsOf = (filter: (p: typeof LED_PLAYERS[number]) => boolean) =>
+  LED_PLAYERS.filter(filter).map(p => `${p.brand} ${p.model}`).join(', ');
+
+/** P10 single, dual and full-colour sign modules with the small cards that drive them. */
+function signReply(copy: typeof COPY[ChatbotLanguage]) {
+  const lines = LED_MODULES.filter(isSignModule).map(spec => {
+    const [lo, hi] = spec.brightnessNits;
+    const stock = defaultAvailability(spec) === 'in_stock' ? copy.inStock : copy.imported;
+    return `• ${pitchCode(spec)} ${COLOUR_ENGLISH[moduleColour(spec)]} · ${spec.hub} · ${spec.ledPackage} · ${lo.toLocaleString('en-US')}–${hi.toLocaleString('en-US')} nits · ${spec.ipRating} · ${stock}`;
+  });
+  const sign = modelsOf(p => p.role === 'sign');
+  const small = modelsOf(p => p.role === 'media' && p.capacityPx <= 650_000 && /TB1$|C08L|C16L|^C1$/.test(p.model));
+  return [copy.signIntro, ...lines, fillCopy(copy.signCards, { mono: sign, full: small })].join('\n');
+}
+
 function catalogReply(userQuery: string, copy: typeof COPY[ChatbotLanguage]): string | undefined {
+  if (SIGN_QUERY.test(userQuery)) return signReply(copy);
   const outdoor = /\b(outdoor|outside|billboard|dooh|facade)\b|የውጭ|ደጋዊ|alaa|dibadda/i.test(userQuery);
   const pitchMatch = userQuery.match(/\bp\s?(\d{1,2}(?:\.\d{1,3})?)\b/i);
   if (pitchMatch) {
@@ -285,7 +315,8 @@ function catalogReply(userQuery: string, copy: typeof COPY[ChatbotLanguage]): st
       const [lo, hi] = spec.brightnessNits;
       const rental = spec.cabinets.some(id => id.startsWith('rental')) ? ' rental' : '';
       const stock = defaultAvailability(spec) === 'in_stock' ? copy.inStock : copy.imported;
-      return `• ${pitchCode(spec)} ${spec.technology} ${spec.environment}${rental} · ${spec.ledPackage} · ${lo.toLocaleString('en-US')}–${hi.toLocaleString('en-US')} nits · ${spec.ipRating} · ${stock}`;
+      const sign = isSignModule(spec) ? ` · ${COLOUR_ENGLISH[moduleColour(spec)]} sign (${spec.hub})` : '';
+      return `• ${pitchCode(spec)} ${spec.technology} ${spec.environment}${rental}${sign} · ${spec.ledPackage} · ${lo.toLocaleString('en-US')}–${hi.toLocaleString('en-US')} nits · ${spec.ipRating} · ${stock}`;
     });
     const viewing = viewingDistanceM(exactPitchMm(specs[0]));
     return [fillCopy(copy.moduleIntro, { pitch: pitchCode(specs[0]) }), ...lines, fillCopy(copy.viewingRule, viewing)].join('\n');

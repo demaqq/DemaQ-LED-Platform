@@ -9,12 +9,15 @@ import type { AvailabilityStatus } from '../types';
  * so resolution, cabinet and wall maths stay consistent everywhere the catalog is used.
  */
 
-export type ModuleTechnology = 'SMD' | 'GOB' | 'COB';
+export type ModuleTechnology = 'SMD' | 'GOB' | 'COB' | 'DIP';
+/** full: RGB video. dual: red + green HUB12 text signs (also shows yellow). mono: single-colour (red) HUB12 text signs. */
+export type ModuleColour = 'full' | 'dual' | 'mono';
+export const MODULE_COLOURS: readonly ModuleColour[] = ['full', 'dual', 'mono'];
 export type ModuleEnvironment = 'indoor' | 'outdoor';
 export type CabinetFormatId = 'indoor-640x480' | 'outdoor-960x960' | 'rental-500x500' | 'rental-500x1000' | 'cob-600x337';
 export type ModuleUse =
   | 'boardroom' | 'controlRoom' | 'retail' | 'worship' | 'education' | 'hospitality'
-  | 'events' | 'studio' | 'dooh' | 'stadium' | 'transport' | 'facade';
+  | 'events' | 'studio' | 'dooh' | 'stadium' | 'transport' | 'facade' | 'signage';
 
 /** Nominal pitch classes, in the order the module guide shows them. */
 export const PITCH_CLASSES = ['P1.2', 'P1.5', 'P1.8', 'P1.9', 'P2.0', 'P2.5', 'P2.6', 'P2.9', 'P3', 'P3.9', 'P4', 'P4.8', 'P5', 'P6', 'P8', 'P10'] as const;
@@ -49,6 +52,10 @@ export interface LEDModuleSpec {
   uses: readonly ModuleUse[];
   /** Optional note such as a DIP variant or common-cathode drive. */
   note?: string;
+  /** Colour type; absent means full colour (RGB). */
+  colour?: ModuleColour;
+  /** Module data connector for signs driven directly by a controller card (HUB75 full colour, HUB12 single/dual colour). */
+  hub?: 'HUB75' | 'HUB12';
 }
 
 export interface CabinetFormat {
@@ -108,6 +115,10 @@ export const LED_MODULES: readonly LEDModuleSpec[] = [
   { id: 'p6-out', pitchClass: 'P6', technology: 'SMD', environment: 'outdoor', module: M320(48), ledPackage: 'SMD2727 / SMD3535', scan: '1/6', brightnessNits: [5500, 6500], refreshHz: [1920, 3840], ipRating: 'IP65', powerWPerM2: { max: 900, avg: 300 }, cabinets: OUTDOOR_FIXED, uses: ['dooh', 'stadium', 'facade'] },
   { id: 'p8-out', pitchClass: 'P8', technology: 'SMD', environment: 'outdoor', module: M320(40), ledPackage: 'SMD3535', scan: '1/5', brightnessNits: [5500, 7000], refreshHz: [1920, 3840], ipRating: 'IP65', powerWPerM2: { max: 900, avg: 300 }, cabinets: OUTDOOR_FIXED, uses: ['dooh', 'stadium'] },
   { id: 'p10-out', pitchClass: 'P10', technology: 'SMD', environment: 'outdoor', module: M320(32), ledPackage: 'SMD3535', scan: '1/2', brightnessNits: [6000, 7500], refreshHz: [1920, 3840], ipRating: 'IP65', powerWPerM2: { max: 950, avg: 320 }, cabinets: OUTDOOR_FIXED, uses: ['dooh', 'stadium', 'transport'], note: 'DIP346 variant available where maximum brightness matters' },
+  // P10 sign modules: 320 × 160 mm, 32 × 16 px, 1/4 scan, built into an aluminium-profile frame and driven directly by one small controller card (no cabinets)
+  { id: 'p10-sign-rgb', pitchClass: 'P10', technology: 'SMD', environment: 'outdoor', module: M320(32), ledPackage: 'SMD3535', scan: '1/4', brightnessNits: [5000, 5500], refreshHz: [1920], ipRating: 'IP65', powerWPerM2: { max: 800, avg: 270 }, cabinets: [], uses: ['signage', 'retail', 'dooh'], colour: 'full', hub: 'HUB75', note: 'Full-colour sign module: framed signs and small screens on one compact asynchronous card' },
+  { id: 'p10-sign-rg', pitchClass: 'P10', technology: 'DIP', environment: 'outdoor', module: M320(32), ledPackage: 'DIP546 red + green', scan: '1/4', brightnessNits: [3000, 4500], refreshHz: [], ipRating: 'IP65', powerWPerM2: { max: 400, avg: 130 }, cabinets: [], uses: ['signage', 'transport', 'retail'], colour: 'dual', hub: 'HUB12', note: 'Shows red, green and yellow (both on): text, prices, queue and time displays' },
+  { id: 'p10-sign-red', pitchClass: 'P10', technology: 'DIP', environment: 'outdoor', module: M320(32), ledPackage: 'DIP546 red', scan: '1/4', brightnessNits: [2000, 3500], refreshHz: [], ipRating: 'IP65', powerWPerM2: { max: 250, avg: 80 }, cabinets: [], uses: ['signage', 'retail', 'transport'], colour: 'mono', hub: 'HUB12', note: 'Scrolling text signs; white, blue, green and yellow single-colour versions to order' },
   // ── Rental / staging 250 × 250 mm modules in 500 × 500 / 500 × 1000 mm cabinets ──
   { id: 'p1.9-rental', pitchClass: 'P1.9', technology: 'SMD', environment: 'indoor', module: M250(128), ledPackage: 'SMD1515', scan: '1/32', brightnessNits: [800, 1200], refreshHz: [3840, 7680], ipRating: 'IP30', powerWPerM2: { max: 500, avg: 170 }, cabinets: RENTAL, uses: ['studio', 'events'] },
   { id: 'p2.6-rental', pitchClass: 'P2.6', technology: 'SMD', environment: 'indoor', module: M250(96), ledPackage: 'SMD2121', scan: '1/32', brightnessNits: [800, 1200], refreshHz: [3840, 7680], ipRating: 'IP30', powerWPerM2: { max: 500, avg: 170 }, cabinets: RENTAL, uses: RENTAL_USES },
@@ -132,16 +143,35 @@ export const pitchCode = (spec: Pick<LEDModuleSpec, 'module'>) => `P${round(exac
  * 13–14 bit, 3840 Hz PWM drivers 14–16 bit, 7680 Hz 16 bit. The receiving card and its
  * settings set the final value (some cards extend to 18 bit+), so it is confirmed per order.
  */
-export const grayscaleBits = (spec: Pick<LEDModuleSpec, 'refreshHz'>): readonly [number, number] => {
+export const grayscaleBits = (spec: Pick<LEDModuleSpec, 'refreshHz' | 'colour'>): readonly [number, number] => {
+  // HUB12 single/dual-colour sign modules switch each LED on or off (no grayscale).
+  if (spec.colour === 'mono' || spec.colour === 'dual' || !spec.refreshHz.length) return [1, 1];
   const tier = (hz: number) => (hz >= 7680 ? [16, 16] : hz >= 3840 ? [14, 16] : [13, 14]);
   return [tier(Math.min(...spec.refreshHz))[0], tier(Math.max(...spec.refreshHz))[1]];
 };
 
-/** "13–16 bit" or "16 bit". */
-export const grayscaleLabel = (spec: Pick<LEDModuleSpec, 'refreshHz'>) => {
+/** "13–16 bit", "16 bit", or "On/off (no grayscale)" for single/dual-colour sign modules. */
+export const grayscaleLabel = (spec: Pick<LEDModuleSpec, 'refreshHz' | 'colour'>) => {
   const [lo, hi] = grayscaleBits(spec);
+  if (hi === 1) return 'On/off (no grayscale)';
   return lo === hi ? `${lo} bit` : `${lo}–${hi} bit`;
 };
+
+/** "1,920 / 3,840 Hz", or the sign-card note when the controller card sets the scan rate. */
+export const refreshLabel = (spec: Pick<LEDModuleSpec, 'refreshHz'>) =>
+  spec.refreshHz.length ? `${spec.refreshHz.map(hz => hz.toLocaleString('en-US')).join(' / ')} Hz` : 'Set by the sign card';
+
+export const moduleColour = (spec: Pick<LEDModuleSpec, 'colour'>): ModuleColour => spec.colour ?? 'full';
+
+/** English colour names for quotes and the sales desk. */
+export const COLOUR_ENGLISH: Record<ModuleColour, string> = {
+  full: 'Full colour (RGB)',
+  dual: 'Dual colour (red + green, also yellow)',
+  mono: 'Single colour (red)'
+};
+
+/** Sign modules are framed and driven directly by one controller card rather than built into cabinets. */
+export const isSignModule = (spec: Pick<LEDModuleSpec, 'hub'>) => Boolean(spec.hub);
 
 /** Viewing distance rule of thumb: ≈1 m per mm of pitch minimum, ≈2.5 m per mm comfortable. */
 export const viewingDistanceM = (pitchMm: number) => ({ min: round(pitchMm, 1), comfortable: round(pitchMm * 2.5, 1) });
@@ -236,7 +266,8 @@ export const catalogFactSheet = () => {
     const { module: m } = spec;
     const rental = spec.cabinets.some(id => id.startsWith('rental')) ? ' rental' : '';
     const stock = defaultAvailability(spec) === 'in_stock' ? 'usually in stock in Addis (1–2 days)' : 'imported to order (14–21 days)';
-    return `- ${pitchCode(spec)} ${spec.technology} ${spec.environment}${rental}: ${m.pixelsW}×${m.pixelsH} px on a ${m.widthMm}×${m.heightMm} mm module, ${spec.ledPackage}, ${spec.scan} scan, ${lo}–${hi} nits, ${spec.refreshHz.join('/')} Hz, ${grayscaleLabel(spec)} grayscale, ${spec.ipRating}, ${spec.powerWPerM2.avg}/${spec.powerWPerM2.max} W/m² avg/max, ${stock}`;
+    const sign = isSignModule(spec) ? ` ${COLOUR_ENGLISH[moduleColour(spec)].toLowerCase()} sign module (${spec.hub}, framed, one controller card)` : '';
+    return `- ${pitchCode(spec)} ${spec.technology} ${spec.environment}${rental}${sign}: ${m.pixelsW}×${m.pixelsH} px on a ${m.widthMm}×${m.heightMm} mm module, ${spec.ledPackage}, ${spec.scan} scan, ${lo}–${hi} nits, refresh ${refreshLabel(spec)}, grayscale ${grayscaleLabel(spec)}, ${spec.ipRating}, ${spec.powerWPerM2.avg}/${spec.powerWPerM2.max} W/m² avg/max, ${stock}`;
   });
   const cabinets = Object.values(CABINET_FORMATS).map(c => `- ${c.widthMm}×${c.heightMm} mm ${c.environment} cabinet, ${c.material}, about ${c.weightKg} kg`);
   return [

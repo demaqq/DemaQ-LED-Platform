@@ -60,7 +60,8 @@ describe('LED module catalog', () => {
     for (const spec of LED_MODULES) {
       const [lo, hi] = spec.brightnessNits;
       expect(lo, spec.id).toBeLessThanOrEqual(hi);
-      if (spec.environment === 'outdoor') expect(lo, spec.id).toBeGreaterThanOrEqual(4000);
+      // Full-colour outdoor video needs ≥4000 nits; single/dual-colour text signs run from ≈2000 nits.
+      if (spec.environment === 'outdoor') expect(lo, spec.id).toBeGreaterThanOrEqual(spec.colour === 'mono' || spec.colour === 'dual' ? 2000 : 4000);
       else expect(hi, spec.id).toBeLessThanOrEqual(1500);
     }
   });

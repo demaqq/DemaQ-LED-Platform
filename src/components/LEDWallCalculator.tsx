@@ -4,7 +4,7 @@ import { Download, ArrowRight, Truck, Clock, Cpu, Magnet, Box, CheckCircle2 } fr
 import { useApp } from '../context/AppContext';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { calculatorText } from '../i18n/sections/calculator';
-import { CABINET_FORMATS, LED_MODULES, cabinetPowerW, exactPitchMm, grayscaleLabel, moduleById, modulesFor, nearestModule, pitchCode, type CabinetFormatId, type LEDModuleSpec } from '../data/ledModules';
+import { CABINET_FORMATS, COLOUR_ENGLISH, LED_MODULES, cabinetPowerW, exactPitchMm, grayscaleLabel, isSignModule, moduleById, moduleColour, modulesFor, nearestModule, pitchCode, refreshLabel, type CabinetFormatId, type LEDModuleSpec } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 import { playerSummaryEnglish } from '../data/ledPlayers';
 import { PlayerRecommendation } from './PlayerRecommendation';
@@ -74,9 +74,9 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
     return {
       spec,
       pitch: pitchCode(spec),
-      tag: [showTech ? spec.technology : '', showEnv ? mt.env[spec.environment] : ''].filter(Boolean).join(' · '),
+      tag: [showTech ? spec.technology : '', showEnv ? mt.env[spec.environment] : '', isSignModule(spec) ? `${mt.colour[moduleColour(spec)]} ${mt.signModule}` : ''].filter(Boolean).join(' · '),
       mm: exactPitchMm(spec),
-      refresh: `${spec.refreshHz.map(hz => hz.toLocaleString('en-US')).join(' / ')} Hz`,
+      refresh: refreshLabel(spec),
       grayscale: grayscaleLabel(spec),
       availability: status.availability,
       leadTime: status.leadEnglish,
@@ -120,6 +120,12 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
       setSelectedCabinetSpecId(spec.id);
       return;
     }
+    // Framed sign modules have no cabinet series: size them module by module.
+    if (spec && MODULAR_SPECS.some(s => s.id === spec.id)) {
+      setCalcMode('modular');
+      setSelectedModularSpecId(spec.id);
+      return;
+    }
 
     const series = initialSelection.series?.toLowerCase() ?? '';
     const presetId = series.includes('outdoor') || series.includes('horizon') || series.includes('billboard')
@@ -160,8 +166,8 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
     const found = modularOptions.find(o => o.spec.id === selectedModularSpecId) || modularOptions[0];
     return {
       ...found,
-      name: `${found.pitch} ${found.spec.environment === 'outdoor' ? 'Outdoor' : 'Indoor'} ${found.spec.technology} Module (32×16cm)`,
-      packaging: `${found.spec.ledPackage} · ${found.spec.technology}`,
+      name: `${found.pitch} ${found.spec.environment === 'outdoor' ? 'Outdoor' : 'Indoor'} ${found.spec.technology}${isSignModule(found.spec) ? ` ${COLOUR_ENGLISH[moduleColour(found.spec)]} Sign` : ''} Module (32×16cm)`,
+      packaging: `${found.spec.ledPackage} · ${found.spec.technology}${found.spec.hub ? ` · ${found.spec.hub}` : ''}`,
       weightKgPerMod: found.spec.environment === 'outdoor' ? 0.55 : 0.45,
       powerMaxWPerMod: +(found.spec.powerWPerM2.max * MODULE_AREA_M2).toFixed(1),
       powerAvgWPerMod: +(found.spec.powerWPerM2.avg * MODULE_AREA_M2).toFixed(1)
@@ -214,6 +220,7 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
 
       return {
         mode: 'cabinet' as const,
+        colour: 'full' as const,
         pitchLabel: activeCabinetPitch.pitch,
         pitchMm,
         seriesName: activePreset.name,
@@ -261,6 +268,7 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
       const actualAreaM2 = +(actualWidthM * actualHeightM).toFixed(2);
 
       const pitchMm = activeModularPitch.mm;
+      const colour = moduleColour(activeModularPitch.spec);
       const pixelsPerUnitW = Math.round(320 / pitchMm);
       const pixelsPerUnitH = Math.round(160 / pitchMm);
 
@@ -287,15 +295,17 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
       const powerSuppliesCount = Math.ceil(totalUnits / 5);
       // 1 Receiving card (MRV208 / HD-R512S) can typically handle 8 to 16 modules (128x64 or 160x80 each)
       const modulesPerCard = pitchMm <= 2.0 ? 8 : 16;
-      const receivingCardsCount = Math.ceil(totalUnits / modulesPerCard);
+      // Single/dual-colour HUB12 signs are driven directly by the sign card, with no receiving cards.
+      const receivingCardsCount = colour === 'full' ? Math.ceil(totalUnits / modulesPerCard) : 0;
       // 4 High-Strength Magnetic Studs per 32x16cm module
       const magnetsCount = totalUnits * 4;
 
-      // Controller selection by pixel capacity
-      const recommendedController = playerSummaryEnglish(resolutionW, resolutionH);
+      // Controller selection by pixel capacity and colour type
+      const recommendedController = playerSummaryEnglish(resolutionW, resolutionH, colour);
 
       return {
         mode: 'modular' as const,
+        colour,
         pitchLabel: activeModularPitch.pitch,
         pitchMm,
         seriesName: activeModularPitch.name,
@@ -379,8 +389,9 @@ Installation Mode: ${calc.mode === 'cabinet' ? 'Standard Die-Cast Aluminum Cabin
 - Product Series: ${calc.seriesName}
 - Packaging Technology: ${calc.packagingTech}
 - Pixel Pitch: ${calc.pitchLabel} (${calc.pitchMm} mm)
+- Colour: ${COLOUR_ENGLISH[calc.colour]}
 - Refresh Rate: ${calc.refresh} (typical)
-- Grayscale: ${calc.grayscale} (typical, set by receiving card)
+- Grayscale: ${calc.grayscale} (typical, set by ${calc.colour === 'full' ? 'receiving card' : 'sign card'})
 - Unit Dimension: ${calc.unitWidthMm}mm (W) × ${calc.unitHeightMm}mm (H)
 - Unit Array: ${calc.unitsWide} Wide × ${calc.unitsHigh} High (${calc.totalUnits} ${calc.unitLabel} Total)
 - Inventory Lead Time: ${calc.leadText}
@@ -399,7 +410,7 @@ Installation Mode: ${calc.mode === 'cabinet' ? 'Standard Die-Cast Aluminum Cabin
 - Maximum Power Load: ${calc.powerMaxKW} kW
 - Average Operating Power: ${calc.powerAvgKW} kW
 - 5V DC MeanWell Power Supplies: ~${calc.powerSuppliesCount} Units (5V 40A/60A)
-- Receiving Cards Required: ${calc.receivingCardsCount} Units (NovaStar MRV208 / Huidu HD-R512S)
+- Receiving Cards Required: ${calc.receivingCardsCount ? `${calc.receivingCardsCount} Units (NovaStar MRV208 / Huidu HD-R512S)` : 'None (HUB12 modules driven directly by the sign card)'}
 ${calc.magnetsCount > 0 ? `- Magnetic Mounting Studs: ${calc.magnetsCount} Units (4 magnets per 32×16cm module)\n` : ''}- Recommended Video Processor: ${calc.recommendedController}
 
 Generated by DEMAQ Video Wall Engineering Configurator.
@@ -804,7 +815,7 @@ Generated by DEMAQ Video Wall Engineering Configurator.
               </div>
               <p className="-mt-2 mb-5 text-[11px] leading-snug text-slate-600 dark:text-slate-400">{mt.typicalNote}</p>
 
-              <PlayerRecommendation widthPx={calc.resolutionW} heightPx={calc.resolutionH} isLight={isLight} />
+              <PlayerRecommendation widthPx={calc.resolutionW} heightPx={calc.resolutionH} isLight={isLight} colour={calc.colour} />
 
               {/* Hardware Bill of Materials Box */}
               <div className={`p-3.5 rounded-xl border mb-5 text-xs ${

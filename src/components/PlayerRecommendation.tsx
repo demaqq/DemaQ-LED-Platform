@@ -1,25 +1,33 @@
 import React from 'react';
-import { Cpu, PlayCircle, AlertTriangle } from 'lucide-react';
+import { Cpu, PlayCircle, AlertTriangle, Type } from 'lucide-react';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { moduleText } from '../i18n/sections/modules';
-import { ethernetPortsNeeded, recommendPlayers } from '../data/ledPlayers';
+import { ethernetPortsNeeded, playerLimits, recommendPlayers, type PlayerRole } from '../data/ledPlayers';
+import type { ModuleColour } from '../data/ledModules';
 
 interface PlayerRecommendationProps {
   widthPx: number;
   heightPx: number;
   isLight: boolean;
+  /** Module colour type; single/dual-colour signs get sign cards instead of video players. */
+  colour?: ModuleColour;
 }
 
 const num = (value: number) => value.toLocaleString('en-US');
 
-/** Smallest media player per brand and live video controller able to drive a wall of this resolution. */
-export const PlayerRecommendation: React.FC<PlayerRecommendationProps> = ({ widthPx, heightPx, isLight }) => {
+/** Smallest unit per brand able to drive a wall of this resolution: sign cards for single/dual colour, media players and live controllers for full colour. */
+export const PlayerRecommendation: React.FC<PlayerRecommendationProps> = ({ widthPx, heightPx, isLight, colour = 'full' }) => {
   const mt = useSectionText(moduleText);
-  const recs = recommendPlayers(widthPx, heightPx);
-  const media = recs.filter(r => r.role === 'media');
-  const controller = recs.find(r => r.role === 'controller');
+  const recs = recommendPlayers(widthPx, heightPx, colour);
+  const sign = colour !== 'full';
   const muted = isLight ? 'text-slate-600' : 'text-slate-400';
   const tile = `p-2.5 rounded-lg border ${isLight ? 'bg-white border-slate-300' : 'bg-slate-900 border-slate-800'}`;
+
+  const groups: Array<{ role: PlayerRole; label: string; Icon: typeof Cpu }> = [
+    { role: 'sign', label: mt.players.sign, Icon: Type },
+    { role: 'media', label: mt.players.media, Icon: PlayCircle },
+    { role: 'controller', label: mt.players.controller, Icon: Cpu }
+  ];
 
   const unit = (label: string, rec: typeof recs[number]) => (
     <div key={`${rec.brand}-${rec.role}`} className={tile}>
@@ -27,7 +35,11 @@ export const PlayerRecommendation: React.FC<PlayerRecommendationProps> = ({ widt
       {rec.player ? (
         <>
           <div className="text-sm font-bold font-mono text-cyan-600 dark:text-cyan-400">{rec.player.model}</div>
-          <div className={`text-[10px] ${muted}`}>{fill(mt.players.capacity, { px: num(rec.player.capacityPx) })}</div>
+          <div className={`text-[10px] ${muted}`}>
+            {sign
+              ? `${playerLimits(rec.player, colour).maxWidthPx} × ${playerLimits(rec.player, colour).maxHeightPx} px`
+              : fill(mt.players.capacity, { px: num(rec.player.capacityPx) })}
+          </div>
         </>
       ) : (
         <div className="flex items-start gap-1 text-[11px] text-amber-700 dark:text-amber-400">
@@ -45,25 +57,26 @@ export const PlayerRecommendation: React.FC<PlayerRecommendationProps> = ({ widt
         {mt.players.heading}
       </div>
       <p className={`font-mono text-[11px] mb-3 ${muted}`}>
-        {fill(mt.players.resolution, { w: num(widthPx), h: num(heightPx), px: num(widthPx * heightPx), ports: ethernetPortsNeeded(widthPx, heightPx) })}
+        {sign
+          ? fill(mt.players.signResolution, { w: num(widthPx), h: num(heightPx), px: num(widthPx * heightPx) })
+          : fill(mt.players.resolution, { w: num(widthPx), h: num(heightPx), px: num(widthPx * heightPx), ports: ethernetPortsNeeded(widthPx, heightPx) })}
       </p>
-      <div className={`flex items-center gap-1.5 text-[11px] font-semibold mb-1.5 ${muted}`}>
-        <PlayCircle className="w-3.5 h-3.5" aria-hidden="true" />
-        {mt.players.media}
-      </div>
-      <div className="grid grid-cols-3 gap-2 mb-3">
-        {media.map(rec => unit(rec.brand, rec))}
-      </div>
-      {controller && (
-        <>
-          <div className={`flex items-center gap-1.5 text-[11px] font-semibold mb-1.5 ${muted}`}>
-            <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
-            {mt.players.controller}
-          </div>
-          <div className="grid grid-cols-3 gap-2 mb-2">{unit(controller.brand, controller)}</div>
-        </>
-      )}
-      <p className={`text-[10px] leading-snug ${muted}`}>{mt.players.note}</p>
+      {groups.map(({ role, label, Icon }) => {
+        const list = recs.filter(r => r.role === role);
+        if (!list.length) return null;
+        return (
+          <React.Fragment key={role}>
+            <div className={`flex items-center gap-1.5 text-[11px] font-semibold mb-1.5 ${muted}`}>
+              <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+              {label}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+              {list.map(rec => unit(rec.brand, rec))}
+            </div>
+          </React.Fragment>
+        );
+      })}
+      <p className={`text-[10px] leading-snug ${muted}`}>{sign ? mt.players.signNote : mt.players.note}</p>
     </div>
   );
 };

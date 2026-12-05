@@ -3,6 +3,7 @@ import { Layers, Check, Zap, Truck, Clock, Plus, Cpu, Monitor } from 'lucide-rea
 import { useApp } from '../context/AppContext';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { comparisonText } from '../i18n/sections/comparison';
+import { LED_PLAYERS, type PlayerBrand, type PlayerRole } from '../data/ledPlayers';
 import { CABINET_FORMATS, exactPitchMm, grayscaleLabel, moduleById, pitchCode, type LEDModuleSpec, type ModuleTechnology } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 import { moduleText } from '../i18n/sections/modules';
@@ -62,14 +63,16 @@ interface ModelEntry {
 const TECH_LABEL: Record<ModuleTechnology, string> = {
   SMD: 'SMD (surface-mount LEDs)',
   GOB: 'GOB (glue-coated SMD)',
-  COB: 'COB (flip-chip chip-on-board)'
+  COB: 'COB (flip-chip chip-on-board)',
+  DIP: 'DIP (through-hole lamps, sign modules)'
 };
 
 /** Typical native contrast by packaging; matte-black COB and glue-coated GOB beat bare SMD. */
 const TYPICAL_CONTRAST: Record<ModuleTechnology, string> = {
   SMD: '4,000 : 1 typical',
   GOB: '5,000 : 1 typical',
-  COB: '10,000 : 1 typical'
+  COB: '10,000 : 1 typical',
+  DIP: 'Not rated (text signs)'
 };
 
 const num = (value: number) => value.toLocaleString('en-US');
@@ -220,17 +223,25 @@ const RENTAL_MODELS: DisplaySpecModel[] = ([
   }
 ] satisfies ModelEntry[]).map(entry => buildModel(entry, 'rental'));
 
+const ROLE_SHORT: Record<PlayerRole, string> = { sign: 'sign card', media: 'player', controller: 'sender/processor' };
+
+/** Verified models from the player catalog with capacity, e.g. "Taurus TB1 player (0.65M)". */
+const controllerLine = (brand: PlayerBrand) =>
+  LED_PLAYERS.filter(p => p.brand === brand)
+    .map(p => `${p.model} ${ROLE_SHORT[p.role]} (${p.role === 'sign' ? `${p.maxWidthPx}×${p.maxHeightPx} single colour` : `${+(p.capacityPx / 1_000_000).toFixed(2)}M`})`)
+    .join(', ');
+
 const SYSTEM_ECOSYSTEMS: SystemEcosystemModel[] = [
   {
     id: 'novastar',
     brand: 'NovaStar Control Ecosystem',
     tagline: 'Global Industry Benchmark for Video Processing & Screen Calibration',
-    primaryControllers: 'VX400 (2.6M), VX600 (3.9M), VX1000 (6.5M), VX16s (10.4M), NovaPro UHD, MX40 Pro COEX',
+    primaryControllers: controllerLine('NovaStar'),
     receivingCards: 'MRV208 (Standard), MRV416, Armor A5s Plus, Armor A8s, A10s Pro (18-bit+)',
     maxPixelCap: '650,000 Pixels per Gigabit Ethernet Port (Up to 10.4M on VX16s)',
     portsGigabit: '2 to 16 Gigabit RJ45 Outputs + 10G Optical SFP Fiber Ports',
     softwareSuite: 'NovaLCT (Hardware Mapping), SmartLCT (Creative Layout), V-Can (Switcher Control)',
-    cloudPlatform: 'VNNOX Cloud & Taurus TB30/TB50/TB60 4G/Wi-Fi Media Players',
+    cloudPlatform: 'VNNOX Cloud & Taurus TB1/TB10 Plus/TB30/TB40/TB50/TB60 Media Players',
     colorDepth: '18-bit+ Grayscale, Chroma Calibration, HDR10 & HLG, Ultra-Low Latency',
     driverICSupport: 'Full Support: MBI5153, ICN2053, PWM5153, Chipone, Macroblock',
     audioHandling: '3.5mm Analog Audio In/Out + HDMI Embedded Audio Pass-Through',
@@ -243,7 +254,7 @@ const SYSTEM_ECOSYSTEMS: SystemEcosystemModel[] = [
     id: 'colorlight',
     brand: 'Colorlight Control Ecosystem',
     tagline: 'High-Performance Video Processors with Superior Picture Enhancement',
-    primaryControllers: 'C3/C4 Cloud, X2 (1.3M), X4e (2.6M), X6 (3.9M), X8 (5.2M), X16e (10.4M), Z6 PRO 4K',
+    primaryControllers: controllerLine('Colorlight'),
     receivingCards: '5A-75B, 5A-75E (High-Speed), i5+, i9+ (18-bit High Grayscale)',
     maxPixelCap: '650,000 Pixels per Gigabit Port (4K@60Hz native processing on Z6 PRO)',
     portsGigabit: '2 to 16 Gigabit RJ45 Ports + 10G Optical Fiber Out',
@@ -260,9 +271,9 @@ const SYSTEM_ECOSYSTEMS: SystemEcosystemModel[] = [
     id: 'huidu',
     brand: 'Huidu Control Ecosystem',
     tagline: 'Cost-Effective All-in-One Processors with Audio Extraction & Easy Mobile App',
-    primaryControllers: 'HD-A3L, HD-A4/A6, HD-VP410 (1.3M), HD-VP620 (2.6M), HD-VP820 (3.9M), HD-VP1220 (7.8M), HD-VP1640',
+    primaryControllers: controllerLine('Huidu'),
     receivingCards: 'HD-R512S, HD-R512T, HD-R516T, HD-R712 (HUB75 High-Density)',
-    maxPixelCap: '650,000 Pixels per Gigabit Port (Up to 10.4M on VP1640)',
+    maxPixelCap: '650,000 Pixels per Gigabit Port (Up to 5.16M on the HD-A7 media player)',
     portsGigabit: '2 to 16 Gigabit RJ45 Outputs + HDMI 2.0 Loop',
     softwareSuite: 'HDPlayer (Simple Windows Mapping), HDSet, HD Show',
     cloudPlatform: 'XiaoHui Cloud (Free 4G/Cloud Server Clustering & Remote CMS)',
@@ -277,9 +288,9 @@ const SYSTEM_ECOSYSTEMS: SystemEcosystemModel[] = [
     id: 'linsn',
     brand: 'Linsn Control Ecosystem',
     tagline: 'Pioneer Industrial Hardware Sender Cards with Superior Noise Immunity',
-    primaryControllers: 'TS802D Sender, TS901/TS921, X100, X200 (2.3M), X800 (3.9M), X2000 (8.2M), X8216',
+    primaryControllers: controllerLine('Linsn'),
     receivingCards: 'RV908M32 (Built-in 12x HUB75), RV901T, RV926, RV907',
-    maxPixelCap: '650,000 Pixels per Port (Up to 8.2M on X2000 multi-port)',
+    maxPixelCap: '655,360 Pixels per Port (1.31M on the TS802D sender)',
     portsGigabit: '2 to 12 Gigabit RJ45 Outputs + Fiber Optical Extender Support',
     softwareSuite: 'LEDStudio (Classic Industrial Mapping & Diagnostic Software)',
     cloudPlatform: 'Linsn Cloud Central Controller & Smart Hub',

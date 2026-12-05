@@ -145,7 +145,7 @@ export const ModuleStockEditor: React.FC<ModuleStockEditorProps> = ({ isLight, u
           <tbody className={`divide-y ${isLight ? 'divide-slate-200' : 'divide-slate-800'}`}>
             {LED_MODULES.map(spec => {
               const row = draft[spec.id];
-              const label = `${pitchCode(spec)} ${spec.technology} ${spec.environment}${spec.cabinets.some(c => c.startsWith('rental')) ? ' rental' : ''}`;
+              const label = `${pitchCode(spec)} ${spec.technology} ${spec.environment}${spec.cabinets.some(c => c.startsWith('rental')) ? ' rental' : ''}${spec.hub ? ` ${spec.colour ?? 'full'}-colour sign` : ''}`;
               return (
                 <tr key={spec.id} className={row.availability ? (isLight ? 'bg-amber-50/60' : 'bg-amber-950/20') : undefined}>
                   <th scope="row" className={`py-1.5 pr-3 font-mono font-semibold whitespace-nowrap ${isLight ? 'text-slate-900' : 'text-white'}`}>{label}</th>
