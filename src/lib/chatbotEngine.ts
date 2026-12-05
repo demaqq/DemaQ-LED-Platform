@@ -298,7 +298,7 @@ function signReply(copy: typeof COPY[ChatbotLanguage]) {
     return `• ${pitchCode(spec)} ${COLOUR_ENGLISH[moduleColour(spec)]} · ${spec.hub} · ${spec.ledPackage} · ${lo.toLocaleString('en-US')}–${hi.toLocaleString('en-US')} nits · ${spec.ipRating} · ${stock}`;
   });
   const sign = modelsOf(p => p.role === 'sign');
-  const small = modelsOf(p => p.role === 'media' && p.capacityPx <= 650_000 && /TB1$|C08L|C16L|^C1$/.test(p.model));
+  const small = modelsOf(p => p.role === 'media' && p.capacityPx <= 650_000 && /TB1$|C08L|C16L|C16H|^C1$/.test(p.model));
   return [copy.signIntro, ...lines, fillCopy(copy.signCards, { mono: sign, full: small })].join('\n');
 }
 

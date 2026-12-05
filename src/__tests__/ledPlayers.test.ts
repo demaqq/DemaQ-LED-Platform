@@ -50,6 +50,15 @@ describe('player sizing', () => {
     expect(recs.some(r => r.role === 'sign')).toBe(false);
   });
 
+  it('lists the Huidu C16H with its official direct-drive and cascaded capacity', () => {
+    const c16h = byId('huidu-c16h');
+    expect(c16h.capacityPx).toBe(650_000);
+    expect(c16h.note).toContain('260,000 px');
+    expect(playerFits(c16h, 8192, 64)).toBe(true);
+    expect(playerFits(byId('huidu-c08l'), 2560, 64)).toBe(false); // C08L max width 2048
+    expect(getExtensiveChatbotReply('single colour sign', 'en').reply).toContain('HD-C16H');
+  });
+
   it('uses HUB12 sign cards for single and dual colour, halving the dual-colour width', () => {
     const mono = recommendPlayers(512, 32, 'mono');
     expect(mono.every(r => r.role === 'sign')).toBe(true);

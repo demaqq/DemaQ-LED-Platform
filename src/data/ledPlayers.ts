@@ -49,8 +49,10 @@ export const LED_PLAYERS: readonly LEDPlayer[] = [
   { id: 'novastar-tb50', brand: 'NovaStar', model: 'Taurus TB50', role: 'media', capacityPx: 1_300_000, maxWidthPx: 4096, maxHeightPx: 4096 },
   { id: 'novastar-tb60', brand: 'NovaStar', model: 'Taurus TB60', role: 'media', capacityPx: 2_300_000, maxWidthPx: 4096, maxHeightPx: 4096, ethernetPorts: 4 },
   // Huidu asynchronous full-colour players (C-series cards for small screens, A-series boxes)
-  { id: 'huidu-c08l', brand: 'Huidu', model: 'HD-C08L', role: 'media', capacityPx: 196_608, maxWidthPx: 8192, maxHeightPx: 512 },
-  { id: 'huidu-c16l', brand: 'Huidu', model: 'HD-C16L', role: 'media', capacityPx: 200_000, maxWidthPx: 8192, maxHeightPx: 1024, note: 'About 200,000 px per card; some listings quote 650,000 px in cascade' },
+  // Capacities from Huidu's HD-C16H/C16L/C08L product table; the C16 cards add one Gigabit output for receiving cards.
+  { id: 'huidu-c08l', brand: 'Huidu', model: 'HD-C08L', role: 'media', capacityPx: 196_608, maxWidthPx: 2048, maxHeightPx: 512, note: '8× HUB75E direct drive, no Gigabit output; 4 GB' },
+  { id: 'huidu-c16l', brand: 'Huidu', model: 'HD-C16L', role: 'media', capacityPx: 650_000, maxWidthPx: 8192, maxHeightPx: 1920, note: '12× HUB75E direct drive plus 1 Gigabit output; 650,000 px with receiving cards; 4 GB, 2× 1080p decoding' },
+  { id: 'huidu-c16h', brand: 'Huidu', model: 'HD-C16H', role: 'media', capacityPx: 650_000, maxWidthPx: 8192, maxHeightPx: 1920, note: '16× HUB75E direct drive up to 260,000 px; 650,000 px with receiving cards via 1 Gigabit output; 16 GB, 4K decoding' },
   { id: 'huidu-a3l', brand: 'Huidu', model: 'HD-A3L', role: 'media', capacityPx: 655_360 },
   { id: 'huidu-a5l', brand: 'Huidu', model: 'HD-A5L', role: 'media', capacityPx: 1_300_000, maxWidthPx: 16384 },
   { id: 'huidu-a6l', brand: 'Huidu', model: 'HD-A6L', role: 'media', capacityPx: 2_620_000 },
@@ -144,7 +146,7 @@ const ROLE_ENGLISH: Record<PlayerRole, string> = {
 export const playerFactSheet = () => [
   `LED players, sign cards and controllers we configure (loading capacity; ≈${PIXELS_PER_GIGABIT_PORT.toLocaleString('en-US')} px per Gigabit port at 8-bit 60 Hz; sign-card ranges are for single colour, dual colour about half the width):`,
   ...LED_PLAYERS.map(p => `- ${p.brand} ${p.model} (${ROLE_ENGLISH[p.role]}): ${p.capacityPx.toLocaleString('en-US')} px${p.maxWidthPx ? `, max width ${p.maxWidthPx}${p.maxHeightPx ? ` / height ${p.maxHeightPx}` : ''} px` : ''}${p.note ? `; ${p.note}` : ''}`),
-  'For small full-colour screens and P10 signs, the compact cards (Huidu HD-C08L/HD-C16L, Colorlight C1, NovaStar Taurus TB1) are usually enough; single/dual-colour P10 text signs use a Huidu HD-W sign card.'
+  'For small full-colour screens and P10 signs, the compact cards (Huidu HD-C08L/HD-C16L/HD-C16H, Colorlight C1, NovaStar Taurus TB1) are usually enough; single/dual-colour P10 text signs use a Huidu HD-W sign card.'
 ].join('\n');
 
 const mp = (px: number) => `${(px / 1_000_000).toFixed(px % 1_000_000 === 0 ? 0 : 2).replace(/\.?0+$/, '')}M px`;
