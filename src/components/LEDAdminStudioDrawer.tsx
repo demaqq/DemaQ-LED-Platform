@@ -62,6 +62,8 @@ import { DemaqLogo } from './DemaqLogo';
 import { syncMarketTrendsToFirestore } from '../services/realtimeSyncService';
 import { isAdminUser } from '../lib/adminAccess';
 import { fetchAdminApi } from '../services/adminApi';
+import { parseAdminCommand } from '../lib/adminCommands';
+import { AdminCommandBar, type CommandResult } from './AdminCommandBar';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import { useDialog } from '../hooks/useDialog';
 
@@ -444,6 +446,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
         ...postData,
         updatedAt: new Date().toISOString()
       });
+      if (blogVerifiedForPublication) void fetchAdminApi('/api/admin/refresh-published', { method: 'POST' }).catch(() => undefined);
       if (blogEditId) {
         onUpdateBlogPost(postData);
       } else {
@@ -459,7 +462,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   };
 
   // Automation Feature: Real-Time AI Blog Generation
-  const handleAutomateGenerateBlog = async (presetTopic?: string, presetCat?: BlogCategory) => {
+  const handleAutomateGenerateBlog = async (presetTopic?: string, presetCat?: BlogCategory): Promise<{ post?: BlogPost; error?: string }> => {
     setIsAutoGeneratingBlog(true);
     setAutoErrorNotice(null);
     const rawTopic = presetTopic || autoBlogTopic.trim() || 'How LED module packaging can affect thermal performance';
@@ -500,13 +503,14 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
       setAutoSuccessNotice(`Saved draft: "${data.post.title}". Review its sources before publishing.`);
       setTimeout(() => setAutoSuccessNotice(null), 8000);
       setActiveTab('blogs');
-      return;
+      return { post: { ...data.post, published: false } as BlogPost };
     } catch (apiErr) {
       console.error('Unable to generate or save article draft:', apiErr);
-      setAutoErrorNotice(apiErr instanceof Error ? apiErr.message : 'Unable to generate the article draft.');
+      const message = apiErr instanceof Error ? apiErr.message : 'Unable to generate the article draft.';
+      setAutoErrorNotice(message);
       setIsAutoGeneratingBlog(false);
       setRealtimeGenStep(null);
-      return;
+      return { error: message };
     }
 
   };
@@ -633,6 +637,75 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     }
   };
 
+  // Admin command bar: every command creates a draft or opens an editor; publishing stays manual.
+  const runAdminCommand = async (text: string): Promise<CommandResult> => {
+    const command = parseAdminCommand(text);
+    switch (command.kind) {
+      case 'help':
+        return { ok: false, message: command.reason ?? 'Try “blog: choosing P10 sign modules” or “case study: <your project notes>”.' };
+      case 'open':
+        setIsEditingBlog(false);
+        setIsEditingCaseStudy(false);
+        setActiveTab(command.tab);
+        return { ok: true, message: `Opened ${command.tab.replace('_', ' ')}.` };
+      case 'new-blog':
+        setIsEditingCaseStudy(false);
+        setActiveTab('blogs');
+        handleOpenNewBlog();
+        return { ok: true, message: 'Blank article editor opened.' };
+      case 'new-case':
+        setIsEditingBlog(false);
+        setActiveTab('case_studies');
+        handleOpenNewCaseStudy();
+        return { ok: true, message: 'Blank case-study editor opened.' };
+      case 'blog': {
+        const result = await handleAutomateGenerateBlog(command.topic, command.category);
+        if (!result.post) return { ok: false, message: result.error ?? 'The article draft could not be generated.' };
+        setIsEditingCaseStudy(false);
+        handleOpenEditBlog(result.post);
+        return { ok: true, message: `Draft “${result.post.title}” saved unpublished and opened in the editor. Check the facts and sources, then tick the verification box and save to publish.` };
+      }
+      case 'case': {
+        try {
+          const resp = await fetchAdminApi('/api/draft-case-study-from-notes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ notes: command.notes })
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data?.draft) throw new Error(data?.error || `Drafting failed (${resp.status}).`);
+          const d = data.draft as Record<string, unknown> & { metrics?: Array<{ label: string; value: string }>; technologies?: string[]; missing?: string[] };
+          const str = (key: string) => (typeof d[key] === 'string' ? d[key] as string : '');
+          setIsEditingBlog(false);
+          setActiveTab('case_studies');
+          handleOpenNewCaseStudy();
+          setCaseProjectName(str('projectName'));
+          setCaseClient(str('client'));
+          setCaseLocation(str('location'));
+          setCaseCategory(str('category'));
+          setCasePitch(str('pitch'));
+          setCasePackaging(str('packaging'));
+          setCaseDimensions(str('screenDimensions'));
+          setCaseResolution(str('resolution'));
+          setCaseChallenge(str('challenge'));
+          setCaseSolution(str('solution'));
+          setCaseMetric1Label(d.metrics?.[0]?.label ?? '');
+          setCaseMetric1Value(d.metrics?.[0]?.value ?? '');
+          setCaseMetric2Label(d.metrics?.[1]?.label ?? '');
+          setCaseMetric2Value(d.metrics?.[1]?.value ?? '');
+          setCaseTechs((d.technologies ?? []).join(', '));
+          const missing = (d.missing ?? []).map(field => field.replace(/([A-Z])/g, ' $1').toLowerCase());
+          return {
+            ok: true,
+            message: `Case-study editor filled from your notes (not saved yet).${missing.length ? ` Still missing: ${missing.join(', ')}.` : ''} Add the real project photo, then save; tick the verification box only when the project record and photo permission are confirmed.`
+          };
+        } catch (error) {
+          return { ok: false, message: error instanceof Error ? error.message : 'Could not draft the case study.' };
+        }
+      }
+    }
+  };
+
   // Case Study Handlers
   const handleOpenNewCaseStudy = () => {
     setCaseEditId(null);
@@ -671,10 +744,10 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     setCaseChallenge(study.challenge);
     setCaseSolution(study.solution);
     setCaseImage(study.image);
-    setCaseMetric1Label(study.metrics[0]?.label || 'Metric 1');
-    setCaseMetric1Value(study.metrics[0]?.value || '100%');
-    setCaseMetric2Label(study.metrics[1]?.label || 'Metric 2');
-    setCaseMetric2Value(study.metrics[1]?.value || '35%');
+    setCaseMetric1Label(study.metrics[0]?.label || '');
+    setCaseMetric1Value(study.metrics[0]?.value || '');
+    setCaseMetric2Label(study.metrics[1]?.label || '');
+    setCaseMetric2Value(study.metrics[1]?.value || '');
     setCaseTechs((study.technologies || []).join(', '));
     setCaseVerifiedForPublication(study.verifiedForPublication === true);
     setIsEditingCaseStudy(true);
@@ -707,7 +780,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     const metricsArray = [
       { label: caseMetric1Label, value: caseMetric1Value },
       { label: caseMetric2Label, value: caseMetric2Value }
-    ];
+    ].filter(metric => metric.label.trim() && metric.value.trim());
 
     const existingStudy = caseEditId ? caseStudies.find(study => study.id === caseEditId) : undefined;
     const studyData: LEDCaseStudy = {
@@ -738,6 +811,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
         ...studyData,
         updatedAt: new Date().toISOString()
       });
+      if (caseVerifiedForPublication) void fetchAdminApi('/api/admin/refresh-published', { method: 'POST' }).catch(() => undefined);
       if (caseEditId) {
         onUpdateCaseStudy(studyData);
       } else {
@@ -1257,6 +1331,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
 
           {/* Content Area with scrollable container and safe bottom padding for sticky footer */}
           <div ref={contentContainerRef} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 pb-28 sm:pb-16 scroll-smooth">
+            <AdminCommandBar isLight={isLight} onRun={runAdminCommand} />
 
             {/* TAB 1: OVERVIEW */}
             {activeTab === 'overview' && (

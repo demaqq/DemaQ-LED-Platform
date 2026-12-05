@@ -5,6 +5,7 @@ import { Language } from '../i18n/translations';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
 import { detectLanguage, getExtensiveChatbotReply, ChatActionChip } from '../lib/chatbotEngine';
+import type { PublishedContent } from '../data/siteKnowledge';
 import { scrollToSection } from '../lib/sectionNavigation';
 import { useDialog } from '../hooks/useDialog';
 
@@ -18,6 +19,8 @@ interface ChatMessage {
 
 interface FloatingChatbotProps {
   config: SiteConfig;
+  /** Published blog posts and case studies, so offline answers can mention them. */
+  published?: PublishedContent;
 }
 
 const SUPPORTED_LANGS: Array<{ code: Language; label: string; flag: string }> = [
@@ -28,7 +31,7 @@ const SUPPORTED_LANGS: Array<{ code: Language; label: string; flag: string }> = 
   { code: 'so', label: 'SO', flag: '🇸🇴' }
 ];
 
-export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
+export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, published }) => {
   const { language, setLanguage, theme, t } = useApp();
   const [isOpen, setIsOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -233,7 +236,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config }) => {
 
     // High-fidelity trained engineering fallback
     if (!botResponseText) {
-      const engineRes = getExtensiveChatbotReply(userText, detectLanguage(userText, activeLang));
+      const engineRes = getExtensiveChatbotReply(userText, detectLanguage(userText, activeLang), published);
       botResponseText = engineRes.reply;
       chips = engineRes.chips;
     }

@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import type { PublishedContent } from './data/siteKnowledge';
 import {
   SiteConfig, LEDInquiry, MaintenanceRequest, PortfolioItem,
   BlogPost, LEDCaseStudy, AdminAlertSettings, AlertNotification
@@ -117,6 +118,16 @@ export default function App() {
     }
     return ledCaseStudies;
   });
+
+  // Published, verified content the chatbot may mention.
+  const publishedContent = useMemo<PublishedContent>(() => {
+    const isPublic = (item: { published?: boolean; verifiedForPublication?: boolean; automated?: boolean; grounded?: boolean }) =>
+      item.published === true && item.verifiedForPublication === true && (!item.automated || item.grounded === true);
+    return {
+      blogs: blogPosts.filter(isPublic).map(p => ({ title: p.title, excerpt: p.excerpt, category: p.category, date: p.date })),
+      caseStudies: caseStudies.filter(isPublic).map(c => ({ projectName: c.projectName, client: c.client, location: c.location, pitch: c.pitch, screenDimensions: c.screenDimensions }))
+    };
+  }, [blogPosts, caseStudies]);
 
   // 6. Admin Alert Settings State
   const [alertSettings, setAlertSettings] = useState<AdminAlertSettings>(() => {
@@ -706,7 +717,7 @@ export default function App() {
 
       {/* Floating Demaq bot with Hover Effect and DEMAQ Logo */}
       <IdleMount>
-        <FloatingChatbot config={config} />
+        <FloatingChatbot config={config} published={publishedContent} />
       </IdleMount>
 
       {/* Global LED Hardware & Engineering Search Hub Modal */}

@@ -20,6 +20,8 @@ import { useApp } from '../context/AppContext';
 import { syncMarketTrendsToFirestore } from '../services/realtimeSyncService';
 import { LazyImage } from './common/LazyImage';
 import { resolveImageSrc } from '../lib/imageAssets';
+import { useSectionText } from '../i18n/sectionText';
+import { contentText } from '../i18n/sections/content';
 import { ScrollStrip } from './common/ScrollStrip';
 import { useDialog } from '../hooks/useDialog';
 
@@ -69,6 +71,7 @@ interface DemaqBlogSectionProps {
 export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defaultBlogPosts, isAdmin = false }) => {
   const { theme, t, language } = useApp();
   const isLight = theme === 'light';
+  const ct = useSectionText(contentText);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialog(dialogRef, selectedPost !== null, () => setSelectedPost(null));
@@ -258,7 +261,9 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
         <div className={`p-12 text-center rounded-2xl border border-dashed font-mono text-xs ${
           isLight ? 'border-slate-200 text-slate-500 bg-white' : 'border-slate-800 text-slate-400 bg-slate-950/40'
         }`}>
-          {t.blog?.noArticlesFound || 'No articles found matching'} "{selectedCategory}"{searchQuery ? ` "${searchQuery}"` : ''}.
+          {visiblePosts.length === 0
+            ? ct.blogEmpty
+            : <>{t.blog?.noArticlesFound || 'No articles found matching'} "{selectedCategory}"{searchQuery ? ` "${searchQuery}"` : ''}.</>}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">

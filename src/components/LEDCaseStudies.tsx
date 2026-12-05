@@ -16,6 +16,10 @@ import {
 import { useApp } from '../context/AppContext';
 import { syncMarketTrendsToFirestore } from '../services/realtimeSyncService';
 import { LazyImage } from './common/LazyImage';
+import { portfolioItems } from '../data/mockData';
+import { useSectionText } from '../i18n/sectionText';
+import { heroText } from '../i18n/sections/hero';
+import { contentText } from '../i18n/sections/content';
 import { useDialog } from '../hooks/useDialog';
 
 interface LEDCaseStudiesProps {
@@ -26,6 +30,8 @@ interface LEDCaseStudiesProps {
 export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies, isAdmin = false }) => {
   const { theme, t, language } = useApp();
   const isLight = theme === 'light';
+  const ct = useSectionText(contentText);
+  const h = useSectionText(heroText);
   const [activeModalCase, setActiveModalCase] = useState<LEDCaseStudy | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialog(dialogRef, activeModalCase !== null, () => setActiveModalCase(null));
@@ -115,10 +121,35 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies, isA
 
         {/* Case Studies Grid */}
         {visibleCaseStudies.length === 0 ? (
-          <div className={`rounded-2xl border border-dashed p-8 text-center text-sm ${
-            isLight ? 'border-slate-300 text-slate-600' : 'border-slate-700 text-slate-400'
-          }`}>
-            {t.caseStudies?.emptyState || 'Verified project case studies will be published here once details and image permissions are confirmed.'}
+          <div>
+            <p className={`mb-5 text-sm ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+              {t.caseStudies?.emptyState || 'Verified project case studies will be published here once details and image permissions are confirmed.'}
+            </p>
+            <h3 className={`text-base font-bold mb-4 ${isLight ? 'text-slate-900' : 'text-white'}`}>{ct.conceptHeading}</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {portfolioItems.map(item => {
+                const label = (h.portfolio as Record<string, { title: string; category: string } | undefined>)[item.id];
+                return (
+                  <figure key={item.id} className={`rounded-2xl overflow-hidden border ${isLight ? 'bg-white border-slate-300/80' : 'bg-slate-950/80 border-slate-800'}`}>
+                    <div className="relative">
+                      <LazyImage
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                        src={item.image}
+                        alt={label?.title ?? item.title}
+                        aspectRatio="4/3"
+                      />
+                      <span className="absolute top-2 left-2 text-[10px] font-mono text-amber-200 px-2 py-0.5 bg-slate-950/85 rounded-md border border-amber-700/60">
+                        {ct.conceptBadge}
+                      </span>
+                    </div>
+                    <figcaption className="p-3">
+                      <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700' : 'text-cyan-400'}`}>{label?.category ?? item.category}</div>
+                      <div className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>{label?.title ?? item.title}</div>
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
           </div>
         ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">

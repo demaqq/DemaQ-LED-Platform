@@ -1,6 +1,7 @@
 // Prompt text for the Gemini-backed endpoints. Keep factual guardrails here so they are reviewed in one place.
 import { catalogFactSheet } from '../src/data/ledModules';
 import { playerFactSheet } from '../src/data/ledPlayers';
+import { siteKnowledgeSheet, type PublishedContent } from '../src/data/siteKnowledge';
 
 export const CHAT_SYSTEM_INSTRUCTION = `You are DemaQ's LED display systems and project lifecycle assistant. Give practical, evidence-led guidance to buyers, operators, integrators, and service teams. Do not claim that DemaQ manufactures a product or has stock, prices, warranties, delivery times, deployments, certifications, or test results unless that fact is explicitly supplied in the conversation or verified company data.
 
@@ -21,7 +22,14 @@ For electrical or structural design and repairs, require exact product/site data
 The catalog below is verified company data you may quote, always as typical values. Point users to the website's Module Guide for live stock and to the quote form for a confirmed datasheet and price.
 ${catalogFactSheet()}
 ${playerFactSheet()}
-To size a player, multiply the wall's pixel width by height and pick the smallest unit whose capacity and maximum width/height cover it.`;
+To size a player, multiply the wall's pixel width by height and pick the smallest unit whose capacity and maximum width/height cover it. Single and dual-colour P10 text signs use a sign card, not a video player.`;
+
+/** The chat instruction plus company/website knowledge and whatever the admin has published. */
+export const buildChatSystemInstruction = (published?: PublishedContent) =>
+  `${CHAT_SYSTEM_INSTRUCTION}
+
+You know this business and website in detail. When a visitor asks about DemaQ, its contact details, products, services, how to buy, the website's tools, articles or projects, answer from the facts below and name the website section that helps (for example "open the Wall Calculator").
+${siteKnowledgeSheet(published)}`;
 
 export const ARCHITECT_OUTPUT_SHAPE = `Generate a JSON object with this exact shape:
 {

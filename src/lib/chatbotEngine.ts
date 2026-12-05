@@ -1,4 +1,6 @@
 import { LED_PLAYERS, playerSummaryEnglish } from '../data/ledPlayers';
+import { COMPANY_FACTS, WEBSITE_TOOLS, type PublishedContent } from '../data/siteKnowledge';
+import { ledProducts } from '../data/mockData';
 import { COLOUR_ENGLISH, LED_MODULES, defaultAvailability, exactPitchMm, isSignModule, moduleColour, pitchCode, recommendPitchClasses, viewingDistanceM } from '../data/ledModules';
 
 export type ChatbotLanguage = 'en' | 'am' | 'om' | 'ti' | 'so';
@@ -58,6 +60,15 @@ const COPY: Record<ChatbotLanguage, {
   playerFit: string;
   signIntro: string;
   signCards: string;
+  aboutIntro: string;
+  productsIntro: string;
+  servicesIntro: string;
+  articlesReply: string;
+  projectsReply: string;
+  publishedArticles: string;
+  publishedProjects: string;
+  blogChip: string;
+  projectsChip: string;
 }> = {
   en: {
     calculation: 'Screen area estimate: {width} m × {height} m = {area} m².\n• This is area only. A pixel grid needs the exact pixel pitch, and the finished resolution must fit whole modules/cabinets and controller capacity.\n• Share the pitch or exact product model to estimate the theoretical grid. This is not a quotation or electrical/structural design.',
@@ -92,7 +103,16 @@ const COPY: Record<ChatbotLanguage, {
     guideChip: 'Open the Module Guide',
     playerFit: 'Player sizing for {px} pixels: {summary}. We confirm the final port map.',
     signIntro: 'P10 sign modules (320 × 160 mm, 32 × 16 px, 1/4 scan; typical values):',
-    signCards: 'Single/dual-colour signs run on a Huidu sign card ({mono}); full-colour signs and small screens on a compact card ({full}). Send the sign size and we size the card.'
+    signCards: 'Single/dual-colour signs run on a Huidu sign card ({mono}); full-colour signs and small screens on a compact card ({full}). Send the sign size and we size the card.',
+    aboutIntro: 'DemaQ Digital Solution supplies, imports, configures, installs and services LED displays across Ethiopia, from Bole, Addis Ababa.\n• Phone/WhatsApp: {phone}\n• Email: {email}\n• Telegram: {telegram}',
+    productsIntro: 'Our LED product series (typical values; live stock is in the Module Guide):',
+    servicesIntro: 'What you can do on this website:',
+    articlesReply: 'Reviewed technical guides are in the Blog section; verified project case studies appear under Case Studies once confirmed.',
+    projectsReply: 'We publish case studies only after project details and photo permission are verified. Until then the site shows labelled design concepts only. Ask us on WhatsApp for references in your sector.',
+    publishedArticles: 'Latest articles:',
+    publishedProjects: 'Verified projects:',
+    blogChip: 'Open the Blog',
+    projectsChip: 'Case Studies'
   },
   am: {
     calculation: 'የስክሪኑ ስፋት ግምት፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• ይህ የስፋት ስሌት ብቻ ነው። የፒክስል ፍርግርግ ለማስላት ትክክለኛው ፒክስል ፒች ያስፈልጋል፤ የመጨረሻው ጥራትም ከሞጁል/ካቢኔት ብዛትና ከቆጣጠሪው ጋር መጣጣም አለበት።\n• የፒክስል ፒችን ወይም የምርት ሞዴሉን ያጋሩ። ይህ ግምት ነው፤ የዋጋ ጥቅስ ወይም የኤሌክትሪክ/መዋቅር ዲዛይን አይደለም።',
@@ -127,7 +147,16 @@ const COPY: Record<ChatbotLanguage, {
     guideChip: 'የሞጁል መመሪያን ክፈት',
     playerFit: 'ለ{px} ፒክስሎች የማጫወቻ ምርጫ፡ {summary}። የመጨረሻውን የፖርት ካርታ እናረጋግጣለን።',
     signIntro: 'P10 የሰሌዳ ሞጁሎች (320 × 160 mm፣ 32 × 16 px፣ 1/4 scan፤ የተለመዱ እሴቶች)፡',
-    signCards: 'ባለ አንድ/ሁለት ቀለም ሰሌዳዎች በHuidu የሰሌዳ ካርድ ({mono}) ይሠራሉ፤ ሙሉ ቀለም ሰሌዳዎች እና ትናንሽ ስክሪኖች በትንሽ ካርድ ({full})። የሰሌዳውን መጠን ይላኩልን፣ ካርዱን እንመርጣለን።'
+    signCards: 'ባለ አንድ/ሁለት ቀለም ሰሌዳዎች በHuidu የሰሌዳ ካርድ ({mono}) ይሠራሉ፤ ሙሉ ቀለም ሰሌዳዎች እና ትናንሽ ስክሪኖች በትንሽ ካርድ ({full})። የሰሌዳውን መጠን ይላኩልን፣ ካርዱን እንመርጣለን።',
+    aboutIntro: 'DemaQ Digital Solution ከቦሌ፣ አዲስ አበባ በመላው ኢትዮጵያ የLED ማሳያዎችን ያቀርባል፣ ያስመጣል፣ ያዋቅራል፣ ይተክላል እና ይጠግናል።\n• ስልክ/WhatsApp፡ {phone}\n• ኢሜይል፡ {email}\n• Telegram፡ {telegram}',
+    productsIntro: 'የLED ምርት ተከታታዮቻችን (የተለመዱ እሴቶች፤ ወቅታዊ ክምችት በሞጁል መመሪያው ላይ አለ)፡',
+    servicesIntro: 'በዚህ ድረ-ገጽ ላይ የሚገኙ መሣሪያዎች፡',
+    articlesReply: 'የተገመገሙ ቴክኒካዊ መመሪያዎች በብሎግ ክፍል ይገኛሉ፤ የተረጋገጡ የፕሮጀክት ጥናቶች ሲረጋገጡ በፕሮጀክት ጥናቶች ክፍል ይታያሉ።',
+    projectsReply: 'የፕሮጀክት ጥናቶችን የምናትመው የፕሮጀክቱ ዝርዝርና የፎቶ ፈቃድ ከተረጋገጠ በኋላ ብቻ ነው። እስከዚያው ድረ-ገጹ ምልክት የተደረገባቸው የዲዛይን ሐሳቦችን ብቻ ያሳያል። ለዘርፍዎ ማጣቀሻ በWhatsApp ይጠይቁን።',
+    publishedArticles: 'የቅርብ ጊዜ ጽሑፎች፡',
+    publishedProjects: 'የተረጋገጡ ፕሮጀክቶች፡',
+    blogChip: 'ብሎጉን ክፈት',
+    projectsChip: 'የፕሮጀክት ጥናቶች'
   },
   om: {
     calculation: 'Tilmaama bal’ina iskiriinii: {width} m × {height} m = {area} m².\n• Kun bal’ina qofa. Grid pikselii shallaguuf pixel pitch sirrii barbaachisa; qulqullinni xumuraa baay’ina moojuulii/kaabineetii guutuu fi dandeettii controller waliin wal simuu qaba.\n• Pixel pitch ykn moodeela oomishaa ergaa. Kun tilmaama qofa; gatii ykn dizaayinii elektirikii/caasaa miti.',
@@ -162,7 +191,16 @@ const COPY: Record<ChatbotLanguage, {
     guideChip: 'Qajeelfama Moojuulii bani',
     playerFit: 'Filannoo taphachiisaa pixels {px}f: {summary}. Kaartaa poortii dhumaa ni mirkaneessina.',
     signIntro: 'Moojuulota beeksisaa P10 (320 × 160 mm, 32 × 16 px, 1/4 scan; gatii idilee):',
-    signCards: 'Beeksisni halluu tokko/lama kaardii beeksisaa Huidu ({mono})n hojjeta; beeksisni halluu guutuu fi iskiriinonni xixiqqaan kaardii xiqqaa ({full})n. Hamma beeksisaa nuuf ergaa, kaardii ni filanna.'
+    signCards: 'Beeksisni halluu tokko/lama kaardii beeksisaa Huidu ({mono})n hojjeta; beeksisni halluu guutuu fi iskiriinonni xixiqqaan kaardii xiqqaa ({full})n. Hamma beeksisaa nuuf ergaa, kaardii ni filanna.',
+    aboutIntro: 'DemaQ Digital Solution Boolee, Finfinnee irraa Itoophiyaa guutuutti agarsiistota LED ni dhiyeessa, ni galcha, ni qindeessa, ni dhaaba, ni suphas.\n• Bilbila/WhatsApp: {phone}\n• Imeelii: {email}\n• Telegram: {telegram}',
+    productsIntro: 'Tarree oomishaalee LED keenyaa (gatii idilee; kuusaan yeroo ammaa Qajeelfama Moojuulii irratti argama):',
+    servicesIntro: 'Meeshaalee marsariitii kana irratti argaman:',
+    articlesReply: 'Qajeelfamni teknikaa gamaaggamame kutaa Bloogii keessa jira; qorannoon piroojektii mirkanaa’e yeroo mirkanaa’u kutaa Qorannoo Piroojektii keessatti mul’ata.',
+    projectsReply: 'Qorannoo piroojektii kan maxxansinu erga bal’inni piroojektii fi hayyamni suuraa mirkanaa’ee booda qofa. Hamma sanaatti marsariitiin yaada dizaayinii mallattoo qabu qofa agarsiisa. Wabii damee keessaniif WhatsAppn nu gaafadhaa.',
+    publishedArticles: 'Barreeffamoota haaraa:',
+    publishedProjects: 'Piroojektoota mirkanaa’an:',
+    blogChip: 'Bloogii bani',
+    projectsChip: 'Qorannoo piroojektii'
   },
   ti: {
     calculation: 'ግምት ስፍሓት ስክሪን፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• እዚ ስፍሓት ጥራይ እዩ። ፒክስል ግሪድ ንምስላ ትኽክለኛ ፒክስል ፒች የድሊ፤ ናይ መወዳእታ ጥራይ ምስ ምሉእ ሞጁላት/ካቢኔታትን ዓቕሚ ኮንትሮለርን ክሰማማዕ ኣለዎ።\n• ፒች ወይ ሞዴል ፍርያት ስደዱ። እዚ ግምት እዩ፤ ዋጋ ወይ ኤሌክትሪካዊ/መዋቕራዊ ዲዛይን ኣይኮነን።',
@@ -197,7 +235,16 @@ const COPY: Record<ChatbotLanguage, {
     guideChip: 'መምርሒ ሞጁል ክፈት',
     playerFit: 'ምርጫ ተጻዋቲ ን{px} ፒክስላት፡ {summary}። ናይ መወዳእታ ካርታ ፖርት ነረጋግጽ።',
     signIntro: 'ሞጁላት ሰሌዳ P10 (320 × 160 mm፣ 32 × 16 px፣ 1/4 scan፤ ልሙዳት ዋጋታት)፡',
-    signCards: 'ሰሌዳታት ሓደ/ክልተ ሕብሪ ብካርድ ሰሌዳ Huidu ({mono}) ይሰርሑ፤ ሰሌዳታት ምሉእ ሕብሪን ንኣሽቱ ስክሪናትን ብንእሽቶ ካርድ ({full})። ዓቐን ሰሌዳ ስደዱልና፣ ካርድ ንመርጽ።'
+    signCards: 'ሰሌዳታት ሓደ/ክልተ ሕብሪ ብካርድ ሰሌዳ Huidu ({mono}) ይሰርሑ፤ ሰሌዳታት ምሉእ ሕብሪን ንኣሽቱ ስክሪናትን ብንእሽቶ ካርድ ({full})። ዓቐን ሰሌዳ ስደዱልና፣ ካርድ ንመርጽ።',
+    aboutIntro: 'DemaQ Digital Solution ካብ ቦሌ፣ ኣዲስ ኣበባ ኣብ መላእ ኢትዮጵያ መርኣያታት LED የቕርብ፣ የእቱ፣ የዳሉ፣ ይተክልን ይጽግንን።\n• ተሌፎን/WhatsApp፡ {phone}\n• ኢመይል፡ {email}\n• Telegram፡ {telegram}',
+    productsIntro: 'ተኸታታሊ ፍርያት LED ናትና (ልሙዳት ዋጋታት፤ ህሉው ክምችት ኣብ መምርሒ ሞጁል ኣሎ)፡',
+    servicesIntro: 'ኣብዚ መርበብ ዘለዉ መሳርሒታት፡',
+    articlesReply: 'ዝተገምገሙ ቴክኒካዊ መምርሒታት ኣብ ክፍሊ ብሎግ ኣለዉ፤ ዝተረጋገጹ ጽንዓታት ፕሮጀክት ምስ ተረጋገጹ ኣብ ክፍሊ ጽንዓታት ፕሮጀክት ይርኣዩ።',
+    projectsReply: 'ጽንዓታት ፕሮጀክት ነሕትም ዝርዝር ፕሮጀክትን ፍቓድ ስእልን ምስ ተረጋገጸ ጥራይ እዩ። ክሳብ ሽዑ እቲ መርበብ ምልክት ዝተገብረሎም ሓሳባት ዲዛይን ጥራይ የርኢ። ንዘርፍኹም መወከሲ ብWhatsApp ሕተቱና።',
+    publishedArticles: 'ሓደሽቲ ጽሑፋት፡',
+    publishedProjects: 'ዝተረጋገጹ ፕሮጀክትታት፡',
+    blogChip: 'ብሎግ ክፈት',
+    projectsChip: 'ጽንዓታት ፕሮጀክት'
   },
   so: {
     calculation: 'Qiyaasta aagga shaashadda: {width} m × {height} m = {area} m².\n• Tani waa aagga oo keliya. Xisaabinta grid-ka pixels-ku waxay u baahan tahay pixel pitch-ka saxda ah; xallinta shaashadda dhammaatayna waa inay la jaanqaaddaa modules/kabinnada buuxa iyo awoodda controller-ka.\n• Soo sheeg pitch-ka ama model-ka badeecadda. Tani waa qiyaas; ma aha qiime ama naqshad koronto/qaab-dhismeed.',
@@ -232,7 +279,16 @@ const COPY: Record<ChatbotLanguage, {
     guideChip: 'Fur Hagaha Moduulka',
     playerFit: 'Doorashada ciyaariyaha {px} pixels: {summary}. Khariidadda port-ka ugu dambaysa waan xaqiijinaa.',
     signIntro: 'Moduullada calaamadda P10 (320 × 160 mm, 32 × 16 px, 1/4 scan; qiyamyo caadi ah):',
-    signCards: 'Calaamadaha hal/laba midab waxay ku shaqeeyaan kaarka calaamadda Huidu ({mono}); calaamadaha midabka buuxa iyo shaashadaha yaryar kaar yar ({full}). Noo soo dir cabbirka calaamadda, kaarka ayaan kuu doorannaa.'
+    signCards: 'Calaamadaha hal/laba midab waxay ku shaqeeyaan kaarka calaamadda Huidu ({mono}); calaamadaha midabka buuxa iyo shaashadaha yaryar kaar yar ({full}). Noo soo dir cabbirka calaamadda, kaarka ayaan kuu doorannaa.',
+    aboutIntro: 'DemaQ Digital Solution waxay ka shaqeysaa Bole, Addis Ababa, waxayna Itoobiya oo dhan u keentaa, soo dejisaa, habaysaa, rakibtaa oo dayactirtaa shaashadaha LED.\n• Telefoon/WhatsApp: {phone}\n• Iimayl: {email}\n• Telegram: {telegram}',
+    productsIntro: 'Taxanaha alaabta LED ee aan bixinno (qiyamyo caadi ah; kaydka hadda wuxuu ku jiraa Hagaha Moduulka):',
+    servicesIntro: 'Qalabka laga heli karo boggan:',
+    articlesReply: 'Hagayaasha farsamada ee dib loo eegay waxay ku jiraan qaybta Blog-ga; daraasadaha mashruuca ee la xaqiijiyey waxay ka soo muuqdaan qaybta Daraasadaha Mashruuca marka la xaqiijiyo.',
+    projectsReply: 'Daraasadaha mashruuca waxaan daabacnaa oo keliya marka la xaqiijiyo faahfaahinta mashruuca iyo oggolaanshaha sawirka. Ilaa markaas boggu wuxuu muujiyaa fikrado naqshadeyn oo calaamadaysan oo keliya. Tixraac qaybtaada nooga weydii WhatsApp.',
+    publishedArticles: 'Maqaalada ugu dambeeyay:',
+    publishedProjects: 'Mashaariicda la xaqiijiyey:',
+    blogChip: 'Fur Blog-ga',
+    projectsChip: 'Daraasadaha mashruuca'
   }
 };
 
@@ -302,6 +358,37 @@ function signReply(copy: typeof COPY[ChatbotLanguage]) {
   return [copy.signIntro, ...lines, fillCopy(copy.signCards, { mono: sign, full: small })].join('\n');
 }
 
+const ABOUT_QUERY = /\b(contact|phone|call you|email|address|office|located|where are you|who are you|about (?:you|demaq|the company)|telegram|whatsapp number|visit you)\b|አድራሻ|ስልክ|ቢሮ|ማን ናችሁ|bilbila|teessoo|eessa jirtu|ዓድራሻ|ተሌፎን|cinwaan|telefoon|xafiis/i;
+const SERVICES_QUERY = /\b(services?|tools?|what can (?:you|this site|the website) do|website features|how (?:do i|to) (?:buy|order))\b|አገልግሎት|tajaajila|ኣገልግሎት|adeeg/i;
+const ARTICLES_QUERY = /\b(blog|articles?|posts?|news)\b|ብሎግ|ጽሑፍ|barreeffam|ጽሑፋት|maqaal/i;
+const PROJECTS_QUERY = /\b(portfolio|case stud(?:y|ies)|references?|past (?:projects?|work)|previous (?:projects?|work)|your (?:projects|clients|installations))\b|የሰራችሁት|ፕሮጀክቶቻችሁ|piroojektoota keessan|ፕሮጀክትታትኩም|mashaariicdiinna/i;
+const PRODUCTS_QUERY = /\b(products?|series|what do you (?:sell|offer|supply)|catalog(?:ue)?)\b|ምርት|meeshaalee|ፍርያት|alaab/i;
+
+/** Company, website and published-content questions answered from the knowledge sheet. */
+function companyReply(userQuery: string, copy: typeof COPY[ChatbotLanguage], lang: ChatbotLanguage, published?: PublishedContent) {
+  const chip = (label: string, target: string): ChatActionChip => ({ label, actionType: 'navigate', target });
+  if (PROJECTS_QUERY.test(userQuery)) {
+    const list = published?.caseStudies ?? [];
+    const reply = list.length
+      ? [copy.publishedProjects, ...list.slice(0, 6).map(c => `• ${c.projectName}${c.location ? ` · ${c.location}` : ''}${c.pitch ? ` · ${c.pitch}` : ''}`)].join('\n')
+      : copy.projectsReply;
+    return { reply, chips: [chip(copy.projectsChip, 'case-studies')] };
+  }
+  if (ARTICLES_QUERY.test(userQuery)) {
+    const list = published?.blogs ?? [];
+    const reply = [copy.articlesReply, ...(list.length ? [copy.publishedArticles, ...list.slice(0, 6).map(b => `• ${b.title}`)] : [])].join('\n');
+    return { reply, chips: [chip(copy.blogChip, 'blog')] };
+  }
+  if (ABOUT_QUERY.test(userQuery)) {
+    return { reply: fillCopy(copy.aboutIntro, { phone: COMPANY_FACTS.phone, email: COMPANY_FACTS.email, telegram: COMPANY_FACTS.telegram }), chips: [] };
+  }
+  if (SERVICES_QUERY.test(userQuery)) {
+    const tools = WEBSITE_TOOLS.map(tool => (lang === 'en' ? `• ${tool.name}: ${tool.does}` : `• ${tool.name}`));
+    return { reply: [copy.servicesIntro, ...tools].join('\n'), chips: [] };
+  }
+  return undefined;
+}
+
 function catalogReply(userQuery: string, copy: typeof COPY[ChatbotLanguage]): string | undefined {
   if (SIGN_QUERY.test(userQuery)) return signReply(copy);
   const outdoor = /\b(outdoor|outside|billboard|dooh|facade)\b|የውጭ|ደጋዊ|alaa|dibadda/i.test(userQuery);
@@ -335,7 +422,7 @@ function catalogReply(userQuery: string, copy: typeof COPY[ChatbotLanguage]): st
   return undefined;
 }
 
-export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en'): ChatbotResponse {
+export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en', published?: PublishedContent): ChatbotResponse {
   const lang = detectLanguage(userQuery, currentLang);
   const copy = COPY[lang];
   const query = userQuery.toLowerCase();
@@ -359,10 +446,18 @@ export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en'):
     return { reply: copy.installation, chips };
   }
   if (!DIMENSIONS.test(userQuery)) {
+    const company = companyReply(userQuery, copy, lang, published);
+    if (company) return { reply: company.reply, chips: [...company.chips, ...chips] };
+  }
+  if (!DIMENSIONS.test(userQuery)) {
     const fromCatalog = catalogReply(userQuery, copy);
     if (fromCatalog) {
       return { reply: fromCatalog, chips: [{ label: copy.guideChip, actionType: 'navigate', target: 'module-guide' }, ...chips] };
     }
+  }
+  if (!DIMENSIONS.test(userQuery) && PRODUCTS_QUERY.test(userQuery)) {
+    const lines = ledProducts.map(p => `• ${p.seriesName}: ${p.pixelPitches.join(', ')} · ${p.packagingTech} · ${p.availability === 'in_stock' ? copy.inStock : copy.imported}`);
+    return { reply: [copy.productsIntro, ...lines].join('\n'), chips: [{ label: copy.guideChip, actionType: 'navigate', target: 'module-guide' }, ...chips] };
   }
   if (/\b(user experience|customer experience|viewer experience|audience|viewing angle|viewing distance|readability|readable content|operator workflow|glare|visual comfort|content design)\b|የተመልካች ተሞክሮ|ተመልካች|ተመልከቲ|khibradda daawad|muuxannoo daawataa|ኦፕሬተር/i.test(query)) {
     return { reply: copy.experience, chips };
