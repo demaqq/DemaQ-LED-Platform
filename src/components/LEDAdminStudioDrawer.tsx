@@ -122,7 +122,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialog(dialogRef, isOpen, onClose);
-  const { theme, language, logoUrl, setLogoUrl, resetLogo } = useApp();
+  const { theme, language } = useApp();
   const isLight = theme === 'light';
   const [activeTab, setActiveTab] = useState<'overview' | 'rfqs' | 'alerts' | 'blogs' | 'case_studies' | 'maintenance' | 'automation' | 'settings'>(initialTab);
   const [formData, setFormData] = useState<SiteConfig>(config);
@@ -139,8 +139,6 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
-  const [logoUploadError, setLogoUploadError] = useState<string | null>(null);
 
   // External Market Trends Sync State
   const [isSyncingTrends, setIsSyncingTrends] = useState(false);
@@ -949,7 +947,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
 *VAT (15%):* ${p.vat.toLocaleString()} ETB
 *GRAND TOTAL:* ${p.grandTotal.toLocaleString()} ETB
 
-🛡️ Includes 5-Year Warranty, 3% Free Spare Modules & Calibration.
+Warranty, spare modules and calibration: as stated in the proforma.
 📞 Contact: +251 942 992 799 | contact@demaqdigital.com`;
 
     navigator.clipboard.writeText(text);
@@ -991,7 +989,6 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                     <span className={`text-[10px] font-mono px-2 py-0.5 rounded-md border flex items-center gap-1 font-bold ${
                       isLight ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                     }`}>
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                       FIRESTORE ACTIVE
                     </span>
                   ) : (
@@ -1046,7 +1043,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   }`}
                   title="Simulate client asking for proforma quote"
                 >
-                  <BellRing className="w-3.5 h-3.5 animate-bounce" />
+                  <BellRing className="w-3.5 h-3.5" />
                   <span>Test Alert</span>
                 </button>
               )}
@@ -1160,7 +1157,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   <button
                     type="submit"
                     disabled={authLoading}
-                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
                   >
                     <LogIn className="w-4 h-4" />
                     <span>{authLoading ? 'Signing in...' : 'Sign in to DemaQ Studio'}</span>
@@ -1310,7 +1307,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
               <Wrench className="w-3.5 h-3.5" />
               <span>Repairs</span>
               {urgentTickets > 0 && (
-                <span className="text-[10px] bg-rose-600 text-white px-1.5 py-0.2 rounded-full font-mono font-bold animate-pulse">
+                <span className="text-[10px] bg-rose-600 text-white px-1.5 py-0.2 rounded-full font-mono font-bold">
                   {urgentTickets}
                 </span>
               )}
@@ -1414,14 +1411,14 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       onClick={() => onTriggerTestAlert('All')}
-                      className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md shadow-cyan-600/20 cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
                     >
                       <BellRing className="w-3.5 h-3.5" />
                       Trigger Test Alert
                     </button>
                     <button
                       onClick={() => setActiveTab('automation')}
-                      className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-md shadow-teal-600/20"
+                      className="px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-md"
                     >
                       <Wand2 className="w-3.5 h-3.5" />
                       Auto-Publish
@@ -1541,7 +1538,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                 {activeProformaInquiry && (
                   <div className={`p-6 rounded-2xl border-2 shadow-2xl space-y-6 relative transition-colors ${
                     isLight
-                      ? 'bg-white border-cyan-500/60 shadow-cyan-100 text-slate-900'
+                      ? 'bg-white border-cyan-500/60 text-slate-900'
                       : 'bg-slate-950 border-cyan-500/40 text-white'
                   }`}>
                     <button
@@ -2591,7 +2588,6 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                           <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-bold border flex items-center gap-1 ${
                             isLight ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-emerald-950 text-emerald-300 border-emerald-700'
                           }`}>
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                             DYNAMIC FIRESTORE SYNC
                           </span>
                         </div>
@@ -2604,7 +2600,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                     <button
                       onClick={handleSyncMarketTrends}
                       disabled={isSyncingTrends}
-                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shrink-0 shadow-md shadow-emerald-500/20 transition-all cursor-pointer disabled:opacity-50"
+                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shrink-0 shadow-md transition-all cursor-pointer disabled:opacity-50"
                     >
                       <RefreshCw className={`w-4 h-4 ${isSyncingTrends ? 'animate-spin' : ''}`} />
                       <span>{isSyncingTrends ? 'Fetching & Syncing to Firestore...' : 'Sync Market Trends to Firestore'}</span>
@@ -2626,7 +2622,6 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                     <div>
                       <div className="font-bold text-sm flex items-center gap-1.5">
                         <span>Live Real-Time Data Collection Active</span>
-                        <span className="w-2 h-2 rounded-full bg-cyan-500 animate-ping" />
                       </div>
                       <div className="text-xs text-cyan-600 dark:text-cyan-300 mt-0.5">{realtimeGenStep}</div>
                     </div>
@@ -3393,93 +3388,6 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                   </button>
                 </div>
 
-                {/* Official Logo Uploader Card */}
-                <div className={`p-4 rounded-xl border flex flex-col sm:flex-row items-center justify-between gap-4 ${
-                  isLight ? 'bg-cyan-50/50 border-cyan-200' : 'bg-slate-900/60 border-slate-800'
-                }`}>
-                  <div className="flex items-center gap-4">
-                    <div className={`p-2 rounded-xl border ${isLight ? 'bg-white border-slate-200' : 'bg-slate-950 border-slate-800'}`}>
-                      <DemaqLogo size="md" showText={true} theme={theme} />
-                    </div>
-                    <div>
-                      <div className={`text-xs font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>Official DemaQ Logo Asset</div>
-                      <div className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                        Upload your authentic DEMAQ LOGO (2).png image as is with 0 changes
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <label className="px-3.5 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition-all">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Upload DEMAQ LOGO</span>
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                        className="hidden"
-                        onChange={async (e) => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-                          if (file.size > 2 * 1024 * 1024) {
-                            setLogoUploadError('Choose a logo smaller than 2 MB.');
-                            return;
-                          }
-
-                          setIsUploadingLogo(true);
-                          setLogoUploadError(null);
-                          try {
-                            const logoRef = ref(getStorage(auth.app), 'public-logos/demaq-logo');
-                            await uploadBytes(logoRef, file, {
-                              contentType: file.type,
-                              cacheControl: 'public,max-age=3600'
-                            });
-                            const uploadedUrl = await getDownloadURL(logoRef);
-                            await setDoc(doc(db, 'siteSettings', 'brand'), {
-                              logoUrl: uploadedUrl,
-                              updatedAt: new Date().toISOString(),
-                              updatedBy: currentUser?.uid
-                            }, { merge: true });
-                            setLogoUrl(uploadedUrl);
-                          } catch (error) {
-                            console.error('Logo upload failed:', error);
-                            setLogoUploadError('Logo upload failed. Verify Firebase Storage is enabled and its rules are deployed.');
-                          } finally {
-                            setIsUploadingLogo(false);
-                            e.target.value = '';
-                          }
-                        }}
-                      />
-                    </label>
-
-                    {logoUrl && (
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          setLogoUploadError(null);
-                          try {
-                            await setDoc(doc(db, 'siteSettings', 'brand'), {
-                              logoUrl: null,
-                              updatedAt: new Date().toISOString(),
-                              updatedBy: currentUser?.uid
-                            }, { merge: true });
-                            resetLogo();
-                          } catch (error) {
-                            console.error('Unable to reset the company logo:', error);
-                            setLogoUploadError('Could not reset the logo. Check your connection and try again.');
-                          }
-                        }}
-                        className={`px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
-                          isLight ? 'bg-white border-slate-300 text-slate-700 hover:bg-slate-100' : 'bg-slate-900 border-slate-800 text-slate-300 hover:bg-slate-800'
-                        }`}
-                      >
-                        Reset
-                      </button>
-                    )}
-                  </div>
-                  {isUploadingLogo && <p className="mt-2 text-xs text-cyan-500">Uploading logo…</p>}
-                  {logoUploadError && <p role="alert" className="mt-2 text-xs text-red-500">{logoUploadError}</p>}
-                </div>
-
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className={`text-xs font-semibold block mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>Company Name</label>
@@ -3726,7 +3634,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       <span>Save Brand Settings</span>
                     </button>
                     {saveSuccess && (
-                      <span className="text-xs font-mono font-bold text-emerald-500 flex items-center gap-1 animate-pulse">
+                      <span className="text-xs font-mono font-bold text-emerald-500 flex items-center gap-1">
                         <Check className="w-3.5 h-3.5" />
                         Saved!
                       </span>
@@ -3755,11 +3663,11 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                           : 'bg-amber-500/10 text-amber-400 border-amber-500/30 hover:bg-amber-500/20'
                       }`}
                     >
-                      <BellRing className="w-3.5 h-3.5 animate-bounce" />
+                      <BellRing className="w-3.5 h-3.5" />
                       <span>Test Alert</span>
                     </button>
                     {saveSuccess && (
-                      <span className="text-xs font-mono font-bold text-emerald-500 flex items-center gap-1 animate-pulse">
+                      <span className="text-xs font-mono font-bold text-emerald-500 flex items-center gap-1">
                         <Check className="w-3.5 h-3.5" />
                         Saved!
                       </span>
@@ -3835,7 +3743,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
                       {maintenanceRequests.length} Repair Tickets
                     </span>
                     {urgentTickets > 0 && (
-                      <span className="text-[10px] bg-rose-500 text-white font-mono px-2 py-0.5 rounded-full font-bold animate-pulse">
+                      <span className="text-[10px] bg-rose-500 text-white font-mono px-2 py-0.5 rounded-full font-bold">
                         {urgentTickets} Urgent
                       </span>
                     )}

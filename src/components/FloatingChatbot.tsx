@@ -369,21 +369,17 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
           className="relative group p-0 bg-transparent border-0 cursor-pointer focus:outline-none"
           aria-label={t.chatbot.openChat}
         >
-          {/* Ambient Pulse Ring */}
-          <span className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-amber-500 via-cyan-500 to-blue-600 opacity-50 blur-sm group-hover:opacity-90 group-focus-visible:opacity-90 transition-opacity" />
-
           {/* Button Surface */}
           <div
-            className={`relative flex items-center gap-2.5 rounded-2xl border shadow-2xl transition-all duration-200 transform group-hover:scale-105 ${compact ? 'p-2.5' : 'px-4 py-3'} ${
+            className={`relative flex items-center gap-2.5 rounded-2xl border shadow-lg transition-colors duration-200 ${compact ? 'p-2.5' : 'px-4 py-3'} ${
               isLight
-                ? 'bg-white border-slate-200 text-slate-800'
-                : 'bg-slate-950 border-cyan-500/50 text-white'
+                ? 'bg-white border-slate-200 text-slate-800 group-hover:border-slate-400'
+                : 'bg-slate-900 border-slate-700 text-white group-hover:border-slate-500'
             }`}
           >
             {/* Logo Icon */}
             <div className="relative w-8 h-8 shrink-0 flex items-center justify-center">
               <DemaqLogo size="sm" showText={false} theme={theme} />
-              <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-slate-950 animate-pulse" />
             </div>
 
             <div className={`text-left pr-1 hidden ${compact ? 'sm:group-hover:block sm:group-focus-visible:block' : 'sm:block'}`}>
@@ -411,7 +407,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
           className={`outline-none fixed inset-x-3 bottom-3 sm:static sm:w-[420px] h-[580px] max-h-[88vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border z-50 animate-in fade-in slide-in-from-bottom-4 duration-200 ${
             isLight
               ? 'bg-white border-slate-300 text-slate-900 shadow-slate-400/50'
-              : 'bg-slate-950 border-slate-800 text-slate-100 shadow-cyan-950/50'
+              : 'bg-slate-950 border-slate-800 text-slate-100'
           }`}
         >
           {/* Header */}
@@ -427,7 +423,6 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
               <div>
                 <div className="text-xs font-bold font-display flex items-center gap-1.5">
                   <span>{t.chatbot?.title || 'Demaq Engineering Assistant'}</span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 </div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                   {(t.chatbot as Record<string, string>).subtitle || 'Engineering Consultant'}
@@ -490,7 +485,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
                     onClick={() => handleLanguageSwitch(lang.code)}
                     className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-gradient-to-r from-amber-500 to-cyan-500 text-slate-950 font-bold shadow-xs'
+                        ? 'brand-gradient text-slate-950 font-bold shadow-xs'
                         : isLight
                         ? 'bg-white text-slate-600 hover:bg-slate-200'
                         : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -623,7 +618,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
               <button
                 type="submit"
                 disabled={!input.trim() || isTyping}
-                className="p-2 rounded-xl bg-gradient-to-r from-amber-500 to-cyan-500 text-slate-950 font-bold hover:opacity-90 disabled:opacity-40 transition-opacity cursor-pointer shrink-0 shadow-sm"
+                className="p-2 rounded-xl brand-gradient text-slate-950 font-bold hover:opacity-90 disabled:opacity-40 transition-opacity cursor-pointer shrink-0 shadow-sm"
                 aria-label={t.chatbot.sendBtn}
               >
                 <Send className="w-4 h-4" />

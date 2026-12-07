@@ -63,15 +63,15 @@ export const SECTOR_JOURNEYS: SectorJourney[] = [
     targetRole: 'Pastors, Media Directors & Church Councils',
     icon: Church,
     accentColor: 'from-amber-500 to-orange-500',
-    headline: 'Zero-Dead-Pixel Stage Backdrops with Armored GOB Surface Protection',
-    coreChallenge: 'Choir movement, handheld microphones, altar flowers, and cleaning wipes cause permanent diode failure on standard SMD screens. Stage spotlights wash out inferior displays, ruining Sunday live streaming.',
-    solutionBlueprint: 'DemaQ Glue-On-Board (GOB) epoxy armor with 100% impact resistance, 160° ultra-wide horizontal viewing angles for side aisles, and 7,680Hz broadcast shutter synchronization for TV cameras.',
+    headline: 'Stage backdrops with GOB surface protection',
+    coreChallenge: 'Choir movement, handheld microphones, altar flowers, and cleaning wipes damage diodes on standard SMD screens. Stage spotlights wash out weaker displays and spoil Sunday live streams.',
+    solutionBlueprint: 'Glue-on-board (GOB) resin coat against knocks, 160° horizontal viewing for side aisles, and 7,680Hz refresh for broadcast cameras.',
     keySpecs: {
       recommendedPitch: 'P2.0 – P2.5 Shield-GOB Armored',
       packagingType: 'Glue-On-Board (Epoxy Resin Armor)',
-      refreshRate: '7,680Hz (Zero Camera Moire)',
+      refreshRate: '7,680Hz (camera-friendly)',
       controllerStack: 'NovaStar VX1000 + Fiber Optical Redundancy',
-      weatherRating: 'IK08 Impact-Proof & Dust-Sealed',
+      weatherRating: 'GOB coat against knocks and dust',
       leadTime: 'In-Stock Addis Warehouse: 24–48 Hours'
     },
     ethiopianFactors: [
@@ -82,7 +82,7 @@ export const SECTOR_JOURNEYS: SectorJourney[] = [
     turnkeyQuotation: {
       pricingStatus: 'Official Quotation upon Request / Direct WhatsApp DM or Call',
       sampleDimensions: '8m × 3.5m (28 m²)',
-      warrantyNote: 'Includes NovaStar VX1000, steel frame, Addis delivery, 15% VAT & 5-year warranty'
+      warrantyNote: 'Includes NovaStar VX1000, steel frame, Addis delivery, 15% VAT; warranty terms in the written quote'
     }
   },
   {
@@ -92,26 +92,26 @@ export const SECTOR_JOURNEYS: SectorJourney[] = [
     targetRole: 'CIOs, IT Directors, Bank Executives & SOC Managers',
     icon: Building2,
     accentColor: 'from-cyan-500 to-blue-500',
-    headline: 'Seamless 8K Flip-Chip COB Cold-Screens for 24/7 Mission-Critical Centers',
-    coreChallenge: 'Executives sit under 1.5m from boardroom walls; visible pixel grids and acoustic fan drone cause meeting fatigue. Command centers cannot tolerate even 1 second of downtime.',
-    solutionBlueprint: 'Sub-millimeter Flip-Chip COB (Chip-on-Board) with zero wire bonding, 10,000:1 deep black contrast, runs 12°C cooler, and operates in total 0 dB fanless silence.',
+    headline: 'Fine-pitch flip-chip COB screens for boardrooms and control rooms',
+    coreChallenge: 'Executives sit under 1.5m from boardroom walls; visible pixel grids and fan noise are tiring. Control rooms need screens that run all day.',
+    solutionBlueprint: 'Fine-pitch flip-chip COB (chip-on-board) with no wire bonds, around 10,000:1 typical contrast, common-cathode drive and fanless power supplies.',
     keySpecs: {
       recommendedPitch: 'P1.2 – P1.5 Nova-Pitch COB',
       packagingType: 'Flip-Chip Chip-On-Board (COB)',
-      refreshRate: '3,840Hz – 7,680Hz Micro Precision',
+      refreshRate: '3,840Hz – 7,680Hz',
       controllerStack: 'NovaPro UHD Jr + Redundant Power PSUs',
-      weatherRating: 'Fanless 0 dB Acoustic Sealed',
+      weatherRating: 'Fanless power supplies',
       leadTime: '14–21 Days Custom Air Import'
     },
     ethiopianFactors: [
-      'Engineered for Addis Ababa altitude (2,355m) heat dissipation dynamics',
-      'Bank-grade encrypted video processing compatible with multi-source video matrixing',
-      '5-Year Gold SLA with 4-hour local emergency on-site technician dispatch'
+      'Heat dissipation planned for Addis Ababa altitude (2,355 m)',
+      'Video processing that handles several sources at once',
+      'Service agreement with a local technician; terms in the quote'
     ],
     turnkeyQuotation: {
       pricingStatus: 'Official Quotation upon Request / Direct WhatsApp DM or Call',
       sampleDimensions: '6m × 3.375m Native 16:9 4K (20.25 m²)',
-      warrantyNote: 'Includes NovaPro UHD processor, gold-plated connectors, fanless power supplies & 5-year SLA'
+      warrantyNote: 'Includes NovaPro UHD processor, gold-plated connectors, fanless power supplies & service agreement'
     }
   },
   {
@@ -121,26 +121,26 @@ export const SECTOR_JOURNEYS: SectorJourney[] = [
     targetRole: 'Media Agency Owners, Real Estate Developers & Malls',
     icon: Radio,
     accentColor: 'from-emerald-500 to-teal-500',
-    headline: '7,500 Nits Direct Sunlight Visibility with EMA-Compliant Automatic Dimming',
-    coreChallenge: 'Equatorial direct sunlight renders standard screens unreadable. Heavy rainy seasons corrode cheap modules, while Ethiopian Media Authority mandates nighttime photodiode dimming.',
-    solutionBlueprint: 'High-brightness common-cathode outdoor modules saving 35% power, IP65 waterproof front & rear cabinets, integrated photodiode light sensor, and Huidu 4G multi-screen cloud clustering.',
+    headline: 'Outdoor screens readable in sunlight, with automatic dimming',
+    coreChallenge: 'Equatorial direct sunlight renders standard screens unreadable. Heavy rainy seasons corrode cheap modules, and screens must dim at night.',
+    solutionBlueprint: 'High-brightness outdoor modules (5,000–7,500 nits typical), common-cathode options for lower power, IP65 waterproof front & rear cabinets, integrated photodiode light sensor, and Huidu 4G multi-screen cloud clustering.',
     keySpecs: {
       recommendedPitch: 'P3.91 – P6.67 Horizon Outdoor DOOH',
       packagingType: 'Die-Cast Aluminum IP65 SMD Gold Wire',
-      refreshRate: '3,840Hz (Crystal-Clear Motion Ads)',
+      refreshRate: '3,840Hz',
       controllerStack: 'Huidu 4G Cloud Cluster + Photodiode Dimming',
-      weatherRating: 'IP65 Full Weather & Dust Sealed',
+      weatherRating: 'IP65 weather and dust sealed',
       leadTime: 'In-Stock P4.81 (48h) or 21-Day Air Import'
     },
     ethiopianFactors: [
-      'Certified structural steel engineering signed off for 120 km/h wind loads',
-      'Automatic brightness ramp from 7,500 nits down to 1,200 nits to comply with EMA laws',
-      'Cloud scheduling allows selling ad slots to 20+ national brands simultaneously'
+      'Steel structure designed for the site’s wind load',
+      'Light sensor lowers brightness automatically at night',
+      'Cloud scheduling lets you sell ad slots to several brands'
     ],
     turnkeyQuotation: {
       pricingStatus: 'Official Quotation upon Request / Direct WhatsApp DM or Call',
       sampleDimensions: '14m × 6m Landmark (84 m²)',
-      warrantyNote: 'Includes heavy structural pylon calculations, 4G cluster gateway, IP65 cabinets & EMA calibration'
+      warrantyNote: 'Includes structural calculations, 4G gateway, IP65 cabinets & brightness calibration'
     }
   },
   {
@@ -150,21 +150,21 @@ export const SECTOR_JOURNEYS: SectorJourney[] = [
     targetRole: 'Event Production Companies, Millennium Hall Stagers & Touring Crews',
     icon: Music,
     accentColor: 'from-purple-500 to-pink-500',
-    headline: 'Ultra-Lightweight Die-Cast Magnesium Fast-Lock Touring Cabinets',
-    coreChallenge: 'Rigging and teardown time is restricted to 4 hours. Broadcast cameras require zero scan lines, and stage transport over rough roads damages cheap cabinets.',
-    solutionBlueprint: 'Apex-Rental touring series with ergonomic fast-locks, -10° to +10° convex/concave curve locks, shock-absorbing flight cases, and dual NovaStar VX-Series controllers.',
+    headline: 'Die-cast touring cabinets with fast locks',
+    coreChallenge: 'Rigging and teardown windows are short, broadcast cameras need images without scan lines, and stage transport over rough roads damages cheap cabinets.',
+    solutionBlueprint: 'Apex-Rental touring series with fast locks, -10° to +10° convex/concave curve locks, shock-absorbing flight cases, and dual NovaStar VX-Series controllers.',
     keySpecs: {
       recommendedPitch: 'P2.6 – P3.91 Apex-Rental Touring',
       packagingType: 'Die-Cast Magnesium Curved Fast-Lock',
-      refreshRate: '7,680Hz Broadcast Shutter Safe',
+      refreshRate: '7,680Hz for broadcast cameras',
       controllerStack: 'Dual NovaStar VX1000 + Flight Case Loop',
-      weatherRating: 'Touring Drop-Proof & Rain-Shielded',
+      weatherRating: 'Built for touring and light rain',
       leadTime: 'In-Stock Addis Warehouse: 24–48 Hours'
     },
     ethiopianFactors: [
       'Includes custom steel hanging beams, ground-support stacking base, and flight cases',
-      '7.5 kg ultra-light panels allow 2-person quick crew rigging without heavy cranes',
-      'Immediate access to spare cabinets in Addis Ababa for emergency event backups'
+      'Light cabinets a small crew can rig without cranes',
+      'Spare cabinets in Addis Ababa for event backup'
     ],
     turnkeyQuotation: {
       pricingStatus: 'Official Quotation upon Request / Direct WhatsApp DM or Call',
@@ -179,26 +179,26 @@ export const SECTOR_JOURNEYS: SectorJourney[] = [
     targetRole: 'Hotel General Managers, Boutique Owners & Mall Architects',
     icon: ShoppingBag,
     accentColor: 'from-sky-500 to-indigo-500',
-    headline: 'Slim Magnetic Front-Service Architectural Curved & Pillar Displays',
-    coreChallenge: 'Luxury interiors cannot accommodate rear service corridors or visible power cables. Screens must blend architecturally into columns, curved atriums, and window storefronts.',
-    solutionBlueprint: 'Flexible silicone and magnetic front-service modules under 45mm profile depth, high color rendering (CRI > 95), and low-power common-cathode drivers saving 35% electricity.',
+    headline: 'Slim front-service screens for curves and pillars',
+    coreChallenge: 'Luxury interiors have no room for rear service corridors or visible cables. Screens must blend into columns, curved atriums, and window storefronts.',
+    solutionBlueprint: 'Flexible silicone and magnetic front-service modules under 45 mm deep, good colour rendering and low-power common-cathode drivers.',
     keySpecs: {
-      recommendedPitch: 'P1.86 – P2.5 Flexible & Ultra-Slim',
+      recommendedPitch: 'P1.86 – P2.5 flexible and slim',
       packagingType: 'Magnetic Front-Extractable Armor',
-      refreshRate: '3,840Hz Vivid High Color CRI 95',
+      refreshRate: '3,840Hz',
       controllerStack: 'Colorlight Z6 PRO / NovaStar Mini',
       weatherRating: 'Anti-Glare Indoor Architectural',
       leadTime: 'In-Stock Addis Warehouse (P2.5) or 18-Day Import'
     },
     ethiopianFactors: [
-      'Vacuum tool front-service allows swapping any module in under 15 seconds',
-      'Common-cathode power rail lowers operating costs by 35% on Ethiopian tariffs',
-      'Full aesthetic customization around curved pillars in Addis Ababa luxury properties'
+      'Modules swap from the front with a vacuum tool, no rear access needed',
+      'Common-cathode drive lowers running costs',
+      'Custom fitting around curved pillars'
     ],
     turnkeyQuotation: {
       pricingStatus: 'Official Quotation upon Request / Direct WhatsApp DM or Call',
       sampleDimensions: '5m × 2.8m Luxury Storefront (14 m²)',
-      warrantyNote: 'Includes front-service magnetic suction tool, architectural bracketry, 15% VAT & 5-year warranty'
+      warrantyNote: 'Includes front-service magnetic suction tool, architectural bracketry, 15% VAT; warranty terms in the written quote'
     }
   }
 ];
@@ -240,10 +240,7 @@ export const LEDSectorJourneys: React.FC<Props> = ({
         <div className="max-w-3xl">
           <div className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 mb-2 uppercase tracking-wider flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>02. {S.tag}</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-500 border border-cyan-500/20">
-              {S.badge}
-            </span>
+            <span>{S.tag}</span>
           </div>
           <h2 className={`text-3xl sm:text-4xl font-extrabold font-display tracking-tight [text-wrap:balance] ${
             isLight ? 'text-slate-900' : 'text-white'
@@ -294,7 +291,7 @@ export const LEDSectorJourneys: React.FC<Props> = ({
               }}
               className={`min-h-[110px] p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between gap-3 bg-slate-950 text-white ${
                 isSelected
-                  ? 'border-cyan-300 shadow-xl shadow-cyan-500/20 scale-[1.02] ring-1 ring-cyan-300/50'
+                  ? 'border-cyan-300 shadow-xl scale-[1.02] ring-1 ring-cyan-300/50'
                   : 'border-white/25 hover:border-cyan-200/80 hover:shadow-lg'
               }`}
             >
@@ -304,9 +301,6 @@ export const LEDSectorJourneys: React.FC<Props> = ({
                 }`}>
                   <Icon className="w-4 h-4" />
                 </div>
-                {isSelected && (
-                  <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                )}
               </div>
 
               <div>
@@ -486,7 +480,7 @@ export const LEDSectorJourneys: React.FC<Props> = ({
               {onSelectSectorForRFQ && (
                 <button
                   onClick={() => onSelectSectorForRFQ(sector.name, `${sector.keySpecs.recommendedPitch} - ${sector.turnkeyQuotation.sampleDimensions}`)}
-                  className="flex-1 md:flex-none px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 cursor-pointer"
+                  className="flex-1 md:flex-none px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                 >
                   <span>{fill(S.request, { name: view.shortTitle })}</span>
                   <ArrowRight className="w-3.5 h-3.5" />

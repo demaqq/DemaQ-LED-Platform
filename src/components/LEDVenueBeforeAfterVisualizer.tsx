@@ -142,10 +142,7 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
         <div className="max-w-3xl">
           <div className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 mb-2 uppercase tracking-wider flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>01. {v.tag}</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-500 border border-cyan-500/20">
-              {v.badge}
-            </span>
+            <span>{v.tag}</span>
           </div>
           <h2 className={`text-xl sm:text-2xl lg:text-3xl font-extrabold font-display tracking-tight [text-wrap:balance] ${
             isLight ? 'text-slate-900' : 'text-white'
@@ -238,7 +235,7 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
               }}
               className={`px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer border ${
                 isSelected
-                  ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-slate-950 font-bold border-cyan-400 shadow-lg shadow-cyan-500/20 scale-[1.02]'
+                  ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-slate-950 font-bold border-cyan-400 shadow-lg scale-[1.02]'
                   : isLight
                   ? 'bg-white border-slate-300 text-slate-800 shadow-xs hover:bg-slate-50 hover:border-slate-400'
                   : 'bg-slate-900/90 border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white'
@@ -299,7 +296,6 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
             {/* After Tag */}
             <div className="absolute top-4 right-4 z-20 pointer-events-none">
               <span className="px-3 py-1.5 rounded-xl bg-emerald-950/90 border border-emerald-500/60 text-emerald-300 font-mono text-xs font-bold shadow-xl backdrop-blur-md flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span>{fill(v.reference, { label: shown.afterLabel })}</span>
               </span>
             </div>
@@ -406,7 +402,7 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
               {onNavigateToRFQ && (
                 <button
                   onClick={() => onNavigateToRFQ(`${currentScenario.title} (planning example; final specifications to be confirmed)`)}
-                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 cursor-pointer"
+                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                 >
                   <span>{v.requestQuote}</span>
                   <ArrowRight className="w-3.5 h-3.5" />

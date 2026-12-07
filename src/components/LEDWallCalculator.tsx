@@ -37,7 +37,7 @@ interface CabinetPreset {
 const CABINET_PRESETS: CabinetPreset[] = [
   { id: 'shield-gob', name: 'DEMAQ Shield-GOB (P1.2 – P3 Indoor)', category: 'Commercial Retail / Houses of Worship', packagingTech: 'GOB (Glue-On-Board Epoxy Armor)', cabinet: 'indoor-640x480', filter: { technology: 'GOB', cabinet: 'indoor-640x480' }, defaultPitchMm: 2.5 },
   { id: 'commercial-smd', name: 'DEMAQ Commercial SMD (P1.2 – P5 Indoor)', category: 'Corporate, Education & Venues', packagingTech: 'SMD Black-Face LEDs', cabinet: 'indoor-640x480', filter: { technology: 'SMD', cabinet: 'indoor-640x480' }, defaultPitchMm: 2.5 },
-  { id: 'nova-pitch-cob', name: 'DEMAQ Nova-Pitch (P1.2 – P1.8 COB)', category: 'Mission-Critical Control & Boardroom', packagingTech: 'COB (Flip-Chip Chip-On-Board)', cabinet: 'cob-600x337', filter: { technology: 'COB' }, defaultPitchMm: 1.25 },
+  { id: 'nova-pitch-cob', name: 'DEMAQ Nova-Pitch (P1.2 – P1.8 COB)', category: 'Control rooms & boardrooms', packagingTech: 'COB (Flip-Chip Chip-On-Board)', cabinet: 'cob-600x337', filter: { technology: 'COB' }, defaultPitchMm: 1.25 },
   { id: 'apex-rental', name: 'DEMAQ Apex-Rental (P1.9 – P4.8 Staging)', category: 'Event Staging & Concert Touring', packagingTech: 'SMD / GOB Touring Aluminium', cabinet: 'rental-500x500', filter: { cabinet: 'rental-500x500' }, defaultPitchMm: 2.6 },
   { id: 'horizon-dooh', name: 'DEMAQ Horizon-DOOH (P4 – P10 Outdoor)', category: 'Outdoor Commercial Billboards & Stadiums', packagingTech: 'SMD High-Brightness IP65', cabinet: 'outdoor-960x960', filter: { environment: 'outdoor', cabinet: 'outdoor-960x960' }, defaultPitchMm: 4 }
 ];

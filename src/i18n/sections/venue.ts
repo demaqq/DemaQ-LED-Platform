@@ -262,7 +262,7 @@ export const productExtrasText = defineSectionText({
       'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.',
       'Classic Broadcast Sending Systems': 'Classic Broadcast Sending Systems',
       'Hardware repair, firmware updates, and calibration for TS802, TS901 sending cards, and RV908M receiver hubs.': 'Hardware repair, firmware updates, and calibration for TS802, TS901 sending cards, and RV908M receiver hubs.',
-      'Hollywood XR & Virtual Production': 'Hollywood XR & Virtual Production',
+      'XR & virtual production': 'XR & virtual production',
       'High-end cinema studio synchronization with Tessera SX40 4K processors, DynaCal dynamic calibration, and Genlock phase offset.': 'High-end cinema studio synchronization with Tessera SX40 4K processors, DynaCal dynamic calibration, and Genlock phase offset.'
     }
   },
@@ -277,7 +277,7 @@ export const productExtrasText = defineSectionText({
       'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'ለZ6 PRO፣ X8e ቆጣጠሪዎች፣ i5/i9 plus መቀበያ ካርዶች እና LEDVISION የካርታ ሶፍትዌር የተረጋገጠ ማዋቀር።',
       'Classic Broadcast Sending Systems': 'ክላሲክ የብሮድካስት መላኪያ ስርዓቶች',
       'Hardware repair, firmware updates, and calibration for TS802, TS901 sending cards, and RV908M receiver hubs.': 'ለTS802፣ TS901 መላኪያ ካርዶች እና RV908M መቀበያ ሃቦች የሃርድዌር ጥገና፣ የፈርምዌር ማሻሻያ እና ማስተካከያ።',
-      'Hollywood XR & Virtual Production': 'XR እና ምናባዊ ፕሮዳክሽን',
+      'XR & virtual production': 'XR እና ምናባዊ ፕሮዳክሽን',
       'High-end cinema studio synchronization with Tessera SX40 4K processors, DynaCal dynamic calibration, and Genlock phase offset.': 'በTessera SX40 4K ፕሮሰሰሮች፣ DynaCal ተለዋዋጭ ማስተካከያ እና Genlock phase offset ከፍተኛ ደረጃ የሲኒማ ስቱዲዮ ማመሳሰል።'
     }
   },
@@ -292,7 +292,7 @@ export const productExtrasText = defineSectionText({
       'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'Qindaa’ina mirkanaa’e Z6 PRO, controller X8e, kaardii fudhataa i5/i9 plus fi sooftiweerii mapping LEDVISION.',
       'Classic Broadcast Sending Systems': 'Sirnoota ergaa tamsaasaa klaasikaa',
       'Hardware repair, firmware updates, and calibration for TS802, TS901 sending cards, and RV908M receiver hubs.': 'Suphaa meeshaa, haaromsa firmware fi sirreeffama kaardii ergaa TS802, TS901 fi hub fudhataa RV908M.',
-      'Hollywood XR & Virtual Production': 'XR fi oomisha fakkeessaa',
+      'XR & virtual production': 'XR fi oomisha fakkeessaa',
       'High-end cinema studio synchronization with Tessera SX40 4K processors, DynaCal dynamic calibration, and Genlock phase offset.': 'Walsimsiisa istuudiyoo siinamaa sadarkaa olaanaa processor Tessera SX40 4K, sirreeffama DynaCal fi Genlock phase offset waliin.'
     }
   },
@@ -307,7 +307,7 @@ export const productExtrasText = defineSectionText({
       'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'ዝተረጋገጸ ምድላው ን Z6 PRO፣ መቆጻጸርቲ X8e፣ መቐበሊ ካርድታት i5/i9 plusን ሶፍትዌር mapping LEDVISIONን።',
       'Classic Broadcast Sending Systems': 'ክላሲካውያን ስርዓታት ምስዳድ ብሮድካስት',
       'Hardware repair, firmware updates, and calibration for TS802, TS901 sending cards, and RV908M receiver hubs.': 'ጽገና ሃርድዌር፣ ምሕዳስ firmwareን ምስትኽኻልን ን TS802፣ TS901 መስደዲ ካርድታትን RV908M መቐበሊ ሃብታትን።',
-      'Hollywood XR & Virtual Production': 'XRን ምናባዊ ፕሮዳክሽንን',
+      'XR & virtual production': 'XRን ምናባዊ ፕሮዳክሽንን',
       'High-end cinema studio synchronization with Tessera SX40 4K processors, DynaCal dynamic calibration, and Genlock phase offset.': 'ልዑል ደረጃ ምስምማዕ ስቱድዮ ሲነማ ምስ Tessera SX40 4K ፕሮሰሰራት፣ ምስትኽኻል DynaCalን Genlock phase offsetን።'
     }
   },
@@ -322,7 +322,7 @@ export const productExtrasText = defineSectionText({
       'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'Habayn la xaqiijiyey oo Z6 PRO, controller-yada X8e, kaararka qaabilaadda i5/i9 plus iyo barnaamijka mapping-ka LEDVISION.',
       'Classic Broadcast Sending Systems': 'Nidaamyada dirista baahinta ee caadiga ah',
       'Hardware repair, firmware updates, and calibration for TS802, TS901 sending cards, and RV908M receiver hubs.': 'Dayactirka qalabka, cusboonaysiinta firmware-ka iyo hagaajinta kaararka dirista TS802, TS901 iyo hub-yada qaabilaadda RV908M.',
-      'Hollywood XR & Virtual Production': 'XR iyo wax-soo-saarka farsamada',
+      'XR & virtual production': 'XR iyo wax-soo-saarka farsamada',
       'High-end cinema studio synchronization with Tessera SX40 4K processors, DynaCal dynamic calibration, and Genlock phase offset.': 'Isku-dubbaridka istuudiyaha shineemada heer sare ah oo leh processor-yada Tessera SX40 4K, hagaajinta DynaCal iyo Genlock phase offset.'
     }
   }

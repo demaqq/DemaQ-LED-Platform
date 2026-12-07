@@ -73,14 +73,14 @@ export const LEDProformaCurrencyMatrix: React.FC<Props> = ({ onTransferToRFQ }) 
 • Dimensions: ${widthM}m (W) × ${heightM}m (H) [${areaM2.toFixed(2)} m²]
 • Native Resolution: ${resolutionW} × ${resolutionH} px
 • Availability: ${activePitch.leadTime}
-• Structural Framework: ${includeStructure ? 'Engineered Steel Sub-frame Included' : 'By Client'}
+• Structural Framework: ${includeStructure ? 'Steel sub-frame included' : 'By Client'}
 • Installation: ${includeInstallation ? 'Turnkey Rigging & Calibration Included' : 'Self-Install'}
 • Tax Compliance: ${vatIncluded ? '15% Official Ethiopian VAT' : 'Duty Free / Pre-Tax'}
 
 💰 *Requesting Official Price Quote:*
 Please send official itemized proforma invoice and delivery schedule to this WhatsApp chat or call me directly.
 
-🛡️ Standard 5-Year Local Commercial Warranty & 3% Spare Modules
+• Warranty and spare modules: as stated in this proforma
 📞 Direct Hotline: +251 942 992 799 | contact@demaqdigital.com`;
   };
 
@@ -104,10 +104,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
         <div className="max-w-3xl">
           <div className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 mb-2 uppercase tracking-wider flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>03. {p.tag}</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-              {p.badge}
-            </span>
+            <span>{p.tag}</span>
           </div>
           <h2 className={`text-3xl sm:text-4xl font-extrabold font-display tracking-tight [text-wrap:balance] ${
             isLight ? 'text-slate-900' : 'text-white'
@@ -467,7 +464,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
               <button
                 onClick={handleWhatsAppSend}
-                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer"
+                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span>{p.sendWhatsapp}</span>
@@ -484,7 +481,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
               {onTransferToRFQ && (
                 <button
                   onClick={() => onTransferToRFQ(`${companyName} Proforma Request: ${activePitch.pitch} (${widthM}m × ${heightM}m, Installation: ${locationName})`)}
-                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-cyan-500/20"
+                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg"
                 >
                   <span>{p.submitRfq}</span>
                   <ArrowRight className="w-4 h-4" />

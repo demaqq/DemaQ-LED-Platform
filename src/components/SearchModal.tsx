@@ -167,7 +167,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       {
         id: 'tool-tech-guide',
         type: 'tool',
-        title: t.nav?.techGuide || 'Hardware Architecture: GOB vs COB vs SMD Guide',
+        title: t.nav?.techGuide || 'GOB, COB and SMD compared',
         subtitle: t.tech?.subtitle || 'Detailed guide on optical epoxy durability, flip-chip micro-LED and traditional SMD',
         category: t.search?.categories?.tools || 'Engineering Tool',
         tag: 'Hardware Guide',
@@ -357,7 +357,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         className={`outline-none w-full max-w-3xl rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200 transition-colors ${
           isLight
             ? 'bg-white border-slate-200 text-slate-900 shadow-slate-300/60'
-            : 'bg-slate-950 border-slate-800 text-slate-100 shadow-cyan-950/20'
+            : 'bg-slate-950 border-slate-800 text-slate-100'
         }`}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}

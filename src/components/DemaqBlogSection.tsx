@@ -152,9 +152,8 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
         <div className="max-w-2xl">
           <div className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 mb-2 uppercase tracking-wider flex items-center gap-2">
             <BookOpen className="w-3.5 h-3.5" />
-            <span>08. {t.blog?.tag || 'Engineering Knowledge Base & Insights'}</span>
+            <span>{t.blog?.tag || 'Engineering Knowledge Base & Insights'}</span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               {t.blog?.realtimeBadge || 'Research drafts require review'}
             </span>
           </div>
@@ -239,7 +238,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
               onClick={() => setSelectedCategory(cat)}
               className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
                 isSelected
-                  ? 'bg-cyan-500 text-slate-950 font-bold shadow-md shadow-cyan-500/20'
+                  ? 'bg-cyan-500 text-slate-950 font-bold shadow-md'
                   : isLight
                   ? 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                   : 'bg-slate-900/90 border border-slate-800 text-slate-300 hover:bg-slate-800 hover:text-white'
@@ -308,7 +307,6 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
                     )}
                     {hasRealtime && (
                       <span className="absolute top-3 right-3 text-[10px] font-mono text-emerald-300 bg-emerald-950/85 backdrop-blur-md px-2 py-0.5 rounded-lg border border-emerald-800 flex items-center gap-1.5 shadow-xs">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         <span>{t.blog?.liveTelemetryBadge || 'Real-Time Grounded'}</span>
                       </span>
                     )}
@@ -429,7 +427,6 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
               <span className="text-xs font-mono text-cyan-500 font-bold uppercase">{getCategoryLabel(selectedPost.category)}</span>
               {selectedPost.grounded === true && (
                 <span className="inline-flex items-center gap-1 text-[10px] font-mono text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   {t.blog?.realtimeBadge || 'Live Telemetry & Real-Time Data'}
                 </span>
               )}
@@ -460,7 +457,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
                 isLight ? 'bg-cyan-50/80 border-cyan-200' : 'bg-cyan-950/40 border-cyan-800/60'
               }`}>
                 <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-2">
-                  <Activity className="w-4 h-4 text-cyan-500 animate-pulse" />
+                  <Activity className="w-4 h-4 text-cyan-500" />
                   <span>{t.blog?.realtimeDataTitle || 'Hardware Lab Telemetry & Verified Benchmarks (2,355m Altitude)'}</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">

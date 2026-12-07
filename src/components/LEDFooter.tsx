@@ -29,15 +29,13 @@ export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpen
               <DemaqLogo size="md" showText={true} theme={theme} />
             </div>
             <p className={`text-xs max-w-sm leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-              {t.footer?.tagline || 'Premier provider of commercial LED video wall displays, armored GOB screens, touring rental panels, and custom-imported Flip-Chip COB Micro-LED systems in Ethiopia.'}
+              {t.footer?.tagline || 'LED screens and video walls in Addis Ababa: indoor and outdoor modules, GOB and COB panels, rental cabinets, controllers, installation and service.'}
             </p>
-            <div className="text-xs font-mono space-y-1">
-              <div>DemaQ Digital Solution PLC</div>
-              <div>Bole Road, Mega Building 4th Floor, Addis Ababa</div>
-              <div>TIN: 004928109 · VAT No: ET-883920</div>
-            </div>
-            <div className="text-xs text-cyan-600 dark:text-cyan-400 font-mono">
-              {config.certifications} · {config.warrantyPeriod}
+            <div className="text-xs space-y-1">
+              <div>{config.brandName}</div>
+              <div>{config.location}</div>
+              <div><a href={`tel:${config.phone.replace(/\s+/g, '')}`} className="hover:underline">{config.phone}</a></div>
+              <div><a href={`mailto:${config.contactEmail}`} className="hover:underline">{config.contactEmail}</a></div>
             </div>
           </div>
 
@@ -85,43 +83,43 @@ export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpen
             </div>
             <div>
               <button onClick={() => onNavigate('ai-architect')} className="hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer">
-                ✨ {t.nav?.aiArchitect || 'AI Venue Engineering Architect'}
+                {t.nav?.aiArchitect || 'AI Venue Engineering Architect'}
               </button>
             </div>
             <div>
               <button onClick={() => onNavigate('comparison-matrix')} className="hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer">
-                ⚖️ {t.nav?.comparison || 'Side-by-Side Model Comparison'}
+                {t.nav?.comparison || 'Side-by-Side Model Comparison'}
               </button>
             </div>
             <div>
               <button onClick={() => onNavigate('calculator')} className="hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer">
-                📐 {t.nav?.calculator || 'LED Video Wall Calculator'}
+                {t.nav?.calculator || 'LED Video Wall Calculator'}
               </button>
             </div>
             <div>
               <button onClick={() => onNavigate('ar-visualizer')} className="hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer">
-                📷 {t.nav?.arVisualizer || 'Augmented Reality (AR) Camera Tool'}
+                {t.nav?.arVisualizer || 'Augmented Reality (AR) Camera Tool'}
               </button>
             </div>
             <div>
               <button onClick={() => onNavigate('pixel-pitch-visualizer')} className="hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer">
-                👁️ {t.nav?.distanceVisualizer || 'Viewing Distance Acuity Simulator'}
+                {t.nav?.distanceVisualizer || 'Viewing Distance Acuity Simulator'}
               </button>
             </div>
             <div>
               <button onClick={() => onNavigate('proforma-matrix')} className="hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer">
-                📄 {f.proforma}
+                {f.proforma}
               </button>
             </div>
             <div>
               <button onClick={() => onNavigate('maintenance')} className="hover:text-cyan-600 dark:hover:text-cyan-300 transition-colors cursor-pointer">
-                🔧 {t.nav?.maintenance || 'Emergency Screen Repair Portal'}
+                {t.nav?.maintenance || 'Emergency Screen Repair Portal'}
               </button>
             </div>
             {onOpenPortal && (
               <div>
-                <button onClick={onOpenPortal} className="text-cyan-600 dark:text-cyan-400 font-bold hover:underline transition-colors cursor-pointer flex items-center gap-1 font-mono">
-                  🛡️ {f.clientPortal}
+                <button onClick={onOpenPortal} className="text-cyan-600 dark:text-cyan-400 font-semibold hover:underline transition-colors cursor-pointer flex items-center gap-1">
+                  {f.clientPortal}
                 </button>
               </div>
             )}
@@ -175,8 +173,6 @@ export const LEDFooter: React.FC<LEDFooterProps> = ({ config, onNavigate, onOpen
         }`}>
           <div className="flex flex-wrap items-center gap-3">
             <span>{t.common.copyright}</span>
-            <span>·</span>
-            <span>{f.compliance}</span>
           </div>
 
           <div className="flex items-center gap-4">

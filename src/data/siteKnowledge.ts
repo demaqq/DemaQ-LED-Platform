@@ -51,7 +51,7 @@ export const WEBSITE_TOOLS: ReadonlyArray<{ id: string; name: string; does: stri
   { id: 'module-guide', name: 'Module Guide', does: 'every module from P1.2 to P10 (including P10 single, dual and full-colour sign modules) with datasheet values, live stock and which player fits' },
   { id: 'products', name: 'Products', does: 'the DemaQ product series with pitches, cabinets and stock status' },
   { id: 'controllers', name: 'Controllers', does: 'the control systems DemaQ configures: NovaStar, Huidu, Colorlight, Linsn and Brompton' },
-  { id: 'solutions', name: 'Engineered Industry Solutions', does: 'recommended set-ups for retail and worship, control rooms, outdoor billboards and XR studios' },
+  { id: 'solutions', name: 'Screens by industry', does: 'recommended set-ups for retail and worship, control rooms, outdoor billboards and XR studios' },
   { id: 'sector-journeys', name: 'Sector Journeys', does: 'step-by-step buying journeys per sector' },
   { id: 'pixel-pitch-visualizer', name: 'Viewing Distance / Pixel Pitch Visualizer', does: 'shows how different pitches look from a chosen distance' },
   { id: 'ar-visualizer', name: 'AR Wall Visualizer', does: 'previews an LED wall in a sample room or the visitor’s own photo' },

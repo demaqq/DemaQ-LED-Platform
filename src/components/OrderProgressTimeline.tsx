@@ -166,7 +166,7 @@ export const OrderProgressTimeline: React.FC<OrderProgressTimelineProps> = ({ or
                 isCurrent
                   ? isLight
                     ? 'bg-cyan-50/80 border-cyan-400 ring-2 ring-cyan-500/20 shadow-md'
-                    : 'bg-cyan-950/40 border-cyan-500/60 ring-1 ring-cyan-500/30 shadow-lg shadow-cyan-950/30'
+                    : 'bg-cyan-950/40 border-cyan-500/60 ring-1 ring-cyan-500/30 shadow-lg'
                   : isPast
                   ? isLight
                     ? 'bg-emerald-50/50 border-emerald-300 text-slate-800'
@@ -209,7 +209,7 @@ export const OrderProgressTimeline: React.FC<OrderProgressTimelineProps> = ({ or
                         sub.completed
                           ? 'bg-emerald-500'
                           : isCurrent && sIdx === 0
-                          ? 'bg-amber-500 animate-ping'
+                          ? 'bg-amber-500'
                           : 'bg-slate-400 dark:bg-slate-700'
                       }`} />
                       <span className={sub.completed ? 'font-semibold text-slate-800 dark:text-slate-200' : 'text-slate-500'}>

@@ -409,7 +409,6 @@ export const LEDWallARVisualizer: React.FC = () => {
                   {/* Top Bar of Screen */}
                   <div className="flex justify-between items-center text-white/90 font-mono text-[10px] z-10">
                     <span className="bg-black/60 px-2 py-0.5 rounded backdrop-blur-xs flex items-center gap-1 font-bold">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                       <span>DEMAQ LED · {pitchCode(arSpec)}</span>
                     </span>
                     <span className="bg-black/60 px-2 py-0.5 rounded backdrop-blur-xs">
@@ -464,7 +463,6 @@ export const LEDWallARVisualizer: React.FC = () => {
 
               {/* Live Status Tag */}
               <div className="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-800 text-[11px] font-mono text-cyan-300 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
                 <span>{v.sizerActive}</span>
               </div>
             </div>

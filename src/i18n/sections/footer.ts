@@ -5,14 +5,13 @@ export const footerText = defineSectionText({
     importBadge: 'Import',
     proforma: 'Commercial Proforma Generator',
     clientPortal: 'Secure Client Portal',
-    legalTitle: 'Legal & Compliance',
+    legalTitle: 'Legal',
     privacy: 'Privacy Policy',
     terms: 'Terms of Service',
     refund: 'Refund & Warranty',
     cookies: 'Cookie Policy',
     business: 'Business Details',
-    deletion: 'Data Deletion Request',
-    compliance: 'GDPR & Ethiopian Law Compliant'
+    deletion: 'Data Deletion Request'
   },
   am: {
     importBadge: 'በትዕዛዝ',
@@ -24,21 +23,19 @@ export const footerText = defineSectionText({
     refund: 'ተመላሽ እና ዋስትና',
     cookies: 'የኩኪ ፖሊሲ',
     business: 'የድርጅት መረጃ',
-    deletion: 'የመረጃ ስረዛ ጥያቄ',
-    compliance: 'ከGDPR እና ከኢትዮጵያ ሕግ ጋር የተጣጣመ'
+    deletion: 'የመረጃ ስረዛ ጥያቄ'
   },
   om: {
     importBadge: 'Ajajaan',
     proforma: 'Qopheessaa Proformaa Daldalaa',
     clientPortal: 'Kutaa Maamilaa Nageenya Qabu',
-    legalTitle: 'Seeraa fi Walsimannaa',
+    legalTitle: 'Seeraa',
     privacy: 'Imaammata Dhuunfaa',
     terms: 'Haalota Tajaajilaa',
     refund: 'Deebii fi Wabii',
     cookies: 'Imaammata Kuukii',
     business: 'Odeeffannoo Dhaabbataa',
-    deletion: 'Gaaffii Haquu Odeeffannoo',
-    compliance: 'GDPR fi seera Itoophiyaa wajjin kan walsimu'
+    deletion: 'Gaaffii Haquu Odeeffannoo'
   },
   ti: {
     importBadge: 'ብትእዛዝ',
@@ -50,20 +47,18 @@ export const footerText = defineSectionText({
     refund: 'ምምላስን ውሕስነትን',
     cookies: 'ፖሊሲ ኩኪ',
     business: 'ሓበሬታ ትካል',
-    deletion: 'ሕቶ ምድምሳስ ሓበሬታ',
-    compliance: 'ምስ GDPRን ሕጊ ኢትዮጵያን ዝሰማማዕ'
+    deletion: 'ሕቶ ምድምሳስ ሓበሬታ'
   },
   so: {
     importBadge: 'Dalab',
     proforma: 'Diyaariyaha Proforma Ganacsi',
     clientPortal: 'Bogga Macmiilka ee Sugan',
-    legalTitle: 'Sharci iyo U-hoggaansanaan',
+    legalTitle: 'Sharci',
     privacy: 'Siyaasadda Asturnaanta',
     terms: 'Shuruudaha Adeegga',
     refund: 'Lacag-celin iyo Dammaanad',
     cookies: 'Siyaasadda Cookie-ga',
     business: 'Faahfaahinta Ganacsiga',
-    deletion: 'Codsiga Tirtirka Xogta',
-    compliance: 'Waafaqsan GDPR iyo sharciga Itoobiya'
+    deletion: 'Codsiga Tirtirka Xogta'
   }
 });

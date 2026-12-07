@@ -26,9 +26,9 @@ const fromCatalog = (moduleIds: readonly string[]) => {
 
 export const initialSiteConfig: SiteConfig = {
   brandName: 'DemaQ Digital Solution',
-  tagline: 'Premier LED Screen Manufacturer & Video Wall Systems in Ethiopia',
-  heroHeadline: 'Direct LED Display Solutions: Local In-Stock Inventory & Custom Import.',
-  heroDescription: 'From high-durability in-stock P2.5+ GOB & SMD panels ready for immediate nationwide dispatch across Ethiopia, to custom-ordered sub-P2.5 Flip-Chip COB Micro-LEDs and 7,680Hz XR cinema studio volumes. Fully supporting NovaStar, Huidu, Colorlight, Linsn, and Brompton.',
+  tagline: 'LED screens and video walls in Ethiopia',
+  heroHeadline: 'LED screens and video walls, supplied and installed across Ethiopia.',
+  heroDescription: 'Indoor and outdoor LED modules from P1.2 to P10. Common modules are kept in stock in Addis Ababa; finer pitches are imported to order. Controllers from NovaStar, Huidu, Colorlight, Linsn and Brompton.',
   contactEmail: 'contact@demaqdigital.com',
   phone: '+251 942 992 799',
   location: 'Bole Sub-City, Addis Ababa, Ethiopia',
@@ -39,8 +39,8 @@ export const initialSiteConfig: SiteConfig = {
   tiktokUrl: 'https://tiktok.com/@demaqdigitalsolution',
   telegramUrl: 'https://t.me/demaqdigital',
   whatsappUrl: 'https://wa.me/251942992799',
-  certifications: 'CE · RoHS · ETL · FCC · TUV · ISO 9001 · EMC Class B',
-  warrantyPeriod: '5-Year Commercial Replacement Warranty'
+  certifications: '',
+  warrantyPeriod: 'As stated in the written quotation'
 };
 
 export const supportedControllers = [
@@ -74,7 +74,7 @@ export const supportedControllers = [
   },
   {
     name: 'Brompton Technology',
-    tagline: 'Hollywood XR & Virtual Production',
+    tagline: 'XR & virtual production',
     description: 'High-end cinema studio synchronization with Tessera SX40 4K processors, DynaCal dynamic calibration, and Genlock phase offset.',
     logoText: 'BROMPTON',
     accent: 'border-blue-500/40 text-blue-300'
@@ -339,7 +339,7 @@ export const ledProducts: LEDProduct[] = [
     highlights: [
       'In-stock inventory with turnkey flight cases and rigging fly-bars',
       'High-precision rotary angle lock: -10°, -5°, 0°, +5°, +10° concave/convex',
-      'Magnetic module auto-alignment with single-operator 8-second cabinet hang',
+      'Magnetic module alignment for quick cabinet assembly',
       'IP65 waterproof outdoor touring grade with integrated cable conduits'
     ],
     image: '/src/assets/images/demaq_concert_millennium_1793720831799.webp',
@@ -367,7 +367,7 @@ export const ledProducts: LEDProduct[] = [
       'Standard 960×960mm cabinet dimension with P4.0 (240×240 px resolution/cabinet)',
       'Immediate in-stock module & cabinet availability for 24-48h dispatch in Addis Ababa',
       '5,000 - 7,500 nits typical brightness for direct-sunlight legibility',
-      'Energy-saving common-cathode architecture decreases operating power draw by 35%'
+      'Common-cathode modules available for lower power draw'
     ],
     image: '/src/assets/images/led_commercial_dooh_real_1790750606061.webp',
     accentBadge: 'IN-STOCK · 960×960mm P4 CABINET'
@@ -393,7 +393,7 @@ export const ledProducts: LEDProduct[] = [
     highlights: [
       'Bespoke production & air-freight imported to your exact dimensional brief',
       'Flip-Chip COB: 10,000:1 contrast with pitch down to P1.2mm',
-      'Seamless 16:9 cabinet ratio creates 2K, 4K, 8K, 16K displays with zero scaling distortion',
+      '16:9 cabinet ratio that builds standard 2K and 4K resolutions',
       'Surface dust/moisture vacuum encapsulation with anti-glare optical finish'
     ],
     image: '/src/assets/images/demaq_boardroom_kazanchis_1793720831641.webp',
@@ -407,7 +407,7 @@ export const ledProducts: LEDProduct[] = [
     availability: 'import_by_order',
     deliveryLeadTime: 'Import by Order: 18 - 25 Days Custom Build',
     tagline: '7,680Hz Refresh · 240fps Shutter Sync · Wide DCI-P3 Color Gamut',
-    description: 'Custom imported broadcast & cinema grade LED volume panels for in-camera visual effects (ICVFX). Engineered with matte diffuser masks eliminating moiré patterns on RED/ARRI cine cameras.',
+    description: 'Custom imported broadcast & cinema grade LED volume panels for in-camera visual effects (ICVFX). Matte module masks help reduce moiré on cinema cameras.',
     ...fromCatalog(['p1.9-rental', 'p2.6-rental']),
     contrastRatio: '5,000:1',
     cabinetSize: '500 × 500 mm',
@@ -421,7 +421,7 @@ export const ledProducts: LEDProduct[] = [
       'Bespoke virtual volume design with ceiling and curved wall configurations',
       '240Hz frame rate synchronization with Genlock & Phase Offset support',
       'Brompton Tessera SX40 & NovaStar COEX native integration',
-      '16-bit true grayscale at ultra-low brightness for cinematic HDR10+ gradients'
+      'High grayscale depth for smooth gradients at low brightness'
     ],
     image: '/src/assets/images/led_virtual_xr_real_1790853110437.webp',
     accentBadge: 'IMPORT BY ORDER · XR'
@@ -434,7 +434,7 @@ export const ledProducts: LEDProduct[] = [
     availability: 'import_by_order',
     deliveryLeadTime: 'Import by Order: Custom Fabricated to Radius',
     tagline: '120° Bendable Rubber Magnetic Modules for Pillars, Waves & Spheres',
-    description: 'Flexible silicone magnetic modules tailored to architectural curves. Seamlessly wrap round building columns, wave ceilings, and concave experiential tunnels.',
+    description: 'Flexible silicone magnetic modules tailored to architectural curves. Wrap round building columns, wave ceilings, and concave experiential tunnels.',
     pixelPitches: ['P1.87', 'P2.0', 'P2.5', 'P3.0'],
     brightnessNits: 1200,
     refreshRateHz: 3840,
@@ -477,7 +477,7 @@ export const ledSolutions: LEDSolution[] = [
     description: 'Mission-critical command centers demand fine pixel pitch (P1.2 – P1.8), zero-fatigue viewing, and dual power/signal loop redundancy. Custom imported to exact architectural dimensions.',
     recommendedPitch: 'P1.2 - P1.5 COB (Custom Import)',
     availabilityNote: 'Import by Order: 14-21 Days Turnaround',
-    features: ['10,000:1 contrast ratio with true inky blacks', 'Dual redundant power and data loops', 'Common-cathode cold screen runs 12°C cooler', '100,000-hour MTBF commercial reliability'],
+    features: ['10,000:1 contrast ratio with true inky blacks', 'Dual redundant power and data loops', 'Common-cathode drive for lower heat and power', 'Lifetime and warranty stated in the written quotation'],
     applications: ['Traffic Management Centers', 'Security Operations Centers (SOC)', 'Utility & Energy Grid Dispatch', 'Financial Trading Floors'],
     image: '/src/assets/images/demaq_soc_command_center_1793720831085.webp'
   },
@@ -485,7 +485,7 @@ export const ledSolutions: LEDSolution[] = [
     id: 'outdoor-dooh',
     title: 'DOOH Mega Billboards & 3D Screens',
     subtitle: 'High-Brightness P3.9 to P10 Outdoor Screens in Stock',
-    description: 'Outdoor commercial screens require daylight-conquering brightness and energy efficiency. Available with rapid module assembly from in-stock inventory for billboards and urban facades.',
+    description: 'Outdoor screens need high brightness to stay readable in daylight, and sensible power use. Available with rapid module assembly from in-stock inventory for billboards and urban facades.',
     recommendedPitch: 'P3.91 - P8.0 Outdoor (In-Stock Modules)',
     availabilityNote: 'In-Stock: Assembled & Tested in 3-5 Days',
     features: ['Up to 7,500 nits high brightness', 'Common-cathode energy saving architecture', 'IP65 storm & sea-salt corrosion resistance', '90° curved corner modules for 3D naked-eye effects'],
@@ -496,7 +496,7 @@ export const ledSolutions: LEDSolution[] = [
     id: 'xr-studios',
     title: 'XR & Virtual Production Volumes',
     subtitle: 'Broadcast ICVFX Volumes Built to Studio Specification',
-    description: 'Hollywood-tier virtual production stages with curved LED volumes and LED ceilings. Synchronized with camera tracking for real-time parallax backgrounds in Unreal Engine.',
+    description: 'Virtual production stages with curved LED volumes and LED ceilings. Synchronized with camera tracking for real-time parallax backgrounds in Unreal Engine.',
     recommendedPitch: 'P1.56 - P2.3 Matrix XR (Custom Import)',
     availabilityNote: 'Import by Order: Complete Turnkey Engineering',
     features: ['7,680Hz ultra-high refresh rate', 'Brompton Tessera SX40 & NovaStar COEX sync', 'True 1/8000s camera shutter compatibility', 'Anti-moiré matte diffuser surface'],
@@ -533,7 +533,7 @@ export const sampleLEDInquiries: LEDInquiry[] = [
     company: 'Nordic Operations Grid',
     email: 'k.lind@nordicgrid.se',
     phone: '+46 8 123 4567',
-    application: 'Mission-Critical Control Room',
+    application: 'Control room',
     seriesInterest: 'DEMAQ Nova-Pitch Micro-LED & COB Series',
     pixelPitch: 'P1.25',
     availabilityRequirement: 'Custom Import by Order (<P2.5 / COB)',

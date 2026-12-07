@@ -551,7 +551,46 @@ export default function App() {
           onSelectPortfolioForRFQ={handleSelectPortfolioForRFQ}
         />
 
-        {/* 01. DemaQ Display Venue Architect & Screen Planner */}
+        <DeferredSection id="products" minHeight={2260}>
+          <LEDProductCatalog
+            products={ledProducts}
+            onSelectForCalculator={handleSelectForCalculator}
+            onNavigateToRFQ={handleSelectForRFQ}
+          />
+        </DeferredSection>
+
+        <DeferredSection id="module-guide" minHeight={1500}>
+          <LEDModuleGuide
+            onSelectForCalculator={(series, specId) => {
+              setCalculatorSelection({ series, specId });
+              handleNavigate('calculator');
+            }}
+            onNavigateToRFQ={handleSelectForRFQ}
+          />
+        </DeferredSection>
+
+        <DeferredSection id="solutions" minHeight={2020}>
+          <LEDSolutionsSection
+            solutions={ledSolutions}
+            onSelectSolution={(title) => handleSelectForRFQ(title)}
+          />
+        </DeferredSection>
+
+        <DeferredSection id="case-studies" minHeight={460}>
+          <LEDCaseStudies
+            caseStudies={caseStudies}
+            isAdmin={isAdminAuthenticated}
+          />
+        </DeferredSection>
+
+        <DeferredSection id="calculator" minHeight={1500}>
+          <LEDWallCalculator
+            initialSelection={calculatorSelection}
+            onCaptureInquiry={handleCaptureInquiry}
+            onNavigateToRFQ={() => handleNavigate('rfq')}
+          />
+        </DeferredSection>
+
         <DeferredSection id="ai-architect" minHeight={1380}>
           <AILEDStudioArchitect
             onLoadIntoCalculator={(w, h, pitch) => {
@@ -565,7 +604,6 @@ export default function App() {
           />
         </DeferredSection>
 
-        {/* 02. Interactive Side-by-Side Model Spec Comparison Matrix */}
         <DeferredSection id="comparison-matrix" minHeight={1340}>
           <LEDDisplayComparisonTool
             onSelectForCalculator={(series, specId) => {
@@ -579,54 +617,14 @@ export default function App() {
           />
         </DeferredSection>
 
-        {/* 03. Interactive LED Video Wall Configurator & Pixel Calculator */}
-        <DeferredSection id="calculator" minHeight={1500}>
-          <LEDWallCalculator
-            initialSelection={calculatorSelection}
-            onCaptureInquiry={handleCaptureInquiry}
-            onNavigateToRFQ={() => handleNavigate('rfq')}
-          />
-        </DeferredSection>
-
-        {/* 04. GOB vs COB vs SMD Hardware Architecture Guide */}
-        <DeferredSection id="technology-guide" minHeight={900}>
-          <TechComparisonSection />
-        </DeferredSection>
-
-        {/* 04b. Module guide: SMD / GOB / COB by pitch, from the module catalog */}
-        <DeferredSection id="module-guide" minHeight={1500}>
-          <LEDModuleGuide
-            onSelectForCalculator={(series, specId) => {
-              setCalculatorSelection({ series, specId });
-              handleNavigate('calculator');
-            }}
-            onNavigateToRFQ={handleSelectForRFQ}
-          />
-        </DeferredSection>
-
-        {/* 05. Hardware Catalog & Stock Matrix (In-Stock vs Import by Order) */}
-        <DeferredSection id="products" minHeight={2260}>
-          <LEDProductCatalog
-            products={ledProducts}
-            onSelectForCalculator={handleSelectForCalculator}
-            onNavigateToRFQ={handleSelectForRFQ}
-          />
-        </DeferredSection>
-
-        {/* 06. Supported Controllers Ecosystem (NovaStar, Huidu, Colorlight, Linsn, Brompton) */}
         <DeferredSection id="controllers" minHeight={720}>
           <ControllersEcosystem />
         </DeferredSection>
 
-        {/* 07. Turnkey Industry Solutions */}
-        <DeferredSection id="solutions" minHeight={2020}>
-          <LEDSolutionsSection
-            solutions={ledSolutions}
-            onSelectSolution={(title) => handleSelectForRFQ(title)}
-          />
+        <DeferredSection id="technology-guide" minHeight={900}>
+          <TechComparisonSection />
         </DeferredSection>
 
-        {/* 07B. Tailored Client Sector Journeys (Churches, Banks, DOOH, Stage Rentals, Studios) */}
         <DeferredSection id="sector-journeys" minHeight={1340}>
           <LEDSectorJourneys
             onSelectSectorForRFQ={(sectorName, specs) => {
@@ -639,17 +637,14 @@ export default function App() {
           />
         </DeferredSection>
 
-        {/* 08. Pixel Pitch vs. Viewing Distance Visualizer Simulator */}
         <DeferredSection id="pixel-pitch-visualizer" minHeight={890}>
           <PixelPitchVisualizer />
         </DeferredSection>
 
-        {/* 09. Augmented Reality (AR) Room & Camera Visualizer Tool */}
         <DeferredSection id="ar-visualizer" minHeight={1300}>
           <LEDWallARVisualizer />
         </DeferredSection>
 
-        {/* 09B. Interactive Before vs. After Venue Visualizer */}
         <DeferredSection id="venue-visualizer" minHeight={1300}>
           <LEDVenueBeforeAfterVisualizer
             onConfigureInCalculator={() => {
@@ -662,22 +657,12 @@ export default function App() {
           />
         </DeferredSection>
 
-        {/* 10. LED Screen Maintenance & Repair Portal (Upload Issue & Get Quotation) */}
         <DeferredSection id="maintenance" minHeight={980}>
           <LEDMaintenancePortal
             onCaptureMaintenanceRequest={handleCaptureMaintenanceRequest}
           />
         </DeferredSection>
 
-        {/* 11. Global Benchmark Deployments & Real Case Studies */}
-        <DeferredSection id="case-studies" minHeight={460}>
-          <LEDCaseStudies
-            caseStudies={caseStudies}
-            isAdmin={isAdminAuthenticated}
-          />
-        </DeferredSection>
-
-        {/* 12. Engineering Blog & Technical Knowledge Base */}
         <DeferredSection id="blog" minHeight={600}>
           <DemaqBlogSection
             posts={blogPosts}
@@ -685,7 +670,6 @@ export default function App() {
           />
         </DeferredSection>
 
-        {/* 12B. Real-Time Proforma & Multi-Currency Engine (ETB / USD) */}
         <DeferredSection id="proforma-matrix" minHeight={1500}>
           <LEDProformaCurrencyMatrix
             onTransferToRFQ={(proformaDetails) => {
@@ -695,7 +679,6 @@ export default function App() {
           />
         </DeferredSection>
 
-        {/* 13. Official LED Video Wall Request for Quotation (RFQ) */}
         <DeferredSection id="rfq" minHeight={1040}>
           <LEDRFQSection
             config={config}
@@ -770,7 +753,7 @@ export default function App() {
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
-                <BellRing className="w-4 h-4 animate-bounce" />
+                <BellRing className="w-4 h-4" />
               </div>
               <div>
                 <h5 className="text-xs font-bold text-amber-300 font-display">{activeToastAlert.title}</h5>
@@ -790,7 +773,6 @@ export default function App() {
 
           <div className="pt-2 border-t border-slate-800 flex items-center justify-between">
             <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
               {activeToastAlert.channel === 'Preview only' ? 'No message was sent' : activeToastAlert.channel === 'Save failed' ? 'Please retry the change' : 'Saved to Firestore'}
             </span>
             <button

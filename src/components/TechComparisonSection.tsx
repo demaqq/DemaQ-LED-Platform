@@ -38,8 +38,8 @@ export const TechComparisonSection: React.FC = () => {
           {/* Card 1: GOB (In-Stock) */}
           <div className={`p-6 sm:p-7 rounded-2xl relative flex flex-col justify-between border-2 transition-all ${
             isLight
-              ? 'bg-white border-cyan-500 shadow-xl shadow-cyan-900/10 ring-1 ring-cyan-500/20'
-              : 'bg-slate-950 border-cyan-500/80 shadow-xl shadow-cyan-950/40'
+              ? 'bg-white border-cyan-500 shadow-xl ring-1 ring-cyan-500/20'
+              : 'bg-slate-950 border-cyan-500/80 shadow-xl'
           }`}>
             {/* Badge */}
             <div className="absolute -top-3 left-6 bg-cyan-500 text-slate-950 text-[10px] font-extrabold font-mono px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
@@ -74,7 +74,7 @@ export const TechComparisonSection: React.FC = () => {
               }`}>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
-                  <span>{t.tech?.gobAntiCollision || '100% Anti-Collision: Resists knocks, accidental bumps, and public contact.'}</span>
+                  <span>{t.tech?.gobAntiCollision || 'Knock resistance: the coat protects LEDs from bumps and public contact.'}</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
@@ -82,7 +82,7 @@ export const TechComparisonSection: React.FC = () => {
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
-                  <span>{t.tech?.gobCostEffective || 'Cost-Effective: Delivers robust durability at a fraction of COB manufacturing costs.'}</span>
+                  <span>{t.tech?.gobCostEffective || 'Costs less than COB while still protecting the LEDs.'}</span>
                 </div>
               </div>
             </div>
@@ -97,7 +97,7 @@ export const TechComparisonSection: React.FC = () => {
           {/* Card 2: COB (Flip-Chip Micro-LED) */}
           <div className={`p-6 sm:p-7 rounded-2xl relative flex flex-col justify-between border-2 transition-all ${
             isLight
-              ? 'bg-white border-amber-500 shadow-xl shadow-amber-900/10 ring-1 ring-amber-500/20'
+              ? 'bg-white border-amber-500 shadow-xl ring-1 ring-amber-500/20'
               : 'bg-slate-950 border-amber-500/60 shadow-xl shadow-black/50'
           }`}>
             <div className="absolute -top-3 left-6 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 text-[10px] font-extrabold font-mono px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
@@ -132,15 +132,15 @@ export const TechComparisonSection: React.FC = () => {
               }`}>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                  <span>{t.tech?.cobContrast || '10,000:1 True Black: Deepest cinematic contrast with zero gold bonding wires.'}</span>
+                  <span>{t.tech?.cobContrast || 'Contrast around 10,000:1 typical, with no gold bonding wires.'}</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                  <span>{t.tech?.cobCold || 'Cold Screen Technology: Operates 12°C cooler for 24/7 continuous operation.'}</span>
+                  <span>{t.tech?.cobCold || 'Common-cathode drive: runs cooler and uses less power than standard drive.'}</span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                  <span>{t.tech?.cobPitch || 'Ultra-Fine Pitches: Flawless pixel pitch from P1.2mm to P1.8mm.'}</span>
+                  <span>{t.tech?.cobPitch || 'Fine pitches: P1.2 to P1.8 for close viewing.'}</span>
                 </div>
               </div>
             </div>
@@ -202,7 +202,7 @@ export const TechComparisonSection: React.FC = () => {
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0 mt-0.5" />
-                  <span>{t.tech?.smdCost || 'Cost Leader: Optimal cost for large square footage exterior displays.'}</span>
+                  <span>{t.tech?.smdCost || 'Lowest cost per square metre for large outdoor screens.'}</span>
                 </div>
               </div>
             </div>

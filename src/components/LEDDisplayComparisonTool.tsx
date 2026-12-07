@@ -115,7 +115,7 @@ const FIXED_MODELS: DisplaySpecModel[] = ([
     series: 'DEMAQ Nova-Pitch COB',
     tagline: 'Finest-Pitch Flip-Chip COB for Control Rooms & Studios',
     impactResistance: 'Encapsulated surface, no exposed lamps',
-    idealVenues: 'Executive Boardrooms, Mission-Critical NOCs, Premium TV Studios'
+    idealVenues: 'Boardrooms, control rooms, TV studios'
   },
   {
     specId: 'p1.5-cob',
@@ -247,7 +247,7 @@ const SYSTEM_ECOSYSTEMS: SystemEcosystemModel[] = [
     audioHandling: '3.5mm Analog Audio In/Out + HDMI Embedded Audio Pass-Through',
     mobileControl: 'ViPlex Handy / ViPlex Express Mobile App for Taurus Series',
     addisStockStatus: 'IN-STOCK ADDIS ABABA: VX400, VX600, VX1000 & MRV208 Receiving Cards',
-    idealUseCases: 'All Mission-Critical Video Walls, Churches, Boardrooms, Concerts, Broadcast',
+    idealUseCases: 'Video walls, churches, boardrooms, concerts, broadcast',
     isIndustryStandard: true
   },
   {
