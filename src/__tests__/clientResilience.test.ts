@@ -7,7 +7,7 @@ import { getExtensiveChatbotReply } from '../lib/chatbotEngine';
 describe('resolveImageSrc', () => {
   it('maps stored asset paths to bundled URLs', () => {
     const resolved = resolveImageSrc('/src/assets/images/demaq_sanctuary_worship_1793720829466.webp');
-    expect(resolved).not.toBe('/demaq-logo.svg');
+    expect(resolved).not.toBe('/demaq-logo.png');
     expect(resolved).toContain('demaq_sanctuary_worship');
   });
 
@@ -16,8 +16,8 @@ describe('resolveImageSrc', () => {
   });
 
   it('falls back to the logo for unknown or empty paths and passes through external URLs', () => {
-    expect(resolveImageSrc('')).toBe('/demaq-logo.svg');
-    expect(resolveImageSrc('/src/assets/images/missing.webp')).toBe('/demaq-logo.svg');
+    expect(resolveImageSrc('')).toBe('/demaq-logo.png');
+    expect(resolveImageSrc('/src/assets/images/missing.webp')).toBe('/demaq-logo.png');
     expect(resolveImageSrc('https://example.com/a.png')).toBe('https://example.com/a.png');
   });
 });

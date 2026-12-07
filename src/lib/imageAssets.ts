@@ -40,11 +40,11 @@ const bundledStem = (src: string): string | undefined =>
  * the assets were converted to .webp), then to the brand logo.
  */
 export function resolveImageSrc(src: string): string {
-  if (!src) return '/demaq-logo.svg';
+  if (!src) return '/demaq-logo.png';
   if (!src.startsWith('/src/assets/images/')) return src;
 
   const fileName = src.split('/').pop() ?? '';
-  return imagesByName.get(fileName) ?? imagesByStem.get(stripExtension(fileName)) ?? '/demaq-logo.svg';
+  return imagesByName.get(fileName) ?? imagesByStem.get(stripExtension(fileName)) ?? '/demaq-logo.png';
 }
 
 /** A `srcset` with the generated widths plus the original, or undefined for non-bundled images. */
