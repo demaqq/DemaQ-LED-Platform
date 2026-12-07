@@ -155,9 +155,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         meta: 'proforma invoice quotation quote vat tax structure brackets installation direct dm call'
       },
       {
+        id: 'tool-module-guide',
+        type: 'tool',
+        title: 'Module Guide: SMD, GOB & COB from P1.2 to P10',
+        subtitle: 'Pitch × technology matrix with typical specs, stock status and viewing distance',
+        category: t.search?.categories?.tools || 'Engineering Tool',
+        tag: 'Module Guide',
+        sectionId: 'module-guide',
+        meta: 'module smd gob cob mip p1.2 p1.5 p1.8 p2 p2.5 p3 p4 p5 p6 p8 p10 pitch scan nits cabinet rental outdoor indoor stock'
+      },
+      {
         id: 'tool-tech-guide',
         type: 'tool',
-        title: t.nav?.techGuide || 'Hardware Architecture: GOB vs COB vs SMD Guide',
+        title: t.nav?.techGuide || 'GOB, COB and SMD compared',
         subtitle: t.tech?.subtitle || 'Detailed guide on optical epoxy durability, flip-chip micro-LED and traditional SMD',
         category: t.search?.categories?.tools || 'Engineering Tool',
         tag: 'Hardware Guide',
@@ -172,7 +182,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         id: `prod-${p.id}`,
         type: 'product',
         title: p.seriesName,
-        subtitle: `${p.tagline} · ${p.pixelPitches.join(', ')} · ${p.brightnessNits} Nits · ${p.packagingTech}`,
+        subtitle: `${p.tagline} · ${p.pixelPitches.join(', ')} · ${p.brightnessRangeNits ? p.brightnessRangeNits.join('–') : p.brightnessNits} nits · ${p.packagingTech}`,
         category: t.search?.categories?.products || 'Hardware Product',
         tag: p.availability === 'in_stock' ? (t.catalog?.inStockBadge || 'IN-STOCK ADDIS') : (t.catalog?.importBadge || 'IMPORT BY ORDER'),
         sectionId: 'products',
@@ -347,7 +357,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         className={`outline-none w-full max-w-3xl rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200 transition-colors ${
           isLight
             ? 'bg-white border-slate-200 text-slate-900 shadow-slate-300/60'
-            : 'bg-slate-950 border-slate-800 text-slate-100 shadow-cyan-950/20'
+            : 'bg-slate-950 border-slate-800 text-slate-100'
         }`}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}

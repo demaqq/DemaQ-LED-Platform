@@ -7,6 +7,14 @@ import { scrollToSection } from '../lib/sectionNavigation';
 import { useDialog } from '../hooks/useDialog';
 import { useSectionText } from '../i18n/sectionText';
 import { catalogText } from '../i18n/sections/catalog';
+import { moduleText } from '../i18n/sections/modules';
+
+const formatNits = (product: LEDProduct) => {
+  const range = product.brightnessRangeNits;
+  return range && range[0] !== range[1]
+    ? `${range[0].toLocaleString('en-US')}–${range[1].toLocaleString('en-US')} nits`
+    : `${product.brightnessNits.toLocaleString('en-US')} nits`;
+};
 
 interface LEDProductCatalogProps {
   products: LEDProduct[];
@@ -21,6 +29,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
 }) => {
   const { theme, t } = useApp();
   const k = useSectionText(catalogText);
+  const mt = useSectionText(moduleText);
   // Translated tagline/description/highlights for a product; falls back to the English data.
   const productText = (product: LEDProduct) => (k.products as Record<string, { tagline: string; description: string; highlights: readonly string[] } | undefined>)[product.id]
     ?? { tagline: product.tagline, description: product.description, highlights: product.highlights ?? [] };
@@ -184,7 +193,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
                   <div>
                     <span className="text-slate-600 dark:text-slate-400 block text-[10px]">{t.catalog?.peakBrightness || 'Peak Brightness:'}</span>
                     <strong className={isLight ? 'text-slate-900 font-bold' : 'text-white'}>
-                      {prod.brightnessNits.toLocaleString()} Nits
+                      {formatNits(prod)}
                     </strong>
                   </div>
                   <div>
@@ -318,7 +327,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
             }`}>
               <div>
                 <span className="text-slate-400 block text-[10px]">{k.modal.brightness}</span>
-                <span className="font-bold">{selectedProduct.brightnessNits} Nits</span>
+                <span className="font-bold">{formatNits(selectedProduct)}</span>
               </div>
               <div>
                 <span className="text-slate-400 block text-[10px]">{k.modal.refresh}</span>
@@ -333,6 +342,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
                 <span className="font-bold">{selectedProduct.ipRating}</span>
               </div>
             </div>
+            <p className="-mt-4 mb-6 text-[11px] text-slate-500 dark:text-slate-400">{mt.typicalNote}</p>
 
             <div className="flex justify-end gap-3">
               <button

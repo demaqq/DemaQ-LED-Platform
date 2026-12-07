@@ -3,21 +3,24 @@ import { Eye, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { pixelPitchText } from '../i18n/sections/visualizers';
+import { CORE_PITCH_CLASSES, LED_MODULES, exactPitchMm, viewingDistanceM } from '../data/ledModules';
+import { moduleText } from '../i18n/sections/modules';
 
 export const PixelPitchVisualizer: React.FC = () => {
   const { theme, t } = useApp();
   const px = useSectionText(pixelPitchText);
+  const mt = useSectionText(moduleText);
   const isLight = theme === 'light';
   const [distanceM, setDistanceM] = useState<number>(3.5);
 
-  const PITCH_LIST = [
-    { pitch: 'P0.93', mm: 0.93, minM: 0.9, optM: 2.3, name: 'Micro-LED COB' },
-    { pitch: 'P1.25', mm: 1.25, minM: 1.2, optM: 3.1, name: 'LMini Boardroom' },
-    { pitch: 'P1.95', mm: 1.95, minM: 2.0, optM: 4.8, name: 'Matrix XR Studio' },
-    { pitch: 'P2.60', mm: 2.60, minM: 2.6, optM: 6.5, name: 'Venom Stage Rental' },
-    { pitch: 'P4.81', mm: 4.81, minM: 4.8, optM: 12.0, name: 'Titan Outdoor DOOH' },
-    { pitch: 'P10.0', mm: 10.0, minM: 10.0, optM: 25.0, name: 'Highway Billboard' },
-  ];
+  const PITCH_LIST = CORE_PITCH_CLASSES.map((pitchClass) => {
+    const specs = LED_MODULES.filter(spec => spec.pitchClass === pitchClass);
+    const mm = Math.min(...specs.map(exactPitchMm));
+    const { min, comfortable } = viewingDistanceM(mm);
+    const technologies = [...new Set(specs.map(spec => spec.technology))].join(' · ');
+    const environments = [...new Set(specs.map(spec => mt.env[spec.environment]))].join(' / ');
+    return { pitch: pitchClass, mm, minM: min, optM: comfortable, name: `${technologies} · ${environments}` };
+  });
 
   return (
     <section id="pixel-pitch-visualizer" className="py-20 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -76,7 +79,7 @@ export const PixelPitchVisualizer: React.FC = () => {
         </div>
 
         {/* Matrix of Pitches under current distance */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {PITCH_LIST.map((p) => {
             const isOptimum = distanceM >= p.minM && distanceM <= p.optM * 1.5;
             const isTooClose = distanceM < p.minM;
@@ -101,7 +104,7 @@ export const PixelPitchVisualizer: React.FC = () => {
               >
                 <div className="flex items-center justify-between mb-2">
                   <div className="text-base font-bold font-mono text-cyan-600 dark:text-cyan-400">
-                    {p.pitch}
+                    {p.pitch} <span className="text-[11px] font-normal text-slate-500">({p.mm} mm)</span>
                   </div>
                   {isOptimum ? (
                     <span className="text-[10px] font-mono bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-bold px-2 py-0.5 rounded-full flex items-center gap-1">

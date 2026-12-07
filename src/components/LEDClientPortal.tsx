@@ -435,7 +435,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
           label: 'Completed & Operational',
           bg: 'bg-slate-500/10 text-slate-400 border-slate-500/30',
           step: 5,
-          desc: 'Installation certified with 5-year warranty.'
+          desc: 'Installation signed off; warranty terms as quoted.'
         };
       default:
         return {
@@ -525,7 +525,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                     ONLINE SYNC
                   </span>
                 ) : (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold flex items-center gap-1 shrink-0 animate-pulse">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold flex items-center gap-1 shrink-0">
                     <WifiOff className="w-3 h-3 text-amber-500" />
                     OFFLINE CACHED
                   </span>
@@ -574,7 +574,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
               <DemaqLogo size="md" showText={true} />
             </div>
 
-            <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-3 shadow-lg shadow-cyan-500/10">
+            <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-3 shadow-lg">
               <Lock className="w-6 h-6" />
             </div>
 
@@ -1099,7 +1099,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
 
                   {ticketSubmitted ? (
                     <div className="py-8 text-center space-y-2">
-                      <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto animate-bounce" />
+                      <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
                       <h5 className="text-base font-bold text-white">Repair request submitted</h5>
                       <p className="text-xs text-slate-400">Your request was saved. Our team can now review it in the client portal.</p>
                     </div>

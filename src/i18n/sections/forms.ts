@@ -12,7 +12,7 @@ export const rfqText = defineSectionText({
       'Pre-installed NovaStar / Huidu receiving cards',
       '3% Free Spare Modules & Power harnesses',
       'Local Structural Engineering & Steel Rigging Advice',
-      '3 to 5-Year Full Commercial Warranty'
+      'Warranty terms set out in the written quotation'
     ],
     fastActive: '⚡ Fast RFQ Active:',
     prefilled: 'Pre-filled from My Profile ({company} · {location}).',
@@ -20,7 +20,7 @@ export const rfqText = defineSectionText({
     defaultCity: 'Addis Ababa',
     editProfile: 'Edit Profile',
     pricingDesk: 'Direct Pricing Desk:',
-    pricingDeskText: 'All prices are provided via official itemized proforma, direct WhatsApp DM, or phone call within 2 hours.',
+    pricingDeskText: 'Prices are given in an itemised proforma, by WhatsApp or by phone, once we know the size and site.',
     whatsapp: '💬 Direct WhatsApp DM',
     call: '📞 Call',
     namePlaceholder: 'e.g. Solomon Gebre',
@@ -52,7 +52,7 @@ export const rfqText = defineSectionText({
       'አስቀድመው የተገጠሙ NovaStar / Huidu መቀበያ ካርዶች',
       '3% ነፃ ተለዋጭ ሞጁሎች እና የኃይል ገመዶች',
       'የአካባቢ የመዋቅር ምህንድስና እና የብረት ማንጠልጠያ ምክር',
-      'ከ3 እስከ 5 ዓመት ሙሉ የንግድ ዋስትና'
+      'የዋስትና ውሉ በጽሑፍ ዋጋ ማቅረቢያው ላይ ይገለጻል'
     ],
     fastActive: '⚡ ፈጣን የዋጋ ጥያቄ ገቢር ነው፦',
     prefilled: 'ከመገለጫዬ ተሞልቷል ({company} · {location})።',
@@ -60,7 +60,7 @@ export const rfqText = defineSectionText({
     defaultCity: 'አዲስ አበባ',
     editProfile: 'መገለጫ አርትዕ',
     pricingDesk: 'ቀጥታ የዋጋ ዴስክ፦',
-    pricingDeskText: 'ሁሉም ዋጋዎች በ2 ሰዓት ውስጥ በይፋዊ ዝርዝር ፕሮፎርማ፣ በቀጥታ WhatsApp መልዕክት ወይም በስልክ ጥሪ ይሰጣሉ።',
+    pricingDeskText: 'መጠኑንና ቦታውን ካወቅን በኋላ ዋጋ በዝርዝር ፕሮፎርማ፣ በWhatsApp ወይም በስልክ ይሰጣል።',
     whatsapp: '💬 ቀጥታ WhatsApp መልዕክት',
     call: '📞 ይደውሉ',
     namePlaceholder: 'ለምሳሌ ሰለሞን ገብሬ',
@@ -100,7 +100,7 @@ export const rfqText = defineSectionText({
     defaultCity: 'Finfinnee',
     editProfile: 'Profaayilii gulaali',
     pricingDesk: 'Deeskii gatii kallattii:',
-    pricingDeskText: 'Gatiin hundi sa’aatii 2 keessatti proformaa seera qabeessa bal’aan, ergaa WhatsApp kallattiin ykn bilbilaan ni kenname.',
+    pricingDeskText: 'Erga hammaa fi bakka beeknee booda gatiin proformaa bal’aan, WhatsApp ykn bilbilaan ni kennama.',
     whatsapp: '💬 Ergaa WhatsApp kallattii',
     call: '📞 Bilbili',
     namePlaceholder: 'fkn. Solomoon Gabree',
@@ -132,7 +132,7 @@ export const rfqText = defineSectionText({
       'ቅድሚ ሕጂ ዝተተኽሉ NovaStar / Huidu መቐበሊ ካርድታት',
       '3% ብናጻ ተወሰኽቲ ሞጁላትን ገመዳት ሓይልን',
       'ናይ ከባቢ ምህንድስና መዋቕርን ምኽሪ ምስቓል ሓጺንን',
-      'ካብ 3 ክሳብ 5 ዓመት ምሉእ ንግዳዊ ውሕስነት'
+      'ውዕል ውሕስነት ኣብ ጽሑፍ ዋጋ ይግለጽ'
     ],
     fastActive: '⚡ ቅልጡፍ ሕቶ ዋጋ ንጡፍ እዩ፦',
     prefilled: 'ካብ መግለጺኻ ተመሊኡ ({company} · {location})።',
@@ -140,7 +140,7 @@ export const rfqText = defineSectionText({
     defaultCity: 'ኣዲስ ኣበባ',
     editProfile: 'መግለጺ ኣመሓይሽ',
     pricingDesk: 'ቀጥታ ደስክ ዋጋ፦',
-    pricingDeskText: 'ኩሉ ዋጋታት ኣብ ውሽጢ 2 ሰዓት ብወግዓዊ ዝርዝር ፕሮፎርማ፣ ብቀጥታ መልእኽቲ WhatsApp ወይ ብስልኪ ይወሃብ።',
+    pricingDeskText: 'ዓቐንን ቦታን ምስ ፈለጥና ዋጋ ብዝርዝራዊ ፕሮፎርማ፣ ብWhatsApp ወይ ብስልኪ ይወሃብ።',
     whatsapp: '💬 ቀጥታ መልእኽቲ WhatsApp',
     call: '📞 ደውሉ',
     namePlaceholder: 'ንኣብነት ሰለሙን ገብሬ',
@@ -172,7 +172,7 @@ export const rfqText = defineSectionText({
       'Kaararka qaabilaadda NovaStar / Huidu oo hore loo rakibay',
       '3% moodallo kayd ah oo bilaash ah iyo xadhkaha korontada',
       'Talo injineeriyada qaab-dhismeedka iyo sudhidda birta ee deegaanka',
-      'Dammaanad ganacsi oo buuxda oo 3 ilaa 5 sano ah'
+      'Shuruudaha dammaanadda waxaa lagu qoraa qiimeynta qoran'
     ],
     fastActive: '⚡ Codsiga qiimaynta degdegga ah waa firfircoon yahay:',
     prefilled: 'Waxaa laga buuxiyey astaantayda ({company} · {location}).',
@@ -180,7 +180,7 @@ export const rfqText = defineSectionText({
     defaultCity: 'Addis Ababa',
     editProfile: 'Wax ka beddel astaanta',
     pricingDesk: 'Miiska qiimaha tooska ah:',
-    pricingDeskText: 'Dhammaan qiimaha waxaa la bixiyaa 2 saacadood gudahood iyadoo loo marayo proforma rasmi ah oo faahfaahsan, fariin WhatsApp toos ah ama wicitaan.',
+    pricingDeskText: 'Qiimaha waxaa lagu bixiyaa proforma faahfaahsan, WhatsApp ama wicitaan, marka aan ogaanno cabbirka iyo goobta.',
     whatsapp: '💬 Fariin WhatsApp toos ah',
     call: '📞 Wac',
     namePlaceholder: 'tusaale Solomon Gebre',
@@ -315,7 +315,7 @@ export const proformaText = defineSectionText({
     customImport: 'Custom Import',
     delivery: 'Delivery Timeframe:',
     step3: 'Step 3: Turnkey Inclusions',
-    optStructure: 'Engineered Structural Steel Sub-frame & Laser Bracketry',
+    optStructure: 'Steel sub-frame and brackets',
     optInstall: 'Turnkey On-Site Rigging, Cabling & NovaStar Color Calibration',
     optVat: 'Include 15% Official Ethiopian VAT in Proforma Invoice',
     recipient: 'Recipient Information',
@@ -345,31 +345,26 @@ export const proformaText = defineSectionText({
     controllerDetail: 'Gigabit Ethernet sending card, optical fiber isolation & calibrated SmartLCT configuration',
     oneSet: '1 Set',
     includedInProforma: 'Included in Custom Proforma',
-    structure: 'Engineered Structural Steel Sub-frame',
+    structure: 'Steel sub-frame',
     structureDetail: 'Laser-leveled precision mounting framework, seismic anchors & wind-tolerance hardware',
     turnkey: 'Turnkey',
-    siteQuote: 'Site-Engineered Quote',
+    siteQuote: 'Quote after site survey',
     install: 'Logistics & Certified Engineering Installation',
     installDetail: 'Local transport in Addis, crane hoisting, certified electrician tie-in & pixel calibration',
     oneJob: '1 Job',
     siteAssessment: 'Quoted upon Site Assessment',
     policy: 'Proforma Pricing Policy:',
     policyChannels: 'Direct DM / Call / Quote',
-    policyText: 'To ensure 100% accurate quotes without hidden fees, exact pricing is generated immediately upon request or direct discussion with our technical engineering desk. We provide formal Ethiopian Birr (ETB) and USD proformas with 15% VAT and bank letters.',
+    policyText: 'Prices depend on size, pitch and site, so we quote after a short conversation with our technical desk. There are no hidden fees. We provide formal Ethiopian Birr (ETB) and USD proformas with 15% VAT and bank letters.',
     warrantyLabel: 'Warranty:',
-    warrantyText: '5-Year Comprehensive Warranty with 3% free replacement modules provided on delivery.',
+    warrantyText: 'Warranty and spare-module terms are set out in the written quotation.',
     powerLabel: 'Power Stability:',
     powerText: 'MeanWell power architecture engineered for Ethiopian 180V–260V fluctuations.',
     leadLabel: 'Lead Time:',
     leadText: '{lead}. Immediate inspection available at Addis Ababa warehouse.',
     sendWhatsapp: 'Get Proforma via WhatsApp DM',
     callDesk: 'Call Desk',
-    submitRfq: 'Submit to Fast RFQ',
-    leadTimes: {
-      '14–21 Days Air Import': '14–21 Days Air Import',
-      '24–48h In-Stock Addis': '24–48h In-Stock Addis',
-      '18–24 Days Sea/Air': '18–24 Days Sea/Air'
-    }
+    submitRfq: 'Submit to Fast RFQ'
   },
   am: {
     tag: 'በይነተገናኝ የፕሮፎርማ ዝርዝር አዘጋጅ',
@@ -432,19 +427,14 @@ export const proformaText = defineSectionText({
     policyChannels: 'ቀጥታ መልዕክት / ጥሪ / ዋጋ',
     policyText: 'ያለ ተደባቂ ክፍያ ትክክለኛ ዋጋ ለመስጠት፣ ትክክለኛው ዋጋ በጥያቄ ወይም ከቴክኒክ ኢንጂነሪንግ ዴስካችን ጋር በቀጥታ በመወያየት ወዲያውኑ ይዘጋጃል። ይፋዊ የኢትዮጵያ ብር (ETB) እና USD ፕሮፎርማዎችን ከ15% ተ.እ.ታ እና የባንክ ደብዳቤዎች ጋር እናቀርባለን።',
     warrantyLabel: 'ዋስትና፦',
-    warrantyText: 'የ5 ዓመት ሁሉን አቀፍ ዋስትና፤ 3% ነፃ ተለዋጭ ሞጁሎች በማድረሻ ጊዜ ይሰጣሉ።',
+    warrantyText: 'የዋስትናና የተለዋጭ ሞጁል ውሎች በጽሑፍ ዋጋ ማቅረቢያው ላይ ይገለጻሉ።',
     powerLabel: 'የኃይል መረጋጋት፦',
     powerText: 'ለኢትዮጵያ 180V–260V የኃይል መዋዠቅ የተሠራ የMeanWell የኃይል ሥርዓት።',
     leadLabel: 'የማድረሻ ጊዜ፦',
     leadText: '{lead}። በአዲስ አበባ መጋዘን ወዲያውኑ መመርመር ይቻላል።',
     sendWhatsapp: 'ፕሮፎርማ በWhatsApp ያግኙ',
     callDesk: 'ወደ ዴስክ ይደውሉ',
-    submitRfq: 'ወደ ፈጣን የዋጋ ጥያቄ ላክ',
-    leadTimes: {
-      '14–21 Days Air Import': '14–21 ቀናት በአየር የሚገባ',
-      '24–48h In-Stock Addis': '24–48 ሰዓት ከአዲስ ክምችት',
-      '18–24 Days Sea/Air': '18–24 ቀናት በባሕር/በአየር'
-    }
+    submitRfq: 'ወደ ፈጣን የዋጋ ጥያቄ ላክ'
   },
   om: {
     tag: 'Qopheessaa ibsa proformaa walqunnamtii',
@@ -507,19 +497,14 @@ export const proformaText = defineSectionText({
     policyChannels: 'Ergaa kallattii / Bilbila / Gatii',
     policyText: 'Kaffaltii dhokataa malee gatii sirrii kennuuf, gatiin sirriin gaaffii irratti ykn deeskii injinariingii teeknikaa keenya waliin mari’achuun battalumatti qophaa’a. Proformaa Birrii Itoophiyaa (ETB) fi USD VAT 15% fi xalayaa baankii waliin ni kennina.',
     warrantyLabel: 'Wabii:',
-    warrantyText: 'Wabii guutuu waggaa 5; moojuulonni bakka bu’aa 3% bilisaan yeroo geejjibaa ni kennamu.',
+    warrantyText: 'Haalli wabii fi moojulii bakka bu’aa gatii barreeffamaa irratti ibsama.',
     powerLabel: 'Tasgabbii humnaa:',
     powerText: 'Sirna humnaa MeanWell jijjiirama humnaa Itoophiyaa 180V–260V danda’uuf hojjetame.',
     leadLabel: 'Yeroo geejjibaa:',
     leadText: '{lead}. Kuusaa Finfinnee keessatti battalumatti ilaaluun ni danda’ama.',
     sendWhatsapp: 'Proformaa WhatsAppn argadhu',
     callDesk: 'Deeskii bilbili',
-    submitRfq: 'Gaaffii gatii saffisaatti ergi',
-    leadTimes: {
-      '14–21 Days Air Import': 'Guyyoota 14–21 qilleensaan galu',
-      '24–48h In-Stock Addis': 'Sa’aatii 24–48 kuusaa Finfinnee irraa',
-      '18–24 Days Sea/Air': 'Guyyoota 18–24 galaanaan/qilleensaan'
-    }
+    submitRfq: 'Gaaffii gatii saffisaatti ergi'
   },
   ti: {
     tag: 'ተግባራዊ ኣዳላዊ ዝርዝር ፕሮፎርማ',
@@ -582,19 +567,14 @@ export const proformaText = defineSectionText({
     policyChannels: 'ቀጥታ መልእኽቲ / ጻውዒት / ዋጋ',
     policyText: 'ብዘይ ሕቡእ ክፍሊት ትኽክለኛ ዋጋ ንምሃብ፣ ትኽክለኛ ዋጋ ብሕቶ ወይ ምስ ቴክኒካዊ ደስክ ምህንድስናና ብቀጥታ ብምዝታይ ብቕጽበት ይዳሎ። ወግዓዊ ፕሮፎርማታት ብር ኢትዮጵያ (ETB)ን USDን ምስ 15% ቫትን ደብዳበታት ባንክን ንህብ።',
     warrantyLabel: 'ውሕስነት፦',
-    warrantyText: 'ናይ 5 ዓመት ምሉእ ውሕስነት፤ 3% ብናጻ ተወሰኽቲ ሞጁላት ኣብ ግዜ ምብጻሕ ይወሃቡ።',
+    warrantyText: 'ውዕላት ውሕስነትን ተወሰኽቲ ሞጁላትን ኣብ ጽሑፍ ዋጋ ይግለጹ።',
     powerLabel: 'ርግኣት ሓይሊ፦',
     powerText: 'ንምውዝዋዝ ሓይሊ ኢትዮጵያ 180V–260V ዝተሰርሐ ስርዓት ሓይሊ MeanWell።',
     leadLabel: 'ግዜ ምብጻሕ፦',
     leadText: '{lead}። ኣብ መኽዘን ኣዲስ ኣበባ ብቕጽበት ምርኣይ ይከኣል።',
     sendWhatsapp: 'ፕሮፎርማ ብWhatsApp ርኸቡ',
     callDesk: 'ናብ ደስክ ደውሉ',
-    submitRfq: 'ናብ ቅልጡፍ ሕቶ ዋጋ ስደድ',
-    leadTimes: {
-      '14–21 Days Air Import': '14–21 መዓልታት ብኣየር ዝኣቱ',
-      '24–48h In-Stock Addis': '24–48 ሰዓት ካብ ክምችት ኣዲስ',
-      '18–24 Days Sea/Air': '18–24 መዓልታት ብባሕሪ/ብኣየር'
-    }
+    submitRfq: 'ናብ ቅልጡፍ ሕቶ ዋጋ ስደድ'
   },
   so: {
     tag: 'Diyaariyaha faahfaahinta proforma ee is-dhexgalka ah',
@@ -657,18 +637,13 @@ export const proformaText = defineSectionText({
     policyChannels: 'Fariin toos ah / Wicitaan / Qiimayn',
     policyText: 'Si loo bixiyo qiimayn sax ah oo aan lahayn kharash qarsoon, qiimaha saxda ah waxaa la diyaariyaa isla markiiba marka la codsado ama la wada hadlo miiska injineeriyada farsamada. Waxaan bixinnaa proforma rasmi ah oo Birr Itoobiya (ETB) iyo USD ah oo leh VAT 15% iyo warqado bangi.',
     warrantyLabel: 'Dammaanad:',
-    warrantyText: 'Dammaanad dhammaystiran oo 5 sano ah; 3% moodallo kayd ah oo bilaash ah ayaa la bixiyaa marka la gaarsiiyo.',
+    warrantyText: 'Shuruudaha dammaanadda iyo module-yada kaydka waxaa lagu qoraa qiimeynta qoran.',
     powerLabel: 'Xasilloonida korontada:',
     powerText: 'Nidaamka korontada MeanWell oo loogu talagalay isbeddellada korontada Itoobiya ee 180V–260V.',
     leadLabel: 'Waqtiga gaarsiinta:',
     leadText: '{lead}. Kormeer degdeg ah ayaa laga heli karaa bakhaarka Addis Ababa.',
     sendWhatsapp: 'Hel proforma WhatsApp',
     callDesk: 'Wac miiska',
-    submitRfq: 'U dir codsiga qiimaynta degdegga ah',
-    leadTimes: {
-      '14–21 Days Air Import': '14–21 maalmood oo hawada laga soo dejiyo',
-      '24–48h In-Stock Addis': '24–48 saacadood kaydka Addis',
-      '18–24 Days Sea/Air': '18–24 maalmood badda/hawada'
-    }
+    submitRfq: 'U dir codsiga qiimaynta degdegga ah'
   }
 });

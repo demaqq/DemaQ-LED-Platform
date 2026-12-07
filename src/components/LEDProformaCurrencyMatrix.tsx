@@ -2,30 +2,18 @@ import React, { useState } from 'react';
 import { FileText, Printer, Copy, Check, ArrowRight, Sparkles, Sliders, MessageSquare, Phone } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { DemaqLogo } from './DemaqLogo';
+import { LED_MODULES, exactPitchMm, pitchCode, type LEDModuleSpec } from '../data/ledModules';
+import { useModuleStock } from '../hooks/useModuleStock';
+import { moduleText } from '../i18n/sections/modules';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { proformaText } from '../i18n/sections/forms';
 
-export interface PitchConfig {
-  pitch: string;
-  category: string;
-  packaging: string;
-  inStock: boolean;
-  leadTime: string;
-}
+/** Every catalog module, finest first; indoor before outdoor at the same pitch. */
+const PROFORMA_SPECS = LED_MODULES.slice().sort((a, b) =>
+  exactPitchMm(a) - exactPitchMm(b) || a.environment.localeCompare(b.environment) || a.technology.localeCompare(b.technology));
 
-export const PITCH_CATALOG: PitchConfig[] = [
-  { pitch: 'P0.93 Nova-Pitch', category: 'Micro-LED COB', packaging: 'Flip-Chip COB', inStock: false, leadTime: '14–21 Days Air Import' },
-  { pitch: 'P1.25 Precision', category: 'Fine-Pitch COB', packaging: 'Flip-Chip COB', inStock: false, leadTime: '14–21 Days Air Import' },
-  { pitch: 'P1.56 Boardroom', category: 'Fine-Pitch', packaging: 'Flip-Chip COB', inStock: false, leadTime: '14–21 Days Air Import' },
-  { pitch: 'P1.86 Shield-GOB', category: 'Indoor Armored', packaging: 'Glue-On-Board Epoxy', inStock: true, leadTime: '24–48h In-Stock Addis' },
-  { pitch: 'P2.0 Shield-GOB', category: 'Indoor Armored', packaging: 'Glue-On-Board Epoxy', inStock: true, leadTime: '24–48h In-Stock Addis' },
-  { pitch: 'P2.5 Commercial GOB', category: 'Indoor Armored', packaging: 'Glue-On-Board Epoxy', inStock: true, leadTime: '24–48h In-Stock Addis' },
-  { pitch: 'P3.0 Standard Indoor', category: 'Indoor SMD', packaging: 'Surface Mount SMD', inStock: true, leadTime: '24–48h In-Stock Addis' },
-  { pitch: 'P2.6 Apex-Rental', category: 'Event Rental', packaging: 'Die-Cast Magnesium', inStock: true, leadTime: '24–48h In-Stock Addis' },
-  { pitch: 'P3.91 Apex-Rental', category: 'Event Rental', packaging: 'Die-Cast Magnesium', inStock: true, leadTime: '24–48h In-Stock Addis' },
-  { pitch: 'P4.81 Horizon DOOH', category: 'Outdoor Billboard', packaging: 'IP65 Die-Cast Aluminum', inStock: true, leadTime: '24–48h In-Stock Addis' },
-  { pitch: 'P6.0 Horizon DOOH', category: 'Outdoor Billboard', packaging: 'IP65 Iron / Aluminum', inStock: false, leadTime: '18–24 Days Sea/Air' },
-];
+const proformaPitchName = (spec: LEDModuleSpec) =>
+  `${pitchCode(spec)} ${spec.technology} ${spec.environment === 'outdoor' ? 'Outdoor' : 'Indoor'}`;
 
 interface Props {
   onTransferToRFQ?: (proformaDetails: string) => void;
@@ -39,7 +27,9 @@ export const LEDProformaCurrencyMatrix: React.FC<Props> = ({ onTransferToRFQ }) 
   // Proforma Specs State
   const [widthM, setWidthM] = useState<number>(6.4);
   const [heightM, setHeightM] = useState<number>(3.6);
-  const [selectedPitchIndex, setSelectedPitchIndex] = useState<number>(5); // P2.5 default
+  const [selectedSpecId, setSelectedSpecId] = useState<string>('p2.5-gob');
+  const stock = useModuleStock();
+  const mt = useSectionText(moduleText);
   const [clientName, setClientName] = useState<string>('');
   const [companyName, setCompanyName] = useState<string>('');
   const [locationName, setLocationName] = useState<string>('');
@@ -48,10 +38,16 @@ export const LEDProformaCurrencyMatrix: React.FC<Props> = ({ onTransferToRFQ }) 
   const [copiedQuote, setCopiedQuote] = useState<boolean>(false);
   const [vatIncluded, setVatIncluded] = useState<boolean>(true);
 
-  const activePitch = PITCH_CATALOG[selectedPitchIndex] || PITCH_CATALOG[5];
-  const leadTime = (p.leadTimes as Record<string, string>)[activePitch.leadTime] ?? activePitch.leadTime;
+  const activeSpec = PROFORMA_SPECS.find(spec => spec.id === selectedSpecId) ?? PROFORMA_SPECS[0];
+  const activeStock = stock(activeSpec);
+  const activePitch = {
+    pitch: proformaPitchName(activeSpec),
+    packaging: activeSpec.ledPackage,
+    leadTime: activeStock.leadEnglish
+  };
+  const leadTime = activeStock.leadText;
   const areaM2 = Math.max(0.5, widthM * heightM);
-  const pitchMM = parseFloat(activePitch.pitch.replace(/[^0-9.]/g, '')) || 2.5;
+  const pitchMM = exactPitchMm(activeSpec);
 
   // Pixel resolution
   const resolutionW = Math.round((widthM * 1000) / pitchMM);
@@ -77,14 +73,14 @@ export const LEDProformaCurrencyMatrix: React.FC<Props> = ({ onTransferToRFQ }) 
 • Dimensions: ${widthM}m (W) × ${heightM}m (H) [${areaM2.toFixed(2)} m²]
 • Native Resolution: ${resolutionW} × ${resolutionH} px
 • Availability: ${activePitch.leadTime}
-• Structural Framework: ${includeStructure ? 'Engineered Steel Sub-frame Included' : 'By Client'}
+• Structural Framework: ${includeStructure ? 'Steel sub-frame included' : 'By Client'}
 • Installation: ${includeInstallation ? 'Turnkey Rigging & Calibration Included' : 'Self-Install'}
 • Tax Compliance: ${vatIncluded ? '15% Official Ethiopian VAT' : 'Duty Free / Pre-Tax'}
 
 💰 *Requesting Official Price Quote:*
 Please send official itemized proforma invoice and delivery schedule to this WhatsApp chat or call me directly.
 
-🛡️ Standard 5-Year Local Commercial Warranty & 3% Spare Modules
+• Warranty and spare modules: as stated in this proforma
 📞 Direct Hotline: +251 942 992 799 | contact@demaqdigital.com`;
   };
 
@@ -108,10 +104,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
         <div className="max-w-3xl">
           <div className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 mb-2 uppercase tracking-wider flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>03. {p.tag}</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-              {p.badge}
-            </span>
+            <span>{p.tag}</span>
           </div>
           <h2 className={`text-3xl sm:text-4xl font-extrabold font-display tracking-tight [text-wrap:balance] ${
             isLight ? 'text-slate-900' : 'text-white'
@@ -234,15 +227,15 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
             <div className="relative">
               <select
                 aria-label={p.pitchAria}
-                value={selectedPitchIndex}
-                onChange={(e) => setSelectedPitchIndex(parseInt(e.target.value))}
+                value={activeSpec.id}
+                onChange={(e) => setSelectedSpecId(e.target.value)}
                 className={`w-full p-3 rounded-xl border text-xs font-mono transition-colors outline-hidden cursor-pointer ${
                   isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-700 text-slate-100'
                 }`}
               >
-                {PITCH_CATALOG.map((item, idx) => (
-                  <option key={idx} value={idx}>
-                    {item.pitch} — {item.packaging} ({item.inStock ? p.inStock : p.customImport})
+                {PROFORMA_SPECS.map((spec) => (
+                  <option key={spec.id} value={spec.id}>
+                    {pitchCode(spec)} — {spec.technology} · {mt.env[spec.environment]} · {spec.ledPackage} ({stock(spec).availability === 'in_stock' ? p.inStock : p.customImport})
                   </option>
                 ))}
               </select>
@@ -471,7 +464,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
               <button
                 onClick={handleWhatsAppSend}
-                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer"
+                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span>{p.sendWhatsapp}</span>
@@ -488,7 +481,7 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
               {onTransferToRFQ && (
                 <button
                   onClick={() => onTransferToRFQ(`${companyName} Proforma Request: ${activePitch.pitch} (${widthM}m × ${heightM}m, Installation: ${locationName})`)}
-                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-cyan-500/20"
+                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg"
                 >
                   <span>{p.submitRfq}</span>
                   <ArrowRight className="w-4 h-4" />

@@ -173,7 +173,7 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
               <ul className="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-400">
                 <li><strong>Shield-GOB Series:</strong> 3-Year Comprehensive Warranty covering module diodes, MeanWell power supplies, and NovaStar receiving cards.</li>
                 <li><strong>Nova-Pitch COB Series:</strong> 5-Year Factory Warranty covering Flip-Chip Micro-LED encapsulation and driver ICs.</li>
-                <li><strong>Horizon-DOOH Series:</strong> 3-Year Outdoor IP66 Warranty against water ingress and solar degradation.</li>
+                <li><strong>Horizon-DOOH Series:</strong> 3-Year Outdoor IP65 Warranty against water ingress and solar degradation.</li>
               </ul>
 
               <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs">3.2 Returns & Custom Orders</h4>

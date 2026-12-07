@@ -9,6 +9,7 @@ import {
   BookOpen,
   ChevronDown,
   Layers,
+  Boxes,
   Eye,
   Cpu,
   Briefcase,
@@ -53,6 +54,7 @@ export const Header: React.FC<HeaderProps> = ({
   const { language, setLanguage, theme, toggleTheme, t } = useApp();
   const h = useSectionText(headerText);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [activeNavId, setActiveNavId] = useState<string>('');
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
@@ -65,7 +67,9 @@ export const Header: React.FC<HeaderProps> = ({
   // ScrollSpy via scroll position. Debounced at 400ms so lazy-mounted sections
   // don't cause the highlight to flip back and forth (e.g. ai-architect <-> calculator).
   useEffect(() => {
-    const ids = NAV_ITEMS.map((item) => item.id);
+    const ids = ['products', 'module-guide', 'calculator', 'solutions', 'case-studies', 'blog', 'maintenance',
+      'ai-architect', 'comparison-matrix', 'controllers', 'technology-guide', 'sector-journeys',
+      'pixel-pitch-visualizer', 'ar-visualizer', 'venue-visualizer', 'proforma-matrix'];
     let ticking = false;
 
     const updateActive = () => {
@@ -153,66 +157,58 @@ export const Header: React.FC<HeaderProps> = ({
     onNavigate(id);
     setTimeout(() => { scrollLockRef.current = false; }, 800);
     setLangDropdownOpen(false);
+    setToolsOpen(false);
   };
 
   const currentLangObj = SUPPORTED_LANGUAGES.find((l) => l.code === language) || SUPPORTED_LANGUAGES[0];
 
+  // Main sections stay in the strip; the other planning tools sit behind "More tools".
   const NAV_ITEMS = [
-    { id: 'ai-architect', label: t.nav?.aiArchitect || 'AI Architect', icon: Sparkles, color: 'text-amber-500' },
-    { id: 'comparison-matrix', label: t.nav?.comparison || 'Spec Comparison', icon: Layers, color: 'text-cyan-500' },
-    { id: 'calculator', label: t.nav?.calculator || 'Wall Calculator', icon: Calculator, color: 'text-teal-500' },
-    { id: 'products', label: t.nav?.products || 'Products & Stock', icon: Monitor, color: 'text-blue-500' },
-    { id: 'controllers', label: t.nav?.controllers || 'Controllers Ecosystem', icon: Cpu, color: 'text-purple-500' },
-    { id: 'solutions', label: t.solutions?.title || 'Solutions', icon: Briefcase, color: 'text-indigo-500' },
-    { id: 'sector-journeys', label: h.nav.sectorJourneys, icon: Briefcase, color: 'text-amber-400' },
-    { id: 'pixel-pitch-visualizer', label: t.nav?.distanceVisualizer || 'Acuity Simulator', icon: Eye, color: 'text-emerald-500' },
-    { id: 'ar-visualizer', label: t.nav?.arVisualizer || 'AR Studio', icon: Camera, color: 'text-sky-500' },
-    { id: 'venue-visualizer', label: h.nav.beforeAfter, icon: Eye, color: 'text-cyan-400' },
-    { id: 'maintenance', label: t.nav?.maintenance || 'Maintenance', icon: Wrench, color: 'text-orange-500' },
-    { id: 'case-studies', label: t.nav?.caseStudies || 'Case Studies', icon: ShieldCheck, color: 'text-cyan-400' },
-    { id: 'blog', label: t.nav?.blog || 'Technical Guide', icon: BookOpen, color: 'text-slate-400' },
-    { id: 'proforma-matrix', label: h.nav.proforma, icon: FileText, color: 'text-emerald-400' },
+    { id: 'products', label: t.nav?.products || 'Products' },
+    { id: 'module-guide', label: h.nav.moduleGuide },
+    { id: 'calculator', label: t.nav?.calculator || 'Wall Calculator' },
+    { id: 'solutions', label: t.solutions?.title || 'Solutions' },
+    { id: 'case-studies', label: t.nav?.caseStudies || 'Case Studies' },
+    { id: 'blog', label: t.nav?.blog || 'Blog' },
+    { id: 'maintenance', label: t.nav?.maintenance || 'Maintenance' },
   ];
+  const TOOL_ITEMS = [
+    { id: 'ai-architect', label: t.nav?.aiArchitect || 'AI Architect', icon: Sparkles },
+    { id: 'comparison-matrix', label: t.nav?.comparison || 'Compare Models', icon: Layers },
+    { id: 'controllers', label: t.nav?.controllers || 'Controllers', icon: Cpu },
+    { id: 'technology-guide', label: t.nav?.techGuide || 'Technology Guide', icon: Boxes },
+    { id: 'sector-journeys', label: h.nav.sectorJourneys, icon: Briefcase },
+    { id: 'pixel-pitch-visualizer', label: t.nav?.distanceVisualizer || 'Viewing Distance', icon: Eye },
+    { id: 'ar-visualizer', label: t.nav?.arVisualizer || 'AR Visualizer', icon: Camera },
+    { id: 'venue-visualizer', label: h.nav.beforeAfter, icon: Monitor },
+    { id: 'proforma-matrix', label: h.nav.proforma, icon: FileText },
+  ];
+  const toolActive = TOOL_ITEMS.some(item => item.id === activeNavId);
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 w-full backdrop-blur-xl transition-all duration-200 border-b ${
         isLight
-            ? 'bg-white/40 border-slate-300/70 text-[var(--text-primary)] shadow-[0_4px_24px_rgba(15,23,42,0.06)]'
-            : 'bg-slate-950/95 border-slate-800 text-[var(--text-primary)] shadow-lg shadow-black/30'
+            ? 'bg-white/95 border-slate-200 text-[var(--text-primary)]'
+            : 'bg-[#0b1220]/95 border-slate-800 text-[var(--text-primary)]'
       }`}
     >
-      {/* Micro Status Bar (Ethiopia Nationwide Coverage & Direct Hotline) */}
       <div
-        className={`px-3 sm:px-6 lg:px-8 py-1 text-[11px] font-mono flex items-center justify-between border-b transition-colors ${
-          isLight
-            ? 'bg-white/35 backdrop-blur-md border-slate-200/60 text-[var(--text-secondary)]'
-            : 'bg-slate-900/90 border-slate-800/80 text-[var(--text-secondary)]'
+        className={`px-3 sm:px-6 lg:px-8 py-1 text-[11px] sm:text-xs flex items-center justify-between gap-3 border-b ${
+          isLight ? 'bg-slate-50 border-slate-200 text-slate-600' : 'bg-slate-900 border-slate-800 text-slate-400'
         }`}
       >
-        <div className="flex items-center gap-2 truncate">
-          <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[10px] sm:text-xs">{h.topBar.nationwide}</span>
-          </span>
-          <span className="hidden md:inline text-slate-300 dark:text-slate-700">|</span>
-          <span className="hidden md:inline text-slate-500 dark:text-slate-400 text-[10px] sm:text-[11px] truncate">
-            {h.topBar.stock}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <a
-            href={config.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-emerald-600 dark:text-emerald-400 hover:opacity-80 transition-opacity flex items-center gap-1 font-semibold text-[10px] sm:text-[11px]"
-          >
-            <Phone className="w-3 h-3" />
-            <span className="hidden sm:inline">{h.topBar.call}</span>
-            <span>{config.phone}</span>
-          </a>
-        </div>
+        <span className="truncate">{h.topBar.stock}</span>
+        <a
+          href={config.whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`shrink-0 flex items-center gap-1 font-semibold hover:underline ${isLight ? 'text-slate-800' : 'text-slate-200'}`}
+        >
+          <Phone className="w-3 h-3" />
+          <span className="hidden sm:inline">{h.topBar.call}</span>
+          <span>{config.phone}</span>
+        </a>
       </div>
 
       {/* Main Navbar Header Row */}
@@ -229,9 +225,6 @@ export const Header: React.FC<HeaderProps> = ({
             aria-label="DemaQ Digital Solution"
           >
             <DemaqLogo size="sm" showText={true} theme={theme} />
-            <span className="hidden md:inline-block text-[8px] font-mono px-1.5 py-0.5 rounded font-bold uppercase bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
-              {h.countryBadge}
-            </span>
           </a>
         </div>
 
@@ -242,17 +235,14 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onOpenPortal}
             className={`h-8 sm:h-9 px-2 sm:px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer shrink-0 relative ${
               isLight
-                ? 'bg-cyan-50 hover:bg-cyan-100 border-cyan-300 text-cyan-900 shadow-xs font-bold'
-                : 'bg-cyan-950/60 hover:bg-cyan-900/80 border-cyan-500/50 text-cyan-300 font-bold'
+                ? 'bg-white hover:bg-slate-50 border-slate-300 text-slate-800'
+                : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
             }`}
             title={h.openClientPortal}
             aria-label={h.clientPortal}
           >
-            <UserIcon className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
+            <UserIcon className="w-3.5 h-3.5 shrink-0" />
             <span className="hidden min-[480px]:inline font-bold">{h.clientPortal}</span>
-            {currentUser && (
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            )}
           </button>
 
           {/* Admin portal is hidden from public navigation; admins can open it via #admin. */}
@@ -302,7 +292,7 @@ export const Header: React.FC<HeaderProps> = ({
             title={h.searchHint}
             aria-label={h.search}
           >
-            <Search className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
+            <Search className="w-3.5 h-3.5 shrink-0" />
             <kbd className="hidden lg:inline-flex items-center px-1 py-0.2 rounded text-[9px] font-mono border bg-slate-200/60 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400">
               ⌘K
             </kbd>
@@ -324,7 +314,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-label={h.changeLanguage}
             >
               {currentLangObj.flag && <span className="text-sm">{currentLangObj.flag}</span>}
-              <span className="font-mono uppercase text-[10px] hidden sm:inline">{currentLangObj.code}</span>
+              <span className="font-mono uppercase text-[10px]">{currentLangObj.code}</span>
               <ChevronDown className={`w-2.5 h-2.5 transition-transform duration-200 opacity-60 ${langDropdownOpen ? 'rotate-180' : ''}`} />
             </button>
 
@@ -378,8 +368,8 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={toggleTheme}
             className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl border flex items-center justify-center transition-all duration-300 cursor-pointer shrink-0 active:scale-90 ${
               isLight
-                ? 'bg-white/70 hover:bg-white/95 backdrop-blur-md border-slate-300/80 text-amber-600 shadow-xs'
-                : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-amber-400'
+                ? 'bg-white hover:bg-slate-50 border-slate-300 text-slate-700'
+                : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
             }`}
             title={isLight ? h.switchToDark : h.switchToLight}
             aria-label={h.toggleTheme}
@@ -388,7 +378,7 @@ export const Header: React.FC<HeaderProps> = ({
               {isLight ? (
                 <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-in fade-in duration-200" />
               ) : (
-                <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 animate-in fade-in duration-200" />
+                <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-in fade-in duration-200" />
               )}
             </span>
           </button>
@@ -396,7 +386,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Perfectly Aligned Direct RFQ CTA Button */}
           <button
             onClick={() => handleNavClick('rfq')}
-            className="h-8 sm:h-9 px-2.5 sm:px-4 rounded-xl bg-gradient-to-r from-amber-500 via-cyan-500 to-blue-600 text-slate-950 font-extrabold text-[11px] sm:text-xs shadow-xs hover:opacity-95 active:scale-95 transition-all cursor-pointer shrink-0 inline-flex items-center justify-center gap-1 leading-none select-none"
+            className="brand-gradient h-8 sm:h-9 px-2.5 sm:px-4 rounded-xl text-slate-950 font-bold text-[11px] sm:text-xs hover:opacity-90 transition-opacity cursor-pointer shrink-0 inline-flex items-center justify-center gap-1 leading-none select-none"
           >
             <span className="whitespace-nowrap">{t.nav?.rfq || 'Get Quote'}</span>
             <ArrowRight className="w-3 h-3 hidden sm:inline" />
@@ -404,42 +394,73 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Horizontal navigation strip: no OS scrollbar; edge fades and arrows appear when items are off-screen */}
-      <ScrollStrip
-        activeKey={activeNavId}
-        fade={56}
-        ariaLabel={h.pageSections}
-        className="nav-scroll px-3 sm:px-6 lg:px-8 py-1.5 flex flex-nowrap items-center gap-1.5 text-xs"
-        wrapperClassName={`border-t transition-colors ${
-          isLight ? 'bg-white/60 backdrop-blur-md border-slate-200/80' : 'bg-slate-900/60 border-slate-800/80'
-        }`}
-      >
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const isActive = activeNavId === item.id;
-            return (
-              <button
-                key={item.id}
-                data-nav-id={item.id}
-                data-strip-active={isActive}
-                onClick={() => handleNavClick(item.id)}
-                aria-current={isActive ? 'true' : undefined}
-                className={`px-2.5 py-1 rounded-lg whitespace-nowrap font-medium text-[11px] transition-all cursor-pointer shrink-0 flex items-center gap-1.5 border focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-500 ${
-                  isActive
-                    ? isLight
-                      ? 'bg-cyan-700 border-cyan-700 text-white font-bold shadow-xs'
-                      : 'bg-cyan-500/25 border-cyan-400 text-cyan-200 font-bold'
-                    : isLight
-                    ? 'bg-white/70 hover:bg-white backdrop-blur-xs border-slate-300/70 text-slate-800 hover:text-cyan-700 shadow-2xs'
-                    : 'bg-slate-950/80 hover:bg-slate-800 border-slate-800/80 text-slate-300 hover:text-white'
-                }`}
-              >
-                <Icon className={`w-3 h-3 ${isActive ? 'text-white' : item.color}`} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-      </ScrollStrip>
+      <div className={`border-t ${isLight ? 'bg-white border-slate-200' : 'bg-[#0b1220] border-slate-800'}`}>
+        <div className="max-w-7xl mx-auto flex items-center">
+          <ScrollStrip
+            activeKey={activeNavId}
+            fade={40}
+            ariaLabel={h.pageSections}
+            wrapperClassName="min-w-0 flex-1"
+            className="nav-scroll px-3 sm:px-6 lg:px-8 flex flex-nowrap items-center gap-1 text-sm"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeNavId === item.id;
+              return (
+                <button
+                  key={item.id}
+                  data-nav-id={item.id}
+                  data-strip-active={isActive}
+                  onClick={() => handleNavClick(item.id)}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`px-3 py-2.5 whitespace-nowrap text-[13px] font-medium shrink-0 border-b-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-500 ${
+                    isActive
+                      ? isLight ? 'border-cyan-600 text-slate-950' : 'border-cyan-400 text-white'
+                      : isLight ? 'border-transparent text-slate-600 hover:text-slate-950' : 'border-transparent text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </ScrollStrip>
+          <button
+            type="button"
+            onClick={() => setToolsOpen(open => !open)}
+            aria-expanded={toolsOpen}
+            className={`shrink-0 mr-2 sm:mr-6 lg:mr-8 px-3 py-2.5 text-[13px] font-medium flex items-center gap-1 border-b-2 cursor-pointer ${
+              toolActive || toolsOpen
+                ? isLight ? 'border-cyan-600 text-slate-950' : 'border-cyan-400 text-white'
+                : isLight ? 'border-transparent text-slate-600 hover:text-slate-950' : 'border-transparent text-slate-400 hover:text-white'
+            }`}
+          >
+            <span className="whitespace-nowrap">{h.nav.moreTools}</span>
+            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${toolsOpen ? 'rotate-180' : ''}`} />
+          </button>
+        </div>
+        {toolsOpen && (
+          <div className={`border-t ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
+            <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1">
+              {TOOL_ITEMS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleNavClick(item.id)}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg text-left text-[13px] cursor-pointer ${
+                      activeNavId === item.id
+                        ? isLight ? 'bg-cyan-50 text-cyan-800 font-semibold' : 'bg-cyan-500/10 text-cyan-200 font-semibold'
+                        : isLight ? 'text-slate-700 hover:bg-slate-100' : 'text-slate-300 hover:bg-slate-800'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0 opacity-70" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
     </header>
   );
 };

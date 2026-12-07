@@ -14,7 +14,9 @@ import { cleanText, extractJsonObject, pickEnum, sanitizeHistory, toLanguage } f
 import { buildRuleBasedProposal, normalizeModelProposal, parseArchitectInput } from './server/architect';
 import { getContentImage } from './server/content';
 import { generateWithFallback as generateWithModels } from './server/gemini';
-import { ARCHITECT_OUTPUT_SHAPE, BLOG_SYSTEM_INSTRUCTION, CHAT_SYSTEM_INSTRUCTION } from './server/prompts';
+import { ARCHITECT_OUTPUT_SHAPE, BLOG_SYSTEM_INSTRUCTION, buildChatSystemInstruction } from './server/prompts';
+import { createPublishedContentCache, fetchPublishedContent } from './server/publishedContent';
+import { caseNotesPrompt, normalizeCaseNotesDraft } from './server/caseNotes';
 
 dotenv.config({ quiet: true });
 
@@ -37,6 +39,13 @@ const firebaseConfig = JSON.parse(fs.readFileSync(resolveFromRoot('firebase-appl
 const firebaseAdminAuth = getFirebaseAdminAuth(initializeFirebaseAdminApp({
   projectId: process.env.FIREBASE_PROJECT_ID || process.env.GOOGLE_CLOUD_PROJECT || firebaseConfig.projectId
 }));
+
+// Published blog posts and case studies, so the chat assistant knows what the admin has released.
+// Skipped under test runs, or when PUBLISHED_CONTENT_FETCH=off.
+const publishedContent = createPublishedContentCache(() =>
+  process.env.VITEST || process.env.PUBLISHED_CONTENT_FETCH === 'off'
+    ? Promise.resolve({ blogs: [], caseStudies: [] })
+    : fetchPublishedContent(firebaseConfig.projectId, firebaseConfig.firestoreDatabaseId, (url, init) => fetch(url, init)));
 
 let ai: GoogleGenAI | null = null;
 const geminiKey = process.env.GEMINI_API_KEY?.trim();
@@ -133,7 +142,8 @@ app.post('/api/chat', rateLimiter.limit('chat', 20, MINUTES_15), async (req, res
     return;
   }
   const language = toLanguage(req.body?.language, detectLanguage(message, 'en'));
-  const trained = getExtensiveChatbotReply(message, language);
+  const published = await publishedContent.get();
+  const trained = getExtensiveChatbotReply(message, language, published);
 
   // Dimension questions ("4 x 3") are answered by the verified calculation engine, never the model.
   const isDimensionQuestion = /(\d+(?:\.\d+)?)\s*(?:x|×|\*|by|በ|fi|iyo)\s*(\d+(?:\.\d+)?)/i.test(message);
@@ -155,7 +165,7 @@ app.post('/api/chat', rateLimiter.limit('chat', 20, MINUTES_15), async (req, res
     const { response, model } = await generateWithFallback(ai, {
       contents,
       config: {
-        systemInstruction: `${CHAT_SYSTEM_INSTRUCTION}\nAlways respond concisely and precisely in the requested language (${language}).`,
+        systemInstruction: `${buildChatSystemInstruction(published)}\nAlways respond concisely and precisely in the requested language (${language}).`,
         temperature: 0.3,
         maxOutputTokens: 600
       }
@@ -420,6 +430,39 @@ app.post('/api/generate-realtime-case-study', requireVerifiedAdmin, (req, res) =
     grounded: false,
     source: 'administrator-provided-project-record'
   });
+});
+
+// Admin command bar: "case study: <notes>" → editor fields drawn only from the notes.
+app.post('/api/draft-case-study-from-notes', rateLimiter.limit('admin-case-notes', 30, MINUTES_15), requireVerifiedAdmin, async (req, res) => {
+  const notes = cleanText(req.body?.notes, 6001);
+  if (notes.length < 15 || notes.length > 6000) {
+    res.status(400).json({ error: 'Provide project notes between 15 and 6,000 characters.' });
+    return;
+  }
+  if (!ai) {
+    res.status(503).json({ error: 'AI drafting is unavailable because the AI service is not configured. Use “new case study” and fill the form by hand.' });
+    return;
+  }
+  try {
+    const { response } = await generateWithFallback(ai, {
+      contents: [{ role: 'user', parts: [{ text: caseNotesPrompt(notes) }] }],
+      config: { temperature: 0.1, responseMimeType: 'application/json' }
+    });
+    res.json({ draft: normalizeCaseNotesDraft(extractJsonObject(response.text || ''), notes) });
+  } catch (error) {
+    console.error('Case-study notes drafting failed:', error);
+    if (isQuotaError(error)) {
+      res.status(429).json({ error: 'Gemini API quota exceeded. Wait for the quota to reset, then retry.' });
+      return;
+    }
+    res.status(502).json({ error: 'Could not structure these notes. Try again or fill the form by hand.' });
+  }
+});
+
+// Lets the chat assistant pick up newly published posts and case studies straight away.
+app.post('/api/admin/refresh-published', requireVerifiedAdmin, (_req, res) => {
+  publishedContent.invalidate();
+  res.json({ ok: true });
 });
 
 app.post('/api/sync-realtime-feed', rateLimiter.limit('admin-sync', 10, MINUTES_15), requireVerifiedAdmin, async (req, res) => {

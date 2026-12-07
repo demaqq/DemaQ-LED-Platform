@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { SiteConfig, PortfolioItem } from '../types';
 import { portfolioItems } from '../data/mockData';
-import { ArrowRight, Calculator, ShieldCheck, Wrench, Sparkles, MapPin, Camera } from 'lucide-react';
+import { ArrowRight, Calculator, MapPin } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { LazyImage } from './common/LazyImage';
 import { ScrollStrip } from './common/ScrollStrip';
@@ -38,157 +38,61 @@ export const Hero: React.FC<HeroProps> = ({
 
   return (
     <section id="hero" className="relative pt-6 pb-14 md:pt-12 md:pb-20 overflow-hidden">
-      {/* Background ambient lighting */}
-      <div
-        className={`absolute top-10 left-1/2 -translate-x-1/2 w-[900px] h-[400px] blur-[130px] rounded-full pointer-events-none transition-opacity ${
-          isLight
-            ? 'bg-gradient-to-b from-cyan-200/30 via-amber-200/20 to-transparent'
-            : 'bg-gradient-to-b from-cyan-500/15 via-amber-500/5 to-transparent'
-        }`}
-      />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Top Status & Inventory Kicker - Mobile First */}
-        <div className="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-mono mb-4 sm:mb-6">
-          <span
-            className={`flex items-center gap-1.5 font-bold px-2.5 py-1 rounded-full border shadow-sm ${
-              isLight
-                ? 'bg-emerald-100/90 text-emerald-800 border-emerald-300'
-                : 'bg-emerald-950/70 text-emerald-300 border-emerald-800/80 shadow-emerald-950'
-            }`}
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>{t.nav.inStockBadge}</span>
-          </span>
+        <div className="max-w-3xl">
+          <p className={`text-sm font-semibold mb-3 ${isLight ? 'text-cyan-700' : 'text-cyan-300'}`}>
+            {t.nav.inStockBadge}
+          </p>
 
-          <span className="hidden sm:inline opacity-40">·</span>
-
-          <span
-            className={`hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs ${
-              isLight
-                ? 'bg-slate-100 text-slate-700 border-slate-300'
-                : 'bg-slate-900/80 text-slate-300 border-slate-800'
-            }`}
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />
-            <span>{t.nav.certifiedBadge}</span>
-          </span>
-        </div>
-
-        {/* Display Headline */}
-        <div className="max-w-4xl">
           <h1
-            className={`text-2xl sm:text-4xl lg:text-5xl xl:text-6xl font-extrabold tracking-tight font-display leading-[1.1] mb-3 sm:mb-4 [text-wrap:balance] transition-colors ${
+            className={`text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight font-display leading-[1.12] mb-4 [text-wrap:balance] ${
               isLight ? 'text-slate-950' : 'text-white'
             }`}
           >
             {t.hero.headline1}{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 via-sky-400 to-amber-400">
-              {t.hero.headline2}
-            </span>{' '}
-            {t.hero.headlineCity}.
+            <span className={isLight ? 'text-cyan-700' : 'text-cyan-300'}>{t.hero.headline2}</span>{' '}
+            {t.hero.headlineCity}
           </h1>
+          {/* The logo's blue-to-gold stroke, used once as an accent */}
+          <div className="brand-gradient h-1 w-20 rounded-full mb-5" aria-hidden="true" />
 
-          <p
-            className={`text-base sm:text-lg leading-relaxed max-w-2xl mb-6 font-normal transition-colors ${
-              isLight ? 'text-slate-700' : 'text-slate-300'
-            }`}
-          >
+          <p className={`text-base sm:text-lg leading-relaxed max-w-2xl mb-7 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
             {t.hero.subhead}
           </p>
 
-          {/* Action Zone - Mobile First Stacked, Desktop Row */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 mb-8 sm:mb-12">
-            <button
-              onClick={onExploreCalculator}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-bold text-slate-950 bg-gradient-to-r from-cyan-400 via-teal-300 to-amber-300 hover:from-cyan-300 hover:to-amber-200 rounded-xl transition-all shadow-lg shadow-cyan-500/25 cursor-pointer hover:scale-[1.01]"
-            >
-              <Calculator className="w-4 h-4 text-slate-950" />
-              <span>{t.hero.calcCta}</span>
-              <ArrowRight className="w-4 h-4 text-slate-950" />
-            </button>
-
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <a
-              href="#ar-visualizer"
-              className={`inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-bold rounded-xl transition-all cursor-pointer border ${
-                isLight
-                  ? 'bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border-cyan-300 shadow-sm'
-                  : 'bg-cyan-950/80 hover:bg-cyan-900/80 text-cyan-300 border-cyan-500/60 shadow-md shadow-cyan-950/40'
-              }`}
+              href="#rfq"
+              className="brand-gradient inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-bold text-slate-950 rounded-xl transition-opacity hover:opacity-90"
             >
-              <Camera className="w-4 h-4 text-cyan-500" />
-              <span>{t.hero.arCta}</span>
-              <span className="text-[10px] bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 px-1.5 py-0.2 rounded font-mono font-bold">
-                AR
-              </span>
+              <span>{t.nav.rfq}</span>
+              <ArrowRight className="w-4 h-4" />
             </a>
-
             <a
               href={config.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold rounded-xl transition-all cursor-pointer border ${
+              className={`inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold rounded-xl border transition-colors ${
                 isLight
-                  ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 shadow-sm'
-                  : 'bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-300 border-emerald-600/70 shadow-md shadow-emerald-950/40'
+                  ? 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300'
+                  : 'bg-transparent hover:bg-white/5 text-slate-100 border-slate-600'
               }`}
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>WhatsApp: {config.phone}</span>
-            </a>
-
-            <a
-              href="#maintenance"
-              className={`inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-medium rounded-xl transition-all cursor-pointer border ${
-                isLight
-                  ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-300'
-                  : 'bg-slate-900/80 hover:bg-slate-800 text-slate-300 border-slate-700/60'
-              }`}
-            >
-              <Wrench className="w-4 h-4 text-amber-500" />
-              <span>{t.nav.maintenance}</span>
+              <span>WhatsApp {config.phone}</span>
             </a>
           </div>
 
-          {/* Hardware Metrics Bar */}
-          <div
-            className={`grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-6 pt-4 sm:pt-6 border-t ${
-              isLight ? 'border-slate-200' : 'border-slate-800/80'
+          <button
+            type="button"
+            onClick={onExploreCalculator}
+            className={`mt-5 inline-flex items-center gap-2 text-sm font-semibold underline-offset-4 hover:underline cursor-pointer ${
+              isLight ? 'text-cyan-700' : 'text-cyan-300'
             }`}
           >
-            <div className={`p-3 rounded-lg border sm:p-0 sm:border-0 ${isLight ? 'bg-white border-slate-200' : 'bg-slate-900/40 border-slate-800/60'}`}>
-              <div className={`text-xl sm:text-3xl font-extrabold font-mono ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                {t.hero.stat1Val}
-              </div>
-              <div className="text-[11px] sm:text-xs text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
-                {t.hero.stat1Lbl}
-              </div>
-            </div>
-            <div className={`p-3 rounded-lg border sm:p-0 sm:border-0 ${isLight ? 'bg-white border-slate-200' : 'bg-slate-900/40 border-slate-800/60'}`}>
-              <div className={`text-xl sm:text-3xl font-extrabold font-mono ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                {t.hero.stat2Val}
-              </div>
-              <div className="text-[11px] sm:text-xs text-cyan-600 dark:text-cyan-300 font-mono mt-0.5">
-                {t.hero.stat2Lbl}
-              </div>
-            </div>
-            <div className={`p-3 rounded-lg border sm:p-0 sm:border-0 ${isLight ? 'bg-white border-slate-200' : 'bg-slate-900/40 border-slate-800/60'}`}>
-              <div className={`text-xl sm:text-3xl font-extrabold font-mono ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                {t.hero.stat3Val}
-              </div>
-              <div className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">
-                {t.hero.stat3Lbl}
-              </div>
-            </div>
-            <div className={`p-3 rounded-lg border sm:p-0 sm:border-0 ${isLight ? 'bg-white border-slate-200' : 'bg-slate-900/40 border-slate-800/60'}`}>
-              <div className={`text-xl sm:text-3xl font-extrabold font-mono ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                {t.hero.stat4Val}
-              </div>
-              <div className="text-[11px] sm:text-xs text-amber-600 dark:text-amber-400 font-mono mt-0.5">
-                {t.hero.stat4Lbl}
-              </div>
-            </div>
-          </div>
+            <Calculator className="w-4 h-4" />
+            <span>{t.hero.calcCta}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
 
         {/* HERO PORTFOLIO SHOWCASE SECTION */}
@@ -196,15 +100,14 @@ export const Hero: React.FC<HeroProps> = ({
           <span id="portfolios" className="scroll-mt-24 block" />
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-4">
             <div>
-              <div className="text-xs font-mono text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5 mb-1">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{t.hero.featuredWork}</span>
+              <div className={`text-sm font-semibold mb-1 ${isLight ? 'text-cyan-700' : 'text-cyan-300'}`}>
+                {t.hero.featuredWork}
               </div>
               <h2 className={`text-base sm:text-lg font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>
                 {t.hero.viewAllWork || 'Featured LED Screen Deployments by DemaQ'}
               </h2>
             </div>
-            <div className={`text-xs font-mono ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+            <div className={`text-xs ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
               {t.hero.clientReview || 'Addis Ababa & Regional Turnkey Projects'}
             </div>
           </div>
@@ -219,17 +122,17 @@ export const Hero: React.FC<HeroProps> = ({
                   data-strip-active={isActive}
                   key={item.id}
                   onClick={() => setSelectedPortfolioIndex(index)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-mono whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
                     isActive
                       ? isLight
                         ? 'bg-cyan-100 text-cyan-900 border border-cyan-400 font-bold shadow-sm'
-                        : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/60 shadow-[0_0_15px_rgba(6,182,212,0.25)]'
+                        : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/60'
                       : isLight
                       ? 'bg-slate-100 text-slate-600 border border-slate-300 hover:text-slate-900'
                       : 'bg-slate-900/80 text-slate-400 border border-slate-800 hover:text-white hover:border-slate-700'
                   }`}
                 >
-                  <span className={`w-2 h-2 rounded-full ${isActive ? 'bg-cyan-500 animate-ping' : 'bg-slate-400 dark:bg-slate-600'}`} />
+                  <span className={`w-2 h-2 rounded-full ${isActive ? 'bg-cyan-500' : 'bg-slate-400 dark:bg-slate-600'}`} />
                   <span className="font-semibold">{label.category}</span>
                   <span className="text-[10px] opacity-90 hidden sm:inline">({label.location})</span>
                 </button>
@@ -334,7 +237,7 @@ export const Hero: React.FC<HeroProps> = ({
                         onExploreCalculator();
                       }
                     }}
-                    className="w-full py-2.5 px-4 text-xs font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-md shadow-cyan-500/20"
+                    className="w-full py-2.5 px-4 text-xs font-bold text-slate-950 bg-cyan-400 hover:bg-cyan-300 rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-md"
                   >
                     <Calculator className="w-3.5 h-3.5" />
                     <span>{t.hero.calcCta || 'Launch Wall Calculator'}</span>
@@ -381,8 +284,8 @@ export const Hero: React.FC<HeroProps> = ({
                     }`}
                   >
                     <img
-                      src={`/assets/demaq-${item.id}-40.webp`}
-                      srcSet={`/assets/demaq-${item.id}-40.webp 1x, /assets/demaq-${item.id}-80.webp 2x`}
+                      src={`${import.meta.env.BASE_URL}assets/demaq-${item.id}-40.webp`}
+                      srcSet={`${import.meta.env.BASE_URL}assets/demaq-${item.id}-40.webp 1x, ${import.meta.env.BASE_URL}assets/demaq-${item.id}-80.webp 2x`}
                       alt={localize(item).title}
                       width="40"
                       height="40"

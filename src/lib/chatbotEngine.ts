@@ -1,3 +1,8 @@
+import { LED_PLAYERS, playerSummaryEnglish } from '../data/ledPlayers';
+import { COMPANY_FACTS, WEBSITE_TOOLS, type PublishedContent } from '../data/siteKnowledge';
+import { ledProducts } from '../data/mockData';
+import { COLOUR_ENGLISH, LED_MODULES, defaultAvailability, exactPitchMm, isSignModule, moduleColour, pitchCode, recommendPitchClasses, viewingDistanceM } from '../data/ledModules';
+
 export type ChatbotLanguage = 'en' | 'am' | 'om' | 'ti' | 'so';
 
 export interface ChatbotSpecResult {
@@ -44,6 +49,26 @@ const COPY: Record<ChatbotLanguage, {
   calculatorChip: string;
   maintenanceChip: string;
   whatsappChip: string;
+  moduleIntro: string;
+  viewingRule: string;
+  distanceFit: string;
+  distanceNone: string;
+  tooFine: string;
+  inStock: string;
+  imported: string;
+  guideChip: string;
+  playerFit: string;
+  signIntro: string;
+  signCards: string;
+  aboutIntro: string;
+  productsIntro: string;
+  servicesIntro: string;
+  articlesReply: string;
+  projectsReply: string;
+  publishedArticles: string;
+  publishedProjects: string;
+  blogChip: string;
+  projectsChip: string;
 }> = {
   en: {
     calculation: 'Screen area estimate: {width} m × {height} m = {area} m².\n• This is area only. A pixel grid needs the exact pixel pitch, and the finished resolution must fit whole modules/cabinets and controller capacity.\n• Share the pitch or exact product model to estimate the theoretical grid. This is not a quotation or electrical/structural design.',
@@ -67,7 +92,27 @@ const COPY: Record<ChatbotLanguage, {
     quoteChip: 'Request a quote',
     calculatorChip: 'Open wall calculator',
     maintenanceChip: 'Open maintenance',
-    whatsappChip: 'WhatsApp DemaQ'
+    whatsappChip: 'WhatsApp DemaQ',
+    moduleIntro: 'Our {pitch} modules (typical values; the quoted datasheet is final):',
+    viewingRule: 'Closest comfortable viewing ≈ {min} m; smooth from ≈ {comfortable} m.',
+    distanceFit: 'For viewers from about {distance} m, these pitches fit: {pitches}. A finer pitch looks sharper but costs more.',
+    distanceNone: 'No pitch in our P1.2 – P10 range is a natural fit for {distance} m. Share the venue details and we will advise.',
+    tooFine: 'We supply P1.2 to P10. Pitches finer than P1.2 are not offered; P1.2 COB is our finest option.',
+    inStock: 'usually in stock in Addis',
+    imported: 'imported to order, 14–21 days',
+    guideChip: 'Open the Module Guide',
+    playerFit: 'Player sizing for {px} pixels: {summary}. We confirm the final port map.',
+    signIntro: 'P10 sign modules (320 × 160 mm, 32 × 16 px, 1/4 scan; typical values):',
+    signCards: 'Single/dual-colour signs run on a Huidu sign card ({mono}); full-colour signs and small screens on a compact card ({full}). Send the sign size and we size the card.',
+    aboutIntro: 'DemaQ Digital Solution supplies, imports, configures, installs and services LED displays across Ethiopia, from Bole, Addis Ababa.\n• Phone/WhatsApp: {phone}\n• Email: {email}\n• Telegram: {telegram}',
+    productsIntro: 'Our LED product series (typical values; live stock is in the Module Guide):',
+    servicesIntro: 'What you can do on this website:',
+    articlesReply: 'Reviewed technical guides are in the Blog section; verified project case studies appear under Case Studies once confirmed.',
+    projectsReply: 'We publish case studies only after project details and photo permission are verified. Until then the site shows labelled design concepts only. Ask us on WhatsApp for references in your sector.',
+    publishedArticles: 'Latest articles:',
+    publishedProjects: 'Verified projects:',
+    blogChip: 'Open the Blog',
+    projectsChip: 'Case Studies'
   },
   am: {
     calculation: 'የስክሪኑ ስፋት ግምት፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• ይህ የስፋት ስሌት ብቻ ነው። የፒክስል ፍርግርግ ለማስላት ትክክለኛው ፒክስል ፒች ያስፈልጋል፤ የመጨረሻው ጥራትም ከሞጁል/ካቢኔት ብዛትና ከቆጣጠሪው ጋር መጣጣም አለበት።\n• የፒክስል ፒችን ወይም የምርት ሞዴሉን ያጋሩ። ይህ ግምት ነው፤ የዋጋ ጥቅስ ወይም የኤሌክትሪክ/መዋቅር ዲዛይን አይደለም።',
@@ -91,7 +136,27 @@ const COPY: Record<ChatbotLanguage, {
     quoteChip: 'የዋጋ ጥያቄ ይላኩ',
     calculatorChip: 'የስክሪን ማስያ',
     maintenanceChip: 'የጥገና ገጽ',
-    whatsappChip: 'DemaQ WhatsApp'
+    whatsappChip: 'DemaQ WhatsApp',
+    moduleIntro: 'የእኛ {pitch} ሞጁሎች (የተለመዱ እሴቶች፤ የመጨረሻው በዋጋ ማቅረቢያው ዝርዝር ይረጋገጣል)፡',
+    viewingRule: 'ምቹ የቅርብ እይታ ≈ {min} ሜ፤ ለስላሳ እይታ ከ ≈ {comfortable} ሜ።',
+    distanceFit: 'ከ{distance} ሜ ገደማ ለሚመለከቱ የሚስማሙ ፒቾች፡ {pitches}። ትንሹ ፒች የበለጠ ጥርት ያለ ቢሆንም ዋጋው ከፍ ይላል።',
+    distanceNone: 'በP1.2 – P10 ክልላችን ውስጥ ለ{distance} ሜ በቀጥታ የሚስማማ ፒች የለም። የቦታውን ዝርዝር ያጋሩን፤ እንመክራለን።',
+    tooFine: 'የምናቀርበው ከP1.2 እስከ P10 ነው። ከP1.2 ያነሰ ፒች አናቀርብም፤ P1.2 COB በጣም ትንሹ አማራጫችን ነው።',
+    inStock: 'ብዙ ጊዜ አዲስ አበባ በክምችት',
+    imported: 'በትዕዛዝ የሚመጣ፣ 14–21 ቀናት',
+    guideChip: 'የሞጁል መመሪያን ክፈት',
+    playerFit: 'ለ{px} ፒክስሎች የማጫወቻ ምርጫ፡ {summary}። የመጨረሻውን የፖርት ካርታ እናረጋግጣለን።',
+    signIntro: 'P10 የሰሌዳ ሞጁሎች (320 × 160 mm፣ 32 × 16 px፣ 1/4 scan፤ የተለመዱ እሴቶች)፡',
+    signCards: 'ባለ አንድ/ሁለት ቀለም ሰሌዳዎች በHuidu የሰሌዳ ካርድ ({mono}) ይሠራሉ፤ ሙሉ ቀለም ሰሌዳዎች እና ትናንሽ ስክሪኖች በትንሽ ካርድ ({full})። የሰሌዳውን መጠን ይላኩልን፣ ካርዱን እንመርጣለን።',
+    aboutIntro: 'DemaQ Digital Solution ከቦሌ፣ አዲስ አበባ በመላው ኢትዮጵያ የLED ማሳያዎችን ያቀርባል፣ ያስመጣል፣ ያዋቅራል፣ ይተክላል እና ይጠግናል።\n• ስልክ/WhatsApp፡ {phone}\n• ኢሜይል፡ {email}\n• Telegram፡ {telegram}',
+    productsIntro: 'የLED ምርት ተከታታዮቻችን (የተለመዱ እሴቶች፤ ወቅታዊ ክምችት በሞጁል መመሪያው ላይ አለ)፡',
+    servicesIntro: 'በዚህ ድረ-ገጽ ላይ የሚገኙ መሣሪያዎች፡',
+    articlesReply: 'የተገመገሙ ቴክኒካዊ መመሪያዎች በብሎግ ክፍል ይገኛሉ፤ የተረጋገጡ የፕሮጀክት ጥናቶች ሲረጋገጡ በፕሮጀክት ጥናቶች ክፍል ይታያሉ።',
+    projectsReply: 'የፕሮጀክት ጥናቶችን የምናትመው የፕሮጀክቱ ዝርዝርና የፎቶ ፈቃድ ከተረጋገጠ በኋላ ብቻ ነው። እስከዚያው ድረ-ገጹ ምልክት የተደረገባቸው የዲዛይን ሐሳቦችን ብቻ ያሳያል። ለዘርፍዎ ማጣቀሻ በWhatsApp ይጠይቁን።',
+    publishedArticles: 'የቅርብ ጊዜ ጽሑፎች፡',
+    publishedProjects: 'የተረጋገጡ ፕሮጀክቶች፡',
+    blogChip: 'ብሎጉን ክፈት',
+    projectsChip: 'የፕሮጀክት ጥናቶች'
   },
   om: {
     calculation: 'Tilmaama bal’ina iskiriinii: {width} m × {height} m = {area} m².\n• Kun bal’ina qofa. Grid pikselii shallaguuf pixel pitch sirrii barbaachisa; qulqullinni xumuraa baay’ina moojuulii/kaabineetii guutuu fi dandeettii controller waliin wal simuu qaba.\n• Pixel pitch ykn moodeela oomishaa ergaa. Kun tilmaama qofa; gatii ykn dizaayinii elektirikii/caasaa miti.',
@@ -115,7 +180,27 @@ const COPY: Record<ChatbotLanguage, {
     quoteChip: 'Gatii gaafadhaa',
     calculatorChip: 'Shallaggii iskiriinii',
     maintenanceChip: 'Suphaa bani',
-    whatsappChip: 'WhatsApp DemaQ'
+    whatsappChip: 'WhatsApp DemaQ',
+    moduleIntro: 'Moojuulota {pitch} keenya (gatii idilee; ibsi gatii waliin kennamu isa dhumaati):',
+    viewingRule: 'Daawwannaa dhiyoo mijataa ≈ m {min}; daawwannaa miidhagaa ≈ m {comfortable} irraa.',
+    distanceFit: 'Daawwattoota m {distance} irraa ilaalaniif pitch armaan gadii ni ta’u: {pitches}. Pitch xiqqaan ifa caalaa qaba garuu gatiin isaa ol ka’a.',
+    distanceNone: 'Daangaa keenya P1.2 – P10 keessatti pitch m {distance}f kallattiin ta’u hin jiru. Odeeffannoo bakkichaa nuuf qoodaa; ni gorsina.',
+    tooFine: 'Nuti P1.2 hanga P10 dhiyeessina. Pitch P1.2 gadii hin dhiyeessinu; P1.2 COB filannoo keenya isa xiqqaadha.',
+    inStock: 'yeroo baay’ee Finfinnee kuusaa keessa jira',
+    imported: 'ajajaan gala, guyyoota 14–21',
+    guideChip: 'Qajeelfama Moojuulii bani',
+    playerFit: 'Filannoo taphachiisaa pixels {px}f: {summary}. Kaartaa poortii dhumaa ni mirkaneessina.',
+    signIntro: 'Moojuulota beeksisaa P10 (320 × 160 mm, 32 × 16 px, 1/4 scan; gatii idilee):',
+    signCards: 'Beeksisni halluu tokko/lama kaardii beeksisaa Huidu ({mono})n hojjeta; beeksisni halluu guutuu fi iskiriinonni xixiqqaan kaardii xiqqaa ({full})n. Hamma beeksisaa nuuf ergaa, kaardii ni filanna.',
+    aboutIntro: 'DemaQ Digital Solution Boolee, Finfinnee irraa Itoophiyaa guutuutti agarsiistota LED ni dhiyeessa, ni galcha, ni qindeessa, ni dhaaba, ni suphas.\n• Bilbila/WhatsApp: {phone}\n• Imeelii: {email}\n• Telegram: {telegram}',
+    productsIntro: 'Tarree oomishaalee LED keenyaa (gatii idilee; kuusaan yeroo ammaa Qajeelfama Moojuulii irratti argama):',
+    servicesIntro: 'Meeshaalee marsariitii kana irratti argaman:',
+    articlesReply: 'Qajeelfamni teknikaa gamaaggamame kutaa Bloogii keessa jira; qorannoon piroojektii mirkanaa’e yeroo mirkanaa’u kutaa Qorannoo Piroojektii keessatti mul’ata.',
+    projectsReply: 'Qorannoo piroojektii kan maxxansinu erga bal’inni piroojektii fi hayyamni suuraa mirkanaa’ee booda qofa. Hamma sanaatti marsariitiin yaada dizaayinii mallattoo qabu qofa agarsiisa. Wabii damee keessaniif WhatsAppn nu gaafadhaa.',
+    publishedArticles: 'Barreeffamoota haaraa:',
+    publishedProjects: 'Piroojektoota mirkanaa’an:',
+    blogChip: 'Bloogii bani',
+    projectsChip: 'Qorannoo piroojektii'
   },
   ti: {
     calculation: 'ግምት ስፍሓት ስክሪን፦ {width} ሜ × {height} ሜ = {area} ሜ²።\n• እዚ ስፍሓት ጥራይ እዩ። ፒክስል ግሪድ ንምስላ ትኽክለኛ ፒክስል ፒች የድሊ፤ ናይ መወዳእታ ጥራይ ምስ ምሉእ ሞጁላት/ካቢኔታትን ዓቕሚ ኮንትሮለርን ክሰማማዕ ኣለዎ።\n• ፒች ወይ ሞዴል ፍርያት ስደዱ። እዚ ግምት እዩ፤ ዋጋ ወይ ኤሌክትሪካዊ/መዋቕራዊ ዲዛይን ኣይኮነን።',
@@ -139,7 +224,27 @@ const COPY: Record<ChatbotLanguage, {
     quoteChip: 'ዋጋ ሕተቱ',
     calculatorChip: 'ስሌት ስክሪን',
     maintenanceChip: 'ገጽ ጽገና',
-    whatsappChip: 'DemaQ WhatsApp'
+    whatsappChip: 'DemaQ WhatsApp',
+    moduleIntro: 'ናይና {pitch} ሞጁላት (ልሙዳት ዋጋታት፤ እቲ ምስ ዋጋ ዝቐርብ ዝርዝር መወዳእታ እዩ)፡',
+    viewingRule: 'ምቹእ ቀረባ ትርኢት ≈ {min} ሜ፤ ልሙጽ ትርኢት ካብ ≈ {comfortable} ሜ።',
+    distanceFit: 'ካብ {distance} ሜ ኣቢሉ ንዝርእዩ ዝሰማምዑ ፒቻት፡ {pitches}። ንኡስ ፒች ዝጸረየ እዩ ግን ዋጋኡ ይልዓል።',
+    distanceNone: 'ኣብ ክልልና P1.2 – P10 ን{distance} ሜ ብቐጥታ ዝሰማማዕ ፒች የለን። ዝርዝር ቦታ ኣካፍሉና፤ ክንመኽር ኢና።',
+    tooFine: 'ንሕና ካብ P1.2 ክሳብ P10 ነቕርብ። ካብ P1.2 ዝነኣሰ ፒች ኣይነቕርብን፤ P1.2 COB ዝነኣሰ ምርጫና እዩ።',
+    inStock: 'መብዛሕትኡ ግዜ ኣብ ኣዲስ ኣበባ ኣብ ክምችት',
+    imported: 'ብትእዛዝ ዝመጽእ፣ 14–21 መዓልታት',
+    guideChip: 'መምርሒ ሞጁል ክፈት',
+    playerFit: 'ምርጫ ተጻዋቲ ን{px} ፒክስላት፡ {summary}። ናይ መወዳእታ ካርታ ፖርት ነረጋግጽ።',
+    signIntro: 'ሞጁላት ሰሌዳ P10 (320 × 160 mm፣ 32 × 16 px፣ 1/4 scan፤ ልሙዳት ዋጋታት)፡',
+    signCards: 'ሰሌዳታት ሓደ/ክልተ ሕብሪ ብካርድ ሰሌዳ Huidu ({mono}) ይሰርሑ፤ ሰሌዳታት ምሉእ ሕብሪን ንኣሽቱ ስክሪናትን ብንእሽቶ ካርድ ({full})። ዓቐን ሰሌዳ ስደዱልና፣ ካርድ ንመርጽ።',
+    aboutIntro: 'DemaQ Digital Solution ካብ ቦሌ፣ ኣዲስ ኣበባ ኣብ መላእ ኢትዮጵያ መርኣያታት LED የቕርብ፣ የእቱ፣ የዳሉ፣ ይተክልን ይጽግንን።\n• ተሌፎን/WhatsApp፡ {phone}\n• ኢመይል፡ {email}\n• Telegram፡ {telegram}',
+    productsIntro: 'ተኸታታሊ ፍርያት LED ናትና (ልሙዳት ዋጋታት፤ ህሉው ክምችት ኣብ መምርሒ ሞጁል ኣሎ)፡',
+    servicesIntro: 'ኣብዚ መርበብ ዘለዉ መሳርሒታት፡',
+    articlesReply: 'ዝተገምገሙ ቴክኒካዊ መምርሒታት ኣብ ክፍሊ ብሎግ ኣለዉ፤ ዝተረጋገጹ ጽንዓታት ፕሮጀክት ምስ ተረጋገጹ ኣብ ክፍሊ ጽንዓታት ፕሮጀክት ይርኣዩ።',
+    projectsReply: 'ጽንዓታት ፕሮጀክት ነሕትም ዝርዝር ፕሮጀክትን ፍቓድ ስእልን ምስ ተረጋገጸ ጥራይ እዩ። ክሳብ ሽዑ እቲ መርበብ ምልክት ዝተገብረሎም ሓሳባት ዲዛይን ጥራይ የርኢ። ንዘርፍኹም መወከሲ ብWhatsApp ሕተቱና።',
+    publishedArticles: 'ሓደሽቲ ጽሑፋት፡',
+    publishedProjects: 'ዝተረጋገጹ ፕሮጀክትታት፡',
+    blogChip: 'ብሎግ ክፈት',
+    projectsChip: 'ጽንዓታት ፕሮጀክት'
   },
   so: {
     calculation: 'Qiyaasta aagga shaashadda: {width} m × {height} m = {area} m².\n• Tani waa aagga oo keliya. Xisaabinta grid-ka pixels-ku waxay u baahan tahay pixel pitch-ka saxda ah; xallinta shaashadda dhammaatayna waa inay la jaanqaaddaa modules/kabinnada buuxa iyo awoodda controller-ka.\n• Soo sheeg pitch-ka ama model-ka badeecadda. Tani waa qiyaas; ma aha qiime ama naqshad koronto/qaab-dhismeed.',
@@ -163,7 +268,27 @@ const COPY: Record<ChatbotLanguage, {
     quoteChip: 'Dalbo qiimeyn',
     calculatorChip: 'Xisaabiyaha shaashadda',
     maintenanceChip: 'Dayactirka fur',
-    whatsappChip: 'WhatsApp DemaQ'
+    whatsappChip: 'WhatsApp DemaQ',
+    moduleIntro: 'Moduulladayada {pitch} (qiyamyo caadi ah; xogta qiimaynta la socota ayaa ugu dambaysa):',
+    viewingRule: 'Daawashada ugu dhow ee raaxada leh ≈ {min} m; daawasho siman laga bilaabo ≈ {comfortable} m.',
+    distanceFit: 'Daawadayaasha qiyaastii {distance} m u jira, pitch-yadan ayaa ku habboon: {pitches}. Pitch yar ayaa ka fiiqan laakiin qiimihiisu waa sarreeyaa.',
+    distanceNone: 'Xadkayaga P1.2 – P10 kuma jiro pitch si dabiici ah ugu habboon {distance} m. Noo soo dir faahfaahinta goobta, waan ku talin doonnaa.',
+    tooFine: 'Waxaan bixinaa P1.2 ilaa P10. Pitch ka yar P1.2 lama bixiyo; P1.2 COB waa doorashadayada ugu yar.',
+    inStock: 'badanaa wuu yaal Addis',
+    imported: 'dalab ayaa lagu keenaa, 14–21 maalmood',
+    guideChip: 'Fur Hagaha Moduulka',
+    playerFit: 'Doorashada ciyaariyaha {px} pixels: {summary}. Khariidadda port-ka ugu dambaysa waan xaqiijinaa.',
+    signIntro: 'Moduullada calaamadda P10 (320 × 160 mm, 32 × 16 px, 1/4 scan; qiyamyo caadi ah):',
+    signCards: 'Calaamadaha hal/laba midab waxay ku shaqeeyaan kaarka calaamadda Huidu ({mono}); calaamadaha midabka buuxa iyo shaashadaha yaryar kaar yar ({full}). Noo soo dir cabbirka calaamadda, kaarka ayaan kuu doorannaa.',
+    aboutIntro: 'DemaQ Digital Solution waxay ka shaqeysaa Bole, Addis Ababa, waxayna Itoobiya oo dhan u keentaa, soo dejisaa, habaysaa, rakibtaa oo dayactirtaa shaashadaha LED.\n• Telefoon/WhatsApp: {phone}\n• Iimayl: {email}\n• Telegram: {telegram}',
+    productsIntro: 'Taxanaha alaabta LED ee aan bixinno (qiyamyo caadi ah; kaydka hadda wuxuu ku jiraa Hagaha Moduulka):',
+    servicesIntro: 'Qalabka laga heli karo boggan:',
+    articlesReply: 'Hagayaasha farsamada ee dib loo eegay waxay ku jiraan qaybta Blog-ga; daraasadaha mashruuca ee la xaqiijiyey waxay ka soo muuqdaan qaybta Daraasadaha Mashruuca marka la xaqiijiyo.',
+    projectsReply: 'Daraasadaha mashruuca waxaan daabacnaa oo keliya marka la xaqiijiyo faahfaahinta mashruuca iyo oggolaanshaha sawirka. Ilaa markaas boggu wuxuu muujiyaa fikrado naqshadeyn oo calaamadaysan oo keliya. Tixraac qaybtaada nooga weydii WhatsApp.',
+    publishedArticles: 'Maqaalada ugu dambeeyay:',
+    publishedProjects: 'Mashaariicda la xaqiijiyey:',
+    blogChip: 'Fur Blog-ga',
+    projectsChip: 'Daraasadaha mashruuca'
   }
 };
 
@@ -209,7 +334,95 @@ function extractPitch(text: string): number | undefined {
   return Number.isFinite(pitch) && pitch >= 0.1 && pitch <= 100 ? pitch : undefined;
 }
 
-export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en'): ChatbotResponse {
+
+const fillCopy = (template: string, values: Record<string, string | number>) =>
+  template.replace(/\{(\w+)\}/g, (placeholder, key: string) => (key in values ? String(values[key]) : placeholder));
+
+const DIMENSIONS = /(\d+(?:\.\d+)?)\s*(cm|centimeters?|centimetres?|m|meters?|metres?|ሜትር|mitira|mitir)?\s*(?:x|×|\*|by|በ|fi|iyo)\s*(\d+(?:\.\d+)?)\s*(cm|centimeters?|centimetres?|m|meters?|metres?|ሜትር|mitira|mitir)?/i;
+
+/** Answers "tell me about P2.5" and "viewers 6 m away" from the module catalog; undefined when the query is neither. */
+const SIGN_QUERY = /single[- ]?colou?r|one[- ]colou?r|monochrome|dual[- ]colou?r|two[- ]colou?r|bi-?colou?r|red\s*(?:\+|and|&)?\s*green|scrolling|text sign|moving message|ባለ ?አንድ ቀለም|ባለ ?ሁለት ቀለም|halluu (?:tokko|lama)|ሓደ ሕብሪ|ክልተ ሕብሪ|hal midab|laba midab/i;
+
+const modelsOf = (filter: (p: typeof LED_PLAYERS[number]) => boolean) =>
+  LED_PLAYERS.filter(filter).map(p => `${p.brand} ${p.model}`).join(', ');
+
+/** P10 single, dual and full-colour sign modules with the small cards that drive them. */
+function signReply(copy: typeof COPY[ChatbotLanguage]) {
+  const lines = LED_MODULES.filter(isSignModule).map(spec => {
+    const [lo, hi] = spec.brightnessNits;
+    const stock = defaultAvailability(spec) === 'in_stock' ? copy.inStock : copy.imported;
+    return `• ${pitchCode(spec)} ${COLOUR_ENGLISH[moduleColour(spec)]} · ${spec.hub} · ${spec.ledPackage} · ${lo.toLocaleString('en-US')}–${hi.toLocaleString('en-US')} nits · ${spec.ipRating} · ${stock}`;
+  });
+  const sign = modelsOf(p => p.role === 'sign');
+  const small = modelsOf(p => p.role === 'media' && p.capacityPx <= 650_000 && /TB1$|C08L|C16L|C16H|^C1$/.test(p.model));
+  return [copy.signIntro, ...lines, fillCopy(copy.signCards, { mono: sign, full: small })].join('\n');
+}
+
+const ABOUT_QUERY = /\b(contact|phone|call you|email|address|office|located|where are you|who are you|about (?:you|demaq|the company)|telegram|whatsapp number|visit you)\b|አድራሻ|ስልክ|ቢሮ|ማን ናችሁ|bilbila|teessoo|eessa jirtu|ዓድራሻ|ተሌፎን|cinwaan|telefoon|xafiis/i;
+const SERVICES_QUERY = /\b(services?|tools?|what can (?:you|this site|the website) do|website features|how (?:do i|to) (?:buy|order))\b|አገልግሎት|tajaajila|ኣገልግሎት|adeeg/i;
+const ARTICLES_QUERY = /\b(blog|articles?|posts?|news)\b|ብሎግ|ጽሑፍ|barreeffam|ጽሑፋት|maqaal/i;
+const PROJECTS_QUERY = /\b(portfolio|case stud(?:y|ies)|references?|past (?:projects?|work)|previous (?:projects?|work)|your (?:projects|clients|installations))\b|የሰራችሁት|ፕሮጀክቶቻችሁ|piroojektoota keessan|ፕሮጀክትታትኩም|mashaariicdiinna/i;
+const PRODUCTS_QUERY = /\b(products?|series|what do you (?:sell|offer|supply)|catalog(?:ue)?)\b|ምርት|meeshaalee|ፍርያት|alaab/i;
+
+/** Company, website and published-content questions answered from the knowledge sheet. */
+function companyReply(userQuery: string, copy: typeof COPY[ChatbotLanguage], lang: ChatbotLanguage, published?: PublishedContent) {
+  const chip = (label: string, target: string): ChatActionChip => ({ label, actionType: 'navigate', target });
+  if (PROJECTS_QUERY.test(userQuery)) {
+    const list = published?.caseStudies ?? [];
+    const reply = list.length
+      ? [copy.publishedProjects, ...list.slice(0, 6).map(c => `• ${c.projectName}${c.location ? ` · ${c.location}` : ''}${c.pitch ? ` · ${c.pitch}` : ''}`)].join('\n')
+      : copy.projectsReply;
+    return { reply, chips: [chip(copy.projectsChip, 'case-studies')] };
+  }
+  if (ARTICLES_QUERY.test(userQuery)) {
+    const list = published?.blogs ?? [];
+    const reply = [copy.articlesReply, ...(list.length ? [copy.publishedArticles, ...list.slice(0, 6).map(b => `• ${b.title}`)] : [])].join('\n');
+    return { reply, chips: [chip(copy.blogChip, 'blog')] };
+  }
+  if (ABOUT_QUERY.test(userQuery)) {
+    return { reply: fillCopy(copy.aboutIntro, { phone: COMPANY_FACTS.phone, email: COMPANY_FACTS.email, telegram: COMPANY_FACTS.telegram }), chips: [] };
+  }
+  if (SERVICES_QUERY.test(userQuery)) {
+    const tools = WEBSITE_TOOLS.map(tool => (lang === 'en' ? `• ${tool.name}: ${tool.does}` : `• ${tool.name}`));
+    return { reply: [copy.servicesIntro, ...tools].join('\n'), chips: [] };
+  }
+  return undefined;
+}
+
+function catalogReply(userQuery: string, copy: typeof COPY[ChatbotLanguage]): string | undefined {
+  if (SIGN_QUERY.test(userQuery)) return signReply(copy);
+  const outdoor = /\b(outdoor|outside|billboard|dooh|facade)\b|የውጭ|ደጋዊ|alaa|dibadda/i.test(userQuery);
+  const pitchMatch = userQuery.match(/\bp\s?(\d{1,2}(?:\.\d{1,3})?)\b/i);
+  if (pitchMatch) {
+    const mm = Number(pitchMatch[1]);
+    if (mm < 1.15) return copy.tooFine;
+    const specs = LED_MODULES.filter(spec => Math.abs(exactPitchMm(spec) - mm) / mm < 0.08 && (!outdoor || spec.environment === 'outdoor'));
+    if (!specs.length) return undefined;
+    const lines = specs.map(spec => {
+      const [lo, hi] = spec.brightnessNits;
+      const rental = spec.cabinets.some(id => id.startsWith('rental')) ? ' rental' : '';
+      const stock = defaultAvailability(spec) === 'in_stock' ? copy.inStock : copy.imported;
+      const sign = isSignModule(spec) ? ` · ${COLOUR_ENGLISH[moduleColour(spec)]} sign (${spec.hub})` : '';
+      return `• ${pitchCode(spec)} ${spec.technology} ${spec.environment}${rental}${sign} · ${spec.ledPackage} · ${lo.toLocaleString('en-US')}–${hi.toLocaleString('en-US')} nits · ${spec.ipRating} · ${stock}`;
+    });
+    const viewing = viewingDistanceM(exactPitchMm(specs[0]));
+    return [fillCopy(copy.moduleIntro, { pitch: pitchCode(specs[0]) }), ...lines, fillCopy(copy.viewingRule, viewing)].join('\n');
+  }
+  const distanceMatch = /\b(distance|away|viewers?|audience|seats?|back row|front row)\b|ርቀት|ርሕቀት|fageenya|masaafad/i.test(userQuery)
+    ? userQuery.match(/(\d+(?:\.\d+)?)\s*(?:m|meters?|metres?|ሜትር|ሜ|meetira|mitir)(?=\s|$|[.,?!።])/i)
+    : null;
+  if (distanceMatch) {
+    const distance = Number(distanceMatch[1]);
+    if (!Number.isFinite(distance) || distance <= 0 || distance > 300) return undefined;
+    const pitches = recommendPitchClasses(distance, outdoor ? 'outdoor' : 'indoor');
+    return pitches.length
+      ? fillCopy(copy.distanceFit, { distance, pitches: pitches.join(' · ') })
+      : fillCopy(copy.distanceNone, { distance });
+  }
+  return undefined;
+}
+
+export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en', published?: PublishedContent): ChatbotResponse {
   const lang = detectLanguage(userQuery, currentLang);
   const copy = COPY[lang];
   const query = userQuery.toLowerCase();
@@ -231,6 +444,20 @@ export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en'):
   }
   if (/\b(install(?:ation)?|commission(?:ing)?|site survey|site readiness|mounting|rigging|structure|receiver card mapping|calibrat(?:e|ion)|handover)\b|ተከላ|ተኸላ|ማስነሳት|መዋቅር|rakibid|dejinta goobta|dhaabuu|qindeessuu/i.test(query)) {
     return { reply: copy.installation, chips };
+  }
+  if (!DIMENSIONS.test(userQuery)) {
+    const company = companyReply(userQuery, copy, lang, published);
+    if (company) return { reply: company.reply, chips: [...company.chips, ...chips] };
+  }
+  if (!DIMENSIONS.test(userQuery)) {
+    const fromCatalog = catalogReply(userQuery, copy);
+    if (fromCatalog) {
+      return { reply: fromCatalog, chips: [{ label: copy.guideChip, actionType: 'navigate', target: 'module-guide' }, ...chips] };
+    }
+  }
+  if (!DIMENSIONS.test(userQuery) && PRODUCTS_QUERY.test(userQuery)) {
+    const lines = ledProducts.map(p => `• ${p.seriesName}: ${p.pixelPitches.join(', ')} · ${p.packagingTech} · ${p.availability === 'in_stock' ? copy.inStock : copy.imported}`);
+    return { reply: [copy.productsIntro, ...lines].join('\n'), chips: [{ label: copy.guideChip, actionType: 'navigate', target: 'module-guide' }, ...chips] };
   }
   if (/\b(user experience|customer experience|viewer experience|audience|viewing angle|viewing distance|readability|readable content|operator workflow|glare|visual comfort|content design)\b|የተመልካች ተሞክሮ|ተመልካች|ተመልከቲ|khibradda daawad|muuxannoo daawataa|ኦፕሬተር/i.test(query)) {
     return { reply: copy.experience, chips };
@@ -260,10 +487,10 @@ export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en'):
     return { reply: copy.controllers, chips };
   }
   if (/\b(smd|cob|gob|compare|difference|technology|packaging|ንጽጽር|ልዩነት|teknoolojii|garaagarummaa|farqiga|teknoolajiyada)\b/i.test(query)) {
-    return { reply: copy.technology, chips };
+    return { reply: copy.technology, chips: [{ label: copy.guideChip, actionType: 'navigate', target: 'module-guide' }, ...chips] };
   }
 
-  const dimensions = userQuery.match(/(\d+(?:\.\d+)?)\s*(cm|centimeters?|centimetres?|m|meters?|metres?|ሜትር|mitira|mitir)?\s*(?:x|×|\*|by|በ|fi|iyo)\s*(\d+(?:\.\d+)?)\s*(cm|centimeters?|centimetres?|m|meters?|metres?|ሜትር|mitira|mitir)?/i);
+  const dimensions = userQuery.match(DIMENSIONS);
   if (dimensions) {
     const firstUnit = dimensions[2];
     const secondUnit = dimensions[4];
@@ -297,6 +524,7 @@ export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en'):
         pixels: spec.totalPixels.toLocaleString()
       };
       reply += `\n• ${copy.pixelEstimate.replace(/\{(\w+)\}/g, (placeholder, key: string) => pixelValues[key] ?? placeholder)}`;
+      reply += `\n• ${fillCopy(copy.playerFit, { px: spec.totalPixels.toLocaleString('en-US'), summary: playerSummaryEnglish(spec.resW, spec.resH) })}`;
     }
     return { reply, chips };
   }

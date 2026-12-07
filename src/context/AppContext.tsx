@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { Language, translations } from '../i18n/translations';
 import { safeStorage } from '../lib/safeStorage';
 import { whenIdle } from '../lib/idle';
+import { sanitizeStockOverrides, type StockOverrides } from '../data/ledModules';
 
 export type Theme = 'dark' | 'light';
 
@@ -15,6 +16,8 @@ interface AppContextType {
   logoUrl: string;
   setLogoUrl: (url: string) => void;
   resetLogo: () => void;
+  /** Admin stock / lead-time overrides for catalog modules (siteSettings/moduleStock). */
+  stockOverrides: StockOverrides;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -114,12 +117,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     root.setAttribute('data-theme', theme);
   }, []);
 
+  const [stockOverrides, setStockOverrides] = useState<StockOverrides>({});
+
   useEffect(() => {
     let active = true;
     let unsubscribe = () => {};
     void whenIdle().then(() => import('../lib/firebase')).then(({ db, doc, onSnapshot }) => {
       if (!active) return;
-      unsubscribe = onSnapshot(doc(db, 'siteSettings', 'brand'), snapshot => {
+      const unsubscribeStock = onSnapshot(doc(db, 'siteSettings', 'moduleStock'), snapshot => {
+        setStockOverrides(snapshot.exists() ? sanitizeStockOverrides(snapshot.get('overrides')) : {});
+      }, error => console.warn('Module stock settings are unavailable:', error));
+      const unsubscribeBrand = onSnapshot(doc(db, 'siteSettings', 'brand'), snapshot => {
         if (!snapshot.exists()) return;
         const savedLogo = snapshot.get('logoUrl');
         if (typeof savedLogo === 'string') {
@@ -130,6 +138,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           safeStorage.removeItem('demaq_custom_logo');
         }
       }, error => console.error('Unable to load public brand settings:', error));
+      unsubscribe = () => { unsubscribeBrand(); unsubscribeStock(); };
     }).catch(error => console.warn('Public brand settings are unavailable:', error));
     return () => { active = false; unsubscribe(); };
   }, []);
@@ -154,7 +163,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         t: currentTranslations,
         logoUrl,
         setLogoUrl,
-        resetLogo
+        resetLogo,
+        stockOverrides
       }}
     >
       {children}

@@ -19,6 +19,10 @@ export interface LEDProduct {
   description: string;
   pixelPitches: string[];
   brightnessNits: number;
+  /** Typical brightness range across the series' modules, from the module catalog. */
+  brightnessRangeNits?: readonly [number, number];
+  /** Module catalog ids (data/ledModules.ts) this series is built from. */
+  moduleIds?: readonly string[];
   refreshRateHz: number;
   contrastRatio: string;
   cabinetSize: string;

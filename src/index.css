@@ -12,7 +12,145 @@
 }
 
 @theme {
+  /* Brand palette taken from the logo: the D-mark blue and the gold of the Q.
+     Every accent family the components use maps onto these two, so the site has one look. */
+  --color-cyan-50: #eef7ff;
+  --color-cyan-100: #d8edff;
+  --color-cyan-200: #b6deff;
+  --color-cyan-300: #84c8ff;
+  --color-cyan-400: #3fa6f2;
+  --color-cyan-500: #0a8ae0;
+  --color-cyan-600: #0078d0;
+  --color-cyan-700: #0062ad;
+  --color-cyan-800: #05518c;
+  --color-cyan-900: #0a4473;
+  --color-cyan-950: #072b4b;
+  --color-sky-50: #eef7ff;
+  --color-sky-100: #d8edff;
+  --color-sky-200: #b6deff;
+  --color-sky-300: #84c8ff;
+  --color-sky-400: #3fa6f2;
+  --color-sky-500: #0a8ae0;
+  --color-sky-600: #0078d0;
+  --color-sky-700: #0062ad;
+  --color-sky-800: #05518c;
+  --color-sky-900: #0a4473;
+  --color-sky-950: #072b4b;
+  --color-blue-50: #eef7ff;
+  --color-blue-100: #d8edff;
+  --color-blue-200: #b6deff;
+  --color-blue-300: #84c8ff;
+  --color-blue-400: #3fa6f2;
+  --color-blue-500: #0a8ae0;
+  --color-blue-600: #0078d0;
+  --color-blue-700: #0062ad;
+  --color-blue-800: #05518c;
+  --color-blue-900: #0a4473;
+  --color-blue-950: #072b4b;
+  --color-teal-50: #eef7ff;
+  --color-teal-100: #d8edff;
+  --color-teal-200: #b6deff;
+  --color-teal-300: #84c8ff;
+  --color-teal-400: #3fa6f2;
+  --color-teal-500: #0a8ae0;
+  --color-teal-600: #0078d0;
+  --color-teal-700: #0062ad;
+  --color-teal-800: #05518c;
+  --color-teal-900: #0a4473;
+  --color-teal-950: #072b4b;
+  --color-indigo-50: #eef7ff;
+  --color-indigo-100: #d8edff;
+  --color-indigo-200: #b6deff;
+  --color-indigo-300: #84c8ff;
+  --color-indigo-400: #3fa6f2;
+  --color-indigo-500: #0a8ae0;
+  --color-indigo-600: #0078d0;
+  --color-indigo-700: #0062ad;
+  --color-indigo-800: #05518c;
+  --color-indigo-900: #0a4473;
+  --color-indigo-950: #072b4b;
+  --color-violet-50: #eef7ff;
+  --color-violet-100: #d8edff;
+  --color-violet-200: #b6deff;
+  --color-violet-300: #84c8ff;
+  --color-violet-400: #3fa6f2;
+  --color-violet-500: #0a8ae0;
+  --color-violet-600: #0078d0;
+  --color-violet-700: #0062ad;
+  --color-violet-800: #05518c;
+  --color-violet-900: #0a4473;
+  --color-violet-950: #072b4b;
+  --color-purple-50: #eef7ff;
+  --color-purple-100: #d8edff;
+  --color-purple-200: #b6deff;
+  --color-purple-300: #84c8ff;
+  --color-purple-400: #3fa6f2;
+  --color-purple-500: #0a8ae0;
+  --color-purple-600: #0078d0;
+  --color-purple-700: #0062ad;
+  --color-purple-800: #05518c;
+  --color-purple-900: #0a4473;
+  --color-purple-950: #072b4b;
+  --color-fuchsia-50: #eef7ff;
+  --color-fuchsia-100: #d8edff;
+  --color-fuchsia-200: #b6deff;
+  --color-fuchsia-300: #84c8ff;
+  --color-fuchsia-400: #3fa6f2;
+  --color-fuchsia-500: #0a8ae0;
+  --color-fuchsia-600: #0078d0;
+  --color-fuchsia-700: #0062ad;
+  --color-fuchsia-800: #05518c;
+  --color-fuchsia-900: #0a4473;
+  --color-fuchsia-950: #072b4b;
+  --color-pink-50: #eef7ff;
+  --color-pink-100: #d8edff;
+  --color-pink-200: #b6deff;
+  --color-pink-300: #84c8ff;
+  --color-pink-400: #3fa6f2;
+  --color-pink-500: #0a8ae0;
+  --color-pink-600: #0078d0;
+  --color-pink-700: #0062ad;
+  --color-pink-800: #05518c;
+  --color-pink-900: #0a4473;
+  --color-pink-950: #072b4b;
+  --color-amber-50: #fdf9ef;
+  --color-amber-100: #faf0d6;
+  --color-amber-200: #f4dfab;
+  --color-amber-300: #eecb7c;
+  --color-amber-400: #e8b860;
+  --color-amber-500: #d9a13f;
+  --color-amber-600: #bc8430;
+  --color-amber-700: #9a662a;
+  --color-amber-800: #7d5227;
+  --color-amber-900: #674424;
+  --color-amber-950: #3a2412;
+  --color-yellow-50: #fdf9ef;
+  --color-yellow-100: #faf0d6;
+  --color-yellow-200: #f4dfab;
+  --color-yellow-300: #eecb7c;
+  --color-yellow-400: #e8b860;
+  --color-yellow-500: #d9a13f;
+  --color-yellow-600: #bc8430;
+  --color-yellow-700: #9a662a;
+  --color-yellow-800: #7d5227;
+  --color-yellow-900: #674424;
+  --color-yellow-950: #3a2412;
+  --color-orange-50: #fdf9ef;
+  --color-orange-100: #faf0d6;
+  --color-orange-200: #f4dfab;
+  --color-orange-300: #eecb7c;
+  --color-orange-400: #e8b860;
+  --color-orange-500: #d9a13f;
+  --color-orange-600: #bc8430;
+  --color-orange-700: #9a662a;
+  --color-orange-800: #7d5227;
+  --color-orange-900: #674424;
+  --color-orange-950: #3a2412;
+  --color-brand-blue: #0078d0;
+  --color-brand-gold: #e8b860;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", "Nyala", "Noto Sans", Arial, sans-serif;
+  /* Specs use the body font with fixed-width digits instead of a typewriter face. */
+  --font-mono: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", "Nyala", sans-serif;
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", "Nyala", sans-serif;
 }
 
@@ -70,29 +208,29 @@
 
   :root {
     color-scheme: dark;
-    --bg-primary: #020617;
+    --bg-primary: #0b1220;
     --app-background: none;
     --text-primary: #f8fafc;
     --text-secondary: #94a3b8;
     --scrollbar-thumb: rgba(148, 163, 184, 0.35);
-    --scrollbar-thumb-hover: rgba(34, 211, 238, 0.6);
-    --focus-ring: #22d3ee;
+    --scrollbar-thumb-hover: rgba(10, 138, 224, 0.6);
+    --focus-ring: #3fa6f2;
   }
 
   :root.light {
     color-scheme: light;
-    --bg-primary: #fff7ed;
-    --app-background: linear-gradient(125deg, #ffd8b5 0%, #f5e3d8 46%, #cfe7ff 100%);
+    --bg-primary: #f8f9fb;
+    --app-background: linear-gradient(160deg, #fbf6ec 0%, #f7f9fc 55%, #eef6fd 100%);
     --text-primary: #33261d;
     --text-secondary: #765d4b;
     --scrollbar-thumb: rgba(120, 90, 70, 0.32);
     --scrollbar-thumb-hover: rgba(14, 116, 144, 0.65);
-    --focus-ring: #0e7490;
+    --focus-ring: #0062ad;
   }
 
   :root.dark {
     color-scheme: dark;
-    --bg-primary: #020617;
+    --bg-primary: #0b1220;
     --text-primary: #f8fafc;
     --text-secondary: #94a3b8;
   }
@@ -113,12 +251,12 @@
   }
 
   html.light ::selection {
-    background-color: rgba(8, 145, 178, 0.28);
-    color: #0c4a6e;
+    background-color: rgba(0, 120, 208, 0.2);
+    color: #0a4473;
   }
 
   html.dark ::selection {
-    background-color: rgba(34, 211, 238, 0.32);
+    background-color: rgba(10, 138, 224, 0.32);
     color: #f8fafc;
   }
 
@@ -138,55 +276,66 @@
   }
 
   .theme-grid-light {
-    background-image:
-      linear-gradient(rgba(194, 65, 12, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(8, 145, 178, 0.06) 1px, transparent 1px),
-      var(--app-background);
-    background-size: 48px 48px, 48px 48px, 100% 100%;
+    background-image: var(--app-background);
+    background-size: 100% 100%;
     mask-image: none;
   }
 
   .theme-grid-dark {
-    background-image:
-      linear-gradient(rgba(194, 65, 12, 0.11) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(34, 211, 238, 0.1) 1px, transparent 1px);
+    background-image: none;
   }
+}
+
+@layer base {
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Small uppercase labels: calm tracking, no shouting. */
+  [class~="uppercase"][class~="font-mono"] {
+    letter-spacing: 0.04em;
+    font-weight: 600;
+  }
+}
+
+@utility brand-gradient {
+  /* The logo's own stroke: D-mark blue into the gold of the Q. */
+  background-image: linear-gradient(90deg, #3fa6f2 0%, #0a8ae0 45%, #e8b860 100%);
 }
 
 @layer utilities {
 
   html.light main > section.bg-slate-50,
   html.light main > section.bg-white {
-    background-color: rgba(255, 240, 220, 0.74) !important;
+    background-color: transparent !important;
   }
 
   html.light [class~="bg-white"] {
-    background-color: #fffaf3 !important;
+    background-color: #ffffff !important;
   }
 
   html.light [class~="bg-slate-50"] {
-    background-color: #ffefd9 !important;
+    background-color: #f4f6f9 !important;
   }
 
   html.light [class~="rounded-2xl"][class~="bg-white"],
   html.light [class~="rounded-2xl"][class~="bg-slate-50"],
   html.light [class~="rounded-xl"][class~="bg-white"][class~="border"],
   html.light [class~="rounded-xl"][class~="bg-slate-50"][class~="border"] {
-    background-image: linear-gradient(125deg, rgba(255, 237, 213, 0.72), rgba(255, 250, 243, 0.88) 48%, rgba(207, 250, 254, 0.68)) !important;
+    background-image: none !important;
   }
 
   html.light [class~="rounded-2xl"][class~="bg-white"],
   html.light [class~="rounded-2xl"][class~="bg-slate-50"],
   html.light [class~="rounded-xl"][class~="bg-white"][class*="shadow-"] {
-    box-shadow: 0 2px 6px rgba(79, 45, 17, 0.1), 0 16px 36px rgba(79, 45, 17, 0.12) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.05) !important;
   }
 
   html.light [class~="border-slate-200"] {
-    border-color: #d9c2a9 !important;
+    border-color: #e2e8f0 !important;
   }
 
   html.light [class~="border-slate-300"] {
-    border-color: #c9a98b !important;
+    border-color: #cbd5e1 !important;
   }
 
   /* Light theme readability.
@@ -196,23 +345,23 @@
      strongly coloured surfaces (and .keep-dark) reset the variables, so text inside them falls
      back to its original colour. */
   html.light {
-    --lt-cyan: #155e75;
-    --lt-sky: #075985;
-    --lt-teal: #115e59;
+    --lt-cyan: #05518c;
+    --lt-sky: #05518c;
+    --lt-teal: #05518c;
     --lt-emerald: #065f46;
     --lt-green: #166534;
     --lt-lime: #3f6212;
-    --lt-amber: #92400e;
-    --lt-yellow: #854d0e;
-    --lt-orange: #9a3412;
+    --lt-amber: #7d5227;
+    --lt-yellow: #7d5227;
+    --lt-orange: #7d5227;
     --lt-rose: #9f1239;
     --lt-red: #991b1b;
-    --lt-pink: #9d174d;
-    --lt-fuchsia: #86198f;
-    --lt-purple: #6b21a8;
-    --lt-violet: #5b21b6;
-    --lt-indigo: #3730a3;
-    --lt-blue: #1e40af;
+    --lt-pink: #05518c;
+    --lt-fuchsia: #05518c;
+    --lt-purple: #05518c;
+    --lt-violet: #05518c;
+    --lt-indigo: #05518c;
+    --lt-blue: #05518c;
     --lt-muted: #475569;
     --lt-subtle: #334155;
   }
