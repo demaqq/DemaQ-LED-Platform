@@ -12,6 +12,7 @@ const responsiveImages = import.meta.glob<string>('../assets/images/responsive/*
 });
 
 const ORIGINAL_WIDTH = 1376;
+const LOGO_FALLBACK = `${import.meta.env.BASE_URL}demaq-logo.png`;
 const stripExtension = (fileName: string) => fileName.replace(/\.[a-z0-9]+$/i, '');
 
 const imagesByName = new Map<string, string>();
@@ -40,11 +41,11 @@ const bundledStem = (src: string): string | undefined =>
  * the assets were converted to .webp), then to the brand logo.
  */
 export function resolveImageSrc(src: string): string {
-  if (!src) return '/demaq-logo.png';
+  if (!src) return LOGO_FALLBACK;
   if (!src.startsWith('/src/assets/images/')) return src;
 
   const fileName = src.split('/').pop() ?? '';
-  return imagesByName.get(fileName) ?? imagesByStem.get(stripExtension(fileName)) ?? '/demaq-logo.png';
+  return imagesByName.get(fileName) ?? imagesByStem.get(stripExtension(fileName)) ?? LOGO_FALLBACK;
 }
 
 /** A `srcset` with the generated widths plus the original, or undefined for non-bundled images. */

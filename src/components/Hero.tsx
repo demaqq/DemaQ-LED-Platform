@@ -284,8 +284,8 @@ export const Hero: React.FC<HeroProps> = ({
                     }`}
                   >
                     <img
-                      src={`/assets/demaq-${item.id}-40.webp`}
-                      srcSet={`/assets/demaq-${item.id}-40.webp 1x, /assets/demaq-${item.id}-80.webp 2x`}
+                      src={`${import.meta.env.BASE_URL}assets/demaq-${item.id}-40.webp`}
+                      srcSet={`${import.meta.env.BASE_URL}assets/demaq-${item.id}-40.webp 1x, ${import.meta.env.BASE_URL}assets/demaq-${item.id}-80.webp 2x`}
                       alt={localize(item).title}
                       width="40"
                       height="40"
