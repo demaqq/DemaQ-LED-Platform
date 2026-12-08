@@ -31,4 +31,18 @@ describe('chatbot answers from the module catalog', () => {
     for (const code of ['P1.25', 'P1.54', 'P1.86', 'P2.5', 'P3.08', 'P4', 'P5', 'P6.67', 'P8', 'P10']) expect(sheet).toContain(`- ${code} `);
     expect(sheet).not.toMatch(/- P0\./);
   });
+  it('names the pitches it lists and narrows to rental modules when asked', () => {
+    const { reply } = getExtensiveChatbotReply('Do you have P3.91 rental in stock?', 'en');
+    expect(reply.split('\n')[0]).toContain('P3.91');
+    expect(reply).not.toMatch(/Our P4 modules/);
+    expect(reply).not.toContain('P4 SMD indoor');
+    expect(reply).toContain('P3.91 SMD indoor rental');
+  });
+
+  it('adds how pricing works to a price question about a pitch, without a figure', () => {
+    const { reply } = getExtensiveChatbotReply('What is the price of P2.5 indoor?', 'en');
+    expect(reply).toContain('P2.5 SMD indoor');
+    expect(reply).toContain('quotation');
+    expect(reply).not.toMatch(/(?:ETB|USD|\$)\s?\d/);
+  });
 });

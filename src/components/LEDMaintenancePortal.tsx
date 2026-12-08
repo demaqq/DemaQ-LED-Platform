@@ -56,13 +56,13 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!clientName || !phone) return;
+    if (!clientName.trim() || !phone.trim()) return;
 
     setIsSubmitting(true);
     setSubmitError(null);
     try {
       const id = await onCaptureMaintenanceRequest({
-        clientName,
+        clientName: clientName.trim(),
         company: company || 'Commercial Venue',
         phone,
         email: email.trim().toLowerCase(),
@@ -188,6 +188,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       type="text"
                       required
                       value={clientName}
+                      maxLength={120}
                       onChange={(e) => setClientName(e.target.value)}
                       placeholder={m.namePlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -204,6 +205,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                     <input id="maint-company"
                       type="text"
                       value={company}
+                      maxLength={160}
                       onChange={(e) => setCompany(e.target.value)}
                       placeholder={m.companyPlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -224,6 +226,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       type="tel"
                       required
                       value={phone}
+                      maxLength={40}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+251 9..."
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -240,6 +243,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                     <input id="maint-email"
                       type="email"
                       value={email}
+                      maxLength={254}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@company.et"
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -324,6 +328,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                   <textarea id="maint-description"
                     rows={3}
                     value={description}
+                    maxLength={4000}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder={m.descriptionPlaceholder}
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none ${
@@ -387,7 +392,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-cyan-500 to-blue-600 hover:opacity-95 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                  className="w-full py-3 rounded-xl brand-gradient hover:opacity-95 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
                 >
                   <Send className="w-4 h-4" />
                   <span>{isSubmitting ? m.submitting : t.maintenance.submitBtn}</span>

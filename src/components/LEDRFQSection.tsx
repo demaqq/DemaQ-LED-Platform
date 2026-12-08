@@ -53,7 +53,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!clientName || !phone) return;
+    if (!clientName.trim() || !phone.trim()) return;
     // Firestore rules accept 0 < width/height <= 100 m; explain instead of failing with a generic error.
     if (!(widthM > 0 && widthM <= 100 && heightM > 0 && heightM <= 100)) {
       setSubmitError(r.sizeError);
@@ -64,7 +64,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
     setSubmitError(null);
     try {
       await onCaptureInquiry({
-        clientName,
+        clientName: clientName.trim(),
         company: company || 'Commercial Client',
         email: email.trim().toLowerCase(),
         phone,
@@ -221,6 +221,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       type="text"
                       required
                       value={clientName}
+                      maxLength={120}
                       onChange={(e) => setClientName(e.target.value)}
                       placeholder={r.namePlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -237,6 +238,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     <input id="rfq-company"
                       type="text"
                       value={company}
+                      maxLength={160}
                       onChange={(e) => setCompany(e.target.value)}
                       placeholder={r.companyPlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -257,6 +259,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       type="tel"
                       required
                       value={phone}
+                      maxLength={40}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+251 9..."
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -273,6 +276,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     <input id="rfq-email"
                       type="email"
                       value={email}
+                      maxLength={254}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@organization.et"
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -294,6 +298,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       type="text"
                       required
                       value={projectLocation}
+                      maxLength={200}
                       onChange={(e) => setProjectLocation(e.target.value)}
                       placeholder={r.venuePlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -333,6 +338,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     <input id="rfq-hardware-platform"
                       type="text"
                       value={seriesInterest}
+                      maxLength={160}
                       onChange={(e) => setSeriesInterest(e.target.value)}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none ${
                         isLight
@@ -390,6 +396,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                   <textarea id="rfq-notes"
                     rows={3}
                     value={details}
+                    maxLength={4000}
                     onChange={(e) => setDetails(e.target.value)}
                     placeholder={r.notesPlaceholder}
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none ${
@@ -418,7 +425,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-cyan-500 to-blue-600 hover:opacity-95 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                  className="w-full py-3 rounded-xl brand-gradient hover:opacity-95 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
                 >
                   <Send className="w-4 h-4" aria-hidden="true" />
                   <span>{isSubmitting ? r.submitting : t.rfq.submitBtn}</span>

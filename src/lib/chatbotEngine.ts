@@ -362,6 +362,8 @@ const ABOUT_QUERY = /\b(contact|phone|call you|email|address|office|located|wher
 const SERVICES_QUERY = /\b(services?|tools?|what can (?:you|this site|the website) do|website features|how (?:do i|to) (?:buy|order))\b|አገልግሎት|tajaajila|ኣገልግሎት|adeeg/i;
 const ARTICLES_QUERY = /\b(blog|articles?|posts?|news)\b|ብሎግ|ጽሑፍ|barreeffam|ጽሑፋት|maqaal/i;
 const PROJECTS_QUERY = /\b(portfolio|case stud(?:y|ies)|references?|past (?:projects?|work)|previous (?:projects?|work)|your (?:projects|clients|installations))\b|የሰራችሁት|ፕሮጀክቶቻችሁ|piroojektoota keessan|ፕሮጀክትታትኩም|mashaariicdiinna/i;
+const RENTAL_QUERY = /\b(rental|rent|hire|touring|tour)\b|ኪራይ|ክራይ|kiraa|kiro/i;
+const PRICE_QUERY = /\b(price|pricing|prices|cost|costs|how much|quote|quotation|proforma)\b|ዋጋ|gatii|qiime|lacag/i;
 const PRODUCTS_QUERY = /\b(products?|series|what do you (?:sell|offer|supply)|catalog(?:ue)?)\b|ምርት|meeshaalee|ፍርያት|alaab/i;
 
 /** Company, website and published-content questions answered from the knowledge sheet. */
@@ -396,7 +398,13 @@ function catalogReply(userQuery: string, copy: typeof COPY[ChatbotLanguage]): st
   if (pitchMatch) {
     const mm = Number(pitchMatch[1]);
     if (mm < 1.15) return copy.tooFine;
-    const specs = LED_MODULES.filter(spec => Math.abs(exactPitchMm(spec) - mm) / mm < 0.08 && (!outdoor || spec.environment === 'outdoor'));
+    const near = LED_MODULES
+      .filter(spec => Math.abs(exactPitchMm(spec) - mm) / mm < 0.08 && (!outdoor || spec.environment === 'outdoor'))
+      .sort((a, b) => Math.abs(exactPitchMm(a) - mm) - Math.abs(exactPitchMm(b) - mm));
+    // "rental" narrows to rental-cabinet modules when there are any at this pitch.
+    const wantsRental = RENTAL_QUERY.test(userQuery);
+    const rentalOnly = near.filter(spec => spec.cabinets.some(id => id.startsWith('rental')));
+    const specs = wantsRental && rentalOnly.length ? rentalOnly : near;
     if (!specs.length) return undefined;
     const lines = specs.map(spec => {
       const [lo, hi] = spec.brightnessNits;
@@ -406,7 +414,8 @@ function catalogReply(userQuery: string, copy: typeof COPY[ChatbotLanguage]): st
       return `• ${pitchCode(spec)} ${spec.technology} ${spec.environment}${rental}${sign} · ${spec.ledPackage} · ${lo.toLocaleString('en-US')}–${hi.toLocaleString('en-US')} nits · ${spec.ipRating} · ${stock}`;
     });
     const viewing = viewingDistanceM(exactPitchMm(specs[0]));
-    return [fillCopy(copy.moduleIntro, { pitch: pitchCode(specs[0]) }), ...lines, fillCopy(copy.viewingRule, viewing)].join('\n');
+    const codes = [...new Set(specs.map(spec => pitchCode(spec)))].join(' / ');
+    return [fillCopy(copy.moduleIntro, { pitch: codes }), ...lines, fillCopy(copy.viewingRule, viewing)].join('\n');
   }
   const distanceMatch = /\b(distance|away|viewers?|audience|seats?|back row|front row)\b|ርቀት|ርሕቀት|fageenya|masaafad/i.test(userQuery)
     ? userQuery.match(/(\d+(?:\.\d+)?)\s*(?:m|meters?|metres?|ሜትር|ሜ|meetira|mitir)(?=\s|$|[.,?!።])/i)
@@ -452,7 +461,9 @@ export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en', 
   if (!DIMENSIONS.test(userQuery)) {
     const fromCatalog = catalogReply(userQuery, copy);
     if (fromCatalog) {
-      return { reply: fromCatalog, chips: [{ label: copy.guideChip, actionType: 'navigate', target: 'module-guide' }, ...chips] };
+      // A price question about a pitch gets the spec plus how pricing works, never a figure.
+      const reply = PRICE_QUERY.test(userQuery) ? `${fromCatalog}\n\n${copy.pricing}` : fromCatalog;
+      return { reply, chips: [{ label: copy.guideChip, actionType: 'navigate', target: 'module-guide' }, ...chips] };
     }
   }
   if (!DIMENSIONS.test(userQuery) && PRODUCTS_QUERY.test(userQuery)) {
