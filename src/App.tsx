@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { SUBMIT_TIMEOUT_MS, withTimeout } from './lib/withTimeout';
 import type { PublishedContent } from './data/siteKnowledge';
 import {
@@ -174,6 +174,8 @@ export default function App() {
     summary: string;
     channel: string;
   } | null>(null);
+  const toastTimerRef = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(toastTimerRef.current), []);
 
   const handleOpenLegal = (tab: LegalTab = 'privacy') => {
     setLegalInitialTab(tab);
@@ -320,6 +322,7 @@ export default function App() {
 
   // Trigger Real-Time Proforma Alert Dispatcher
   const dispatchAlert = (inquiry: LEDInquiry) => {
+    window.clearTimeout(toastTimerRef.current);
     if (!isAdminAuthenticated) return;
     setActiveToastAlert({
       title: 'New quote request received',
@@ -329,13 +332,12 @@ export default function App() {
     });
 
     // Auto-dismiss toast after 7s
-    setTimeout(() => {
-      setActiveToastAlert((curr) => (curr?.clientName.includes(inquiry.clientName) ? null : curr));
-    }, 7000);
+    toastTimerRef.current = window.setTimeout(() => setActiveToastAlert(null), 7000);
   };
 
   // Test Alert Trigger Handler for Admin Studio
   const handleTriggerTestAlert = (_channel: 'All' | 'SMS' | 'WhatsApp' | 'Email') => {
+    window.clearTimeout(toastTimerRef.current);
     setActiveToastAlert({
       title: 'Notification preview',
       clientName: 'Test alert',
@@ -506,11 +508,6 @@ export default function App() {
     handleNavigate('calculator');
   };
 
-  const handleSelectPortfolioForRFQ = (portfolio: PortfolioItem) => {
-    setPrefilledSeries(`${portfolio.title} (${portfolio.pitch})`);
-    handleNavigate('rfq');
-  };
-
   const { theme } = useApp();
   const isLight = theme === 'light';
 
@@ -518,7 +515,6 @@ export default function App() {
     <div className={`app-shell isolate min-h-screen flex flex-col font-sans relative overflow-x-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-100`}>
       {/* Unique Zero-Overhead Cyber LED Pixel Eyes Background Layer */}
       {/* Disabled for performance */}
-      {/* <PixelEyesBackground isLight={isLight} /> */}
 
       {isLight ? (
         <div className="theme-grid-light fixed inset-0 pointer-events-none -z-10" aria-hidden="true" />
@@ -547,9 +543,7 @@ export default function App() {
         <Hero
           config={config}
           onExploreCalculator={() => handleNavigate('calculator')}
-          onExploreProducts={() => handleNavigate('products')}
           onSelectPortfolioForCalc={handleSelectPortfolioForCalc}
-          onSelectPortfolioForRFQ={handleSelectPortfolioForRFQ}
         />
 
         <DeferredSection id="products" minHeight={2260}>
@@ -588,7 +582,6 @@ export default function App() {
           <LEDWallCalculator
             initialSelection={calculatorSelection}
             onCaptureInquiry={handleCaptureInquiry}
-            onNavigateToRFQ={() => handleNavigate('rfq')}
           />
         </DeferredSection>
 
@@ -721,12 +714,9 @@ export default function App() {
         <LEDClientPortal
           isOpen={isPortalOpen}
           onClose={() => setIsPortalOpen(false)}
-          config={config}
           inquiries={inquiries}
           maintenanceRequests={maintenanceRequests}
           onNavigateToRFQ={() => handleNavigate('rfq')}
-          onNavigateToMaintenance={() => handleNavigate('maintenance')}
-          onRequestNewQuote={handleCaptureInquiry}
           onRequestNewMaintenance={handleCaptureMaintenanceRequest}
         />
       )}

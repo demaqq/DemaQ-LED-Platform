@@ -1,12 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { SiteConfig } from '../types';
 import {
-  Calculator,
   Phone,
-  Wrench,
   FileText,
   Sparkles,
-  BookOpen,
   ChevronDown,
   Layers,
   Boxes,
@@ -61,6 +58,8 @@ export const Header: React.FC<HeaderProps> = ({
   const langDropdownRef = useRef<HTMLDivElement>(null);
   const isLight = theme === 'light';
   const scrollLockRef = useRef(false);
+  const scrollLockTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(scrollLockTimer.current), []);
   const activeNavRef = useRef<string>('');
   const lastChangeRef = useRef(0);
 
@@ -173,7 +172,8 @@ export const Header: React.FC<HeaderProps> = ({
     activeNavRef.current = id;
     scrollLockRef.current = true;
     onNavigate(id);
-    setTimeout(() => { scrollLockRef.current = false; }, 800);
+    window.clearTimeout(scrollLockTimer.current);
+    scrollLockTimer.current = window.setTimeout(() => { scrollLockRef.current = false; }, 800);
     setLangDropdownOpen(false);
     setToolsOpen(false);
   };

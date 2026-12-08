@@ -37,7 +37,7 @@ import {
   getDoc
 } from '../lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
-import { LEDInquiry, MaintenanceRequest, SiteConfig, ClientProfile } from '../types';
+import { LEDInquiry, MaintenanceRequest, ClientProfile } from '../types';
 import { Building2, Save } from 'lucide-react';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
@@ -48,31 +48,25 @@ import { useDialog } from '../hooks/useDialog';
 interface LEDClientPortalProps {
   isOpen: boolean;
   onClose: () => void;
-  config: SiteConfig;
   inquiries: LEDInquiry[];
   maintenanceRequests: MaintenanceRequest[];
   initialTab?: 'quotes' | 'maintenance' | 'profile' | 'new_ticket';
   onNavigateToRFQ?: () => void;
-  onNavigateToMaintenance?: () => void;
-  onRequestNewQuote?: (inq: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => Promise<void>;
   onRequestNewMaintenance?: (req: Omit<MaintenanceRequest, 'id' | 'timestamp' | 'status'>) => Promise<string>;
 }
 
 export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
   isOpen,
   onClose,
-  config,
   inquiries,
   maintenanceRequests,
   initialTab = 'quotes',
   onNavigateToRFQ,
-  onNavigateToMaintenance,
-  onRequestNewQuote,
   onRequestNewMaintenance
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialog(dialogRef, isOpen, onClose);
-  const { theme, t } = useApp();
+  const { theme } = useApp();
   const isLight = theme === 'light';
 
   // Online / Offline Connectivity State for PWA Service Worker caching
@@ -105,7 +99,6 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
   // Portal View States
   const [activeTab, setActiveTab] = useState<'quotes' | 'maintenance' | 'profile' | 'new_ticket'>(initialTab);
   const [selectedQuote, setSelectedQuote] = useState<LEDInquiry | null>(null);
-  const [selectedTicket, setSelectedTicket] = useState<MaintenanceRequest | null>(null);
   const [ownedInquiries, setOwnedInquiries] = useState<LEDInquiry[]>([]);
   const [ownedMaintenanceRequests, setOwnedMaintenanceRequests] = useState<MaintenanceRequest[]>([]);
   const [ticketError, setTicketError] = useState<string | null>(null);
@@ -122,7 +115,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
   const [newTicketPitch, setNewTicketPitch] = useState('P2.5 GOB');
   const [newTicketController, setNewTicketController] = useState<'NovaStar' | 'Huidu' | 'Colorlight' | 'Linsn' | 'Brompton' | 'Other / Not Sure'>('NovaStar');
   const [newTicketIssue, setNewTicketIssue] = useState<'Dead Pixels / Dark Modules' | 'Sending Card / Signal Loss' | 'Power Supply Failure' | 'Flickering / Scan Lines' | 'Configuration / Software Setup' | 'Physical Damage'>('Dead Pixels / Dark Modules');
-  const [newTicketUrgency, setNewTicketUrgency] = useState<'Emergency (Within 4h)' | 'Urgent (Same Day)' | 'Standard (24-48h)'>('Urgent (Same Day)');
+  const [newTicketUrgency] = useState<'Emergency (Within 4h)' | 'Urgent (Same Day)' | 'Standard (24-48h)'>('Urgent (Same Day)');
   const [newTicketDesc, setNewTicketDesc] = useState('');
   const [ticketSubmitted, setTicketSubmitted] = useState(false);
 
@@ -315,7 +308,6 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
   const handleSignOut = async () => {
     await logoutUser();
     setSelectedQuote(null);
-    setSelectedTicket(null);
   };
 
   // Filter User-Specific Quotes & Maintenance Tickets
@@ -344,15 +336,15 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
     setTicketSubmitting(true);
     try {
       await onRequestNewMaintenance({
-        clientName: currentUser?.displayName || profileData.fullName || nameInput || 'Client Portal User',
-        company: profileData.company || 'Private / Enterprise',
-        phone: profileData.phone || '',
+        clientName: (currentUser?.displayName || profileData.fullName || nameInput || 'Client Portal User').trim().slice(0, 120),
+        company: (profileData.company || 'Private / Enterprise').slice(0, 160),
+        phone: (profileData.phone?.trim() || 'Via Client Portal').slice(0, 40),
         email: currentUser?.email?.toLowerCase() || emailInput.trim().toLowerCase(),
-        screenLocation: newTicketLocation || 'Addis Ababa',
+        screenLocation: (newTicketLocation.trim() || 'Addis Ababa').slice(0, 200),
         pixelPitch: newTicketPitch,
         controllerBrand: newTicketController,
         issueType: newTicketIssue,
-        description: newTicketDesc,
+        description: newTicketDesc.trim().slice(0, 4000),
         urgency: newTicketUrgency
       });
       setTicketSubmitted(true);
@@ -757,7 +749,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                 </button>
 
                 <button
-                  onClick={() => { setActiveTab('maintenance'); setSelectedTicket(null); }}
+                  onClick={() => { setActiveTab('maintenance'); }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === 'maintenance'
                       ? 'bg-cyan-700 text-white shadow-xs'
@@ -771,7 +763,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                 </button>
 
                 <button
-                  onClick={() => { setActiveTab('profile'); setSelectedQuote(null); setSelectedTicket(null); }}
+                  onClick={() => { setActiveTab('profile'); setSelectedQuote(null); }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                     activeTab === 'profile'
                       ? 'bg-cyan-700 text-white shadow-xs font-bold'
@@ -929,21 +921,16 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                             const badge = getInquiryStatusBadge(inq.status);
                             // Determine stage progress %
                             let progressPct = 30;
-                            let activeStageLabel = 'Processing';
                             if (inq.status === 'won') {
                               if (inq.details?.toLowerCase().includes('install')) {
                                 progressPct = 88;
-                                activeStageLabel = 'Installation';
                               } else {
                                 progressPct = 68;
-                                activeStageLabel = 'Shipping';
                               }
                             } else if (inq.status === 'closed') {
                               progressPct = 100;
-                              activeStageLabel = 'Completed';
                             } else if (inq.status === 'quotation_sent') {
                               progressPct = 45;
-                              activeStageLabel = 'Processing';
                             }
 
                             return (

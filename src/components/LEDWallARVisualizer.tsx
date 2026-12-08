@@ -32,10 +32,14 @@ export const LEDWallARVisualizer: React.FC = () => {
   const isLight = theme === 'light';
 
   const [activeMode, setActiveMode] = useState<'camera_ar' | 'virtual_room'>('virtual_room');
-  const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [uploadedRoomUrl, setUploadedRoomUrl] = useState<string | null>(null);
   const roomPhotoInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadedRoomUrlRef = useRef<string | null>(null);
+  uploadedRoomUrlRef.current = uploadedRoomUrl;
+  useEffect(() => () => {
+    if (uploadedRoomUrlRef.current) URL.revokeObjectURL(uploadedRoomUrlRef.current);
+  }, []);
 
   // AR Screen Configuration State
   const [config, setConfig] = useState<ARWallConfig>({
@@ -121,15 +125,13 @@ export const LEDWallARVisualizer: React.FC = () => {
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        videoRef.current.play();
+        videoRef.current.play().catch(() => { /* autoplay can be refused; the user can tap the video */ });
       }
-      setCameraActive(true);
       setActiveMode('camera_ar');
     } catch (err: any) {
       console.warn('Camera permission denied or unavailable:', err);
       setCameraError(v.cameraError);
       setActiveMode('virtual_room');
-      setCameraActive(false);
     }
   };
 
@@ -138,7 +140,6 @@ export const LEDWallARVisualizer: React.FC = () => {
       streamRef.current.getTracks().forEach(t => t.stop());
       streamRef.current = null;
     }
-    setCameraActive(false);
   };
 
   useEffect(() => {

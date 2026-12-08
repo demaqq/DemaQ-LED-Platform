@@ -1,7 +1,7 @@
 import {
-  LEDProduct, LEDSolution, LEDCaseStudy, LEDInquiry,
-  SiteConfig, PortfolioItem, BlogPost, MaintenanceRequest,
-  AdminAlertSettings, AlertNotification
+  LEDProduct, LEDSolution, LEDCaseStudy,
+  SiteConfig, PortfolioItem, BlogPost,
+  AdminAlertSettings
 } from '../types';
 import { CABINET_FORMATS, exactPitchMm, moduleById, pitchCode } from './ledModules';
 
@@ -507,99 +507,6 @@ export const ledSolutions: LEDSolution[] = [
 
 export const ledCaseStudies: LEDCaseStudy[] = [];
 
-export const sampleLEDInquiries: LEDInquiry[] = [
-  {
-    id: 'rfq-2026-001',
-    clientName: 'Alexander Vance',
-    company: 'Apex Media Group',
-    email: 'a.vance@apexmedia.com',
-    phone: '+251 911 234 567',
-    application: 'Commercial Retail / Atrium',
-    seriesInterest: 'DEMAQ Shield-GOB Commercial Series',
-    pixelPitch: 'P2.5',
-    availabilityRequirement: 'In-Stock Immediate (P2.5+)',
-    dimensionsWidthM: 7.68,
-    dimensionsHeightM: 2.88,
-    installationType: 'Wall Mounted',
-    projectLocation: 'Bole, Addis Ababa',
-    budgetRange: 'Official Proforma Requested',
-    details: 'Need in-stock P2.5 GOB panels for immediate delivery to retail flagship store. Anti-collision is required.',
-    timestamp: 'Today at 3:15 PM',
-    status: 'engineering_review'
-  },
-  {
-    id: 'rfq-2026-002',
-    clientName: 'Dr. Karolina Lind',
-    company: 'Nordic Operations Grid',
-    email: 'k.lind@nordicgrid.se',
-    phone: '+46 8 123 4567',
-    application: 'Control room',
-    seriesInterest: 'DEMAQ Nova-Pitch Micro-LED & COB Series',
-    pixelPitch: 'P1.25',
-    availabilityRequirement: 'Custom Import by Order (<P2.5 / COB)',
-    dimensionsWidthM: 9.6,
-    dimensionsHeightM: 2.7,
-    installationType: 'Wall Mounted',
-    projectLocation: 'Stockholm, Sweden',
-    budgetRange: 'Official Proforma Requested',
-    details: 'Custom order for sub-P2.5 COB Micro-LED wall. Requires 16:9 native cabinets and dual loop redundancy.',
-    timestamp: 'Yesterday at 11:20 AM',
-    status: 'quotation_sent'
-  },
-  {
-    id: 'rfq-2026-003',
-    clientName: 'Tewodros Bekele',
-    company: 'Addis Grand Events',
-    email: 'tewodros@addisevents.et',
-    phone: '+251 912 345 678',
-    application: 'Concert Stage & Rental',
-    seriesInterest: 'DEMAQ Apex-Rental & Staging Series',
-    pixelPitch: 'P2.6',
-    availabilityRequirement: 'In-Stock Immediate (P2.5+)',
-    dimensionsWidthM: 14,
-    dimensionsHeightM: 5,
-    installationType: 'Hanging Rig / Truss',
-    projectLocation: 'Millennium Hall, Addis Ababa',
-    budgetRange: 'Official Proforma Requested',
-    details: 'In-stock rental panels with -10 to +10 curve locks and flight cases needed for summer expo.',
-    timestamp: '2 days ago',
-    status: 'new'
-  }
-];
-
-export const sampleMaintenanceRequests: MaintenanceRequest[] = [
-  {
-    id: 'maint-2026-101',
-    clientName: 'Yared Tesfaye',
-    company: 'Century Mall Atrium',
-    phone: '+251 911 889 900',
-    email: 'yared@centurymall.et',
-    screenLocation: 'Main Atrium 2nd Floor, Addis Ababa',
-    pixelPitch: 'P3.0 GOB',
-    controllerBrand: 'NovaStar',
-    issueType: 'Dead Pixels / Dark Modules',
-    description: '3 modules on the bottom right corner went black after a power interruption. NovaLCT shows receiving card #4 offline.',
-    urgency: 'Urgent (Same Day)',
-    timestamp: 'Today at 10:30 AM',
-    status: 'technician_assigned'
-  },
-  {
-    id: 'maint-2026-102',
-    clientName: 'Mekdes Haile',
-    company: 'Bole Commercial Billboard',
-    phone: '+251 922 445 566',
-    email: 'm.haile@boleadv.com',
-    screenLocation: 'Bole Medhanialem Intersection',
-    pixelPitch: 'P6.0 Outdoor',
-    controllerBrand: 'Huidu',
-    issueType: 'Sending Card / Signal Loss',
-    description: '4G cloud connection dropped, screen displaying default test pattern. HDPlayer unable to publish new ad schedule.',
-    urgency: 'Emergency (Within 4h)',
-    timestamp: 'Yesterday at 4:15 PM',
-    status: 'in_progress'
-  }
-];
-
 export const initialAlertSettings: AdminAlertSettings = {
   enableSms: true,
   enableEmail: true,
@@ -613,44 +520,3 @@ export const initialAlertSettings: AdminAlertSettings = {
   autoReplyWhatsapp: true
 };
 
-export const sampleAlertNotifications: AlertNotification[] = [
-  {
-    id: 'alert-001',
-    timestamp: 'Just now',
-    title: 'New RFQ & Proforma Request',
-    channel: 'WhatsApp',
-    recipient: '+251 942 992 799',
-    status: 'delivered',
-    inquiryType: 'RFQ / Proforma',
-    clientName: 'Alemayehu Tadesse (Zemen Bank)',
-    clientPhone: '+251 911 234 567',
-    summary: '8.4m × 2.7m P1.25 Nova-Pitch COB (Control Room)',
-    payloadText: '🚨 [DEMAQ PROFORMA ALERT] New Quote Request!\nClient: Alemayehu Tadesse (Zemen Bank)\nPhone: +251 911 234 567\nSpec: 8.4m x 2.7m P1.25 COB (22.68 m²)\nLocation: Kazanchis, Addis Ababa'
-  },
-  {
-    id: 'alert-002',
-    timestamp: '10 mins ago',
-    title: 'New RFQ & Proforma Request',
-    channel: 'SMS',
-    recipient: '+251 942 992 799',
-    status: 'delivered',
-    inquiryType: 'RFQ / Proforma',
-    clientName: 'Bethelhem Girma (Unity Church)',
-    clientPhone: '+251 930 112 233',
-    summary: '6.4m × 3.6m P2.5 Shield-GOB Armored (In-Stock)',
-    payloadText: '[DEMAQ-SMS] New Proforma Inquiry from Bethelhem Girma (+251930112233). Spec: 6.4x3.6m P2.5 GOB (In-stock Addis warehouse). Total 23.04m2.'
-  },
-  {
-    id: 'alert-003',
-    timestamp: '2 hours ago',
-    title: 'Maintenance Emergency Alert',
-    channel: 'Email',
-    recipient: 'alerts@demaqdigital.com',
-    status: 'delivered',
-    inquiryType: 'Maintenance Urgent Ticket',
-    clientName: 'Mekdes Haile (Bole Commercial)',
-    clientPhone: '+251 922 445 566',
-    summary: 'Emergency 4h - Signal loss on Bole Medhanialem screen',
-    payloadText: 'Subject: URGENT: LED Screen Maintenance Ticket #maint-2026-102\nClient: Mekdes Haile (+251 922 445 566)\nIssue: Sending Card / Signal Loss (Huidu)'
-  }
-];

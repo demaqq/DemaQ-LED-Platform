@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { REVEAL_SECTION_EVENT } from '../../lib/sectionNavigation';
+import { onIdle } from '../../lib/idle';
 
 interface DeferredSectionProps {
   /** The id of the section this wrapper renders; the placeholder carries it so navigation works. */
@@ -59,13 +60,7 @@ export function IdleMount({ children, timeout = 3000 }: { children: React.ReactN
   const [ready, setReady] = useState(false);
   useEffect(() => {
     if (ready) return;
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (h: number) => void };
-    if (w.requestIdleCallback) {
-      const handle = w.requestIdleCallback(() => setReady(true), { timeout });
-      return () => w.cancelIdleCallback?.(handle);
-    }
-    const handle = window.setTimeout(() => setReady(true), 1500);
-    return () => window.clearTimeout(handle);
+    return onIdle(() => setReady(true), timeout);
   }, [ready, timeout]);
   return ready ? <Suspense fallback={null}>{children}</Suspense> : null;
 }

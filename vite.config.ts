@@ -8,7 +8,7 @@ const vendorChunks: Array<[name: string, pattern: RegExp]> = [
   ['vendor-react', /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/],
   ['vendor-firebase', /[\\/]node_modules[\\/](@firebase|firebase)[\\/]/],
   ['vendor-icons', /[\\/]node_modules[\\/]lucide-react[\\/]/],
-  ['vendor-animation', /[\\/]node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/]
+  ['vendor-charts', /[\\/]node_modules[\\/](recharts|d3-[^\\/]+|victory-vendor)[\\/]/]
 ];
 
 export default defineConfig({

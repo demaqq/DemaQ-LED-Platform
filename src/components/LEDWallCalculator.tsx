@@ -12,7 +12,6 @@ import { moduleText } from '../i18n/sections/modules';
 
 interface LEDWallCalculatorProps {
   onCaptureInquiry: (inquiry: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => Promise<void>;
-  onNavigateToRFQ: () => void;
   initialSelection?: {
     series?: string;
     widthM?: number;
@@ -51,7 +50,7 @@ const MODULE_AREA_M2 = 0.32 * 0.16;
 
 const defaultSpecId = (preset: CabinetPreset) => nearestModule(preset.defaultPitchMm, preset.filter)?.id ?? '';
 
-export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureInquiry, onNavigateToRFQ, initialSelection }) => {
+export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureInquiry, initialSelection }) => {
   const { theme, t } = useApp();
   const w = useSectionText(calculatorText);
   const tr = (text: string) => (w.phrases as Record<string, string>)[text] ?? text;
@@ -101,7 +100,7 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
   const [clientName, setClientName] = useState('');
   const [clientEmail, setClientEmail] = useState('');
   const [company, setCompany] = useState('');
-  const [projectLocation, setProjectLocation] = useState('');
+  const [projectLocation] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);

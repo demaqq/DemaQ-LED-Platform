@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import {
   SiteConfig,
   LEDInquiry,
@@ -56,7 +56,6 @@ import {
 } from '../lib/firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { ModuleStockEditor } from './ModuleStockEditor';
-import { LEDAdminAnalyticsChart } from './LEDAdminAnalyticsChart';
 import { useApp } from '../context/AppContext';
 import { DemaqLogo } from './DemaqLogo';
 import { syncMarketTrendsToFirestore } from '../services/realtimeSyncService';
@@ -66,6 +65,10 @@ import { parseAdminCommand } from '../lib/adminCommands';
 import { AdminCommandBar, type CommandResult } from './AdminCommandBar';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import { useDialog } from '../hooks/useDialog';
+
+const LEDAdminAnalyticsChart = lazy(() =>
+  import('./LEDAdminAnalyticsChart').then(m => ({ default: m.LEDAdminAnalyticsChart }))
+);
 
 interface LEDAdminStudioDrawerProps {
   isOpen: boolean;
@@ -159,21 +162,18 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     const enteredPassword = adminPassword;
 
     if (!normalizedUser || !normalizedUser.includes('@')) {
-      setAuthError(null);
+      setAuthError('Enter the administrator email address.');
       return;
     }
 
     if (!enteredPassword) {
-      setAuthError(null);
+      setAuthError('Enter your password.');
       return;
     }
 
     setAuthLoading(true);
     try {
-      const cred = await signInWithEmail(normalizedUser, enteredPassword).catch((err) => {
-        console.warn('Admin email sign-in error:', err);
-        return null;
-      });
+      const cred = await signInWithEmail(normalizedUser, enteredPassword);
       if (cred?.user) {
         setCurrentUser(cred.user);
         setAdminUsername('');
@@ -187,6 +187,10 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
       const code = err?.code || '';
       if (code === 'auth/operation-not-allowed') {
         setAuthError('Email/password sign-in is disabled in Firebase. Enable "Email/Password" in Firebase Console → Authentication → Sign-in method.');
+      } else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found' || code === 'auth/invalid-email') {
+        setAuthError('Incorrect email or password.');
+      } else if (code === 'auth/too-many-requests') {
+        setAuthError('Too many attempts. Wait a few minutes and try again.');
       } else if (code === 'auth/unauthorized-domain') {
         setAuthError('This domain is not authorized. Add it in Firebase Console → Authentication → Settings → Authorized domains.');
       } else {
@@ -198,9 +202,9 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   };
   // Proforma Invoice Generator state
   const [activeProformaInquiry, setActiveProformaInquiry] = useState<LEDInquiry | null>(null);
-  const [proformaVatRate, setProformaVatRate] = useState<number>(0.15);
-  const [proformaDeliveryFee, setProformaDeliveryFee] = useState<number>(15000);
-  const [proformaLaborFee, setProformaLaborFee] = useState<number>(25000);
+  const [proformaVatRate] = useState<number>(0.15);
+  const [proformaDeliveryFee] = useState<number>(15000);
+  const [proformaLaborFee] = useState<number>(25000);
   const [copiedText, setCopiedText] = useState(false);
 
   // Blog Editor State
@@ -223,7 +227,6 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   // Automation Generator State
   const [autoBlogTopic, setAutoBlogTopic] = useState('');
   const [autoBlogCategory, setAutoBlogCategory] = useState<BlogCategory>('Technical');
-  const [autoCasePreset, setAutoCasePreset] = useState<'worship' | 'control_room' | 'arena' | 'billboard' | 'custom'>('custom');
   const [autoCustomCaseProject, setAutoCustomCaseProject] = useState('');
   const [autoCustomCaseClient, setAutoCustomCaseClient] = useState('');
   const [autoCustomCaseLocation, setAutoCustomCaseLocation] = useState('');
@@ -524,7 +527,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          preset: autoCasePreset,
+          preset: 'custom',
           customProject: autoCustomCaseProject,
           customClient: autoCustomCaseClient,
           customLocation: autoCustomCaseLocation,
@@ -831,41 +834,26 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     return await getDownloadURL(storageRef);
   };
 
-  const handleBlogImageUpload = async (file: File | null) => {
+  const uploadEditorialImage = async (
+    file: File | null,
+    folder: 'blog-images' | 'case-study-images',
+    setUploading: (value: boolean) => void,
+    setImage: (url: string) => void,
+  ) => {
     if (!file) return;
     if (file.size > 4 * 1024 * 1024) {
       setAutoErrorNotice('Choose an image smaller than 4 MB.');
       return;
     }
-    setIsUploadingBlogImage(true);
+    setUploading(true);
     setAutoErrorNotice(null);
     try {
-      const url = await uploadImageToStorage(file, 'blog-images');
-      setBlogImage(url);
+      setImage(await uploadImageToStorage(file, folder));
     } catch (error) {
-      console.error('Blog image upload failed:', error);
+      console.error(`Image upload to ${folder} failed:`, error);
       setAutoErrorNotice('Image upload failed. Verify Firebase Storage is enabled and its rules are deployed.');
     } finally {
-      setIsUploadingBlogImage(false);
-    }
-  };
-
-  const handleCaseImageUpload = async (file: File | null) => {
-    if (!file) return;
-    if (file.size > 4 * 1024 * 1024) {
-      setAutoErrorNotice('Choose an image smaller than 4 MB.');
-      return;
-    }
-    setIsUploadingCaseImage(true);
-    setAutoErrorNotice(null);
-    try {
-      const url = await uploadImageToStorage(file, 'case-study-images');
-      setCaseImage(url);
-    } catch (error) {
-      console.error('Case study image upload failed:', error);
-      setAutoErrorNotice('Image upload failed. Verify Firebase Storage is enabled and its rules are deployed.');
-    } finally {
-      setIsUploadingCaseImage(false);
+      setUploading(false);
     }
   };
 
@@ -1387,11 +1375,13 @@ Warranty, spare modules and calibration: as stated in the proforma.
                 </div>
 
                 {/* 6-Month Volume & Maintenance Trend Analytics (Recharts) */}
-                <LEDAdminAnalyticsChart
-                  inquiries={inquiries}
-                  maintenanceRequests={maintenanceRequests}
-                  isLight={isLight}
-                />
+                <Suspense fallback={<div className="h-72 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800" aria-hidden="true" />}>
+                  <LEDAdminAnalyticsChart
+                    inquiries={inquiries}
+                    maintenanceRequests={maintenanceRequests}
+                    isLight={isLight}
+                  />
+                </Suspense>
 
                 {/* Quick Action Center */}
                 <div className={`p-5 rounded-2xl border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-colors ${
@@ -1998,7 +1988,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
                             disabled={isUploadingBlogImage}
                             onChange={(e) => {
                               const file = e.target.files?.[0] || null;
-                              void handleBlogImageUpload(file);
+                              void uploadEditorialImage(file, 'blog-images', setIsUploadingBlogImage, setBlogImage);
                               e.target.value = '';
                             }}
                           />
@@ -2338,7 +2328,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
                             disabled={isUploadingCaseImage}
                             onChange={(e) => {
                               const file = e.target.files?.[0] || null;
-                              void handleCaseImageUpload(file);
+                              void uploadEditorialImage(file, 'case-study-images', setIsUploadingCaseImage, setCaseImage);
                               e.target.value = '';
                             }}
                           />
@@ -2804,71 +2794,32 @@ Warranty, spare modules and calibration: as stated in the proforma.
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div
-                      onClick={() => { setAutoCasePreset('custom'); setAutoCustomCaseCategory('House of Worship'); }}
-                      className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
-                        autoCasePreset === 'worship'
-                          ? isLight ? 'bg-purple-50 border-purple-500 text-slate-900' : 'bg-purple-950/30 border-purple-500 text-white'
-                          : isLight ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-purple-300' : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700'
-                      }`}
-                    >
-                      <div className={`text-xs font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>House of worship</div>
-                      <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700 font-semibold' : 'text-cyan-400'}`}>Venue category · enter actual project records</div>
-                    </div>
-
-                    <div
-                      onClick={() => { setAutoCasePreset('custom'); setAutoCustomCaseCategory('Control Room'); }}
-                      className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
-                        autoCasePreset === 'control_room'
-                          ? isLight ? 'bg-purple-50 border-purple-500 text-slate-900' : 'bg-purple-950/30 border-purple-500 text-white'
-                          : isLight ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-purple-300' : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700'
-                      }`}
-                    >
-                      <div className={`text-xs font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>Control room</div>
-                      <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700 font-semibold' : 'text-cyan-400'}`}>Venue category · enter actual project records</div>
-                    </div>
-
-                    <div
-                      onClick={() => { setAutoCasePreset('custom'); setAutoCustomCaseCategory('Concert & Event Staging'); }}
-                      className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
-                        autoCasePreset === 'arena'
-                          ? isLight ? 'bg-purple-50 border-purple-500 text-slate-900' : 'bg-purple-950/30 border-purple-500 text-white'
-                          : isLight ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-purple-300' : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700'
-                      }`}
-                    >
-                      <div className={`text-xs font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>Concert & event staging</div>
-                      <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700 font-semibold' : 'text-cyan-400'}`}>Venue category · enter actual project records</div>
-                    </div>
-
-                    <div
-                      onClick={() => { setAutoCasePreset('custom'); setAutoCustomCaseCategory('Outdoor DOOH'); }}
-                      className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
-                        autoCasePreset === 'billboard'
-                          ? isLight ? 'bg-purple-50 border-purple-500 text-slate-900' : 'bg-purple-950/30 border-purple-500 text-white'
-                          : isLight ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-purple-300' : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700'
-                      }`}
-                    >
-                      <div className={`text-xs font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>Outdoor display</div>
-                      <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700 font-semibold' : 'text-cyan-400'}`}>Venue category · enter actual project records</div>
-                    </div>
-
-                    <div
-                      onClick={() => setAutoCasePreset('custom')}
-                      className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
-                        autoCasePreset === 'custom'
-                          ? isLight ? 'bg-purple-50 border-purple-500 text-slate-900' : 'bg-purple-950/30 border-purple-500 text-white'
-                          : isLight ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-purple-300' : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700'
-                      }`}
-                    >
-                      <div className={`text-xs font-bold mb-1 flex items-center gap-1.5 ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                        <Sparkles className="w-3.5 h-3.5 text-purple-500" />
-                        <span>Documented project</span>
-                      </div>
-                      <div className={`text-[11px] font-mono ${isLight ? 'text-purple-700 font-semibold' : 'text-purple-400'}`}>Use facts from project records and sources</div>
-                    </div>
+                    {[
+                      { category: 'House of Worship', label: 'House of worship' },
+                      { category: 'Control Room', label: 'Control room' },
+                      { category: 'Concert & Event Staging', label: 'Concert & event staging' },
+                      { category: 'Outdoor DOOH', label: 'Outdoor display' },
+                    ].map(({ category, label }) => {
+                      const selected = autoCustomCaseCategory === category;
+                      return (
+                        <button
+                          key={category}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => setAutoCustomCaseCategory(category)}
+                          className={`p-3.5 rounded-xl border cursor-pointer transition-all text-left ${
+                            selected
+                              ? isLight ? 'bg-purple-50 border-purple-500 text-slate-900' : 'bg-purple-950/30 border-purple-500 text-white'
+                              : isLight ? 'bg-slate-50 border-slate-200 text-slate-700 hover:border-purple-300' : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                          }`}
+                        >
+                          <div className={`text-xs font-bold mb-1 ${isLight ? 'text-slate-900' : 'text-white'}`}>{label}</div>
+                          <div className={`text-[11px] font-mono ${isLight ? 'text-cyan-700 font-semibold' : 'text-cyan-400'}`}>Venue category · enter actual project records</div>
+                        </button>
+                      );
+                    })}
                   </div>
 
-                  {autoCasePreset === 'custom' && (
                     <div className={`p-4 rounded-xl border space-y-3 mt-2 ${
                       isLight ? 'bg-purple-50/50 border-purple-200' : 'bg-purple-950/20 border-purple-800/40'
                     }`}>
@@ -2999,7 +2950,6 @@ Warranty, spare modules and calibration: as stated in the proforma.
                         />
                       </div>
                     </div>
-                  )}
 
                   <div className="flex justify-end pt-2">
                     <button
