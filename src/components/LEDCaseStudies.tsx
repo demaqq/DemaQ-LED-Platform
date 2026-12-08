@@ -76,7 +76,7 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies, isA
           <div className="max-w-3xl">
             <div className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 mb-2 uppercase tracking-wider flex items-center gap-2">
               <span>{t.caseStudies.tag}</span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-500 border border-cyan-500/20">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border border-cyan-500/20">
                 <Layers className="w-3 h-3 text-cyan-500" />
                 {t.caseStudies?.liveBadge || 'Project examples'}
               </span>

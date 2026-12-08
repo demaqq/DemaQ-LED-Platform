@@ -512,7 +512,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                   DemaQ Secure Client Portal
                 </h3>
                 {isOnline ? (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold flex items-center gap-1 shrink-0">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 border border-emerald-500/20 font-bold flex items-center gap-1 shrink-0">
                     <Wifi className="w-3 h-3 text-emerald-500" />
                     ONLINE SYNC
                   </span>
@@ -523,8 +523,8 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-400 font-mono truncate">
-                Track pending proforma quotes, active hardware deployment & maintenance SLA
+              <p className="text-xs text-slate-600 dark:text-slate-400 font-mono truncate">
+                Track your quotes, screen projects and repair requests
               </p>
             </div>
           </div>
@@ -573,8 +573,8 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
             <h4 className="text-xl font-bold text-center mb-1 font-display">
               {authMode === 'signin' ? 'Sign in to Client Portal' : 'Create Client Account'}
             </h4>
-            <p className="text-xs text-slate-400 text-center mb-6">
-              Access your official proforma quotes, screen engineering metrics, and on-site repair dispatches in real-time.
+            <p className="text-xs text-slate-600 dark:text-slate-400 text-center mb-6">
+              See your quotes, screen project details and repair requests in one place.
             </p>
 
             {authError && (
@@ -639,7 +639,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
               )}
 
               <div>
-                <label className="block text-[11px] font-mono text-slate-400 mb-1">Work Email</label>
+                <label className="block text-[11px] font-mono text-slate-600 dark:text-slate-400 mb-1">Work Email</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                   <input
@@ -656,7 +656,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono text-slate-400 mb-1">Password</label>
+                <label className="block text-[11px] font-mono text-slate-600 dark:text-slate-400 mb-1">Password</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                   <input
@@ -682,20 +682,20 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
             </form>
 
             {/* Toggle Sign In / Sign Up & Demo Access */}
-            <div className="mt-4 flex items-center justify-between w-full text-xs text-slate-400">
+            <div className="mt-4 flex items-center justify-between w-full text-xs text-slate-600 dark:text-slate-400">
               <button
                 onClick={() => {
                   setAuthMode(authMode === 'signin' ? 'signup' : 'signin');
                   setAuthError(null);
                 }}
-                className="hover:text-cyan-400 underline cursor-pointer"
+                className="hover:text-cyan-700 dark:hover:text-cyan-400 underline cursor-pointer"
               >
                 {authMode === 'signin' ? "Don't have an account? Sign Up" : 'Already registered? Sign In'}
               </button>
 
               <button
                 onClick={handleDemoSignIn}
-                className="text-cyan-400 hover:underline font-mono text-[11px] cursor-pointer"
+                className="text-cyan-700 dark:text-cyan-400 hover:underline font-mono text-[11px] cursor-pointer"
               >
                 Demo / Guest Access →
               </button>
