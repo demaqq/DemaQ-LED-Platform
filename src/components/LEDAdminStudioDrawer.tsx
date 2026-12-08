@@ -65,6 +65,7 @@ import { parseAdminCommand } from '../lib/adminCommands';
 import { AdminCommandBar, type CommandResult } from './AdminCommandBar';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import { useDialog } from '../hooks/useDialog';
+import { copyText } from '../lib/clipboard';
 
 const LEDAdminAnalyticsChart = lazy(() =>
   import('./LEDAdminAnalyticsChart').then(m => ({ default: m.LEDAdminAnalyticsChart }))
@@ -938,9 +939,11 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
 Warranty, spare modules and calibration: as stated in the proforma.
 📞 Contact: +251 942 992 799 | contact@demaqdigital.com`;
 
-    navigator.clipboard.writeText(text);
-    setCopiedText(true);
-    setTimeout(() => setCopiedText(false), 2000);
+    void copyText(text).then(ok => {
+      if (!ok) return;
+      setCopiedText(true);
+      setTimeout(() => setCopiedText(false), 2000);
+    });
 
     const cleanPhone = (inq.phone || '').replace(/[^\d]/g, '');
     const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;

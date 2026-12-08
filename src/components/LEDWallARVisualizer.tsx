@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import { resolveImageSrc } from '../lib/imageAssets';
 import { useSectionText } from '../i18n/sectionText';
 import { arText } from '../i18n/sections/visualizers';
-import { CABINET_FORMATS, LED_MODULES, exactPitchMm, moduleById, pitchCode } from '../data/ledModules';
+import { buildingBlockMm, LED_MODULES, exactPitchMm, moduleById, pitchCode } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 import { moduleText } from '../i18n/sections/modules';
 
@@ -77,7 +77,7 @@ export const LEDWallARVisualizer: React.FC = () => {
   const resolutionH = Math.round((config.heightM * 1000) / pitchMM);
 
   // Cabinet estimations (assuming standard 640x480mm or 500x500mm)
-  const arCabinet = CABINET_FORMATS[arSpec.cabinets[0]];
+  const arCabinet = buildingBlockMm(arSpec);
   const cabinetsWide = Math.ceil(config.widthM / (arCabinet.widthMm / 1000));
   const cabinetsHigh = Math.ceil(config.heightM / (arCabinet.heightMm / 1000));
   const totalCabinets = cabinetsWide * cabinetsHigh;
@@ -650,7 +650,7 @@ export const LEDWallARVisualizer: React.FC = () => {
 
               <div className={`flex justify-between py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
                 <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{v.cabinets}</span>
-                <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{totalCabinets} units</span>
+                <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{arCabinet.isCabinet ? `${totalCabinets} units` : `${totalCabinets} × ${arCabinet.widthMm}×${arCabinet.heightMm} mm`}</span>
               </div>
 
               <div className={`flex justify-between py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>

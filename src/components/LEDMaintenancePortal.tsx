@@ -34,6 +34,11 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        setSubmitError(m.readError);
+        e.target.value = '';
+        return;
+      }
       if (file.size > 500 * 1024) {
         setSubmitError(m.sizeError);
         e.target.value = '';
@@ -62,15 +67,15 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
     setSubmitError(null);
     try {
       const id = await onCaptureMaintenanceRequest({
-        clientName: clientName.trim(),
-        company: company || 'Commercial Venue',
-        phone,
-        email: email.trim().toLowerCase(),
-        screenLocation: screenLocation || 'Addis Ababa',
+        clientName: clientName.trim().slice(0, 120),
+        company: (company.trim() || 'Commercial Venue').slice(0, 160),
+        phone: phone.trim().slice(0, 40),
+        email: email.trim().toLowerCase().slice(0, 254),
+        screenLocation: (screenLocation.trim() || 'Addis Ababa').slice(0, 200),
         pixelPitch,
         controllerBrand,
         issueType,
-        description: description || `Reported ${issueType} on ${pixelPitch} screen with ${controllerBrand} processor.`,
+        description: description.trim().slice(0, 4000) || `Reported ${issueType} on ${pixelPitch} screen with ${controllerBrand} processor.`,
         urgency,
         ...(imagePreview ? { imageAttachment: imagePreview } : {})
       });
@@ -381,7 +386,6 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                     <input
                       type="checkbox"
                       required
-                      defaultChecked
                       className="mt-0.5 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500 shrink-0"
                     />
                     <span>

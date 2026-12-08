@@ -46,3 +46,15 @@ describe('chatbot answers from the module catalog', () => {
     expect(reply).not.toMatch(/(?:ETB|USD|\$)\s?\d/);
   });
 });
+
+describe('buildingBlockMm', () => {
+  it('returns a size for every module, including frame-built sign modules', async () => {
+    const { LED_MODULES, buildingBlockMm } = await import('../data/ledModules');
+    for (const spec of LED_MODULES) {
+      const block = buildingBlockMm(spec);
+      expect(block.widthMm, spec.id).toBeGreaterThan(0);
+      expect(block.heightMm, spec.id).toBeGreaterThan(0);
+      expect(block.isCabinet, spec.id).toBe(spec.cabinets.length > 0);
+    }
+  });
+});

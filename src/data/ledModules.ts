@@ -173,6 +173,17 @@ export const COLOUR_ENGLISH: Record<ModuleColour, string> = {
 /** Sign modules are framed and driven directly by one controller card rather than built into cabinets. */
 export const isSignModule = (spec: Pick<LEDModuleSpec, 'hub'>) => Boolean(spec.hub);
 
+/**
+ * The building block a wall of this module is tiled from: its first cabinet format, or the
+ * module itself for sign modules, which are framed directly and have no cabinets.
+ */
+export const buildingBlockMm = (spec: Pick<LEDModuleSpec, 'cabinets' | 'module'>) => {
+  const cabinet = spec.cabinets.length ? CABINET_FORMATS[spec.cabinets[0]] : undefined;
+  return cabinet
+    ? { widthMm: cabinet.widthMm, heightMm: cabinet.heightMm, isCabinet: true }
+    : { widthMm: spec.module.widthMm, heightMm: spec.module.heightMm, isCabinet: false };
+};
+
 /** Viewing distance rule of thumb: ≈1 m per mm of pitch minimum, ≈2.5 m per mm comfortable. */
 export const viewingDistanceM = (pitchMm: number) => ({ min: round(pitchMm, 1), comfortable: round(pitchMm * 2.5, 1) });
 
