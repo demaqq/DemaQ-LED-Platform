@@ -7,8 +7,7 @@ import { defineConfig } from 'vite';
 const vendorChunks: Array<[name: string, pattern: RegExp]> = [
   ['vendor-react', /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/],
   ['vendor-firebase', /[\\/]node_modules[\\/](@firebase|firebase)[\\/]/],
-  ['vendor-icons', /[\\/]node_modules[\\/]lucide-react[\\/]/],
-  ['vendor-charts', /[\\/]node_modules[\\/](recharts|d3-[^\\/]+|victory-vendor)[\\/]/]
+  ['vendor-icons', /[\\/]node_modules[\\/]lucide-react[\\/]/]
 ];
 
 export default defineConfig({
@@ -22,14 +21,12 @@ export default defineConfig({
     target: 'es2022',
     cssCodeSplit: true,
     chunkSizeWarningLimit: 1200,
-    modulePreload: {
-      resolveDependencies: (_filename, dependencies) =>
-        dependencies.filter(dependency => !dependency.includes('vendor-charts-')),
-    },
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks(id) {
-          return vendorChunks.find(([, pattern]) => pattern.test(id))?.[0];
+        // Earlier groups win: React must claim its own modules before groups that depend on it
+        // (icons, Firebase) pull React in alongside themselves.
+        codeSplitting: {
+          groups: vendorChunks.map(([name, test], index) => ({ name, test, priority: vendorChunks.length - index })),
         },
       },
     },
