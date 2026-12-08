@@ -49,7 +49,10 @@ describe('architect engine', () => {
 
   it('recommends fine pitch for close viewing and outdoor pitch for DOOH', () => {
     expect(buildRuleBasedProposal(parseArchitectInput({ closestAudienceDist: 1.5 })).pitchMm).toBe(1.25);
-    expect(buildRuleBasedProposal(parseArchitectInput({ venueType: 'dooh', closestAudienceDist: 10 })).pitchMm).toBe(4.81);
+    const dooh = buildRuleBasedProposal(parseArchitectInput({ venueType: 'dooh', closestAudienceDist: 10 }));
+    expect(dooh.pitchMm).toBeGreaterThanOrEqual(6);
+    expect(dooh.packaging).toMatch(/IP65/);
+    expect(dooh.packaging).not.toMatch(/IP66|10,000/);
   });
 
   it('produces internally consistent numbers', () => {

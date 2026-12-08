@@ -1,4 +1,6 @@
 import { clampNumber, pickEnum } from './validation';
+import { buildingBlockMm, exactPitchMm, leadTimeEnglish, moduleById, pitchCode, resolveAvailability } from '../src/data/ledModules';
+import { pickArchitectModule } from '../src/lib/architectRules';
 
 export const VENUE_TYPES = [
   'church', 'boardroom', 'retail', 'dooh', 'xrStudio', 'eventHall', 'club', 'lounge', 'restaurant', 'sportsbar'
@@ -114,27 +116,14 @@ export function selectControllers(totalPixels: number) {
 export function buildRuleBasedProposal(input: ArchitectInput): ArchitectProposal {
   const { venueType, roomWidth: w, closestAudienceDist: dist, ambientLight } = input;
 
-  let recPitch = 2.5;
-  let platform = 'DEMAQ Shield-GOB (In-Stock Addis Ababa)';
-  let packaging = 'Glue-On-Board (GOB Optical Polyurethane Epoxy)';
-  let leadTime = 'In-Stock Addis Ababa (24–48h Dispatch)';
-
-  if (dist <= 1.8) {
-    recPitch = 1.25;
-    platform = 'DEMAQ Nova-Pitch COB (Custom Import)';
-    packaging = 'COB (Flip-Chip Chip-On-Board Micro-LED)';
-    leadTime = 'Import by Order (14–21 Days Air Cargo)';
-  } else if (dist <= 2.8) {
-    recPitch = 1.87;
-    platform = 'DEMAQ Nova-Pitch COB (Custom Import)';
-    packaging = 'COB (Flip-Chip Chip-On-Board Micro-LED)';
-    leadTime = 'Import by Order (14–21 Days Air Cargo)';
-  } else if (venueType === 'dooh' || ambientLight === 'ambientOutdoor') {
-    recPitch = 4.81;
-    platform = 'DEMAQ Horizon-DOOH (Outdoor 10,000 Nits)';
-    packaging = 'SMD High-Brightness Outdoor IP66';
-    leadTime = 'In-Stock Modules (Rapid Local Assembly)';
-  }
+  const choice = pickArchitectModule(venueType, ambientLight, dist);
+  const spec = moduleById(choice.specId)!;
+  const recPitch = exactPitchMm(spec);
+  const { platform } = choice;
+  const packaging = `${choice.packaging} · ${spec.ledPackage} · ${spec.ipRating}`;
+  const { availability, leadDays } = resolveAvailability(spec);
+  const leadTime = leadTimeEnglish(availability, leadDays);
+  const block = buildingBlockMm(spec);
 
   const targetW = Math.max(2.4, Math.min(10.0, +(w * 0.4).toFixed(1)));
   const targetH = +(targetW * (9 / 16)).toFixed(2);
@@ -142,15 +131,13 @@ export function buildRuleBasedProposal(input: ArchitectInput): ArchitectProposal
   const resW = Math.round((targetW * 1000) / recPitch);
   const resH = Math.round((targetH * 1000) / recPitch);
   const totalPixels = resW * resH;
-  const cabW = recPitch < 2.0 ? 0.60 : (recPitch >= 4.0 ? 0.96 : 0.64);
-  const cabH = recPitch < 2.0 ? 0.3375 : (recPitch >= 4.0 ? 0.96 : 0.48);
-  const cabinets = Math.ceil(targetW / cabW) * Math.ceil(targetH / cabH);
-  const avgKw = +((area * 120) / 1000).toFixed(2);
-  const peakKw = +((area * 320) / 1000).toFixed(2);
+  const cabinets = Math.ceil(targetW / (block.widthMm / 1000)) * Math.ceil(targetH / (block.heightMm / 1000));
+  const avgKw = +((area * spec.powerWPerM2.avg) / 1000).toFixed(2);
+  const peakKw = +((area * spec.powerWPerM2.max) / 1000).toFixed(2);
   const { primary, ...controllerEcosystems } = selectControllers(totalPixels);
 
   return {
-    pitch: `${platform} (P${recPitch}mm)`,
+    pitch: `${platform} (${pitchCode(spec)} ${spec.technology})`,
     pitchMm: recPitch,
     packaging,
     widthM: targetW,

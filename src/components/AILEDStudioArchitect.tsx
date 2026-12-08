@@ -20,6 +20,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { architectText } from '../i18n/sections/architect';
+import { pickArchitectModule } from '../lib/architectRules';
 import { buildingBlockMm, exactPitchMm, moduleById, pitchCode } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 
@@ -219,40 +220,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
     // Local Mathematical & Engineering Rules Algorithm Fallback
     setTimeout(() => {
       // Pick a catalog module from the venue and the closest viewer distance (≈1 m per mm of pitch).
-      const outdoor = venueType === 'dooh' || ambientLight === 'ambientOutdoor';
-      let specId = 'p2.5-gob';
-      let platform = 'DEMAQ Shield-GOB (In-Stock Ethiopia)';
-      let packaging = 'Glue-On-Board (GOB Optical Epoxy Surface Protection)';
-
-      if (outdoor) {
-        specId = closestAudienceDist <= 5 ? 'p4-out' : closestAudienceDist <= 7 ? 'p5-out' : closestAudienceDist <= 10 ? 'p6-out' : closestAudienceDist <= 14 ? 'p8-out' : 'p10-out';
-        platform = 'DEMAQ Horizon-DOOH (Outdoor, 5,000+ nits)';
-        packaging = 'SMD High-Brightness Outdoor IP65';
-      } else if (venueType === 'club') {
-        specId = closestAudienceDist <= 2.2 ? 'p2.0-gob' : 'p2.5-gob';
-        platform = 'DEMAQ Shield-GOB Nightlife Pro';
-        packaging = 'GOB Optical Epoxy (Protects LEDs from Knocks, Vibration & Liquid Splashes)';
-      } else if (venueType === 'lounge') {
-        specId = closestAudienceDist <= 1.8 ? 'p1.2-cob' : closestAudienceDist <= 2.5 ? 'p1.8-cob' : 'p2.0-gob';
-        platform = specId.endsWith('cob') ? 'DEMAQ Nova-Pitch COB VIP Lounge Matrix' : 'DEMAQ Shield-GOB VIP Lounge Matrix';
-        packaging = 'High-Contrast Black Surface (Warm Ambient Dimming & Anti-Glare)';
-      } else if (venueType === 'restaurant') {
-        specId = closestAudienceDist <= 2.0 ? 'p1.8-gob' : 'p2.5-gob';
-        platform = 'DEMAQ Slim-Profile Commercial GOB (Dining Series)';
-        packaging = 'Wipe-Clean Anti-Reflective Optical Epoxy Surface';
-      } else if (venueType === 'sportsbar') {
-        specId = closestAudienceDist <= 2.5 ? 'p2.5-gob' : 'p3-gob';
-        platform = 'DEMAQ Shield-GOB 3840Hz Sports Display';
-        packaging = 'High-Refresh 3,840Hz GOB (Smooth Fast Sports & Wide Viewing Angle)';
-      } else if (closestAudienceDist <= 1.8) {
-        specId = 'p1.2-cob';
-        platform = 'DEMAQ Nova-Pitch COB (Custom Import)';
-        packaging = 'COB (Flip-Chip Chip-On-Board)';
-      } else if (closestAudienceDist <= 2.8) {
-        specId = 'p1.8-cob';
-        platform = 'DEMAQ Nova-Pitch COB (Custom Import)';
-        packaging = 'COB (Flip-Chip Chip-On-Board)';
-      }
+      const { specId, platform, packaging } = pickArchitectModule(venueType, ambientLight, closestAudienceDist);
 
       const spec = moduleById(specId)!;
       const recPitch = exactPitchMm(spec);
@@ -278,7 +246,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
       setProposal({
         pitch: `${platform} (Pitch: ${pitchCode(spec)} ${spec.technology})`,
         pitchMm: recPitch,
-        packaging: `${packaging} · ${spec.ledPackage}`,
+        packaging: `${packaging} · ${spec.ledPackage} · ${spec.ipRating}`,
         widthM: targetW,
         heightM: targetH,
         resW,
@@ -328,11 +296,11 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
       const lower = glitchDesc.toLowerCase();
       let steps = '';
       if (lower.includes('line') || lower.includes('green') || lower.includes('horizontal') || lower.includes('vertical')) {
-        steps = `Diagnostic Analysis for Display Lines:\n1. Root Cause: 85% probability of HUB75 ribbon cable shift or oxidization after voltage surge. 15% probability of cold-solder on the driver IC (MBI5153 / ICN2053).\n2. Field Steps: Unclip the 16-pin grey ribbon cable between receiving card and module; wipe with isopropyl alcohol and re-seat. If line persists, replace the module with an in-stock spare.\n3. Voltage Check: Verify that the MeanWell 5V rail measures between 4.85V and 5.05V with a multimeter.`;
+        steps = `Likely causes of lines on the screen (general guidance, not a confirmed diagnosis):\n1. Common causes: a shifted or oxidised ribbon (data) cable between the receiving card and the module, or a driver IC fault on the module itself.\n2. Safe steps: isolate mains power first. Unclip the ribbon cable, check the contacts, and reseat it. If the line stays in the same place, swap that module with a known-good one; if the line moves with the module, the module needs repair or replacement.\n3. Power: a weak 5V supply can also cause faults. Live voltage checks should only be done by a qualified technician; never work on the mains side of a power supply.`;
       } else if (lower.includes('dark') || lower.includes('black') || lower.includes('off') || lower.includes('dead')) {
-        steps = `Diagnostic Analysis for Dark / Dead Modules:\n1. Root Cause: Loss of 5V DC power harness feeding the module or disconnected RJ45 data loop.\n2. Field Steps: Check if adjacent modules on the same cascade chain are lit. If an entire vertical row is dark, inspect the receiving card power indicator (Green RUN LED should blink at 1Hz).\n3. DemaQ Dispatch: If diode solder is required, contact our Bole rapid-dispatch van at +251 942 992 799 for on-site hot-air reflow.`;
+        steps = `Likely causes of dark or dead modules (general guidance, not a confirmed diagnosis):\n1. Common causes: a loose 5V power lead to the module, a failed power supply, or a broken data link in the cascade chain.\n2. Checks: see whether neighbouring modules on the same chain are lit. If a whole row or block is dark, check the receiving card's status light and its power and network cables. Isolate mains power before opening a cabinet.\n3. DemaQ service: if a component needs soldering or a module must be replaced, send a repair request or call/WhatsApp +251 942 992 799.`;
       } else {
-        steps = `Diagnostic Analysis:\n1. Inspection: Check NovaLCT hardware configuration and verify Gigabit Ethernet link speed on the NovaStar VX1000.\n2. Cable Integrity: Ensure CAT6 STP cables are shielded against induction noise from building elevator motors or ungrounded generator lines.\n3. Support: Upload a photo in our Maintenance Portal or call our technical desk (+251 942 992 799).`;
+        steps = `General checks (guidance, not a confirmed diagnosis):\n1. Configuration: confirm the controller software sees every receiving card and that the correct configuration (mapping) file is loaded.\n2. Cabling: use shielded network cables and keep them away from motors, lift equipment and generator lines, which can cause interference.\n3. Support: send a photo or short video through the repair request form, or call/WhatsApp +251 942 992 799.`;
       }
       setDiagnosisResult(steps);
       setIsDiagnosing(false);

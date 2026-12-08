@@ -33,7 +33,7 @@ ${siteKnowledgeSheet(published)}`;
 
 export const ARCHITECT_OUTPUT_SHAPE = `Generate a JSON object with this exact shape:
 {
-  "pitch": "string (e.g. DEMAQ Shield-GOB P2.5 (In-Stock Addis Ababa))",
+  "pitch": "string (e.g. DEMAQ Shield-GOB P2.5 GOB)",
   "pitchMm": number,
   "packaging": "string (e.g. GOB Optical Polyurethane Epoxy Armor)",
   "widthM": number,
@@ -52,7 +52,7 @@ export const ARCHITECT_OUTPUT_SHAPE = `Generate a JSON object with this exact sh
     "colorlight": "string (e.g. Colorlight X6 - 3.9M px, 6x RJ45)",
     "linsn": "string (e.g. Linsn X800 - 3.9M px, 6x RJ45)"
   },
-  "leadTime": "string (e.g. In-Stock Addis Ababa: 24-48h Delivery)",
+  "leadTime": "string (use the lead time from the catalog fact sheet for the chosen module)",
   "reasoning": "concise 2-sentence engineering rationale"
 }
 Output only raw valid JSON without markdown fences.`;

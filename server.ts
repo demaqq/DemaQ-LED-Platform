@@ -9,6 +9,7 @@ import { initializeApp as initializeFirebaseAdminApp } from 'firebase-admin/app'
 import { getAuth as getFirebaseAdminAuth } from 'firebase-admin/auth';
 import { ADMIN_EMAILS } from './src/lib/adminAccess';
 import { detectLanguage, getExtensiveChatbotReply } from './src/lib/chatbotEngine';
+import { catalogFactSheet } from './src/data/ledModules';
 import { createRateLimiter, jsonErrorHandler, securityHeaders } from './server/http';
 import { cleanText, extractJsonObject, pickEnum, sanitizeHistory, toLanguage } from './server/validation';
 import { buildRuleBasedProposal, normalizeModelProposal, parseArchitectInput } from './server/architect';
@@ -61,8 +62,11 @@ const app = express();
 const rateLimiter = createRateLimiter();
 
 app.disable('x-powered-by');
-// Cloud Run / load balancers sit in front of the app: trust exactly one proxy hop for req.ip and req.secure.
-app.set('trust proxy', 1);
+// Cloud Run / load balancers sit in front of the app: trust exactly one proxy hop for req.ip and
+// req.secure. Set TRUST_PROXY_HOPS=0 when the server is exposed directly (otherwise clients could
+// spoof X-Forwarded-For to dodge rate limits), or to the number of proxies in front of it.
+const trustProxyHops = Number.parseInt(process.env.TRUST_PROXY_HOPS ?? '1', 10);
+app.set('trust proxy', Number.isInteger(trustProxyHops) && trustProxyHops >= 0 ? trustProxyHops : 1);
 app.use(securityHeaders(IS_PRODUCTION));
 app.use(compression({
   filter: (req, res) => (req.headers['x-no-compression'] ? false : compression.filter(req, res)),
@@ -195,6 +199,9 @@ Analyze this venue requirements:
 - Ambient Light Condition: ${input.ambientLight}
 - Preferred Response Language: ${language}
 
+Choose a module from this catalog and use its figures and lead time; do not claim specifications it does not list:
+${catalogFactSheet()}
+
 ${ARCHITECT_OUTPUT_SHAPE}`;
       const { response, model } = await generateWithFallback(ai, {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -214,7 +221,10 @@ ${ARCHITECT_OUTPUT_SHAPE}`;
   res.json({ proposal: buildRuleBasedProposal(input), source: 'demaq_engineering_rules' });
 });
 
-const FALLBACK_DIAGNOSIS = `Diagnostic Report for Reported Issue:\n1. Root Cause Analysis: High probability (80%) of an oxidized 16-pin flat ribbon data cable or voltage drop on the MeanWell 5V DC line following electrical grid transients. 20% probability of driver IC solder defect.\n2. Field Steps: Power down the cabinet; disconnect and reseat the 16-pin grey ribbon cable between the receiving card and module. Measure the module DC power terminals with a multimeter (voltage should read 4.90V to 5.10V).\n3. DemaQ Dispatch: For emergency on-site repair in Addis Ababa, our rapid-dispatch service van carries replacement modules and NovaStar diagnostic cards. Call/WhatsApp: +251 942 992 799.`;
+const FALLBACK_DIAGNOSIS = `Diagnostic notes for the reported issue (general guidance, not a confirmed diagnosis):
+1. Likely causes to check: a loose or oxidised ribbon (data) cable between the receiving card and the module, a failing 5V power supply or loose power lead, a faulty module, a receiving-card fault, or a wrong mapping/configuration file in the controller software.
+2. Safe first steps: isolate mains power before opening any cabinet. Then reseat the data and power cables on the affected modules, swap a suspect module with a known-good one, and check whether the fault moves with it. Live voltage checks on the 5V side should only be done by a qualified technician; never work on the mains side of a power supply.
+3. DemaQ service: send photos or a short video of the fault through the repair request form, or call/WhatsApp +251 942 992 799, and our service team will advise on next steps and arrange a visit if needed.`;
 
 app.post('/api/ai-diagnose', rateLimiter.limit('diagnose', 8, MINUTES_15), async (req, res) => {
   const issueText = cleanText(req.body?.issueText, 2000);
@@ -236,9 +246,9 @@ Diagnose this LED screen glitch described by a client:
 Preferred Language: ${language}
 
 Provide a structured 3-part diagnostic response:
-1. Root Cause Analysis (Identify probability: flat ribbon cable, MeanWell 5V power drop, HUB75 signal, driver IC cold solder, or NovaLCT mapping)
+1. Likely Causes (do not invent percentages; consider: flat ribbon cable, MeanWell 5V power drop, HUB75 signal, driver IC cold solder, or NovaLCT mapping)
 2. Immediate Field Action Steps (Multimeter readings, re-seating cable, module swap). Never instruct anyone to work on energized equipment; power must be isolated first.
-3. Ethiopian Field Support Notice (Mention DemaQ 4-hour dispatch van in Addis Ababa and hotline +251 942 992 799)`
+3. DemaQ Service Contact (give the hotline +251 942 992 799 and the repair request form; do not promise response times, prices or stock)`
           }]
         }],
         config: { temperature: 0.4, maxOutputTokens: 900 }
@@ -337,7 +347,7 @@ Requirements:
   }
 });
 
-app.post('/api/generate-realtime-case-study', requireVerifiedAdmin, (req, res) => {
+app.post('/api/generate-realtime-case-study', rateLimiter.limit('admin-case', 30, MINUTES_15), requireVerifiedAdmin, (req, res) => {
   const body = req.body ?? {};
   if (body.preset !== 'custom') {
     res.status(422).json({ error: 'Preset case studies are illustrative only. Select Custom and enter documented project facts and source links.' });
@@ -460,7 +470,7 @@ app.post('/api/draft-case-study-from-notes', rateLimiter.limit('admin-case-notes
 });
 
 // Lets the chat assistant pick up newly published posts and case studies straight away.
-app.post('/api/admin/refresh-published', requireVerifiedAdmin, (_req, res) => {
+app.post('/api/admin/refresh-published', rateLimiter.limit('admin-refresh', 30, MINUTES_15), requireVerifiedAdmin, (_req, res) => {
   publishedContent.invalidate();
   res.json({ ok: true });
 });
