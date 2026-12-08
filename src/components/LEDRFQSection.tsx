@@ -222,6 +222,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       required
                       value={clientName}
                       maxLength={120}
+                      pattern=".*\S.*"
                       onChange={(e) => setClientName(e.target.value)}
                       placeholder={r.namePlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${

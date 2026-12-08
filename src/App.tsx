@@ -4,6 +4,7 @@
  */
 
 import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { SUBMIT_TIMEOUT_MS, withTimeout } from './lib/withTimeout';
 import type { PublishedContent } from './data/siteKnowledge';
 import {
   SiteConfig, LEDInquiry, MaintenanceRequest, PortfolioItem,
@@ -355,10 +356,10 @@ export default function App() {
     };
 
     const { auth, db, doc, setDoc } = await loadFirebase();
-    await setDoc(doc(db, 'inquiries', newInquiry.id), {
+    await withTimeout(setDoc(doc(db, 'inquiries', newInquiry.id), {
       ...newInquiry,
       ownerUid: auth.currentUser?.uid ?? null
-    });
+    }), SUBMIT_TIMEOUT_MS, 'Quote request');
     setInquiries((prev) => [newInquiry, ...prev]);
     dispatchAlert(newInquiry);
   };
@@ -403,7 +404,7 @@ export default function App() {
       ...(imageAttachment ? { imageAttachment } : {}),
       ownerUid: auth.currentUser?.uid ?? null
     };
-    await setDoc(doc(db, 'maintenanceRequests', newRequest.id), firestoreRequest);
+    await withTimeout(setDoc(doc(db, 'maintenanceRequests', newRequest.id), firestoreRequest), SUBMIT_TIMEOUT_MS, 'Repair request');
     setMaintenanceRequests((prev) => [newRequest, ...prev]);
 
     if (isAdminAuthenticated) {
