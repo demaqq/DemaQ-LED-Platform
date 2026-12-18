@@ -348,10 +348,15 @@ export default function App() {
 
   const handleNavigate = (sectionId: string) => scrollToSection(sectionId);
 
+  // A submit that times out may still be committed later by Firestore's offline queue. Reusing the
+  // id until a write succeeds makes the user's retry overwrite that write instead of duplicating it.
+  const pendingInquiryId = useRef<string | null>(null);
+  const pendingRepairId = useRef<string | null>(null);
+
   const handleCaptureInquiry = async (data: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => {
     const newInquiry: LEDInquiry = {
       ...data,
-      id: `rfq-${crypto.randomUUID()}`,
+      id: (pendingInquiryId.current ??= `rfq-${crypto.randomUUID()}`),
       email: data.email.trim().toLowerCase(),
       timestamp: new Date().toISOString(),
       status: 'new'
@@ -362,6 +367,7 @@ export default function App() {
       ...newInquiry,
       ownerUid: auth.currentUser?.uid ?? null
     }), SUBMIT_TIMEOUT_MS, 'Quote request');
+    pendingInquiryId.current = null;
     setInquiries((prev) => [newInquiry, ...prev]);
     dispatchAlert(newInquiry);
   };
@@ -393,7 +399,7 @@ export default function App() {
   const handleCaptureMaintenanceRequest = async (data: Omit<MaintenanceRequest, 'id' | 'timestamp' | 'status'>) => {
     const newRequest: MaintenanceRequest = {
       ...data,
-      id: `MAINT-${crypto.randomUUID()}`,
+      id: (pendingRepairId.current ??= `MAINT-${crypto.randomUUID()}`),
       email: data.email.trim().toLowerCase(),
       timestamp: new Date().toISOString(),
       status: 'pending_quote'
@@ -407,6 +413,7 @@ export default function App() {
       ownerUid: auth.currentUser?.uid ?? null
     };
     await withTimeout(setDoc(doc(db, 'maintenanceRequests', newRequest.id), firestoreRequest), SUBMIT_TIMEOUT_MS, 'Repair request');
+    pendingRepairId.current = null;
     setMaintenanceRequests((prev) => [newRequest, ...prev]);
 
     if (isAdminAuthenticated) {
