@@ -1,12 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { SiteConfig } from '../types';
 import {
-  Calculator,
   Phone,
-  Wrench,
   FileText,
   Sparkles,
-  BookOpen,
   ChevronDown,
   Layers,
   Boxes,
@@ -61,6 +58,8 @@ export const Header: React.FC<HeaderProps> = ({
   const langDropdownRef = useRef<HTMLDivElement>(null);
   const isLight = theme === 'light';
   const scrollLockRef = useRef(false);
+  const scrollLockTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(scrollLockTimer.current), []);
   const activeNavRef = useRef<string>('');
   const lastChangeRef = useRef(0);
 
@@ -129,6 +128,24 @@ export const Header: React.FC<HeaderProps> = ({
     return () => { active = false; unsubscribe(); };
   }, []);
 
+  // The tools panel closes on Escape or a click outside the header.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!toolsOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setToolsOpen(false); };
+    const onPointer = (event: MouseEvent | TouchEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) setToolsOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('touchstart', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('touchstart', onPointer);
+    };
+  }, [toolsOpen]);
+
   // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent | TouchEvent) => {
@@ -155,7 +172,8 @@ export const Header: React.FC<HeaderProps> = ({
     activeNavRef.current = id;
     scrollLockRef.current = true;
     onNavigate(id);
-    setTimeout(() => { scrollLockRef.current = false; }, 800);
+    window.clearTimeout(scrollLockTimer.current);
+    scrollLockTimer.current = window.setTimeout(() => { scrollLockRef.current = false; }, 800);
     setLangDropdownOpen(false);
     setToolsOpen(false);
   };
@@ -166,11 +184,11 @@ export const Header: React.FC<HeaderProps> = ({
   const NAV_ITEMS = [
     { id: 'products', label: t.nav?.products || 'Products' },
     { id: 'module-guide', label: h.nav.moduleGuide },
-    { id: 'calculator', label: t.nav?.calculator || 'Wall Calculator' },
     { id: 'solutions', label: t.solutions?.title || 'Solutions' },
     { id: 'case-studies', label: t.nav?.caseStudies || 'Case Studies' },
-    { id: 'blog', label: t.nav?.blog || 'Blog' },
+    { id: 'calculator', label: t.nav?.calculator || 'Wall Calculator' },
     { id: 'maintenance', label: t.nav?.maintenance || 'Maintenance' },
+    { id: 'blog', label: t.nav?.blog || 'Blog' },
   ];
   const TOOL_ITEMS = [
     { id: 'ai-architect', label: t.nav?.aiArchitect || 'AI Architect', icon: Sparkles },
@@ -187,6 +205,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header
+      ref={headerRef}
       className={`fixed top-0 left-0 right-0 z-50 w-full backdrop-blur-xl transition-all duration-200 border-b ${
         isLight
             ? 'bg-white/95 border-slate-200 text-[var(--text-primary)]'

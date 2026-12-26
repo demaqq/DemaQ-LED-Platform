@@ -512,7 +512,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         {item.tag && (
                           <span className={`text-[10px] font-mono px-2 py-0.5 rounded-md font-semibold ${
                             item.inStock
-                              ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                              ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30'
                               : isLight
                               ? 'bg-slate-200 text-slate-700'
                               : 'bg-slate-800 text-slate-300'
@@ -543,7 +543,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
         {/* Footer Navigation Hints */}
         <div className={`px-4 sm:px-5 py-2.5 border-t text-[11px] font-mono flex items-center justify-between ${
-          isLight ? 'bg-slate-50 border-slate-200 text-slate-500' : 'bg-slate-900/60 border-slate-800 text-slate-400'
+          isLight ? 'bg-slate-50 border-slate-200 text-slate-600' : 'bg-slate-900/60 border-slate-800 text-slate-400'
         }`}>
           <div className="flex items-center gap-3">
             <span>
@@ -560,7 +560,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-cyan-600 dark:text-cyan-400 font-semibold">DemaQ Search Hub</span>
+            <span className="text-cyan-700 dark:text-cyan-400 font-semibold">DemaQ Search Hub</span>
           </div>
         </div>
       </div>

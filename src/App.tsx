@@ -3,7 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
+import { SUBMIT_TIMEOUT_MS } from './lib/withTimeout';
+import { createRetrySafeSubmit } from './lib/retrySafeSubmit';
 import type { PublishedContent } from './data/siteKnowledge';
 import {
   SiteConfig, LEDInquiry, MaintenanceRequest, PortfolioItem,
@@ -173,6 +175,8 @@ export default function App() {
     summary: string;
     channel: string;
   } | null>(null);
+  const toastTimerRef = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(toastTimerRef.current), []);
 
   const handleOpenLegal = (tab: LegalTab = 'privacy') => {
     setLegalInitialTab(tab);
@@ -319,6 +323,7 @@ export default function App() {
 
   // Trigger Real-Time Proforma Alert Dispatcher
   const dispatchAlert = (inquiry: LEDInquiry) => {
+    window.clearTimeout(toastTimerRef.current);
     if (!isAdminAuthenticated) return;
     setActiveToastAlert({
       title: 'New quote request received',
@@ -328,13 +333,12 @@ export default function App() {
     });
 
     // Auto-dismiss toast after 7s
-    setTimeout(() => {
-      setActiveToastAlert((curr) => (curr?.clientName.includes(inquiry.clientName) ? null : curr));
-    }, 7000);
+    toastTimerRef.current = window.setTimeout(() => setActiveToastAlert(null), 7000);
   };
 
   // Test Alert Trigger Handler for Admin Studio
   const handleTriggerTestAlert = (_channel: 'All' | 'SMS' | 'WhatsApp' | 'Email') => {
+    window.clearTimeout(toastTimerRef.current);
     setActiveToastAlert({
       title: 'Notification preview',
       clientName: 'Test alert',
@@ -345,21 +349,24 @@ export default function App() {
 
   const handleNavigate = (sectionId: string) => scrollToSection(sectionId);
 
-  const handleCaptureInquiry = async (data: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => {
-    const newInquiry: LEDInquiry = {
-      ...data,
-      id: `rfq-${crypto.randomUUID()}`,
-      email: data.email.trim().toLowerCase(),
-      timestamp: new Date().toISOString(),
-      status: 'new'
-    };
+  const [submitInquiry] = useState(() => createRetrySafeSubmit<LEDInquiry>(SUBMIT_TIMEOUT_MS, 'Quote request'));
+  const [submitRepair] = useState(() => createRetrySafeSubmit<MaintenanceRequest>(SUBMIT_TIMEOUT_MS, 'Repair request'));
 
+  const handleCaptureInquiry = async (data: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => {
     const { auth, db, doc, setDoc } = await loadFirebase();
-    await setDoc(doc(db, 'inquiries', newInquiry.id), {
-      ...newInquiry,
-      ownerUid: auth.currentUser?.uid ?? null
+    const ownerUid = auth.currentUser?.uid ?? null;
+    const newInquiry = await submitInquiry(JSON.stringify([ownerUid, data]), async () => {
+      const inquiry: LEDInquiry = {
+        ...data,
+        id: `rfq-${crypto.randomUUID()}`,
+        email: data.email.trim().toLowerCase(),
+        timestamp: new Date().toISOString(),
+        status: 'new'
+      };
+      await setDoc(doc(db, 'inquiries', inquiry.id), { ...inquiry, ownerUid });
+      return inquiry;
     });
-    setInquiries((prev) => [newInquiry, ...prev]);
+    setInquiries((prev) => [newInquiry, ...prev.filter((item) => item.id !== newInquiry.id)]);
     dispatchAlert(newInquiry);
   };
 
@@ -388,23 +395,25 @@ export default function App() {
   };
 
   const handleCaptureMaintenanceRequest = async (data: Omit<MaintenanceRequest, 'id' | 'timestamp' | 'status'>) => {
-    const newRequest: MaintenanceRequest = {
-      ...data,
-      id: `MAINT-${crypto.randomUUID()}`,
-      email: data.email.trim().toLowerCase(),
-      timestamp: new Date().toISOString(),
-      status: 'pending_quote'
-    };
-
-    const { imageAttachment, ...requestFields } = newRequest;
     const { auth, db, doc, setDoc } = await loadFirebase();
-    const firestoreRequest = {
-      ...requestFields,
-      ...(imageAttachment ? { imageAttachment } : {}),
-      ownerUid: auth.currentUser?.uid ?? null
-    };
-    await setDoc(doc(db, 'maintenanceRequests', newRequest.id), firestoreRequest);
-    setMaintenanceRequests((prev) => [newRequest, ...prev]);
+    const ownerUid = auth.currentUser?.uid ?? null;
+    const newRequest = await submitRepair(JSON.stringify([ownerUid, data]), async () => {
+      const request: MaintenanceRequest = {
+        ...data,
+        id: `MAINT-${crypto.randomUUID()}`,
+        email: data.email.trim().toLowerCase(),
+        timestamp: new Date().toISOString(),
+        status: 'pending_quote'
+      };
+      const { imageAttachment, ...requestFields } = request;
+      await setDoc(doc(db, 'maintenanceRequests', request.id), {
+        ...requestFields,
+        ...(imageAttachment ? { imageAttachment } : {}),
+        ownerUid
+      });
+      return request;
+    });
+    setMaintenanceRequests((prev) => [newRequest, ...prev.filter((item) => item.id !== newRequest.id)]);
 
     if (isAdminAuthenticated) {
       setActiveToastAlert({
@@ -505,11 +514,6 @@ export default function App() {
     handleNavigate('calculator');
   };
 
-  const handleSelectPortfolioForRFQ = (portfolio: PortfolioItem) => {
-    setPrefilledSeries(`${portfolio.title} (${portfolio.pitch})`);
-    handleNavigate('rfq');
-  };
-
   const { theme } = useApp();
   const isLight = theme === 'light';
 
@@ -517,7 +521,6 @@ export default function App() {
     <div className={`app-shell isolate min-h-screen flex flex-col font-sans relative overflow-x-hidden bg-[var(--bg-primary)] text-[var(--text-primary)] transition-colors duration-100`}>
       {/* Unique Zero-Overhead Cyber LED Pixel Eyes Background Layer */}
       {/* Disabled for performance */}
-      {/* <PixelEyesBackground isLight={isLight} /> */}
 
       {isLight ? (
         <div className="theme-grid-light fixed inset-0 pointer-events-none -z-10" aria-hidden="true" />
@@ -546,9 +549,7 @@ export default function App() {
         <Hero
           config={config}
           onExploreCalculator={() => handleNavigate('calculator')}
-          onExploreProducts={() => handleNavigate('products')}
           onSelectPortfolioForCalc={handleSelectPortfolioForCalc}
-          onSelectPortfolioForRFQ={handleSelectPortfolioForRFQ}
         />
 
         <DeferredSection id="products" minHeight={2260}>
@@ -587,7 +588,6 @@ export default function App() {
           <LEDWallCalculator
             initialSelection={calculatorSelection}
             onCaptureInquiry={handleCaptureInquiry}
-            onNavigateToRFQ={() => handleNavigate('rfq')}
           />
         </DeferredSection>
 
@@ -720,12 +720,9 @@ export default function App() {
         <LEDClientPortal
           isOpen={isPortalOpen}
           onClose={() => setIsPortalOpen(false)}
-          config={config}
           inquiries={inquiries}
           maintenanceRequests={maintenanceRequests}
           onNavigateToRFQ={() => handleNavigate('rfq')}
-          onNavigateToMaintenance={() => handleNavigate('maintenance')}
-          onRequestNewQuote={handleCaptureInquiry}
           onRequestNewMaintenance={handleCaptureMaintenanceRequest}
         />
       )}

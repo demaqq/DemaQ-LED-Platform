@@ -7,6 +7,7 @@ import { useModuleStock } from '../hooks/useModuleStock';
 import { moduleText } from '../i18n/sections/modules';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { proformaText } from '../i18n/sections/forms';
+import { copyText } from '../lib/clipboard';
 
 /** Every catalog module, finest first; indoor before outdoor at the same pitch. */
 const PROFORMA_SPECS = LED_MODULES.slice().sort((a, b) =>
@@ -84,9 +85,8 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
 📞 Direct Hotline: +251 942 992 799 | contact@demaqdigital.com`;
   };
 
-  const handleCopyProforma = () => {
-    const text = getWhatsAppText();
-    navigator.clipboard.writeText(text);
+  const handleCopyProforma = async () => {
+    if (!(await copyText(getWhatsAppText()))) return;
     setCopiedQuote(true);
     setTimeout(() => setCopiedQuote(false), 2500);
   };

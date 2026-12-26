@@ -30,6 +30,8 @@ docker build --build-arg VITE_RECAPTCHA_V3_SITE_KEY=... -t demaq-led .
 docker run -p 8080:8080 -e GEMINI_API_KEY=... demaq-led
 ```
 
+The server trusts one proxy hop (Cloud Run's front end) when reading the client IP for rate limits. If it is exposed directly, set `TRUST_PROXY_HOPS=0`; behind more proxies, set it to their number. Otherwise clients can fake `X-Forwarded-For` to get around the limits.
+
 ### Images
 
 Bundled photos live in `src/assets/images/`. After adding or replacing one, regenerate the

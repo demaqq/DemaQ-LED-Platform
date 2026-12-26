@@ -12,6 +12,7 @@
 }
 
 @theme {
+  --breakpoint-xs: 30rem;
   /* Brand palette taken from the logo: the D-mark blue and the gold of the Q.
      Every accent family the components use maps onto these two, so the site has one look. */
   --color-cyan-50: #eef7ff;

@@ -11,17 +11,13 @@ import { heroText } from '../i18n/sections/hero';
 interface HeroProps {
   config: SiteConfig;
   onExploreCalculator: () => void;
-  onExploreProducts: () => void;
   onSelectPortfolioForCalc?: (portfolio: PortfolioItem) => void;
-  onSelectPortfolioForRFQ?: (portfolio: PortfolioItem) => void;
 }
 
 export const Hero: React.FC<HeroProps> = ({
   config,
   onExploreCalculator,
-  onExploreProducts,
-  onSelectPortfolioForCalc,
-  onSelectPortfolioForRFQ
+  onSelectPortfolioForCalc
 }) => {
   const { theme, t } = useApp();
   const h = useSectionText(heroText);

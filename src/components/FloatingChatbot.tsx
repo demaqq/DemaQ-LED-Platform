@@ -521,7 +521,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
                   {renderFormattedText(msg.text)}
                 </div>
 
-                <span className="text-[9px] text-slate-400 dark:text-slate-500 font-mono mt-1 px-1">
+                <span className="text-[9px] text-slate-600 dark:text-slate-400 font-mono mt-1 px-1">
                   {msg.timestamp}
                 </span>
 

@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import { resolveImageSrc } from '../lib/imageAssets';
 import { useSectionText } from '../i18n/sectionText';
 import { arText } from '../i18n/sections/visualizers';
-import { CABINET_FORMATS, LED_MODULES, exactPitchMm, moduleById, pitchCode } from '../data/ledModules';
+import { blocksToSpan, buildingBlockMm, LED_MODULES, exactPitchMm, moduleById, pitchCode } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 import { moduleText } from '../i18n/sections/modules';
 
@@ -32,10 +32,14 @@ export const LEDWallARVisualizer: React.FC = () => {
   const isLight = theme === 'light';
 
   const [activeMode, setActiveMode] = useState<'camera_ar' | 'virtual_room'>('virtual_room');
-  const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [uploadedRoomUrl, setUploadedRoomUrl] = useState<string | null>(null);
   const roomPhotoInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadedRoomUrlRef = useRef<string | null>(null);
+  uploadedRoomUrlRef.current = uploadedRoomUrl;
+  useEffect(() => () => {
+    if (uploadedRoomUrlRef.current) URL.revokeObjectURL(uploadedRoomUrlRef.current);
+  }, []);
 
   // AR Screen Configuration State
   const [config, setConfig] = useState<ARWallConfig>({
@@ -73,9 +77,9 @@ export const LEDWallARVisualizer: React.FC = () => {
   const resolutionH = Math.round((config.heightM * 1000) / pitchMM);
 
   // Cabinet estimations (assuming standard 640x480mm or 500x500mm)
-  const arCabinet = CABINET_FORMATS[arSpec.cabinets[0]];
-  const cabinetsWide = Math.ceil(config.widthM / (arCabinet.widthMm / 1000));
-  const cabinetsHigh = Math.ceil(config.heightM / (arCabinet.heightMm / 1000));
+  const arCabinet = buildingBlockMm(arSpec);
+  const cabinetsWide = blocksToSpan(config.widthM, arCabinet.widthMm);
+  const cabinetsHigh = blocksToSpan(config.heightM, arCabinet.heightMm);
   const totalCabinets = cabinetsWide * cabinetsHigh;
 
   // Power load calculations
@@ -121,15 +125,13 @@ export const LEDWallARVisualizer: React.FC = () => {
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        videoRef.current.play();
+        videoRef.current.play().catch(() => { /* autoplay can be refused; the user can tap the video */ });
       }
-      setCameraActive(true);
       setActiveMode('camera_ar');
     } catch (err: any) {
       console.warn('Camera permission denied or unavailable:', err);
       setCameraError(v.cameraError);
       setActiveMode('virtual_room');
-      setCameraActive(false);
     }
   };
 
@@ -138,7 +140,6 @@ export const LEDWallARVisualizer: React.FC = () => {
       streamRef.current.getTracks().forEach(t => t.stop());
       streamRef.current = null;
     }
-    setCameraActive(false);
   };
 
   useEffect(() => {
@@ -649,7 +650,7 @@ export const LEDWallARVisualizer: React.FC = () => {
 
               <div className={`flex justify-between py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
                 <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{v.cabinets}</span>
-                <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{totalCabinets} units</span>
+                <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{arCabinet.isCabinet ? `${totalCabinets} units` : `${totalCabinets} × ${arCabinet.widthMm}×${arCabinet.heightMm} mm`}</span>
               </div>
 
               <div className={`flex justify-between py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>

@@ -20,8 +20,8 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [screenLocation, setScreenLocation] = useState('');
-  const [pixelPitch, setPixelPitch] = useState('P2.5 GOB');
+  const [screenLocation] = useState('');
+  const [pixelPitch] = useState('P2.5 GOB');
   const [controllerBrand, setControllerBrand] = useState<MaintenanceRequest['controllerBrand']>('NovaStar');
   const [issueType, setIssueType] = useState<MaintenanceRequest['issueType']>('Dead Pixels / Dark Modules');
   const [description, setDescription] = useState('');
@@ -34,6 +34,11 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        setSubmitError(m.readError);
+        e.target.value = '';
+        return;
+      }
       if (file.size > 500 * 1024) {
         setSubmitError(m.sizeError);
         e.target.value = '';
@@ -56,21 +61,21 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!clientName || !phone) return;
+    if (!clientName.trim() || !phone.trim()) return;
 
     setIsSubmitting(true);
     setSubmitError(null);
     try {
       const id = await onCaptureMaintenanceRequest({
-        clientName,
-        company: company || 'Commercial Venue',
-        phone,
-        email: email.trim().toLowerCase(),
-        screenLocation: screenLocation || 'Addis Ababa',
+        clientName: clientName.trim().slice(0, 120),
+        company: (company.trim() || 'Commercial Venue').slice(0, 160),
+        phone: phone.trim().slice(0, 40),
+        email: email.trim().toLowerCase().slice(0, 254),
+        screenLocation: (screenLocation.trim() || 'Addis Ababa').slice(0, 200),
         pixelPitch,
         controllerBrand,
         issueType,
-        description: description || `Reported ${issueType} on ${pixelPitch} screen with ${controllerBrand} processor.`,
+        description: description.trim().slice(0, 4000) || `Reported ${issueType} on ${pixelPitch} screen with ${controllerBrand} processor.`,
         urgency,
         ...(imagePreview ? { imageAttachment: imagePreview } : {})
       });
@@ -188,6 +193,8 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       type="text"
                       required
                       value={clientName}
+                      maxLength={120}
+                      pattern=".*\S.*"
                       onChange={(e) => setClientName(e.target.value)}
                       placeholder={m.namePlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -204,6 +211,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                     <input id="maint-company"
                       type="text"
                       value={company}
+                      maxLength={160}
                       onChange={(e) => setCompany(e.target.value)}
                       placeholder={m.companyPlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -224,6 +232,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       type="tel"
                       required
                       value={phone}
+                      maxLength={40}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+251 9..."
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -240,6 +249,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                     <input id="maint-email"
                       type="email"
                       value={email}
+                      maxLength={254}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@company.et"
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -324,6 +334,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                   <textarea id="maint-description"
                     rows={3}
                     value={description}
+                    maxLength={4000}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder={m.descriptionPlaceholder}
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none ${
@@ -375,7 +386,6 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                     <input
                       type="checkbox"
                       required
-                      defaultChecked
                       className="mt-0.5 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500 shrink-0"
                     />
                     <span>
@@ -387,7 +397,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-cyan-500 to-blue-600 hover:opacity-95 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                  className="w-full py-3 rounded-xl brand-gradient hover:opacity-95 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
                 >
                   <Send className="w-4 h-4" />
                   <span>{isSubmitting ? m.submitting : t.maintenance.submitBtn}</span>

@@ -2,17 +2,16 @@ import React, { useState } from 'react';
 import { LEDInquiry, SiteConfig } from '../types';
 import { Mail, Phone, MapPin, Send, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { fill, useSectionText } from '../i18n/sectionText';
+import { useSectionText } from '../i18n/sectionText';
 import { rfqText } from '../i18n/sections/forms';
 
 interface LEDRFQSectionProps {
   config: SiteConfig;
   onCaptureInquiry: (inquiry: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => Promise<void>;
   prefilledSeries?: string;
-  onOpenProfile?: () => void;
 }
 
-export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureInquiry, prefilledSeries, onOpenProfile }) => {
+export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureInquiry, prefilledSeries }) => {
   const { theme, t } = useApp();
   const r = useSectionText(rfqText);
   const isLight = theme === 'light';
@@ -21,7 +20,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
   const [company, setCompany] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [application, setApplication] = useState('Commercial Retail / Houses of Worship');
+  const [application] = useState('Commercial Retail / Houses of Worship');
   const [seriesInterest, setSeriesInterest] = useState(prefilledSeries || 'DEMAQ Shield-GOB Commercial Series');
   const [pixelPitch, setPixelPitch] = useState('P2.5');
   const [availabilityRequirement, setAvailabilityRequirement] = useState<LEDInquiry['availabilityRequirement']>('In-Stock Immediate (P2.5+)');
@@ -29,12 +28,11 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
   const [heightM, setHeightM] = useState<number>(2.7);
   const [installationType, setInstallationType] = useState<LEDInquiry['installationType']>('Wall Mounted');
   const [projectLocation, setProjectLocation] = useState('');
-  const [budgetRange, setBudgetRange] = useState('Official Quotation upon Request');
+  const [budgetRange] = useState('Official Quotation upon Request');
   const [details, setDetails] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [hasProfileLoaded, setHasProfileLoaded] = useState(false);
 
 
 
@@ -53,7 +51,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!clientName || !phone) return;
+    if (!clientName.trim() || !phone.trim()) return;
     // Firestore rules accept 0 < width/height <= 100 m; explain instead of failing with a generic error.
     if (!(widthM > 0 && widthM <= 100 && heightM > 0 && heightM <= 100)) {
       setSubmitError(r.sizeError);
@@ -64,20 +62,20 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
     setSubmitError(null);
     try {
       await onCaptureInquiry({
-        clientName,
-        company: company || 'Commercial Client',
-        email: email.trim().toLowerCase(),
-        phone,
+        clientName: clientName.trim().slice(0, 120),
+        company: (company.trim() || 'Commercial Client').slice(0, 160),
+        email: email.trim().toLowerCase().slice(0, 254),
+        phone: phone.trim().slice(0, 40),
         application,
-        seriesInterest,
+        seriesInterest: seriesInterest.trim().slice(0, 160),
         pixelPitch,
         availabilityRequirement,
         dimensionsWidthM: widthM,
         dimensionsHeightM: heightM,
         installationType,
-        projectLocation: projectLocation || 'Addis Ababa',
+        projectLocation: (projectLocation.trim() || 'Addis Ababa').slice(0, 200),
         budgetRange,
-        details: details || `Quotation for ${widthM}m x ${heightM}m ${seriesInterest} (${pixelPitch}). Installation Site: ${projectLocation || 'Addis Ababa'}. Mount: ${installationType}. Requirement: ${availabilityRequirement}.`
+        details: (details.trim() || `Quotation for ${widthM}m x ${heightM}m ${seriesInterest.trim()} (${pixelPitch}). Installation Site: ${projectLocation.trim() || 'Addis Ababa'}. Mount: ${installationType}. Requirement: ${availabilityRequirement}.`).slice(0, 4000)
       });
       setSubmitted(true);
     } catch (error) {
@@ -170,25 +168,6 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
           }`}>
             {!submitted ? (
               <form onSubmit={handleSubmit} className="space-y-4">
-                {/* Fast RFQ Profile Banner */}
-                {hasProfileLoaded && (
-                  <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold">{r.fastActive}</span>
-                      <span className="text-slate-300">{fill(r.prefilled, { company: company || r.profileFallback, location: projectLocation || r.defaultCity })}</span>
-                    </div>
-                    {onOpenProfile && (
-                      <button
-                        type="button"
-                        onClick={onOpenProfile}
-                        className="text-[11px] underline font-mono text-cyan-300 hover:text-white cursor-pointer"
-                      >
-                        {r.editProfile}
-                      </button>
-                    )}
-                  </div>
-                )}
-
                 {/* Direct DM / Call Banner */}
                 <div className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="text-slate-300">
@@ -221,6 +200,8 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       type="text"
                       required
                       value={clientName}
+                      maxLength={120}
+                      pattern=".*\S.*"
                       onChange={(e) => setClientName(e.target.value)}
                       placeholder={r.namePlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -237,6 +218,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     <input id="rfq-company"
                       type="text"
                       value={company}
+                      maxLength={160}
                       onChange={(e) => setCompany(e.target.value)}
                       placeholder={r.companyPlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -257,6 +239,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       type="tel"
                       required
                       value={phone}
+                      maxLength={40}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+251 9..."
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -273,6 +256,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     <input id="rfq-email"
                       type="email"
                       value={email}
+                      maxLength={254}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@organization.et"
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -294,6 +278,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       type="text"
                       required
                       value={projectLocation}
+                      maxLength={200}
                       onChange={(e) => setProjectLocation(e.target.value)}
                       placeholder={r.venuePlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -333,6 +318,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     <input id="rfq-hardware-platform"
                       type="text"
                       value={seriesInterest}
+                      maxLength={160}
                       onChange={(e) => setSeriesInterest(e.target.value)}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none ${
                         isLight
@@ -390,6 +376,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                   <textarea id="rfq-notes"
                     rows={3}
                     value={details}
+                    maxLength={4000}
                     onChange={(e) => setDetails(e.target.value)}
                     placeholder={r.notesPlaceholder}
                     className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none ${
@@ -406,7 +393,6 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     <input
                       type="checkbox"
                       required
-                      defaultChecked
                       className="mt-0.5 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500 shrink-0"
                     />
                     <span>
@@ -418,7 +404,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 via-cyan-500 to-blue-600 hover:opacity-95 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                  className="w-full py-3 rounded-xl brand-gradient hover:opacity-95 text-slate-950 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
                 >
                   <Send className="w-4 h-4" aria-hidden="true" />
                   <span>{isSubmitting ? r.submitting : t.rfq.submitBtn}</span>

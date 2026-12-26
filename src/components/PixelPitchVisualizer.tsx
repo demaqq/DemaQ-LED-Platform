@@ -83,7 +83,6 @@ export const PixelPitchVisualizer: React.FC = () => {
           {PITCH_LIST.map((p) => {
             const isOptimum = distanceM >= p.minM && distanceM <= p.optM * 1.5;
             const isTooClose = distanceM < p.minM;
-            const isFarther = distanceM > p.optM * 1.5;
 
             return (
               <div

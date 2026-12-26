@@ -65,3 +65,11 @@ describe('chatbot controller and playback topics', () => {
     expect(getExtensiveChatbotReply('4 x 3 m screen', 'en').reply).toContain('12.00 m²');
   });
 });
+
+describe('withTimeout', () => {
+  it('rejects a write that never settles and passes through one that does', async () => {
+    const { withTimeout } = await import('../lib/withTimeout');
+    await expect(withTimeout(new Promise(() => {}), 20, 'Quote request')).rejects.toThrow('Quote request timed out');
+    await expect(withTimeout(Promise.resolve('ok'), 20)).resolves.toBe('ok');
+  });
+});
