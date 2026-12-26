@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { LEDInquiry, SiteConfig } from '../types';
+import type { QuotePrefill } from '../lib/proformaRequest';
 import { Mail, Phone, MapPin, Send, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useSectionText } from '../i18n/sectionText';
@@ -9,9 +10,11 @@ interface LEDRFQSectionProps {
   config: SiteConfig;
   onCaptureInquiry: (inquiry: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => Promise<void>;
   prefilledSeries?: string;
+  /** A complete request handed over from the proforma builder. */
+  prefill?: QuotePrefill;
 }
 
-export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureInquiry, prefilledSeries }) => {
+export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureInquiry, prefilledSeries, prefill }) => {
   const { theme, t } = useApp();
   const r = useSectionText(rfqText);
   const isLight = theme === 'light';
@@ -48,6 +51,22 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
       }
     }
   }, [prefilledSeries]);
+
+  React.useEffect(() => {
+    if (!prefill) return;
+    setClientName(prefill.clientName);
+    setPhone(prefill.phone);
+    setCompany(prefill.company);
+    setProjectLocation(prefill.projectLocation);
+    setSeriesInterest(prefill.seriesInterest);
+    setPixelPitch(prefill.pixelPitch);
+    setAvailabilityRequirement(prefill.availabilityRequirement);
+    setWidthM(prefill.dimensionsWidthM);
+    setHeightM(prefill.dimensionsHeightM);
+    setDetails(prefill.details);
+    setSubmitted(false);
+    setSubmitError(null);
+  }, [prefill]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

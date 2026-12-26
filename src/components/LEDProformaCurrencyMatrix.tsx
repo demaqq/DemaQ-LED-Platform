@@ -1,495 +1,253 @@
 import React, { useState } from 'react';
-import { FileText, Printer, Copy, Check, ArrowRight, Sparkles, Sliders, MessageSquare, Phone } from 'lucide-react';
+import { Eye, Sliders, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { DemaqLogo } from './DemaqLogo';
-import { LED_MODULES, exactPitchMm, pitchCode, type LEDModuleSpec } from '../data/ledModules';
+import { LED_MODULES, exactPitchMm, pitchCode } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 import { moduleText } from '../i18n/sections/modules';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { proformaText } from '../i18n/sections/forms';
-import { copyText } from '../lib/clipboard';
+import { PROFORMA_SIZE, isProformaSize, moduleName, screenBuild, type ProformaRequest, type QuotePrefill } from '../lib/proformaRequest';
+import { ProformaPreviewDialog } from './ProformaPreviewDialog';
 
 /** Every catalog module, finest first; indoor before outdoor at the same pitch. */
 const PROFORMA_SPECS = LED_MODULES.slice().sort((a, b) =>
   exactPitchMm(a) - exactPitchMm(b) || a.environment.localeCompare(b.environment) || a.technology.localeCompare(b.technology));
 
-const proformaPitchName = (spec: LEDModuleSpec) =>
-  `${pitchCode(spec)} ${spec.technology} ${spec.environment === 'outdoor' ? 'Outdoor' : 'Indoor'}`;
+const PRESETS = [
+  { id: 'small', widthM: 4.8, heightM: 2.7 },
+  { id: 'standard', widthM: 6.4, heightM: 3.6 },
+  { id: 'sanctuary', widthM: 9.6, heightM: 3.84 },
+  { id: 'dooh', widthM: 14, heightM: 6 }
+] as const;
 
 interface Props {
-  onTransferToRFQ?: (proformaDetails: string) => void;
+  onTransferToRFQ?: (prefill: QuotePrefill) => void;
 }
 
 export const LEDProformaCurrencyMatrix: React.FC<Props> = ({ onTransferToRFQ }) => {
   const { theme } = useApp();
   const p = useSectionText(proformaText);
+  const mt = useSectionText(moduleText);
+  const stock = useModuleStock();
   const isLight = theme === 'light';
 
-  // Proforma Specs State
-  const [widthM, setWidthM] = useState<number>(6.4);
-  const [heightM, setHeightM] = useState<number>(3.6);
-  const [selectedSpecId, setSelectedSpecId] = useState<string>('p2.5-gob');
-  const stock = useModuleStock();
-  const mt = useSectionText(moduleText);
-  const [clientName, setClientName] = useState<string>('');
-  const [companyName, setCompanyName] = useState<string>('');
-  const [locationName, setLocationName] = useState<string>('');
-  const [includeInstallation, setIncludeInstallation] = useState<boolean>(true);
-  const [includeStructure, setIncludeStructure] = useState<boolean>(true);
-  const [copyResult, setCopyResult] = useState<'copied' | 'failed' | null>(null);
-  const [vatIncluded, setVatIncluded] = useState<boolean>(true);
+  const [widthM, setWidthM] = useState(6.4);
+  const [heightM, setHeightM] = useState(3.6);
+  const [selectedSpecId, setSelectedSpecId] = useState('p2.5-gob');
+  const [structure, setStructure] = useState(true);
+  const [installation, setInstallation] = useState(true);
+  const [vat, setVat] = useState(true);
+  const [clientName, setClientName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [company, setCompany] = useState('');
+  const [location, setLocation] = useState('');
+  const [notes, setNotes] = useState('');
+  const [preview, setPreview] = useState<{ request: ProformaRequest; leadText: string; date: Date } | null>(null);
 
-  const activeSpec = PROFORMA_SPECS.find(spec => spec.id === selectedSpecId) ?? PROFORMA_SPECS[0];
-  const activeStock = stock(activeSpec);
-  const activePitch = {
-    pitch: proformaPitchName(activeSpec),
-    packaging: activeSpec.ledPackage,
-    leadTime: activeStock.leadEnglish
-  };
-  const leadTime = activeStock.leadText;
-  const areaM2 = Math.max(0.5, widthM * heightM);
-  const pitchMM = exactPitchMm(activeSpec);
+  const spec = PROFORMA_SPECS.find(item => item.id === selectedSpecId) ?? PROFORMA_SPECS[0];
+  const specStock = stock(spec);
+  const sizeOk = isProformaSize(widthM) && isProformaSize(heightM);
+  const build = sizeOk ? screenBuild(spec, widthM, heightM) : null;
 
-  // Pixel resolution
-  const resolutionW = Math.round((widthM * 1000) / pitchMM);
-  const resolutionH = Math.round((heightM * 1000) / pitchMM);
-
-  const proformaNumber = `DEMAQ-PF-2026-${Math.round(areaM2 * 100 + pitchMM * 10)}`;
-
-  // Quick Aspect Ratio Pre-sets
-  const handleApplyPreset = (presetW: number, presetH: number) => {
-    setWidthM(presetW);
-    setHeightM(presetH);
+  const openPreview = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!sizeOk || !clientName.trim() || !phone.trim()) return;
+    setPreview({
+      request: {
+        spec, widthM, heightM, structure, installation, vat, clientName, phone, company, location, notes,
+        leadTime: specStock.leadEnglish,
+        inStock: specStock.availability === 'in_stock'
+      },
+      leadText: specStock.leadText,
+      date: new Date()
+    });
   };
 
-  // WhatsApp formatted string generator
-  const getWhatsAppText = () => {
-    return `*DEMAQ DIGITAL SOLUTION — OFFICIAL PROFORMA REQUEST*
-📄 Specification Code: ${proformaNumber}
-👤 Client: ${clientName} (${companyName})
-📍 Installation Site: ${locationName}
+  const field = `w-full px-3.5 py-2.5 text-sm rounded-xl border transition-colors ${
+    isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-700 text-white'
+  }`;
+  const label = `block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`;
+  const heading = 'text-sm font-bold font-display text-cyan-700 dark:text-cyan-400';
+  const optional = <span className="font-normal text-slate-500 dark:text-slate-400"> ({p.optional})</span>;
 
-📐 *Screen Specifications:*
-• Pitch & Packaging: ${activePitch.pitch} (${activePitch.packaging})
-• Dimensions: ${widthM}m (W) × ${heightM}m (H) [${areaM2.toFixed(2)} m²]
-• Native Resolution: ${resolutionW} × ${resolutionH} px
-• Availability: ${activePitch.leadTime}
-• Structural Framework: ${includeStructure ? 'Steel sub-frame included' : 'By Client'}
-• Installation: ${includeInstallation ? 'Turnkey Rigging & Calibration Included' : 'Self-Install'}
-• Tax Compliance: ${vatIncluded ? '15% Official Ethiopian VAT' : 'Duty Free / Pre-Tax'}
-
-💰 *Requesting Official Price Quote:*
-Please send official itemized proforma invoice and delivery schedule to this WhatsApp chat or call me directly.
-
-• Warranty and spare modules: as stated in this proforma
-📞 Direct Hotline: +251 942 992 799 | contact@demaqdigital.com`;
-  };
-
-  const handleCopyProforma = async () => {
-    setCopyResult((await copyText(getWhatsAppText())) ? 'copied' : 'failed');
-    setTimeout(() => setCopyResult(null), 2500);
-  };
-
-  const handleWhatsAppSend = () => {
-    const text = getWhatsAppText();
-    const waUrl = `https://wa.me/251942992799?text=${encodeURIComponent(text)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-  };
+  const sizes = [
+    { id: 'width', text: p.width, aria: p.widthAria, value: widthM, set: setWidthM, sliderMin: 1.5, sliderMax: 24 },
+    { id: 'height', text: p.height, aria: p.heightAria, value: heightM, set: setHeightM, sliderMin: 1, sliderMax: 12 }
+  ];
+  const options = [
+    { text: p.optStructure, checked: structure, set: setStructure },
+    { text: p.optInstall, checked: installation, set: setInstallation },
+    { text: p.optVat, checked: vat, set: setVat }
+  ];
 
   return (
     <section id="proforma-matrix" className="py-20 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-        <div className="max-w-3xl">
-          <div className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 mb-2 uppercase tracking-wider flex items-center gap-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>{p.tag}</span>
-          </div>
-          <h2 className={`text-3xl sm:text-4xl font-extrabold font-display tracking-tight [text-wrap:balance] ${
-            isLight ? 'text-slate-900' : 'text-white'
-          }`}>
-            {p.title}
-          </h2>
-          <p className={`mt-3 text-sm sm:text-base leading-relaxed ${
-            isLight ? 'text-slate-600' : 'text-slate-300'
-          }`}>
-            {p.intro}
-          </p>
+      <div className="max-w-3xl mb-10">
+        <div className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 mb-2 uppercase tracking-wider flex items-center gap-2">
+          <Sparkles className="w-3.5 h-3.5 text-amber-500" aria-hidden="true" />
+          <span>{p.tag}</span>
         </div>
-
-        {/* Direct Contact Notice */}
-        <div className="flex flex-wrap items-center gap-3 shrink-0 self-start md:self-auto">
-          <a
-            href="https://wa.me/251942992799?text=Hello%20DemaQ%20team,%20I%20would%20like%20to%20request%20an%20official%20proforma%20quote%20for%20an%20LED%20display."
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-mono font-bold flex items-center gap-1.5 transition-all shadow-xs"
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>{p.whatsapp}</span>
-          </a>
-
-          <a
-            href="tel:+251942992799"
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-mono font-bold flex items-center gap-1.5 transition-all border border-slate-700"
-          >
-            <Phone className="w-3.5 h-3.5 text-cyan-400" />
-            <span>+251 942 992 799</span>
-          </a>
-        </div>
+        <h2 className={`text-3xl sm:text-4xl font-extrabold font-display tracking-tight [text-wrap:balance] ${isLight ? 'text-slate-900' : 'text-white'}`}>
+          {p.title}
+        </h2>
+        <p className={`mt-3 text-sm sm:text-base leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>{p.intro}</p>
       </div>
 
-      {/* Main Grid: Interactive Controls & Live Printable Proforma */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Interactive Screen Parameter Controls (5 cols) */}
-        <div className={`lg:col-span-5 p-6 rounded-3xl border space-y-6 ${
-          isLight ? 'bg-white border-slate-200 shadow-sm' : 'bg-slate-950 border-slate-800 shadow-xl'
-        }`}>
-          <div>
-            <h3 className="text-sm font-bold font-display uppercase tracking-wider text-cyan-600 dark:text-cyan-400 mb-1 flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-cyan-500" />
-              <span>{p.step1}</span>
-            </h3>
-            <p className="text-xs text-slate-400">{p.step1Hint}</p>
-          </div>
+      <form
+        id="proforma-form"
+        onSubmit={openPreview}
+        className={`rounded-3xl border p-5 sm:p-8 ${isLight ? 'bg-white border-slate-200 shadow-sm text-slate-900' : 'bg-slate-950 border-slate-800 shadow-xl text-slate-100'}`}
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-8">
+          <div className="space-y-8 min-w-0">
+            <fieldset className="space-y-4 min-w-0">
+              <legend className={`${heading} flex items-center gap-2`}>
+                <Sliders className="w-4 h-4" aria-hidden="true" />
+                <span>{p.step1}</span>
+              </legend>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{p.step1Hint}</p>
 
-          {/* Quick Presets */}
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={() => handleApplyPreset(4.8, 2.7)}
-              className="px-2.5 py-1 rounded-lg border text-xs font-mono hover:border-cyan-500 transition-colors"
-            >
-              {p.presets.small} (4.8 × 2.7m)
-            </button>
-            <button
-              onClick={() => handleApplyPreset(6.4, 3.6)}
-              className="px-2.5 py-1 rounded-lg border text-xs font-mono hover:border-cyan-500 transition-colors bg-cyan-500/10 border-cyan-500/40 text-cyan-300"
-            >
-              {p.presets.standard} (6.4 × 3.6m)
-            </button>
-            <button
-              onClick={() => handleApplyPreset(9.6, 3.84)}
-              className="px-2.5 py-1 rounded-lg border text-xs font-mono hover:border-cyan-500 transition-colors"
-            >
-              {p.presets.sanctuary} (9.6 × 3.84m)
-            </button>
-            <button
-              onClick={() => handleApplyPreset(14.0, 6.0)}
-              className="px-2.5 py-1 rounded-lg border text-xs font-mono hover:border-cyan-500 transition-colors"
-            >
-              {p.presets.dooh} (14 × 6m)
-            </button>
-          </div>
-
-          {/* Sliders for Width & Height */}
-          <div className="space-y-4">
-            <div>
-              <div className="flex justify-between text-xs font-mono mb-1.5">
-                <span className="text-slate-400">{p.width}</span>
-                <span className="font-bold text-cyan-400">{widthM.toFixed(2)} m</span>
+              <div className="flex flex-wrap gap-2">
+                {PRESETS.map(preset => {
+                  const active = preset.widthM === widthM && preset.heightM === heightM;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => { setWidthM(preset.widthM); setHeightM(preset.heightM); }}
+                      className={`px-3 py-2 rounded-lg border text-xs transition-colors cursor-pointer hover:border-cyan-500 ${
+                        active
+                          ? 'bg-cyan-500/10 border-cyan-500 text-cyan-700 dark:text-cyan-300 font-semibold'
+                          : 'border-slate-300 dark:border-slate-700'
+                      }`}
+                    >
+                      {p.presets[preset.id]} ({preset.widthM} × {preset.heightM} m)
+                    </button>
+                  );
+                })}
               </div>
-              <input
-                type="range"
-                aria-label={p.widthAria}
-                min="1.5"
-                max="24.0"
-                step="0.1"
-                value={widthM}
-                onChange={(e) => setWidthM(parseFloat(e.target.value))}
-                className="w-full accent-cyan-500"
-              />
-            </div>
 
-            <div>
-              <div className="flex justify-between text-xs font-mono mb-1.5">
-                <span className="text-slate-400">{p.height}</span>
-                <span className="font-bold text-cyan-400">{heightM.toFixed(2)} m</span>
-              </div>
-              <input
-                type="range"
-                aria-label={p.heightAria}
-                min="1.0"
-                max="12.0"
-                step="0.1"
-                value={heightM}
-                onChange={(e) => setHeightM(parseFloat(e.target.value))}
-                className="w-full accent-cyan-500"
-              />
-            </div>
-          </div>
+              {sizes.map(size => (
+                <div key={size.id}>
+                  <div className="flex items-center justify-between gap-3 mb-2">
+                    <label htmlFor={`proforma-${size.id}`} className="text-xs font-medium text-slate-700 dark:text-slate-300">{size.text}</label>
+                    <input
+                      id={`proforma-${size.id}`}
+                      type="number"
+                      inputMode="decimal"
+                      step="any"
+                      min={PROFORMA_SIZE.min}
+                      max={PROFORMA_SIZE.max}
+                      required
+                      value={Number.isFinite(size.value) ? size.value : ''}
+                      onChange={e => size.set(e.target.value === '' ? Number.NaN : e.target.valueAsNumber)}
+                      className={`${field} !w-28 text-right tabular-nums`}
+                    />
+                  </div>
+                  <input
+                    type="range"
+                    aria-label={size.aria}
+                    min={size.sliderMin}
+                    max={size.sliderMax}
+                    step="0.1"
+                    value={Number.isFinite(size.value) ? size.value : size.sliderMin}
+                    onChange={e => size.set(e.target.valueAsNumber)}
+                    className="w-full accent-cyan-500"
+                  />
+                </div>
+              ))}
+            </fieldset>
 
-          {/* Pitch & Packaging Selection */}
-          <div className="space-y-2">
-            <label className="text-xs font-mono font-bold text-slate-400 block uppercase">
-              {p.step2}
-            </label>
-            <div className="relative">
-              <select
-                aria-label={p.pitchAria}
-                value={activeSpec.id}
-                onChange={(e) => setSelectedSpecId(e.target.value)}
-                className={`w-full p-3 rounded-xl border text-xs font-mono transition-colors outline-hidden cursor-pointer ${
-                  isLight ? 'bg-slate-50 border-slate-300 text-slate-900' : 'bg-slate-900 border-slate-700 text-slate-100'
-                }`}
-              >
-                {PROFORMA_SPECS.map((spec) => (
-                  <option key={spec.id} value={spec.id}>
-                    {pitchCode(spec)} — {spec.technology} · {mt.env[spec.environment]} · {spec.ledPackage} ({stock(spec).availability === 'in_stock' ? p.inStock : p.customImport})
+            <fieldset className="space-y-3 min-w-0">
+              <legend className={heading}>{p.step2}</legend>
+              <select aria-label={p.pitchAria} value={spec.id} onChange={e => setSelectedSpecId(e.target.value)} className={`${field} cursor-pointer`}>
+                {PROFORMA_SPECS.map(item => (
+                  <option key={item.id} value={item.id}>
+                    {pitchCode(item)} — {item.technology} · {mt.env[item.environment]} · {item.ledPackage} ({stock(item).availability === 'in_stock' ? p.inStock : p.customImport})
                   </option>
                 ))}
               </select>
-            </div>
 
-            <div className={`flex items-center justify-between text-[11px] font-mono p-2.5 rounded-xl border ${
-              isLight ? 'bg-cyan-50 border-cyan-200 text-cyan-900' : 'bg-cyan-950/40 border-cyan-800/40 text-cyan-300'
-            }`}>
-              <span>{p.delivery}</span>
-              <strong className={isLight ? 'text-emerald-800' : 'text-emerald-400'}>{leadTime}</strong>
-            </div>
+              <div aria-live="polite" className={`text-xs p-4 rounded-xl border ${isLight ? 'bg-cyan-50 border-cyan-200' : 'bg-cyan-950/40 border-cyan-800/40'}`}>
+                {build ? (
+                  <dl className="space-y-2">
+                    <SummaryRow name={p.buildSize} value={`${build.size} m · ${fill(build.isCabinet ? p.cabinets : p.modules, { w: build.across, h: build.down })}`} />
+                    <SummaryRow name={p.resolution} value={`${build.pixelsW} × ${build.pixelsH} px`} />
+                    <SummaryRow name={p.delivery} value={specStock.leadText} />
+                  </dl>
+                ) : (
+                  <p>{fill(p.sizeError, { min: PROFORMA_SIZE.min, max: PROFORMA_SIZE.max })}</p>
+                )}
+              </div>
+            </fieldset>
           </div>
 
-          {/* Line Item Inclusions */}
-          <div className="space-y-2 pt-2 border-t border-slate-800">
-            <span className="text-xs font-mono text-slate-400 block uppercase">{p.step3}</span>
-            <div className="space-y-2">
-              <label className="flex items-center gap-2.5 text-xs cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={includeStructure}
-                  onChange={(e) => setIncludeStructure(e.target.checked)}
-                  className="rounded text-cyan-500 accent-cyan-500"
-                />
-                <span>{p.optStructure}</span>
-              </label>
+          <div className="space-y-8 min-w-0">
+            <fieldset className="space-y-1 min-w-0">
+              <legend className={`${heading} mb-2`}>{p.step3}</legend>
+              {options.map(option => (
+                <label key={option.text} className="flex items-start gap-2.5 py-1.5 text-sm cursor-pointer">
+                  <input type="checkbox" checked={option.checked} onChange={e => option.set(e.target.checked)} className="mt-0.5 w-4 h-4 shrink-0 accent-cyan-500" />
+                  <span>{option.text}</span>
+                </label>
+              ))}
+            </fieldset>
 
-              <label className="flex items-center gap-2.5 text-xs cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={includeInstallation}
-                  onChange={(e) => setIncludeInstallation(e.target.checked)}
-                  className="rounded text-cyan-500 accent-cyan-500"
-                />
-                <span>{p.optInstall}</span>
-              </label>
-
-              <label className="flex items-center gap-2.5 text-xs cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={vatIncluded}
-                  onChange={(e) => setVatIncluded(e.target.checked)}
-                  className="rounded text-cyan-500 accent-cyan-500"
-                />
-                <span>{p.optVat}</span>
-              </label>
-            </div>
-          </div>
-
-          {/* Client Details for Proforma */}
-          <div className="space-y-3 pt-2 border-t border-slate-800">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-slate-400 block uppercase">{p.recipient}</span>
-              <span className="text-[10px] font-mono text-cyan-400">{p.synced}</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="text"
-                placeholder={p.clientPlaceholder}
-                value={clientName}
-                onChange={(e) => setClientName(e.target.value)}
-                className={`p-2 rounded-lg border text-xs ${isLight ? 'bg-slate-50 border-slate-300' : 'bg-slate-900 border-slate-700 text-white'}`}
-              />
-              <input
-                type="text"
-                placeholder={p.companyPlaceholder}
-                value={companyName}
-                onChange={(e) => setCompanyName(e.target.value)}
-                className={`p-2 rounded-lg border text-xs ${isLight ? 'bg-slate-50 border-slate-300' : 'bg-slate-900 border-slate-700 text-white'}`}
-              />
-            </div>
-            <input
-              type="text"
-              placeholder={p.addressPlaceholder}
-              value={locationName}
-              onChange={(e) => setLocationName(e.target.value)}
-              className={`w-full p-2 rounded-lg border text-xs ${isLight ? 'bg-slate-50 border-slate-300' : 'bg-slate-900 border-slate-700 text-white'}`}
-            />
-          </div>
-        </div>
-
-        {/* Right Column: Formal Printable Proforma Invoice Preview (7 cols) */}
-        <div className={`lg:col-span-7 rounded-3xl border overflow-hidden shadow-2xl transition-colors ${
-          isLight ? 'bg-white border-slate-300 text-slate-900' : 'bg-slate-900/90 border-slate-700 text-slate-100'
-        }`}>
-          {/* Proforma Action Bar */}
-          <div className={`px-6 py-3.5 border-b flex flex-wrap items-center justify-between gap-3 text-xs font-mono ${
-            isLight ? 'bg-slate-100 border-slate-200' : 'bg-slate-950 border-slate-800'
-          }`}>
-            <div className="flex items-center gap-2 text-cyan-500 font-bold">
-              <FileText className="w-4 h-4" />
-              <span>{p.docTitle}</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleCopyProforma}
-                className="px-3 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors cursor-pointer hover:bg-slate-800"
-              >
-                {copyResult === 'copied' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-cyan-400" />}
-                <span aria-live="polite">{copyResult === 'copied' ? p.copied : copyResult === 'failed' ? p.copyFailed : p.copy}</span>
-              </button>
-
-              <button
-                onClick={() => window.print()}
-                aria-label={p.printAria}
-                className="px-3 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors cursor-pointer hover:bg-slate-800"
-              >
-                <Printer className="w-3.5 h-3.5 text-amber-400" />
-                <span className="hidden sm:inline">{p.print}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Official Proforma Document Body */}
-          <div className="p-6 sm:p-8 space-y-6">
-            {/* Document Header */}
-            <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-              <div>
-                <DemaqLogo />
-                <p className="text-[11px] font-mono text-slate-400 mt-1">
-                  {p.companyLine}<br />
-                  {p.addressLine}
-                </p>
-              </div>
-
-              <div className="text-left sm:text-right font-mono text-xs">
-                <div className="font-bold text-sm text-cyan-500">{proformaNumber}</div>
-                <div className="text-slate-400 mt-0.5">{fill(p.date, { date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) })}</div>
-                <div className="text-slate-400">{p.validity}</div>
-              </div>
-            </div>
-
-            {/* Bill To & Project Info */}
-            <div className="grid grid-cols-2 gap-4 text-xs font-mono p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
-              <div>
-                <span className="text-slate-400 uppercase text-[10px] block">{p.preparedFor}</span>
-                <div className="font-bold text-sm mt-0.5">{clientName}</div>
-                <div className="text-slate-400">{companyName}</div>
-                <div className="text-slate-400">{locationName}</div>
-              </div>
-
-              <div>
-                <span className="text-slate-400 uppercase text-[10px] block">{p.canvas}</span>
-                <div className="font-bold text-sm mt-0.5">{widthM}m × {heightM}m ({areaM2.toFixed(2)} m²)</div>
-                <div className="text-cyan-500 font-bold">{activePitch.pitch} ({activePitch.packaging})</div>
-                <div className="text-slate-400">{fill(p.native, { w: resolutionW, h: resolutionH })}</div>
-              </div>
-            </div>
-
-            {/* Line Items Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs font-mono">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-400">
-                    <th className="py-2.5">{p.thItem}</th>
-                    <th className="py-2.5 text-center">{p.thQty}</th>
-                    <th className="py-2.5 text-right">{p.thStatus}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-                  <tr>
-                    <td className="py-3">
-                      <div className="font-bold text-slate-800 dark:text-white">{fill(p.panels, { pitch: activePitch.pitch })}</div>
-                      <div className="text-[11px] text-slate-400">{fill(p.panelsDetail, { packaging: activePitch.packaging })}</div>
-                    </td>
-                    <td className="py-3 text-center">{areaM2.toFixed(2)} m²</td>
-                    <td className="py-3 text-right font-bold text-cyan-400">{p.quotedOnRequest}</td>
-                  </tr>
-
-                  <tr>
-                    <td className="py-3">
-                      <div className="font-bold text-slate-800 dark:text-white">{p.controller}</div>
-                      <div className="text-[11px] text-slate-400">{p.controllerDetail}</div>
-                    </td>
-                    <td className="py-3 text-center">{p.oneSet}</td>
-                    <td className="py-3 text-right font-bold text-slate-300">{p.includedInProforma}</td>
-                  </tr>
-
-                  {includeStructure && (
-                    <tr>
-                      <td className="py-3">
-                        <div className="font-bold text-slate-800 dark:text-white">{p.structure}</div>
-                        <div className="text-[11px] text-slate-400">{p.structureDetail}</div>
-                      </td>
-                      <td className="py-3 text-center">{p.turnkey}</td>
-                      <td className="py-3 text-right font-bold text-slate-300">{p.siteQuote}</td>
-                    </tr>
-                  )}
-
-                  {includeInstallation && (
-                    <tr>
-                      <td className="py-3">
-                        <div className="font-bold text-slate-800 dark:text-white">{p.install}</div>
-                        <div className="text-[11px] text-slate-400">{p.installDetail}</div>
-                      </td>
-                      <td className="py-3 text-center">{p.oneJob}</td>
-                      <td className="py-3 text-right font-bold text-slate-300">{p.siteAssessment}</td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Financial Summary Box */}
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2 font-mono text-xs">
-              <div className="p-4 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
-                <div className="flex items-center justify-between text-slate-300 font-bold">
-                  <span>{p.policy}</span>
-                  <span className="text-emerald-400 font-mono">{p.policyChannels}</span>
+            <fieldset className="min-w-0">
+              <legend className={`${heading} mb-3`}>{p.recipient}</legend>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="proforma-name" className={label}>{p.clientPlaceholder} *</label>
+                  <input id="proforma-name" type="text" required pattern=".*\S.*" maxLength={120} autoComplete="name" value={clientName} onChange={e => setClientName(e.target.value)} className={field} />
                 </div>
-                <p className="text-[11px] text-slate-300 leading-relaxed">
-                  {p.policyText}
-                </p>
+                <div>
+                  <label htmlFor="proforma-phone" className={label}>{p.phoneLabel} *</label>
+                  <input id="proforma-phone" type="tel" required pattern=".*[0-9].*" maxLength={40} autoComplete="tel" placeholder="+251 9..." value={phone} onChange={e => setPhone(e.target.value)} className={field} />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="proforma-company" className={label}>{p.companyPlaceholder}{optional}</label>
+                  <input id="proforma-company" type="text" maxLength={160} autoComplete="organization" value={company} onChange={e => setCompany(e.target.value)} className={field} />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="proforma-location" className={label}>{p.addressPlaceholder}{optional}</label>
+                  <input id="proforma-location" type="text" maxLength={200} value={location} onChange={e => setLocation(e.target.value)} className={field} />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="proforma-notes" className={label}>{p.notesLabel}{optional}</label>
+                  <textarea id="proforma-notes" rows={3} maxLength={500} value={notes} onChange={e => setNotes(e.target.value)} className={field} />
+                </div>
               </div>
-            </div>
-
-            {/* Terms & Warranty */}
-            <div className="text-[10px] font-mono text-slate-400 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
-              <div>🛡️ <strong>{p.warrantyLabel}</strong> {p.warrantyText}</div>
-              <div>⚡ <strong>{p.powerLabel}</strong> {p.powerText}</div>
-              <div>🚚 <strong>{p.leadLabel}</strong> {fill(p.leadText, { lead: leadTime })}</div>
-            </div>
-
-            {/* Action Bar */}
-            <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <button
-                onClick={handleWhatsAppSend}
-                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>{p.sendWhatsapp}</span>
-              </button>
-
-              <a
-                href="tel:+251942992799"
-                className="w-full sm:w-auto px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors border border-slate-700"
-              >
-                <Phone className="w-4 h-4 text-cyan-400" />
-                <span>{p.callDesk} (+251 942 992 799)</span>
-              </a>
-
-              {onTransferToRFQ && (
-                <button
-                  onClick={() => onTransferToRFQ(`${companyName} Proforma Request: ${activePitch.pitch} (${widthM}m × ${heightM}m, Installation: ${locationName})`)}
-                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg"
-                >
-                  <span>{p.submitRfq}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              )}
-            </div>
+            </fieldset>
           </div>
         </div>
-      </div>
+
+        <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="text-xs text-slate-600 dark:text-slate-400 max-w-md">
+            {build && <strong className="block text-sm text-slate-900 dark:text-white mb-1">{moduleName(spec)} · {build.size} m</strong>}
+            {p.previewHint}
+          </div>
+          <button type="submit" className="w-full sm:w-auto shrink-0 px-6 py-3 rounded-xl brand-gradient hover:opacity-95 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-md">
+            <Eye className="w-4 h-4" aria-hidden="true" />
+            <span>{p.previewButton}</span>
+          </button>
+        </div>
+      </form>
+
+      {preview && (
+        <ProformaPreviewDialog
+          {...preview}
+          onClose={() => setPreview(null)}
+          onUseWebsiteForm={onTransferToRFQ && (prefill => { setPreview(null); onTransferToRFQ(prefill); })}
+        />
+      )}
     </section>
   );
 };
+
+const SummaryRow = ({ name, value }: { name: string; value: string }) => (
+  <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+    <dt className="text-slate-600 dark:text-slate-300">{name}</dt>
+    <dd className="font-semibold tabular-nums">{value}</dd>
+  </div>
+);

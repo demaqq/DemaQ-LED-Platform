@@ -932,3 +932,26 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* Printing from the proforma preview: only the request document, in ink on white, over as many pages as it needs. */
+@media print {
+  html.print-proforma { overflow: visible !important; }
+  html.print-proforma body *:not(:has(#proforma-document)):not(#proforma-document):not(#proforma-document *) { display: none !important; }
+  html.print-proforma body,
+  html.print-proforma body *:has(#proforma-document),
+  html.print-proforma #proforma-document {
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+  html.print-proforma, html.print-proforma body { background: #fff !important; }
+  html.print-proforma body *:has(#proforma-document) { display: block !important; background: #fff !important; }
+  html.print-proforma #proforma-document, html.print-proforma #proforma-document * { color: #0f172a !important; border-color: #cbd5e1 !important; }
+}

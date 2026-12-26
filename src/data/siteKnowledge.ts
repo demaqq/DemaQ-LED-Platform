@@ -59,7 +59,7 @@ export const WEBSITE_TOOLS: ReadonlyArray<{ id: string; name: string; does: stri
   { id: 'maintenance', name: 'Maintenance Portal', does: 'report a fault or book service; urgent issues can go to WhatsApp' },
   { id: 'case-studies', name: 'Case Studies', does: 'verified completed projects (only published after project details and photo permission are confirmed)' },
   { id: 'blog', name: 'Blog', does: 'reviewed technical guides and articles' },
-  { id: 'proforma-matrix', name: 'Proforma Generator', does: 'prepare a commercial proforma request' },
+  { id: 'proforma-matrix', name: 'Proforma Generator', does: 'enter a screen and contact details, preview the proforma request, and send it on Telegram or WhatsApp' },
   { id: 'rfq', name: 'Request a Quote', does: 'send project details to the sales desk for a written quotation' }
 ];
 
