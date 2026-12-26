@@ -4,7 +4,8 @@
  */
 
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
-import { SUBMIT_TIMEOUT_MS, withTimeout } from './lib/withTimeout';
+import { SUBMIT_TIMEOUT_MS } from './lib/withTimeout';
+import { createRetrySafeSubmit } from './lib/retrySafeSubmit';
 import type { PublishedContent } from './data/siteKnowledge';
 import {
   SiteConfig, LEDInquiry, MaintenanceRequest, PortfolioItem,
@@ -348,27 +349,24 @@ export default function App() {
 
   const handleNavigate = (sectionId: string) => scrollToSection(sectionId);
 
-  // A submit that times out may still be committed later by Firestore's offline queue. Reusing the
-  // id until a write succeeds makes the user's retry overwrite that write instead of duplicating it.
-  const pendingInquiryId = useRef<string | null>(null);
-  const pendingRepairId = useRef<string | null>(null);
+  const [submitInquiry] = useState(() => createRetrySafeSubmit<LEDInquiry>(SUBMIT_TIMEOUT_MS, 'Quote request'));
+  const [submitRepair] = useState(() => createRetrySafeSubmit<MaintenanceRequest>(SUBMIT_TIMEOUT_MS, 'Repair request'));
 
   const handleCaptureInquiry = async (data: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => {
-    const newInquiry: LEDInquiry = {
-      ...data,
-      id: (pendingInquiryId.current ??= `rfq-${crypto.randomUUID()}`),
-      email: data.email.trim().toLowerCase(),
-      timestamp: new Date().toISOString(),
-      status: 'new'
-    };
-
     const { auth, db, doc, setDoc } = await loadFirebase();
-    await withTimeout(setDoc(doc(db, 'inquiries', newInquiry.id), {
-      ...newInquiry,
-      ownerUid: auth.currentUser?.uid ?? null
-    }), SUBMIT_TIMEOUT_MS, 'Quote request');
-    pendingInquiryId.current = null;
-    setInquiries((prev) => [newInquiry, ...prev]);
+    const ownerUid = auth.currentUser?.uid ?? null;
+    const newInquiry = await submitInquiry(JSON.stringify([ownerUid, data]), async () => {
+      const inquiry: LEDInquiry = {
+        ...data,
+        id: `rfq-${crypto.randomUUID()}`,
+        email: data.email.trim().toLowerCase(),
+        timestamp: new Date().toISOString(),
+        status: 'new'
+      };
+      await setDoc(doc(db, 'inquiries', inquiry.id), { ...inquiry, ownerUid });
+      return inquiry;
+    });
+    setInquiries((prev) => [newInquiry, ...prev.filter((item) => item.id !== newInquiry.id)]);
     dispatchAlert(newInquiry);
   };
 
@@ -397,24 +395,25 @@ export default function App() {
   };
 
   const handleCaptureMaintenanceRequest = async (data: Omit<MaintenanceRequest, 'id' | 'timestamp' | 'status'>) => {
-    const newRequest: MaintenanceRequest = {
-      ...data,
-      id: (pendingRepairId.current ??= `MAINT-${crypto.randomUUID()}`),
-      email: data.email.trim().toLowerCase(),
-      timestamp: new Date().toISOString(),
-      status: 'pending_quote'
-    };
-
-    const { imageAttachment, ...requestFields } = newRequest;
     const { auth, db, doc, setDoc } = await loadFirebase();
-    const firestoreRequest = {
-      ...requestFields,
-      ...(imageAttachment ? { imageAttachment } : {}),
-      ownerUid: auth.currentUser?.uid ?? null
-    };
-    await withTimeout(setDoc(doc(db, 'maintenanceRequests', newRequest.id), firestoreRequest), SUBMIT_TIMEOUT_MS, 'Repair request');
-    pendingRepairId.current = null;
-    setMaintenanceRequests((prev) => [newRequest, ...prev]);
+    const ownerUid = auth.currentUser?.uid ?? null;
+    const newRequest = await submitRepair(JSON.stringify([ownerUid, data]), async () => {
+      const request: MaintenanceRequest = {
+        ...data,
+        id: `MAINT-${crypto.randomUUID()}`,
+        email: data.email.trim().toLowerCase(),
+        timestamp: new Date().toISOString(),
+        status: 'pending_quote'
+      };
+      const { imageAttachment, ...requestFields } = request;
+      await setDoc(doc(db, 'maintenanceRequests', request.id), {
+        ...requestFields,
+        ...(imageAttachment ? { imageAttachment } : {}),
+        ownerUid
+      });
+      return request;
+    });
+    setMaintenanceRequests((prev) => [newRequest, ...prev.filter((item) => item.id !== newRequest.id)]);
 
     if (isAdminAuthenticated) {
       setActiveToastAlert({

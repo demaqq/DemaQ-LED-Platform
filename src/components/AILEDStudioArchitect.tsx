@@ -21,7 +21,7 @@ import { useApp } from '../context/AppContext';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { architectText } from '../i18n/sections/architect';
 import { pickArchitectModule } from '../lib/architectRules';
-import { buildingBlockMm, exactPitchMm, moduleById, pitchCode } from '../data/ledModules';
+import { blocksToSpan, buildingBlockMm, exactPitchMm, moduleById, pitchCode } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 
 export type VenueType =
@@ -235,7 +235,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
       const totalPixels = resW * resH;
 
       const cabinet = buildingBlockMm(spec);
-      const cabinets = Math.ceil(targetW / (cabinet.widthMm / 1000)) * Math.ceil(targetH / (cabinet.heightMm / 1000));
+      const cabinets = blocksToSpan(targetW, cabinet.widthMm) * blocksToSpan(targetH, cabinet.heightMm);
 
       const avgKw = +((area * spec.powerWPerM2.avg) / 1000).toFixed(2);
       const peakKw = +((area * spec.powerWPerM2.max) / 1000).toFixed(2);

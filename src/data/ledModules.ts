@@ -184,6 +184,10 @@ export const buildingBlockMm = (spec: Pick<LEDModuleSpec, 'cabinets' | 'module'>
     : { widthMm: spec.module.widthMm, heightMm: spec.module.heightMm, isCabinet: false };
 };
 
+/** Blocks needed to span a length. Works in whole 0.01 mm so 4.2 m / 600 mm is 7, not 8 from float error. */
+export const blocksToSpan = (lengthM: number, blockMm: number) =>
+  Math.ceil(Math.round(lengthM * 100_000) / Math.round(blockMm * 100));
+
 /** Viewing distance rule of thumb: ≈1 m per mm of pitch minimum, ≈2.5 m per mm comfortable. */
 export const viewingDistanceM = (pitchMm: number) => ({ min: round(pitchMm, 1), comfortable: round(pitchMm * 2.5, 1) });
 

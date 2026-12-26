@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import { resolveImageSrc } from '../lib/imageAssets';
 import { useSectionText } from '../i18n/sectionText';
 import { arText } from '../i18n/sections/visualizers';
-import { buildingBlockMm, LED_MODULES, exactPitchMm, moduleById, pitchCode } from '../data/ledModules';
+import { blocksToSpan, buildingBlockMm, LED_MODULES, exactPitchMm, moduleById, pitchCode } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 import { moduleText } from '../i18n/sections/modules';
 
@@ -78,8 +78,8 @@ export const LEDWallARVisualizer: React.FC = () => {
 
   // Cabinet estimations (assuming standard 640x480mm or 500x500mm)
   const arCabinet = buildingBlockMm(arSpec);
-  const cabinetsWide = Math.ceil(config.widthM / (arCabinet.widthMm / 1000));
-  const cabinetsHigh = Math.ceil(config.heightM / (arCabinet.heightMm / 1000));
+  const cabinetsWide = blocksToSpan(config.widthM, arCabinet.widthMm);
+  const cabinetsHigh = blocksToSpan(config.heightM, arCabinet.heightMm);
   const totalCabinets = cabinetsWide * cabinetsHigh;
 
   // Power load calculations

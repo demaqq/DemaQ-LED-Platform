@@ -1,5 +1,5 @@
 import { clampNumber, pickEnum } from './validation';
-import { buildingBlockMm, exactPitchMm, leadTimeEnglish, moduleById, pitchCode, resolveAvailability } from '../src/data/ledModules';
+import { blocksToSpan, buildingBlockMm, exactPitchMm, leadTimeEnglish, moduleById, pitchCode, resolveAvailability } from '../src/data/ledModules';
 import { pickArchitectModule } from '../src/lib/architectRules';
 
 export const VENUE_TYPES = [
@@ -131,7 +131,7 @@ export function buildRuleBasedProposal(input: ArchitectInput): ArchitectProposal
   const resW = Math.round((targetW * 1000) / recPitch);
   const resH = Math.round((targetH * 1000) / recPitch);
   const totalPixels = resW * resH;
-  const cabinets = Math.ceil(targetW / (block.widthMm / 1000)) * Math.ceil(targetH / (block.heightMm / 1000));
+  const cabinets = blocksToSpan(targetW, block.widthMm) * blocksToSpan(targetH, block.heightMm);
   const avgKw = +((area * spec.powerWPerM2.avg) / 1000).toFixed(2);
   const peakKw = +((area * spec.powerWPerM2.max) / 1000).toFixed(2);
   const { primary, ...controllerEcosystems } = selectControllers(totalPixels);
