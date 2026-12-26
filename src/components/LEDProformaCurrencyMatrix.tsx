@@ -36,7 +36,7 @@ export const LEDProformaCurrencyMatrix: React.FC<Props> = ({ onTransferToRFQ }) 
   const [locationName, setLocationName] = useState<string>('');
   const [includeInstallation, setIncludeInstallation] = useState<boolean>(true);
   const [includeStructure, setIncludeStructure] = useState<boolean>(true);
-  const [copiedQuote, setCopiedQuote] = useState<boolean>(false);
+  const [copyResult, setCopyResult] = useState<'copied' | 'failed' | null>(null);
   const [vatIncluded, setVatIncluded] = useState<boolean>(true);
 
   const activeSpec = PROFORMA_SPECS.find(spec => spec.id === selectedSpecId) ?? PROFORMA_SPECS[0];
@@ -86,9 +86,8 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
   };
 
   const handleCopyProforma = async () => {
-    if (!(await copyText(getWhatsAppText()))) return;
-    setCopiedQuote(true);
-    setTimeout(() => setCopiedQuote(false), 2500);
+    setCopyResult((await copyText(getWhatsAppText())) ? 'copied' : 'failed');
+    setTimeout(() => setCopyResult(null), 2500);
   };
 
   const handleWhatsAppSend = () => {
@@ -335,8 +334,8 @@ Please send official itemized proforma invoice and delivery schedule to this Wha
                 onClick={handleCopyProforma}
                 className="px-3 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 transition-colors cursor-pointer hover:bg-slate-800"
               >
-                {copiedQuote ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-cyan-400" />}
-                <span>{copiedQuote ? p.copied : p.copy}</span>
+                {copyResult === 'copied' ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-cyan-400" />}
+                <span aria-live="polite">{copyResult === 'copied' ? p.copied : copyResult === 'failed' ? p.copyFailed : p.copy}</span>
               </button>
 
               <button
