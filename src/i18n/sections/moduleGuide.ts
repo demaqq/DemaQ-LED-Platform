@@ -98,10 +98,10 @@ export const moduleGuideText = defineSectionText({
     intro: 'Moojuulota nuti dhiyeessinu hunda, pixel pitch fi akkaataa hojii isaaniitiin. Pitch filadhaa; ibsa idilee, qulqullina kaabineetii fi Finfinnee keessatti kuusaa keessa jiraachuu yookaan ajajaan galuu isaa ilaalaa.',
     techHeading: 'SMD, GOB, COB fi MIP jechoota salphaan',
     tech: {
-      SMD: { title: 'SMD', name: 'LED boordii irratti suphame', body: 'Pixel tokkoon tokkoon ibsaa RGB xiqqaa boordii irratti suphamedha. Filannoo baay’ee beekamaa fi gatii madaalawaa, pitch xiqqaa keessaa hanga billboordii alaatti.', pros: 'Gatii gadi aanaa · suphuun salphaa · pitch hunda', cons: 'Pitch xiqqaa irratti ibsaaleen saaxilaman rukutamuun ba’uu danda’u' },
-      GOB: { title: 'GOB', name: 'Boordii mughaan haguugame', body: 'Moojuulii SMD haguuggii mugaa ifaa jalatti cufame. Haguuggiin ibsaalee rukuttaa, awwaaraa fi jiidhina irraa eega; haqamee qulqulleeffamuu danda’a.', pros: 'Rukuttaa ni dandamata · qulqulleessuun salphaa · P2.5 irraa kaasee kuusaa keessa', cons: 'Ifti xiqqoo gadi bu’a · pixel tokko suphuun ni ulfaata' },
+      SMD: { title: 'SMD', name: 'LED boordii irratti qabsiifame', body: 'Pixel tokkoon tokkoon ibsaa RGB xiqqaa boordii irratti qabsiifamedha. Filannoo baay’ee beekamaa fi gatii madaalawaa, pitch xiqqaa keessaa hanga billboordii alaatti.', pros: 'Gatii gadi aanaa · suphuun salphaa · pitch hunda', cons: 'Pitch xiqqaa irratti ibsaaleen saaxilaman rukutamuun ba’uu danda’u' },
+      GOB: { title: 'GOB', name: 'Boordii resin’iin haguugame', body: 'Moojuulii SMD haguuggii resin ifaa jalatti cufame. Haguuggiin ibsaalee rukuttaa, awwaaraa fi jiidhina irraa eega; haqamee qulqulleeffamuu danda’a.', pros: 'Rukuttaa ni dandamata · qulqulleessuun salphaa · P2.5 irraa kaasee kuusaa keessa', cons: 'Ifti xiqqoo gadi bu’a · pixel tokko suphuun ni ulfaata' },
       COB: { title: 'COB', name: 'Chip boordii irratti', body: 'Chippiin LED kallattiin boordii irratti maxxanfamee fuula tokko jalatti cufama. Gurraachi gadi fagoo fi fuulli jabaan kutaa to’annoo fi istuudiyoof filatamaa godha.', pros: 'Gurraacha gadi fagoo · baay’ee jabaa · qabbanaa’ee hojjeta', cons: 'Gatii olaanaa · ajajaan gala · pitch xiqqaa qofa' },
-      MIP: { title: 'MIP', name: 'Micro LED paakeejii keessa', body: 'Chippii baay’ee xixiqqaa osoo hin suphamin dura paakeejii keessa galfamanii qoratame. Pitch P1.2 gadiif filannoo haaraa yoo ta’u, amma hin dhiyeessinu.', pros: 'Pitch baay’ee xiqqaa · halluu walfakkaataa', cons: 'Haaraa fi qaalii · daangaa keenya P1.2 – P10 ala' }
+      MIP: { title: 'MIP', name: 'Micro LED paakeejii keessa', body: 'Chippii baay’ee xixiqqaa osoo hin qabsiifamin dura paakeejii keessa galfamanii qoratame. Pitch P1.2 gadiif filannoo haaraa yoo ta’u, amma hin dhiyeessinu.', pros: 'Pitch baay’ee xiqqaa · halluu walfakkaataa', cons: 'Haaraa fi qaalii · daangaa keenya P1.2 – P10 ala' }
     },
     available: 'Nurraa ni argama',
     notStocked: 'Hin dhiyaatu',
@@ -114,7 +114,7 @@ export const moduleGuideText = defineSectionText({
     rental: 'Kireeffannaa fi waltajjii',
     recommended: 'm {value}f kan ta’an: {pitches}',
     noneFits: 'Daangaa keenya keessatti pitch fageenya fi haala kanaaf ta’u hin jiru.',
-    rule: 'Seera salphaa: fageenyi dhiyoo mijataan meetiraan pitch millimeetiraan wajjin walqixa ta’a; sana irra si’a 2.5 irraa kaasee daawwannaan ni miidhagaa’a.',
+    rule: 'Seera salphaa: fageenyi dhiyoo mijataan meetiraan pitch millimeetiraan wajjin walqixa ta’a; sana irra si’a 2.5 irraa kaasee daawwannaan walitti fufaa ta’ee mul’ata.',
     matrixHeading: 'Pitch × teeknooloojii',
     pitch: 'Pitch',
     fits: 'Fageenya keessaniif ta’a',
@@ -143,8 +143,8 @@ export const moduleGuideText = defineSectionText({
     intro: 'ነቕርቦም ኩሎም ሞጁላት ብፒክስል ፒችን ብኣሰራርሓን። ፒች ምረጹ፤ ልሙድ ዝርዝር፣ ጽሬት ካቢኔትን ኣብ ኣዲስ ኣበባ ኣብ ክምችት ምህላዉ ወይ ብትእዛዝ ዝመጽእ ምዃኑን ርኣዩ።',
     techHeading: 'SMD፣ GOB፣ COB ከምኡ’ውን MIP ብቐሊል ቃላት',
     tech: {
-      SMD: { title: 'SMD', name: 'ኣብ ቦርድ ዝተሰኽዑ LEDታት', body: 'ነፍሲ ወከፍ ፒክስል ኣብ ቦርድ ዝተበየደ ንእሽቶ RGB መብራህቲ እዩ። ካብ ውሽጣዊ ንኡስ ፒች ክሳብ ደጋዊ ቢልቦርድ ዝበዝሐን ብዋጋ ዝሓሸን ምርጫ።', pros: 'ትሑት ዋጋ · ብቐሊሉ ይጽገን · ኩሉ ፒች', cons: 'ኣብ ንኡስ ፒች ቅሉዓት መብራህቲ ብምጉጫው ክለቁ ይኽእሉ' },
-      GOB: { title: 'GOB', name: 'ብልጋብ ዝተሸፈነ ቦርድ', body: 'ብግሉጽ ሽፋን ልጋብ ዝተዓጽወ SMD ሞጁል። እቲ ሽፋን ንመብራህቲ ካብ ምጉጫው፣ ደሮናን ርስሓትን ይከላኸል፤ ብጨርቂ ክጽረግ ይኽእል።', pros: 'ምጉጫው ይጻወር · ብቐሊሉ ይጽረግ · ካብ P2.5 ኣብ ክምችት', cons: 'ብርሃኑ ቁሩብ ይንኪ · ሓደ ፒክስል ምጽጋን ይኸብድ' },
+      SMD: { title: 'SMD', name: 'ኣብ ቦርድ ዝተሰኽዑ LEDታት', body: 'ነፍሲ ወከፍ ፒክስል ኣብ ቦርድ ዝተበየደ ንእሽቶ RGB መብራህቲ እዩ። ካብ ውሽጣዊ ንኡስ ፒች ክሳብ ደጋዊ ቢልቦርድ ዝበዝሐን ብዋጋ ዝሓሸን ምርጫ።', pros: 'ትሑት ዋጋ · ብቐሊሉ ይጽገን · ኩሉ ፒች', cons: 'ኣብ ንኡስ ፒች ቅሉዓት መብራህቲ ብግጭት ክለቁ ይኽእሉ' },
+      GOB: { title: 'GOB', name: 'ብመጣበቒ ዝተሸፈነ ቦርድ', body: 'ብግሉጽ ሽፋን መጣበቒ ዝተዓጽወ SMD ሞጁል። እቲ ሽፋን ንመብራህቲ ካብ ግጭት፣ ደሮናን ርጥበትን ይከላኸል፤ ብጨርቂ ክጽረግ ይኽእል።', pros: 'ግጭት ይጻወር · ብቐሊሉ ይጽረግ · ካብ P2.5 ኣብ ክምችት', cons: 'ብርሃኑ ቁሩብ ይንኪ · ሓደ ፒክስል ምጽጋን ይኸብድ' },
       COB: { title: 'COB', name: 'ቺፕ ኣብ ቦርድ', body: 'ቺፕታት LED ብቐጥታ ኣብ ቦርድ ተለጊቦም ብሓደ ገጽ ይዕጸዉ። ዓሚቕ ጸሊምን ድልዱል ገጽን ስለ ዘለዎ ንክፍልታት ቁጽጽርን ስቱድዮታትን ይምረጽ።', pros: 'ዓሚቕ ጸሊም · ኣዝዩ ድልዱል · ዝሑል ኢሉ ይሰርሕ', cons: 'ዝለዓለ ዋጋ · ብትእዛዝ ይመጽእ · ንንኡስ ፒች ጥራይ' },
       MIP: { title: 'MIP', name: 'ማይክሮ LED ኣብ ፓኬጅ', body: 'ቅድሚ ምስካዖም ዝተዓሸጉን ዝተፈተኑን ኣዝዮም ንኣሽቱ ቺፕታት። ካብ P1.2 ንዝነኣሰ ፒች ሓድሽ ምርጫ እዩ፤ ሕጂ ኣይነቕርቦን።', pros: 'ኣዝዩ ንኡስ ፒች · ማዕረ ሕብሪ', cons: 'ሓድሽን ክቡርን · ካብ ክልልና P1.2 – P10 ወጻኢ' }
     },

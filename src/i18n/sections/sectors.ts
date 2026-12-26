@@ -43,7 +43,7 @@ export const sectorsText = defineSectionText({
         name: 'Banking & Corporate', shortTitle: 'Boardrooms & SOC', targetRole: 'CIOs, IT directors, bank executives & SOC managers',
         headline: 'Fine-pitch flip-chip COB screens for boardrooms and control rooms',
         coreChallenge: 'Executives sit within 1.5 m of boardroom walls, where visible pixel grids and fan noise cause fatigue. Command centers cannot tolerate even a second of downtime.',
-        solutionBlueprint: 'Sub-millimeter flip-chip COB (chip-on-board) with no wire bonding, 10,000:1 contrast, cooler running and fanless, silent operation.',
+        solutionBlueprint: 'Fine-pitch flip-chip COB (chip-on-board, from P1.2) with no wire bonding, 10,000:1 contrast, cooler running and fanless, silent operation.',
         weatherRating: 'Fanless, silent & sealed', leadTime: '14–21 days custom air import',
         factors: ['Heat dissipation planned for Addis Ababa’s altitude (2,355 m)', 'Encrypted video processing compatible with multi-source video matrixing', 'Service agreement with a local technician; terms in the quote'],
         warrantyNote: 'Includes NovaPro UHD processor, gold-plated connectors, fanless power supplies & service agreement'
@@ -78,21 +78,21 @@ export const sectorsText = defineSectionText({
     }
   },
   am: {
-    tag: 'ለደንበኛ ዘርፎች የተዘጋጁ ንድፎች',
-    badge: 'በሚና ላይ የተመሰረተ መግቢያ',
-    title: 'ለዘርፍዎ ፍላጎት የተቀረጸ',
-    intro: 'እያንዳንዱ ተከላ የራሱ ቅድሚያዎች አሉት። ዘርፍዎን ይምረጡ እና የተዘጋጁ የሃርድዌር ንድፎችን፣ የኢትዮጵያ የቦታ ሁኔታዎችን እና የተሟሉ መፍትሄዎችን ይመልከቱ፤ ዋጋ በቀጥታ መልዕክት ወይም በስልክ ይሰጣል።',
+    tag: 'በዘርፍ',
+    badge: 'ዘርፍዎን ይምረጡ',
+    title: 'ለዘርፍዎ የምንመክረው',
+    intro: 'እያንዳንዱ የቦታ አይነት የተለየ ፍላጎት አለው። ዘርፍዎን ይምረጡና ብዙውን ጊዜ የምንመክራቸውን ሞጁሎች፣ ኮንትሮለር እና የቦታ ማስታወሻዎች ይመልከቱ። ዋጋ ሲጠየቅ በመልዕክት ወይም በስልክ ይሰጣል።',
     whatsapp: 'በWhatsApp ቀጥታ መልዕክት',
     call: 'ይደውሉ (+251 942 992 799)',
     clientFocus: 'የደንበኛ ትኩረት: {role}',
-    painPoint: 'የዘርፉ ችግር:',
-    blueprint: 'የDemaQ ሙሉ መፍትሄ:',
+    painPoint: 'ችግሩ:',
+    blueprint: 'የምንመክረው:',
     specsTitle: 'የሚመከር የሃርድዌር ዝርዝር',
     labels: {
       pitch: 'ተስማሚ ፒች',
       packaging: 'የገጽ ጥበቃ',
       refresh: 'ሪፍሬሽ ሬት',
-      controller: 'ቆጣጠሪ',
+      controller: 'ኮንትሮለር',
       environmental: 'የአካባቢ ጥበቃ',
       availability: 'የመገኘት ሁኔታ'
     },
@@ -117,11 +117,11 @@ export const sectorsText = defineSectionText({
       banking: {
         name: 'ባንክ እና ድርጅቶች', shortTitle: 'የስብሰባ ክፍሎች እና SOC', targetRole: 'የIT ኃላፊዎች፣ የባንክ ሥራ አስፈጻሚዎች እና የSOC ሥራ አስኪያጆች',
         headline: 'ለስብሰባ አዳራሾችና ለመቆጣጠሪያ ክፍሎች ጥቃቅን ፒች ያላቸው ፍሊፕ-ቺፕ COB ስክሪኖች',
-        coreChallenge: 'ሥራ አስፈጻሚዎች ከስክሪኑ በ1.5 ሜትር ውስጥ ይቀመጣሉ፤ የሚታዩ ፒክስሎች እና የማቀዝቀዣ ድምፅ ድካም ያስከትላሉ። የማዘዣ ማዕከላት አንድ ሰከንድ መቋረጥ እንኳን መታገስ አይችሉም።',
-        solutionBlueprint: 'ከሚሊሜትር በታች ፍሊፕ-ቺፕ COB (chip-on-board) ያለ ሽቦ ትስስር፣ 10,000:1 ንፅፅር፣ ቀዝቀዝ ያለ አሰራር እና ያለ ማቀዝቀዣ ጸጥ ያለ ሥራ።',
-        weatherRating: 'ያለ ማቀዝቀዣ፣ ጸጥ ያለ እና የታሸገ', leadTime: 'በ14–21 ቀን በአየር በትዕዛዝ የሚመጣ',
+        coreChallenge: 'ሥራ አስፈጻሚዎች ከስክሪኑ በ1.5 ሜትር ውስጥ ይቀመጣሉ፤ የሚታዩ ፒክስሎች እና የማራገቢያ ድምፅ ድካም ያስከትላሉ። የማዘዣ ማዕከላት አንድ ሰከንድ መቋረጥ እንኳን መታገስ አይችሉም።',
+        solutionBlueprint: 'ጥቃቅን ፒች ያለው ፍሊፕ-ቺፕ COB (chip-on-board፣ ከP1.2 ጀምሮ) ያለ ሽቦ ትስስር፣ 10,000:1 ንፅፅር፣ ቀዝቀዝ ያለ አሰራር እና ያለ ማራገቢያ ጸጥ ያለ ሥራ።',
+        weatherRating: 'ያለ ማራገቢያ፣ ጸጥ ያለ እና የታሸገ', leadTime: 'በ14–21 ቀን በአየር በትዕዛዝ የሚመጣ',
         factors: ['በአዲስ አበባ ከፍታ (2,355 ሜ) ለሙቀት ማስወገድ የተቀረጸ', 'ከብዙ ምንጭ የቪዲዮ ማትሪክስ ጋር የሚሠራ የተመሰጠረ የቪዲዮ ፕሮሰሲንግ', 'ከአካባቢው ቴክኒሻን ጋር የአገልግሎት ስምምነት፤ ውሉ በዋጋ ማቅረቢያው ላይ'],
-        warrantyNote: 'NovaPro UHD ፕሮሰሰር፣ በወርቅ የተለበጡ ማገናኛዎች፣ ያለ ማቀዝቀዣ የኃይል አቅራቢዎች እና የአገልግሎት ስምምነት ያካትታል'
+        warrantyNote: 'NovaPro UHD ፕሮሰሰር፣ በወርቅ የተለበጡ ማገናኛዎች፣ ያለ ማራገቢያ የኃይል አቅራቢዎች እና የአገልግሎት ስምምነት ያካትታል'
       },
       dooh: {
         name: 'የውጭ የንግድ ማስታወቂያ (DOOH)', shortTitle: 'ዲጂታል ቢልቦርዶች እና የሕንፃ ገጽታዎች', targetRole: 'የሚዲያ ኤጀንሲ ባለቤቶች፣ የሪል እስቴት አልሚዎች እና የገበያ ማዕከላት',
@@ -136,16 +136,16 @@ export const sectorsText = defineSectionText({
         name: 'ኮንሰርት እና የዝግጅት መድረክ', shortTitle: 'ኪራይ እና ኮንሰርቶች', targetRole: 'የዝግጅት አዘጋጆች፣ የመድረክ ሠራተኞች እና የጉብኝት ቡድኖች',
         headline: 'ቀላል ክብደት ያላቸው በፍጥነት የሚቆለፉ የማግኒዚየም የጉብኝት ካቢኔቶች',
         coreChallenge: 'ተከላ እና ማፍረስ በጥቂት ሰዓታት ውስጥ መጠናቀቅ አለበት፣ የብሮድካስት ካሜራዎች ያለ መስመር ንጹህ ምስል ይፈልጋሉ፣ መጥፎ መንገዶች ላይ ማጓጓዝም ርካሽ ካቢኔቶችን ያበላሻል።',
-        solutionBlueprint: 'የApex-Rental የጉብኝት ተከታታይ በፍጥነት የሚቆለፍ፣ ከ-10° እስከ +10° የሚታጠፍ፣ ድንጋጤ የሚቋቋሙ ሳጥኖች እና ሁለት NovaStar VX ቆጣጠሪዎች ያለው።',
+        solutionBlueprint: 'የApex-Rental የጉብኝት ተከታታይ በፍጥነት የሚቆለፍ፣ ከ-10° እስከ +10° የሚታጠፍ፣ ድንጋጤ የሚቋቋሙ ሳጥኖች እና ሁለት NovaStar VX ኮንትሮለሮች ያለው።',
         weatherRating: 'ለጉዞ ከመውደቅ እና ከዝናብ የተጠበቀ', leadTime: 'አዲስ አበባ መጋዘን በክምችት: 24–48 ሰዓት',
         factors: ['የብረት ማንጠልጠያ ምሰሶዎችን፣ የመሬት መደርደሪያ እና የመጓጓዣ ሳጥኖችን ያካትታል', 'ቀላል ካቢኔቶች ጥቂት ሰዎች ያለ ክሬን እንዲገጥሙ ያስችላሉ', 'ለአደጋ ጊዜ ተጨማሪ ካቢኔቶች አዲስ አበባ ውስጥ ይገኛሉ'],
-        warrantyNote: 'የማንጠልጠያ ብረቶች፣ የመጓጓዣ ሳጥኖች፣ ተጠባባቂ ቆጣጠሪዎች እና የተከላ ስልጠና ያካትታል'
+        warrantyNote: 'የማንጠልጠያ ብረቶች፣ የመጓጓዣ ሳጥኖች፣ ተጠባባቂ ኮንትሮለሮች እና የተከላ ስልጠና ያካትታል'
       },
       retail: {
         name: 'የቅንጦት ሱቆች እና መስተንግዶ', shortTitle: 'ሆቴሎች እና ማሳያ ክፍሎች', targetRole: 'የሆቴል ሥራ አስኪያጆች፣ የሱቅ ባለቤቶች እና የገበያ ማዕከል አርክቴክቶች',
         headline: 'ለኩርባዎች እና ምሰሶዎች ቀጭን በማግኔት ከፊት የሚጠገኑ ማሳያዎች',
         coreChallenge: 'የቅንጦት ቦታዎች ለኋላ የጥገና መተላለፊያ ወይም ለሚታዩ ገመዶች ቦታ የላቸውም። ስክሪኖች ከምሰሶዎች፣ ከተጠማዘዙ አዳራሾች እና ከሱቅ መስኮቶች ጋር መዋሐድ አለባቸው።',
-        solutionBlueprint: 'ከ45 ሚ.ሜ ያነሰ ውፍረት ያላቸው ተለዋዋጭ የሲሊኮን እና በማግኔት ከፊት የሚጠገኑ ሞጁሎች፣ ከፍተኛ የቀለም ትክክለኛነት እና አነስተኛ ኃይል የሚጠቀሙ common-cathode ድራይቨሮች።',
+        solutionBlueprint: 'ከ45 ሚ.ሜ ያነሰ ውፍረት ያላቸው ተለዋዋጭ የሲሊኮን እና በማግኔት ከፊት የሚጠገኑ ሞጁሎች፣ ጥሩ የቀለም አቀራረብ እና አነስተኛ ኃይል የሚጠቀሙ common-cathode ድራይቨሮች።',
         weatherRating: 'ነጸብራቅ የሚከላከል የቤት ውስጥ ማሳያ', leadTime: 'P2.5 አዲስ አበባ በክምችት ወይም በ18 ቀን የሚመጣ',
         factors: ['በቫኪዩም መሣሪያ ሞጁሎች ከፊት ይቀየራሉ፤ ከኋላ መድረስ አያስፈልግም', 'common-cathode የኃይል መስመር በኢትዮጵያ ታሪፍ የሥራ ወጪን ይቀንሳል', 'በቅንጦት ሕንፃዎች ውስጥ በተጠማዘዙ ምሰሶዎች ዙሪያ ብጁ ተከላ'],
         warrantyNote: 'የማግኔት የፊት ጥገና መሣሪያ፣ የሕንፃ መያዣዎች እና 15% ተ.እ.ታ ያካትታል፤ የዋስትና ውሉ በጽሑፍ ዋጋ ላይ ይገለጻል'
@@ -153,15 +153,15 @@ export const sectorsText = defineSectionText({
     }
   },
   om: {
-    tag: 'Saganteessa damee maamilaa addaa',
-    badge: 'Seensa gahee irratti hundaa’e',
-    title: 'Fedhii industirii keessaniif kan qophaa’e',
-    intro: 'Dhaabbiin hundi dursa mataa isaa qaba. Saganteessa meeshaa, haala dirree Itoophiyaa fi furmaata guutuu ilaaluuf damee keessan filadhaa; gatiin ergaa kallattii ykn bilbilaan kennama.',
+    tag: 'Dameedhaan',
+    badge: 'Damee keessan filadhaa',
+    title: 'Damee keessaniif kan gorsinu',
+    intro: 'Gosti bakka hundi fedhii adda addaa qaba. Damee keessan filadhaatii moojuulota, controller fi yaadannoo bakkaa yeroo baay’ee gorsinu ilaalaa. Gatiin gaaffii irratti ergaa ykn bilbilaan kennama.',
     whatsapp: 'Ergaa WhatsApp kallattii',
     call: 'Bilbilaa (+251 942 992 799)',
     clientFocus: 'Xiyyeeffannaa maamilaa: {role}',
-    painPoint: 'Rakkoo industirii:',
-    blueprint: 'Furmaata guutuu DemaQ:',
+    painPoint: 'Rakkoo:',
+    blueprint: 'Kan gorsinu:',
     specsTitle: 'Ibsa meeshaa gorfamu',
     labels: {
       pitch: 'Pitch mijataa',
@@ -192,11 +192,11 @@ export const sectorsText = defineSectionText({
       banking: {
         name: 'Baankii fi Dhaabbilee', shortTitle: 'Kutaa walgahii fi SOC', targetRole: 'Hoggantoota IT, hoji-gaggeessitoota baankii fi bulchitoota SOC',
         headline: 'Iskiriinii COB flip-chip pitch xixiqqaa kutaa walgahii fi to’annootiif',
-        coreChallenge: 'Hoji-gaggeessitoonni iskiriinii irraa meetira 1.5 keessa taa’u; pikseliin mul’atuu fi sagaleen qorraa dadhabbii fida. Wiirtuun ajajaa sekondii tokkoof illee dhaabbachuu hin danda’u.',
-        solutionBlueprint: 'COB flip-chip millimeetira gadii walitti hidhiinsa shiboo malee, walfaallaa 10,000:1, hojii qabbanaawaa fi qorraa malee callisaan hojjetu.',
+        coreChallenge: 'Hoji-gaggeessitoonni iskiriinii irraa meetira 1.5 keessa taa’u; pikseliin mul’atuu fi sagaleen faanii dadhabbii fida. Wiirtuun ajajaa sekondii tokkoof illee dhaabbachuu hin danda’u.',
+        solutionBlueprint: 'COB flip-chip pitch xiqqaa (P1.2 irraa kaasee) walitti hidhiinsa shiboo malee, walfaallaa 10,000:1, hojii qabbanaawaa fi faanii malee callisaan hojjetu.',
         weatherRating: 'Qorraa malee, callisaa fi cufamaa', leadTime: 'Guyyaa 14–21 keessatti xiyyaaraan ajajaan galfama',
         factors: ['Ol’aanaa Finfinnee (meetira 2,355) irratti ho’a baasuuf kan qophaa’e', 'Video processing iccitiin eegame matrix viidiyoo madda hedduu waliin hojjetu', 'Waliigaltee tajaajilaa teeknishaanii naannoo waliin; haalli gatii irratti'],
-        warrantyNote: 'Processor NovaPro UHD, walqabsiistota warqee, madda humnaa qorraa malee fi waliigaltee tajaajilaa of keessatti qaba'
+        warrantyNote: 'Processor NovaPro UHD, walqabsiistota warqee, madda humnaa faanii malee fi waliigaltee tajaajilaa of keessatti qaba'
       },
       dooh: {
         name: 'Beeksisa Daldalaa Alaa (DOOH)', shortTitle: 'Billboordii dijitaalaa fi fuula gamoo', targetRole: 'Abbootii ejansii miidiyaa, misoomsitoota qabeenyaa fi gabaa daldalaa',
@@ -228,15 +228,15 @@ export const sectorsText = defineSectionText({
     }
   },
   ti: {
-    tag: 'ንዘርፍታት ዓማዊል ዝተዳለዉ ንድፍታት',
-    badge: 'ብዕዮ ዝተመስረተ መእተዊ',
-    title: 'ንድሌት ዘርፍኹም ዝተቐረጸ',
-    intro: 'ነፍሲ ወከፍ ተኸላ ናቱ ቀዳምነታት ኣለዎ። ዝተዳለዉ ንድፍታት ሃርድዌር፣ ኩነታት ቦታ ኢትዮጵያን ምሉኣት ፍታሓትን ንምርኣይ ዘርፍኹም ምረጹ፤ ዋጋ ብቐጥታ መልእኽቲ ወይ ብተሌፎን ይወሃብ።',
+    tag: 'ብዘርፊ',
+    badge: 'ዘርፍኹም ምረጹ',
+    title: 'ንዘርፍኹም እንመኽሮ',
+    intro: 'ነፍሲ ወከፍ ዓይነት ቦታ ዝተፈላለየ ድሌት ኣለዎ። ዘርፍኹም ብምምራጽ መብዛሕትኡ ግዜ እንመኽሮም ሞጁላት፣ ኮንትሮለርን መዘኻኸሪታት ቦታን ርኣዩ። ዋጋ ምስ ተሓተተ ብመልእኽቲ ወይ ብተሌፎን ይወሃብ።',
     whatsapp: 'ቀጥታ መልእኽቲ WhatsApp',
     call: 'ደውሉ (+251 942 992 799)',
     clientFocus: 'ትኹረት ዓሚል: {role}',
-    painPoint: 'ጸገም ዘርፊ:',
-    blueprint: 'ምሉእ ፍታሕ DemaQ:',
+    painPoint: 'እቲ ጸገም:',
+    blueprint: 'እንመኽሮ:',
     specsTitle: 'ዝምከር ዝርዝር ሃርድዌር',
     labels: {
       pitch: 'ዝሰማማዕ ፒች',
@@ -258,7 +258,7 @@ export const sectorsText = defineSectionText({
       worship: {
         name: 'ቤት ኣምልኾ', shortTitle: 'ኣብያተ ክርስትያንን መቕደሳትን', targetRole: 'ፓስተራት፣ ሓለፍቲ ሚድያን ጉባኤታት ቤተ ክርስትያንን',
         headline: 'ብGOB ሓለዋ ገጽ ዝተደልደሉ ስክሪናት መድረኽ',
-        coreChallenge: 'ምንቅስቓስ ዘመርቲ፣ ማይክሮፎናት፣ ዕምባባታት መሰውኢን ጨርቂ ምጽራይን ኣብ ልሙዳት SMD ስክሪናት ዳዮዳት የበላሽዉ። መብራህቲ መድረኽ ድኹማት ምርኢታት የደብዝዝ፣ ቀጥታዊ ፈነወ ሰንበት ድማ የበላሽው።',
+        coreChallenge: 'ምንቅስቓስ ዘመርቲ፣ ማይክሮፎናት፣ ዕምባባታት መሰውኢን ጨርቂ ምጽራይን ኣብ ልሙዳት SMD ስክሪናት ዳዮዳት የበላሽዉ። መብራህቲ መድረኽ ድኹማት መርኣዪታት የደብዝዝ፣ ቀጥታዊ ፈነወ ሰንበት ድማ የበላሽው።',
         solutionBlueprint: 'ናይ DemaQ Glue-On-Board (GOB) ሓለዋ ኢፖክሲ ካብ ግጭት ይከላኸል፣ ን ጎናዊ መንበራት 160° ሰፊሕ ትርኢት፣ ንካሜራታት ብሮድካስት ድማ 7,680Hz ሪፍሬሽ።',
         weatherRating: 'ካብ ግጭትን ደሮናን ዝከላኸል ሽፋን GOB', leadTime: 'ኣብ መኽዘን ኣዲስ ኣበባ ክምችት: 24–48 ሰዓት',
         factors: ['MeanWell 5V 60A መከላኸሊ ሓይሊ ካብ ናይ ሰንበት ንጉሆ ምንቅጥቃጥ ሓይሊ ይከላኸል', 'ክልተ ፋይበር ዑደት ሓደ ገመድ እንተተቖርጸ እውን ቀጥታዊ ስብከት ከይቋረጽ ይገብር', '3% ብነጻ ተወሳኺ ሞጁላትን ንመጀመርታ ኣገልግሎት ቴክኒሻን DemaQ ኣብ ቦታን'],
@@ -268,9 +268,9 @@ export const sectorsText = defineSectionText({
         name: 'ባንክን ትካላትን', shortTitle: 'ክፍልታት ኣኼባን SOCን', targetRole: 'ሓለፍቲ IT፣ ፈጻሚታት ባንክን ኣመሓደርቲ SOCን',
         headline: 'ንኣዳራሽ ኣኼባን ክፍልታት ቍጽጽርን ደቂቕ ፒች ዘለዎም ፍሊፕ-ቺፕ COB ስክሪናት',
         coreChallenge: 'ፈጻሚታት ካብ ስክሪን ኣብ ውሽጢ 1.5 ሜትር ይቕመጡ፤ ዝረኣዩ ፒክስላትን ድምጺ ማራወጽን ድኻም የምጽኡ። ማእከላት ትእዛዝ ሓንቲ ካልኢት ምቁራጽ እውን ክጻወሩ ኣይክእሉን።',
-        solutionBlueprint: 'ትሕቲ ሚሊሜትር ፍሊፕ-ቺፕ COB (chip-on-board) ብዘይ ምትእስሳር ገመድ፣ 10,000:1 ፍልልይ ሕብሪ፣ ዝዝሕል ኣሰራርሓን ብዘይ ማራወጽ ስቕ ዝበለ ስራሕን።',
+        solutionBlueprint: 'ደቂቕ ፒች ዘለዎ ፍሊፕ-ቺፕ COB (chip-on-board፣ ካብ P1.2 ጀሚሩ) ብዘይ ምትእስሳር ገመድ፣ 10,000:1 ፍልልይ ሕብሪ፣ ዝዝሕል ኣሰራርሓን ብዘይ ማራወጽ ስቕ ዝበለ ስራሕን።',
         weatherRating: 'ብዘይ ማራወጽ፣ ስቕ ዝበለን ዝተዓጽወን', leadTime: 'ኣብ 14–21 መዓልቲ ብነፋሪት ብትእዛዝ ዝመጽእ',
-        factors: ['ኣብ ብራኸ ኣዲስ ኣበባ (2,355 ሜ) ንምውጻእ ሙቐት ዝተቐረጸ', 'ምስ ብዙሕ ምንጪ ቪድዮ ማትሪክስ ዝሰርሕ ዝተሰወረ ቪድዮ ፕሮሰሲንግ', 'ስምምዕ ኣገልግሎት ምስ ከባቢያዊ ቴክኒሻን፤ ውዕሉ ኣብ ዋጋ'],
+        factors: ['ኣብ ብራኸ ኣዲስ ኣበባ (2,355 ሜ) ንምውጻእ ሙቐት ዝተቐረጸ', 'ምስ ብዙሕ ምንጪ ቪድዮ ማትሪክስ ዝሰርሕ ብምስጢር ዝተሓለወ ቪድዮ ፕሮሰሲንግ', 'ስምምዕ ኣገልግሎት ምስ ከባቢያዊ ቴክኒሻን፤ ውዕሉ ኣብ ዋጋ'],
         warrantyNote: 'NovaPro UHD ፕሮሰሰር፣ ብወርቂ ዝተለበጡ መራኸቢታት፣ ብዘይ ማራወጽ መሃብቲ ሓይልን ስምምዕ ኣገልግሎትን የጠቓልል'
       },
       dooh: {
@@ -293,25 +293,25 @@ export const sectorsText = defineSectionText({
       },
       retail: {
         name: 'ቅንጡ ድኳናትን መስተንግዶን', shortTitle: 'ሆቴላትን መርኣዪ ክፍልታትን', targetRole: 'ኣመሓደርቲ ሆቴል፣ ወነንቲ ድኳንን ኣርክቴክታት ማእከል ዕዳጋን',
-        headline: 'ንጥውያትን ዓንድታትን ቀጠንቲ ብማግኔት ካብ ቅድሚት ዝዕረዩ ምርኢታት',
+        headline: 'ንጥውያትን ዓንድታትን ቀጠንቲ ብማግኔት ካብ ቅድሚት ዝዕረዩ መርኣዪታት',
         coreChallenge: 'ቅንጡ ቦታታት ንናይ ድሕሪት መገዲ ጽገና ወይ ንዝረኣዩ ገመዳት ቦታ የብሎምን። ስክሪናት ምስ ዓንድታት፣ ዝተጠውዩ ኣዳራሻትን መሳኹቲ ድኳንን ክዋሃሃዱ ኣለዎም።',
-        solutionBlueprint: 'ትሕቲ 45 ሚ.ሜ ረቂቕ ዝኾኑ ተዓጻጻፍቲ ናይ ሲሊኮንን ብማግኔት ካብ ቅድሚት ዝዕረዩን ሞጁላት፣ ልዑል ትኽክለኛነት ሕብሪን ውሑድ ሓይሊ ዝጥቀሙ common-cathode ድራይቨራትን።',
-        weatherRating: 'ነጸብራቕ ዝከላኸል ናይ ውሽጢ ምርኢት', leadTime: 'P2.5 ኣብ ኣዲስ ኣበባ ክምችት ወይ ኣብ 18 መዓልቲ ዝመጽእ',
+        solutionBlueprint: 'ትሕቲ 45 ሚ.ሜ ረቂቕ ዝኾኑ ተዓጻጻፍቲ ናይ ሲሊኮንን ብማግኔት ካብ ቅድሚት ዝዕረዩን ሞጁላት፣ ጽቡቕ ኣቀራርባ ሕብርን ውሑድ ሓይሊ ዝጥቀሙ common-cathode ድራይቨራትን።',
+        weatherRating: 'ነጸብራቕ ዝከላኸል ናይ ውሽጢ መርኣዪ', leadTime: 'P2.5 ኣብ ኣዲስ ኣበባ ክምችት ወይ ኣብ 18 መዓልቲ ዝመጽእ',
         factors: ['ብመሳርሒ ቫኩም ሞጁላት ካብ ቅድሚት ይቕየሩ፤ ብድሕሪት ምብጻሕ ኣየድልን', 'common-cathode መስመር ሓይሊ ኣብ ታሪፍ ኢትዮጵያ ወጻኢ ስራሕ ይንክዮ', 'ኣብ ቅንጡ ህንጻታት ኣብ ዙርያ ዝተጠውዩ ዓንድታት ፍሉይ ተኸላ'],
         warrantyNote: 'ብማግኔት ናይ ቅድሚት መዐረዪ መሳርሒ፣ መትሓዚታት ህንጻ፣ 15% ቫትን የጠቓልል፤ ውዕል ውሕስነት ኣብ ጽሑፍ ዋጋ ይግለጽ'
       }
     }
   },
   so: {
-    tag: 'Qorshayaal loogu talagalay qaybaha macaamiisha',
-    badge: 'Bilow ku salaysan doorka',
-    title: 'Loogu talagalay baahiyaha warshaddaada',
-    intro: 'Rakibaad kasta waxay leedahay mudnaan u gaar ah. Dooro qaybtaada si aad u aragto qorshayaasha qalabka, xaaladaha goobaha Itoobiya iyo xalalka dhammaystiran; qiimaha waxaa lagu bixiyaa fariin toos ah ama taleefan.',
+    tag: 'Qayb ahaan',
+    badge: 'Dooro qaybtaada',
+    title: 'Waxaan kula talinno qaybtaada',
+    intro: 'Nooc kasta oo goob ah wuxuu leeyahay baahiyo kala duwan. Dooro qaybtaada si aad u aragto module-yada, koontaroolka iyo qoraallada goobta ee aan inta badan ku talinno. Qiimaha waxaa lagu bixiyaa fariin ama taleefan marka la codsado.',
     whatsapp: 'Fariin toos ah oo WhatsApp ah',
     call: 'Wac (+251 942 992 799)',
     clientFocus: 'Diiradda macmiilka: {role}',
-    painPoint: 'Dhibaatada warshadda:',
-    blueprint: 'Xalka dhammaystiran ee DemaQ:',
+    painPoint: 'Dhibaatada:',
+    blueprint: 'Waxaan ku talinno:',
     specsTitle: 'Faahfaahinta qalabka la soo jeediyey',
     labels: {
       pitch: 'Pitch-ka ku habboon',
@@ -370,7 +370,7 @@ export const sectorsText = defineSectionText({
         name: 'Dukaamada Raaxada iyo Martigelinta', shortTitle: 'Hudheelada iyo qolalka bandhigga', targetRole: 'Maareeyayaasha hudheelada, milkiilayaasha dukaamada iyo naqshadeeyayaasha suuqyada',
         headline: 'Shaashado khafiif ah oo hore laga dayactiro magnet ahaan, qalooca iyo tiirarka',
         coreChallenge: 'Goobaha raaxadu ma laha meel loogu talagalay marinnada dayactirka gadaasha ama xadhkaha muuqda. Shaashaduhu waa inay la qabsadaan tiirarka, hoolasha qalloocan iyo daaqadaha dukaamada.',
-        solutionBlueprint: 'Module-yo silikoon ah oo dabacsan oo hore laga dayactiro magnet ahaan, oo ka khafiifsan 45 mm, saxnaanta midabka sare iyo driver-yo common-cathode ah oo koronto yar isticmaala.',
+        solutionBlueprint: 'Module-yo silikoon ah oo dabacsan oo hore laga dayactiro magnet ahaan, oo ka khafiifsan 45 mm, muujinta midabka oo wanaagsan iyo driver-yo common-cathode ah oo koronto yar isticmaala.',
         weatherRating: 'Shaashad gudaha ah oo iftiin-celinta diida', leadTime: 'P2.5 waa diyaar Addis ama keenis 18 maalmood',
         factors: ['Qalab vacuum ayaa module-yada hore looga beddelaa, gadaal looma baahna', 'Khadka korontada common-cathode wuxuu yareeyaa kharashka hawlgalka ee tacriifada Itoobiya', 'Rakibaad gaar ah oo ku wareegsan tiirarka qalloocan ee dhismayaasha raaxada'],
         warrantyNote: 'Waxaa ku jira qalabka dayactirka hore ee magnet-ka, qabatimaha dhismaha iyo VAT 15%; shuruudaha dammaanadda waxaa lagu qoraa qiimeynta'

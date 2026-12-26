@@ -69,7 +69,7 @@ export const venueText = defineSectionText({
     reference: 'ማጣቀሻ: {label}',
     drag: '◀ ተንሸራታቹን ይጎትቱ ▶',
     planning: 'የዕቅድ ጥያቄዎች:',
-    design: 'የንድፍ ግምቶች:',
+    design: 'የንድፍ ታሳቢዎች:',
     imageryNote: 'ምሳሌያዊ ምስሎች ብቻ ናቸው፤ የፕሮጀክት አፈጻጸምን አያመለክቱም።',
     configure: 'በማስያው ያዋቅሩ',
     requestQuote: 'የሙሉ ፕሮጀክት ዋጋ ይጠይቁ',
@@ -144,15 +144,15 @@ export const venueText = defineSectionText({
       control_room_soc: {
         title: 'Yaada agarsiisa kutaa to’annoo', category: 'Mootummaa fi Bu’uuraalee',
         beforeLabel: 'Wabii dallaa moonitaraa fakkeenyaa', afterLabel: 'Yaada agarsiisa LED fakkeenyaa',
-        beforeDesc: 'Kutaa to’annootiif lakkoofsa maddaa, bakka ilaalchaa, qindaa’ina agarsiisaa, sa’aatii hojii, barbaachisummaa kuusaa fi adeemsa suphaa galmeessaa.',
-        afterDesc: 'Agarsiisa fi sansalata mallattoo barbaachisummaa hojii waliin madaalaa. Saganteessa dhumaatiif qulqullina, adeemsa to’annoo, kuusaa, karaa suphaa fi haala naannoo mirkaneessaa.'
+        beforeDesc: 'Kutaa to’annootiif lakkoofsa maddaa, bakka ilaalchaa, qindaa’ina agarsiisaa, sa’aatii hojii, barbaachisummaa backup fi adeemsa suphaa galmeessaa.',
+        afterDesc: 'Agarsiisa fi sansalata mallattoo barbaachisummaa hojii waliin madaalaa. Saganteessa dhumaatiif qulqullina, adeemsa to’annoo, backup, karaa suphaa fi haala naannoo mirkaneessaa.'
       }
     }
   },
   ti: {
-    tag: 'ኣብነታዊ ሓሳባት ምርኢት ቦታታት',
+    tag: 'ኣብነታዊ ሓሳባት መርኣዪ ቦታታት',
     badge: 'ኣብነታዊ ስእልታት',
-    title: 'ንልሙዳት ዓይነታት ቦታ ሓሳባት ምርኢት ርኣዩ',
+    title: 'ንልሙዳት ዓይነታት ቦታ ሓሳባት መርኣዪ ርኣዩ',
     intro: 'እዞም ስእልታት ኣብነታውያን እዮም፤ ስእልታት ቅድምን ድሕርን ዝተዛዘሙ ፕሮጀክታት DemaQ ኣይኮኑን። ትኽክለኛ ንድፍን ኣፈጻጽማን ኣብ ቦታ፣ ዝተመርጸ መሳርሒን ዝተረጋገጸ ድሌት ፕሮጀክትን ይምርኮስ።',
     showReference: 'ኣብነታዊ መወከሲ ስእሊ ኣርኢ',
     referenceA: 'መወከሲ ሀ',
@@ -167,22 +167,22 @@ export const venueText = defineSectionText({
     reference: 'መወከሲ: {label}',
     drag: '◀ መንሸራተቲ ስሓቡ ▶',
     planning: 'ሕቶታት መደብ:',
-    design: 'ግምታት ንድፊ:',
+    design: 'ኣብ ንድፊ ዝሕሰቡ ነጥብታት:',
     imageryNote: 'ኣብነታውያን ስእልታት ጥራይ እዮም፤ ኣፈጻጽማ ፕሮጀክት ኣየመልክቱን።',
     configure: 'ብመስልዒ ኣዳልዉ',
     requestQuote: 'ዋጋ ምሉእ ፕሮጀክት ሕተቱ',
     scenarios: {
       church_sanctuary: {
-        title: 'ሓሳብ ምርኢት ቦታ ኣምልኾ', category: 'ቤት ኣምልኾ',
-        beforeLabel: 'ኣብነታዊ መወከሲ ፕሮጀክተር', afterLabel: 'ኣብነታዊ ሓሳብ ምርኢት LED',
-        beforeDesc: 'ምርኢት ቦታ ኣምልኾ ክትውጥኑ ከለኹም ከባቢያዊ ብርሃን፣ ርሕቀትን ገጽን ፕሮጀክተር፣ መስመራት ምርኣይ፣ ትሕዝቶን ኣሰራርዓ ክፍልን ገምግሙ።',
-        afterDesc: 'ምርኢት LED ክግምገም ዝኽእል ሓደ ኣማራጺ እዩ። ዘድሊ ፒክስል ፒች፣ ብርሃን፣ ተኸላ፣ መእተዊ ጽገናን ኣፈጻጽማን ካብ ቦታን ዝተመርጸ ፍርያትን ክውሰን ኣለዎ።'
+        title: 'ሓሳብ መርኣዪ ቦታ ኣምልኾ', category: 'ቤት ኣምልኾ',
+        beforeLabel: 'ኣብነታዊ መወከሲ ፕሮጀክተር', afterLabel: 'ኣብነታዊ ሓሳብ መርኣዪ LED',
+        beforeDesc: 'መርኣዪ ቦታ ኣምልኾ ክትውጥኑ ከለኹም ከባቢያዊ ብርሃን፣ ርሕቀትን ገጽን ፕሮጀክተር፣ መስመራት ምርኣይ፣ ትሕዝቶን ኣሰራርዓ ክፍልን ገምግሙ።',
+        afterDesc: 'መርኣዪ LED ክግምገም ዝኽእል ሓደ ኣማራጺ እዩ። ዘድሊ ፒክስል ፒች፣ ብርሃን፣ ተኸላ፣ መእተዊ ጽገናን ኣፈጻጽማን ካብ ቦታን ዝተመርጸ ፍርያትን ክውሰን ኣለዎ።'
       },
       banking_boardroom: {
-        title: 'ሓሳብ ምርኢት ክፍሊ ኣኼባ', category: 'ባንክን ትካላትን',
-        beforeLabel: 'ኣብነታዊ መወከሲ ፕሮጀክተር', afterLabel: 'ኣብነታዊ ሓሳብ ምርኢት LED',
+        title: 'ሓሳብ መርኣዪ ክፍሊ ኣኼባ', category: 'ባንክን ትካላትን',
+        beforeLabel: 'ኣብነታዊ መወከሲ ፕሮጀክተር', afterLabel: 'ኣብነታዊ ሓሳብ መርኣዪ LED',
         beforeDesc: 'ንክፍሊ ኣኼባ ተነባብነት ትሕዝቶ፣ ከባቢያዊ ብርሃን፣ ቦታታት ምርኣይ፣ ዘሎ ስፍሓት መንደቕን ዘለዉ ምትእስሳራት AVን ገምግሙ።',
-        afterDesc: 'ንትኽክለኛ ክፍሊ ኣማራጺታት ፕሮጀክተርን ቀጥታ ምርኢትን ኣነጻጽሩ። ጥራይ፣ ርሕቀት ምርኣይ፣ ብርሃን፣ ድምጽን ድሌታት ጽገናን ምስ ዝተመርጸ መሳርሒ ኣረጋግጹ።'
+        afterDesc: 'ንትኽክለኛ ክፍሊ ኣማራጺታት ፕሮጀክተርን ቀጥታ መርኣዪን ኣነጻጽሩ። ጽሬት፣ ርሕቀት ምርኣይ፣ ብርሃን፣ ድምጽን ድሌታት ጽገናን ምስ ዝተመርጸ መሳርሒ ኣረጋግጹ።'
       },
       bole_billboard: {
         title: 'ሓሳብ ናይ ደገ ምልክታ', category: 'ናይ ደገ ንግዳዊ ምልክታ (DOOH)',
@@ -191,10 +191,10 @@ export const venueText = defineSectionText({
         afterDesc: 'ኣማራጺ LED ናይ ብርሃን፣ ሓለዋ ሽፋን፣ ሓይሊ፣ ጽዕነት መዋቕር፣ ቁጽጽር ትሕዝቶን ዝምልከቱ ፍቓዳትን ኣብ ቦታ ዝተመርኮሰ ገምጋም የድልዮ። ነፍሲ ወከፍ ድሌት ንዝተሓሰበ መሳርሕን ቦታን ኣረጋግጹ።'
       },
       control_room_soc: {
-        title: 'ሓሳብ ምርኢት ክፍሊ ቁጽጽር', category: 'መንግስትን መሰረተ ልምዓትን',
-        beforeLabel: 'ኣብነታዊ መወከሲ መንደቕ ሞኒተር', afterLabel: 'ኣብነታዊ ሓሳብ ምርኢት LED',
-        beforeDesc: 'ንክፍሊ ቁጽጽር ብዝሒ ምንጭታት፣ ቦታታት ምርኣይ፣ ኣሰራርዓ ምርኢት፣ ሰዓታት ስራሕ፣ ድሌታት ተጠባባቕን ኣገባባት ጽገናን መዝግቡ።',
-        afterDesc: 'ምርኢትን ሰንሰለት ምልክትን ምስ ድሌታት ስራሕ ገምግሙ። ንናይ መወዳእታ ንድፊ ጥራይ፣ ኣገባብ ቁጽጽር፣ ተጠባባቕነት፣ መእተዊ ጽገናን ኩነታት ከባቢን ኣረጋግጹ።'
+        title: 'ሓሳብ መርኣዪ ክፍሊ ቁጽጽር', category: 'መንግስትን መሰረተ ልምዓትን',
+        beforeLabel: 'ኣብነታዊ መወከሲ መንደቕ ሞኒተር', afterLabel: 'ኣብነታዊ ሓሳብ መርኣዪ LED',
+        beforeDesc: 'ንክፍሊ ቁጽጽር ብዝሒ ምንጭታት፣ ቦታታት ምርኣይ፣ ኣሰራርዓ መርኣዪ፣ ሰዓታት ስራሕ፣ ድሌታት ተጠባባቕን ኣገባባት ጽገናን መዝግቡ።',
+        afterDesc: 'መርኣዪን ሰንሰለት ምልክትን ምስ ድሌታት ስራሕ ገምግሙ። ንናይ መወዳእታ ንድፊ ጽሬት፣ ኣገባብ ቁጽጽር፣ ተጠባባቕነት፣ መእተዊ ጽገናን ኩነታት ከባቢን ኣረጋግጹ።'
       }
     }
   },
@@ -259,7 +259,7 @@ export const productExtrasText = defineSectionText({
       'Asynchronous & Cloud Display': 'Asynchronous & Cloud Display',
       'Expert setup for HDPlayer, C16/C36/A6 asynchronous controllers, Wi-Fi 4G remote cloud clustering, and HD-R512T cards.': 'Expert setup for HDPlayer, C16/C36/A6 asynchronous controllers, Wi-Fi 4G remote cloud clustering, and HD-R512T cards.',
       'High-Resolution Media Processing': 'High-Resolution Media Processing',
-      'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.',
+      'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'Configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.',
       'Classic Broadcast Sending Systems': 'Classic Broadcast Sending Systems',
       'Hardware repair, firmware updates, and calibration for TS802, TS901 sending cards, and RV908M receiver hubs.': 'Hardware repair, firmware updates, and calibration for TS802, TS901 sending cards, and RV908M receiver hubs.',
       'XR & virtual production': 'XR & virtual production',
@@ -272,9 +272,9 @@ export const productExtrasText = defineSectionText({
       'Global Industry Standard': 'ዓለም አቀፍ የኢንዱስትሪ መለኪያ',
       'Full support for COEX, NovaPro UHD, VX1000, Taurus TB30/TB50 cloud players, and A10s Pro receiving cards. NovaLCT calibration.': 'ለCOEX፣ NovaPro UHD፣ VX1000፣ Taurus TB30/TB50 ክላውድ ማጫወቻዎች እና A10s Pro መቀበያ ካርዶች ሙሉ ድጋፍ። የNovaLCT ማስተካከያ።',
       'Asynchronous & Cloud Display': 'አሲንክሮናስ እና ክላውድ ማሳያ',
-      'Expert setup for HDPlayer, C16/C36/A6 asynchronous controllers, Wi-Fi 4G remote cloud clustering, and HD-R512T cards.': 'ለHDPlayer፣ C16/C36/A6 አሲንክሮናስ ቆጣጠሪዎች፣ በWi-Fi 4G የርቀት ክላውድ ትስስር እና HD-R512T ካርዶች የባለሙያ ማዋቀር።',
+      'Expert setup for HDPlayer, C16/C36/A6 asynchronous controllers, Wi-Fi 4G remote cloud clustering, and HD-R512T cards.': 'ለHDPlayer፣ C16/C36/A6 አሲንክሮናስ ኮንትሮለሮች፣ በWi-Fi 4G የርቀት ክላውድ ትስስር እና HD-R512T ካርዶች የባለሙያ ማዋቀር።',
       'High-Resolution Media Processing': 'ከፍተኛ ጥራት ያለው የሚዲያ ፕሮሰሲንግ',
-      'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'ለZ6 PRO፣ X8e ቆጣጠሪዎች፣ i5/i9 plus መቀበያ ካርዶች እና LEDVISION የካርታ ሶፍትዌር የተረጋገጠ ማዋቀር።',
+      'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'ለZ6 PRO፣ X8e ኮንትሮለሮች፣ i5/i9 plus መቀበያ ካርዶች እና LEDVISION የካርታ ሶፍትዌር ማዋቀር።',
       'Classic Broadcast Sending Systems': 'ክላሲክ የብሮድካስት መላኪያ ስርዓቶች',
       'Hardware repair, firmware updates, and calibration for TS802, TS901 sending cards, and RV908M receiver hubs.': 'ለTS802፣ TS901 መላኪያ ካርዶች እና RV908M መቀበያ ሃቦች የሃርድዌር ጥገና፣ የፈርምዌር ማሻሻያ እና ማስተካከያ።',
       'XR & virtual production': 'XR እና ምናባዊ ፕሮዳክሽን',
@@ -289,7 +289,7 @@ export const productExtrasText = defineSectionText({
       'Asynchronous & Cloud Display': 'Agarsiisa asynchronous fi cloud',
       'Expert setup for HDPlayer, C16/C36/A6 asynchronous controllers, Wi-Fi 4G remote cloud clustering, and HD-R512T cards.': 'Qindeessa ogeessaa HDPlayer, controller asynchronous C16/C36/A6, walitti qabama cloud fagoo Wi-Fi 4G fi kaardii HD-R512T.',
       'High-Resolution Media Processing': 'Processing miidiyaa qulqullina olaanaa',
-      'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'Qindaa’ina mirkanaa’e Z6 PRO, controller X8e, kaardii fudhataa i5/i9 plus fi sooftiweerii mapping LEDVISION.',
+      'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'Qindaa’ina Z6 PRO, controller X8e, kaardii fudhataa i5/i9 plus fi sooftiweerii mapping LEDVISION.',
       'Classic Broadcast Sending Systems': 'Sirnoota ergaa tamsaasaa klaasikaa',
       'Hardware repair, firmware updates, and calibration for TS802, TS901 sending cards, and RV908M receiver hubs.': 'Suphaa meeshaa, haaromsa firmware fi sirreeffama kaardii ergaa TS802, TS901 fi hub fudhataa RV908M.',
       'XR & virtual production': 'XR fi oomisha fakkeessaa',
@@ -300,11 +300,11 @@ export const productExtrasText = defineSectionText({
     techBadges: { gob: 'P2.5 ን ልዕሊኡን ኣብ ክምችት', cob: 'ትሕቲ P2.5 ብትእዛዝ', smd: 'ዑደትን ቢልቦርድታትን' },
     phrases: {
       'Global Industry Standard': 'ዓለምለኻዊ መለክዒ ኢንዱስትሪ',
-      'Full support for COEX, NovaPro UHD, VX1000, Taurus TB30/TB50 cloud players, and A10s Pro receiving cards. NovaLCT calibration.': 'ምሉእ ደገፍ ን COEX፣ NovaPro UHD፣ VX1000፣ ክላውድ ተጻወትቲ Taurus TB30/TB50ን መቐበሊ ካርድታት A10s Proን። ምስትኽኻል NovaLCT።',
-      'Asynchronous & Cloud Display': 'ኣሲንክሮናዊን ክላውድን ምርኢት',
+      'Full support for COEX, NovaPro UHD, VX1000, Taurus TB30/TB50 cloud players, and A10s Pro receiving cards. NovaLCT calibration.': 'ምሉእ ደገፍ ን COEX፣ NovaPro UHD፣ VX1000፣ ክላውድ መጻወቲታት Taurus TB30/TB50ን መቐበሊ ካርድታት A10s Proን። ምስትኽኻል NovaLCT።',
+      'Asynchronous & Cloud Display': 'ኣሲንክሮናዊን ክላውድን መርኣዪ',
       'Expert setup for HDPlayer, C16/C36/A6 asynchronous controllers, Wi-Fi 4G remote cloud clustering, and HD-R512T cards.': 'ክኢላዊ ምድላው ን HDPlayer፣ ኣሲንክሮናውያን መቆጻጸርቲ C16/C36/A6፣ ብWi-Fi 4G ርሑቕ ምትእስሳር ክላውድን ካርድታት HD-R512Tን።',
-      'High-Resolution Media Processing': 'ልዑል ጥራይ ዘለዎ ሚድያ ፕሮሰሲንግ',
-      'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'ዝተረጋገጸ ምድላው ን Z6 PRO፣ መቆጻጸርቲ X8e፣ መቐበሊ ካርድታት i5/i9 plusን ሶፍትዌር mapping LEDVISIONን።',
+      'High-Resolution Media Processing': 'ልዑል ጽሬት ዘለዎ ሚድያ ፕሮሰሲንግ',
+      'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'ምድላው ን Z6 PRO፣ መቆጻጸርቲ X8e፣ መቐበሊ ካርድታት i5/i9 plusን ሶፍትዌር mapping LEDVISIONን።',
       'Classic Broadcast Sending Systems': 'ክላሲካውያን ስርዓታት ምስዳድ ብሮድካስት',
       'Hardware repair, firmware updates, and calibration for TS802, TS901 sending cards, and RV908M receiver hubs.': 'ጽገና ሃርድዌር፣ ምሕዳስ firmwareን ምስትኽኻልን ን TS802፣ TS901 መስደዲ ካርድታትን RV908M መቐበሊ ሃብታትን።',
       'XR & virtual production': 'XRን ምናባዊ ፕሮዳክሽንን',
@@ -315,14 +315,14 @@ export const productExtrasText = defineSectionText({
     techBadges: { gob: 'P2.5 iyo ka sarreeya waa diyaar', cob: 'Ka yar P2.5 dalab', smd: 'Socdaal iyo boodhadh' },
     phrases: {
       'Global Industry Standard': 'Heerka caalamiga ah ee warshadaha',
-      'Full support for COEX, NovaPro UHD, VX1000, Taurus TB30/TB50 cloud players, and A10s Pro receiving cards. NovaLCT calibration.': 'Taageero buuxda oo COEX, NovaPro UHD, VX1000, ciyaartoyda cloud Taurus TB30/TB50 iyo kaararka qaabilaadda A10s Pro. Hagaajinta NovaLCT.',
+      'Full support for COEX, NovaPro UHD, VX1000, Taurus TB30/TB50 cloud players, and A10s Pro receiving cards. NovaLCT calibration.': 'Taageero buuxda oo COEX, NovaPro UHD, VX1000, player-yada cloud Taurus TB30/TB50 iyo kaararka qaabilaadda A10s Pro. Hagaajinta NovaLCT.',
       'Asynchronous & Cloud Display': 'Shaashad asynchronous iyo cloud ah',
       'Expert setup for HDPlayer, C16/C36/A6 asynchronous controllers, Wi-Fi 4G remote cloud clustering, and HD-R512T cards.': 'Habayn khabiir oo HDPlayer, controller-yada asynchronous C16/C36/A6, isku-xidhka cloud-ka fog ee Wi-Fi 4G iyo kaararka HD-R512T.',
       'High-Resolution Media Processing': 'Habaynta warbaahinta xallinta sare',
-      'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'Habayn la xaqiijiyey oo Z6 PRO, controller-yada X8e, kaararka qaabilaadda i5/i9 plus iyo barnaamijka mapping-ka LEDVISION.',
+      'Certified configuration for Z6 PRO, X8e super controllers, i5/i9 plus receiving cards, and LEDVISION visual mapping software.': 'Habaynta Z6 PRO, controller-yada X8e, kaararka qaabilaadda i5/i9 plus iyo barnaamijka mapping-ka LEDVISION.',
       'Classic Broadcast Sending Systems': 'Nidaamyada dirista baahinta ee caadiga ah',
       'Hardware repair, firmware updates, and calibration for TS802, TS901 sending cards, and RV908M receiver hubs.': 'Dayactirka qalabka, cusboonaysiinta firmware-ka iyo hagaajinta kaararka dirista TS802, TS901 iyo hub-yada qaabilaadda RV908M.',
-      'XR & virtual production': 'XR iyo wax-soo-saarka farsamada',
+      'XR & virtual production': 'XR iyo wax-soo-saarka virtual-ka',
       'High-end cinema studio synchronization with Tessera SX40 4K processors, DynaCal dynamic calibration, and Genlock phase offset.': 'Isku-dubbaridka istuudiyaha shineemada heer sare ah oo leh processor-yada Tessera SX40 4K, hagaajinta DynaCal iyo Genlock phase offset.'
     }
   }
