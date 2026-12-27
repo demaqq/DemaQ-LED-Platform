@@ -37,7 +37,7 @@ export const initialSiteConfig: SiteConfig = {
   facebookUrl: 'https://facebook.com/demaqdigitalsolution',
   instagramUrl: 'https://instagram.com/demaqdigitalsolution',
   tiktokUrl: 'https://tiktok.com/@demaqdigitalsolution',
-  telegramUrl: 'https://t.me/demaqdigital',
+  telegramUrl: 'https://t.me/+251942992799',
   whatsappUrl: 'https://wa.me/251942992799',
   certifications: '',
   warrantyPeriod: 'As stated in the written quotation'

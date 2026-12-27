@@ -29,7 +29,7 @@ export const headerText = defineSectionText({
     nav: { sectorJourneys: 'የዘርፍ መፍትሄዎች', moduleGuide: 'የሞጁል መመሪያ', beforeAfter: 'በፊት እና በኋላ', proforma: 'ፕሮፎርማ ማዘጋጃ', moreTools: 'ተጨማሪ መሳሪያዎች' },
     topBar: {
       nationwide: 'በመላው ኢትዮጵያ ተከላ',
-      stock: 'P2.5+ GOB በክምችት · ከP2.5 በታች COB በትዕዛዝ ይመጣል',
+      stock: 'P2.5 እና ከዚያ በላይ ሞጁሎች አዲስ አበባ በክምችት · ከዚያ ያነሱ ፒች በትዕዛዝ ይመጣሉ',
       call: 'WhatsApp / ይደውሉ:'
     },
     countryBadge: 'ኢትዮጵያ',
@@ -53,7 +53,7 @@ export const headerText = defineSectionText({
     nav: { sectorJourneys: 'Furmaata Damee', moduleGuide: 'Qajeelfama Moojuulii', beforeAfter: 'Dura fi Booda', proforma: 'Qopheessaa Proformaa', moreTools: 'Meeshaalee dabalataa' },
     topBar: {
       nationwide: 'Itoophiyaa guutuu keessatti ni dhaabna',
-      stock: 'P2.5+ GOB kuusaa keessa jira · COB P2.5 gadii ajajaan galfama',
+      stock: 'Moojuuloonni P2.5 fi isaa ol Finfinnee kuusaa keessa jiru · pitch isaa gadii ajajaan galu',
       call: 'WhatsApp / Bilbilaa:'
     },
     countryBadge: 'Itoophiyaa',
@@ -77,7 +77,7 @@ export const headerText = defineSectionText({
     nav: { sectorJourneys: 'ፍታሓት ብዘርፊ', moduleGuide: 'መምርሒ ሞጁል', beforeAfter: 'ቅድሚን ድሕሪን', proforma: 'ፕሮፎርማ መዳለዊ', moreTools: 'ተወሳኺ መሳርሒታት' },
     topBar: {
       nationwide: 'ኣብ መላእ ኢትዮጵያ ንተኽል',
-      stock: 'P2.5+ GOB ኣብ ክምችት · ትሕቲ P2.5 COB ብትእዛዝ ይመጽእ',
+      stock: 'ሞጁላት P2.5ን ልዕሊኡን ኣብ ኣዲስ ኣበባ ክምችት · ካብኡ ዝነኣሱ ፒች ብትእዛዝ ይመጹ',
       call: 'WhatsApp / ደውሉ:'
     },
     countryBadge: 'ኢትዮጵያ',
@@ -101,7 +101,7 @@ export const headerText = defineSectionText({
     nav: { sectorJourneys: 'Xalal Qaybeed', moduleGuide: 'Hagaha Moduulka', beforeAfter: 'Ka Hor iyo Ka Dib', proforma: 'Diyaariyaha Proforma', moreTools: 'Qalab kale' },
     topBar: {
       nationwide: 'Rakibid Itoobiya oo dhan ah',
-      stock: 'P2.5+ GOB waa diyaar · COB ka yar P2.5 dalab ayaa lagu keenaa',
+      stock: 'Module-yada P2.5 iyo ka weyn waa diyaar Addis · pitch-yada ka yar dalab ayaa lagu keenaa',
       call: 'WhatsApp / Wac:'
     },
     countryBadge: 'Itoobiya',

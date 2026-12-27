@@ -69,7 +69,7 @@ export const ControllersEcosystem: React.FC = () => {
                 isLight ? 'border-slate-100' : 'border-slate-800/80'
               }`}>
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                <span>{t.controllers?.certifiedBadge || 'Certified Programming'}</span>
+                <span>{t.controllers.certifiedBadge}</span>
               </div>
             </div>
           ))}

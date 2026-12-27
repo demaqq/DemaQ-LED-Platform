@@ -11,6 +11,7 @@ import {
   SiteConfig, LEDInquiry, MaintenanceRequest, PortfolioItem,
   BlogPost, LEDCaseStudy, AdminAlertSettings, AlertNotification
 } from './types';
+import type { QuotePrefill } from './lib/proformaRequest';
 import {
   initialSiteConfig, ledProducts, ledSolutions, ledCaseStudies,
   blogPosts as initialBlogPosts,
@@ -167,6 +168,7 @@ export default function App() {
   }, []);
 
   const [prefilledSeries, setPrefilledSeries] = useState<string>('');
+  const [quoteFormPrefill, setQuoteFormPrefill] = useState<QuotePrefill>();
   const [isLegalOpen, setIsLegalOpen] = useState(false);
   const [legalInitialTab, setLegalInitialTab] = useState<LegalTab>('privacy');
   const [activeToastAlert, setActiveToastAlert] = useState<{
@@ -672,8 +674,8 @@ export default function App() {
 
         <DeferredSection id="proforma-matrix" minHeight={1500}>
           <LEDProformaCurrencyMatrix
-            onTransferToRFQ={(proformaDetails) => {
-              setPrefilledSeries(proformaDetails);
+            onTransferToRFQ={(prefill) => {
+              setQuoteFormPrefill(prefill);
               handleNavigate('rfq');
             }}
           />
@@ -684,6 +686,7 @@ export default function App() {
             config={config}
             onCaptureInquiry={handleCaptureInquiry}
             prefilledSeries={prefilledSeries}
+            prefill={quoteFormPrefill}
           />
         </DeferredSection>
       </main>

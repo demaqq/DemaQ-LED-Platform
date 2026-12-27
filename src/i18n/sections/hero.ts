@@ -43,7 +43,7 @@ export const heroText = defineSectionText({
     specs: {
       screenSize: 'የስክሪን መጠን',
       pixelPitch: 'ፒክስል ፒች',
-      controller: 'የቆጣጠሪ ተስማሚነት',
+      controller: 'የኮንትሮለር ተስማሚነት',
       controllerValue: 'ትክክለኛ ሞዴሎችን እና አቀማመጥን ያረጋግጡ',
       keyNote: 'ዋና ማሳሰቢያ'
     },
@@ -75,7 +75,7 @@ export const heroText = defineSectionText({
     select: 'Filadhu'
   },
   ti: {
-    conceptsLabel: 'ኣብነታት ኣጠቓቕማ ምርኢት',
+    conceptsLabel: 'ኣብነታት ኣጠቓቕማ መርኣዪ',
     common: {
       venue: 'ኣብነት ኣጠቓቕማ',
       location: 'ዝተዛዘመ ፕሮጀክት ኣይኮነን',
@@ -83,10 +83,10 @@ export const heroText = defineSectionText({
       metric: 'ኣብነታዊ ስእሊ · ዝርዝር ይፈላለ'
     },
     portfolio: {
-      'port-1': { title: 'ኣብነት ናይ LED ምርኢት ንቀጥታዊ ፍጻመታት', category: 'ኮንሰርትን መድረኽ ፍጻመን', pitch: 'ርሕቀት ምርኣይ ድሕሪ ምግምጋሙ ይምረጽ' },
+      'port-1': { title: 'ኣብነት ናይ LED መርኣዪ ንቀጥታዊ ፍጻመታት', category: 'ኮንሰርትን መድረኽ ፍጻመን', pitch: 'ርሕቀት ምርኣይ ድሕሪ ምግምጋሙ ይምረጽ' },
       'port-2': { title: 'ኣብነት ናይ ደገ LED ምልክታ', category: 'ናይ ደገ 3D ቢልቦርድ', pitch: 'ብኩነታት ቦታን ርሕቀት ምርኣይን ይምረጽ' },
-      'port-3': { title: 'ኣብነት ናይ LED ምርኢት ንቦታ ኣምልኾ', category: 'ቤት ኣምልኾ', pitch: 'ርሕቀት ምርኣይ ድሕሪ ምግምጋሙ ይምረጽ' },
-      'port-4': { title: 'ኣብነት ምርኢት ክፍሊ ቁጽጽር', category: 'ክፍሊ ቁጽጽር (SOC)', pitch: 'ርሕቀት ምርኣይ ድሕሪ ምግምጋሙ ይምረጽ' }
+      'port-3': { title: 'ኣብነት ናይ LED መርኣዪ ንቦታ ኣምልኾ', category: 'ቤት ኣምልኾ', pitch: 'ርሕቀት ምርኣይ ድሕሪ ምግምጋሙ ይምረጽ' },
+      'port-4': { title: 'ኣብነት መርኣዪ ክፍሊ ቁጽጽር', category: 'ክፍሊ ቁጽጽር (SOC)', pitch: 'ርሕቀት ምርኣይ ድሕሪ ምግምጋሙ ይምረጽ' }
     },
     specs: {
       screenSize: 'ዓቐን ስክሪን',

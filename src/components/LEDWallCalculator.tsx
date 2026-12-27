@@ -354,9 +354,9 @@ export const LEDWallCalculator: React.FC<LEDWallCalculatorProps> = ({ onCaptureI
     setSubmitError(null);
     try {
       await onCaptureInquiry({
-        clientName: clientName.trim(),
-        company: company || 'Commercial Client',
-        email: clientEmail.trim().toLowerCase(),
+        clientName: clientName.trim().slice(0, 120),
+        company: (company.trim() || 'Commercial Client').slice(0, 160),
+        email: clientEmail.trim().toLowerCase().slice(0, 254),
         phone: '',
         application: calc.mode === 'cabinet' ? activePreset.category : 'Frameless Magnetic 32×16cm Module Installation',
         seriesInterest: calc.seriesName,

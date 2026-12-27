@@ -97,7 +97,7 @@ export const moduleText = defineSectionText({
       import: 'Ajajaan kan galu · guyyoota {min}–{max}'
     },
     badge: { in_stock: 'Kuusaa keessa jira', import_by_order: 'Ajajaan' },
-    typicalNote: 'Gatii idilee. Ifti, humni fi refresh rate dhiyeessaa irratti hundaa’u; ibsa oomishaa dhumaa irratti mirkanaa’u.',
+    typicalNote: 'Lakkoofsota idilee. Ifti, humni fi refresh rate dhiyeessaa irratti hundaa’u; ibsa oomishaa dhumaa irratti mirkanaa’u.',
     uses: {
       boardroom: 'Kutaa walgahii', controlRoom: 'Kutaa to’annoo', retail: 'Daldala', worship: 'Bakka waaqeffannaa',
       education: 'Barnoota', hospitality: 'Hoteela', events: 'Sagantaa fi konsartii', studio: 'Istuudiyoo fi tamsaasa',
@@ -110,14 +110,14 @@ export const moduleText = defineSectionText({
     colour: { label: 'ሕብሪ', full: 'ምሉእ ሕብሪ', dual: 'ክልተ ሕብሪ', mono: 'ሓደ ሕብሪ' },
     signModule: 'ሰሌዳ',
     players: {
-      heading: 'ነዚ መንደቕ ዝምከር ተጻዋቲ',
-      media: 'ሚድያ ተጻዋቲ · USB፣ Wi-Fi፣ 4G፣ ብመደብ ዝጻወት ትሕዝቶ',
+      heading: 'ነዚ መንደቕ ዝምከር መጻወቲ',
+      media: 'መጻወቲ ሚድያ · USB፣ Wi-Fi፣ 4G፣ ብመደብ ዝጻወት ትሕዝቶ',
       controller: 'ቪድዮ መቆጻጸሪ · ንፍጻመታትን ኣምልኾን ቀጥታ HDMI እታዊ',
       resolution: 'መንደቕ {w} × {h} px = {px} ፒክስላት · {ports} Gigabit ፖርት የድሊ',
       tooLarge: 'ካብ ዓቕሚ ሓደ መሳርሒ ይበዝሕ፤ ኣብ ብዙሓት መሳርሒታት ምቅሉ ወይ ልዑል ዓቕሚ ዘለዎ ፕሮሰሰር ተጠቐሙ',
       capacity: '{px} px ዓቕሚ',
       note: 'ዓቕምታት ብ8-ቢት፣ 60 Hz ኣብ ሓደ Gigabit ፖርት ≈650,000 px ይግምቱ፤ ዝለዓለ ግሬይስኬል ወይ ፍሬም ሬት የጉድሎም። ናይ መወዳእታ ካርታ ፖርት ነረጋግጽ።',
-      areaHeading: 'ሓደ ተጻዋቲ ብዚ ፒች ዘርኢ ስክሪን',
+      areaHeading: 'ሓደ መጻወቲ ብዚ ፒች ዘርኢ ስክሪን',
       area: 'ክሳብ {area} ሜ²',
       sign: 'ካርድ ሰሌዳ · ሓደ / ክልተ ሕብሪ፣ USB ን Wi-Fi ን',
       signResolution: 'ሰሌዳ {w} × {h} px = {px} ፒክስላት',
@@ -131,7 +131,7 @@ export const moduleText = defineSectionText({
       import: 'ብትእዛዝ ዝመጽእ · {min}–{max} መዓልታት'
     },
     badge: { in_stock: 'ኣብ ክምችት', import_by_order: 'ብትእዛዝ' },
-    typicalNote: 'ልሙዳት ዋጋታት እዮም። ብርሃን፣ ሓይልን ናይ ምሕዳስ መጠንን ከም ኣቕራቢ ይፈላለዩ፤ ኣብ ናይ መወዳእታ ዝርዝር ፍርያት ይረጋገጹ።',
+    typicalNote: 'ልሙዳት ክብርታት እዮም። ብርሃን፣ ሓይልን ናይ ምሕዳስ መጠንን ከም ኣቕራቢ ይፈላለዩ፤ ኣብ ናይ መወዳእታ ዝርዝር ፍርያት ይረጋገጹ።',
     uses: {
       boardroom: 'ክፍልታት ኣኼባ', controlRoom: 'ክፍልታት ቁጽጽር', retail: 'ድኳናት', worship: 'ቦታታት ኣምልኾ',
       education: 'ትምህርቲ', hospitality: 'ሆቴላት', events: 'ፍጻመታትን ኮንሰርታትን', studio: 'ስቱድዮን ብሮድካስትን',
@@ -144,14 +144,14 @@ export const moduleText = defineSectionText({
     colour: { label: 'Midab', full: 'Midab buuxa', dual: 'Laba midab', mono: 'Hal midab' },
     signModule: 'calaamad',
     players: {
-      heading: 'Ciyaariyaha lagu taliyay darbigan',
-      media: 'Ciyaariye warbaahineed · USB, Wi-Fi, 4G, nuxur la jadwaleeyay',
+      heading: 'Player-ka lagu taliyay darbigan',
+      media: 'Media player · USB, Wi-Fi, 4G, nuxur la jadwaleeyay',
       controller: 'Xakameeye fiidiyow · gelin HDMI toos ah oo munaasabadaha iyo cibaadada',
       resolution: 'Darbiga {w} × {h} px = {px} pixels · wuxuu u baahan yahay {ports} port Gigabit',
       tooLarge: 'Wuu ka weyn yahay awoodda hal qalab; u qaybi qalabyo badan ama isticmaal processor awood sare leh',
       capacity: 'awood {px} px',
       note: 'Awooduhu waxay u qaataan ≈650,000 px port Gigabit kasta (8-bit, 60 Hz); grayscale ama frame rate sare ayaa yareeya. Khariidadda port-ka ugu dambaysa waan xaqiijinaa.',
-      areaHeading: 'Shaashadda hal ciyaariye ku wado pitch-kan',
+      areaHeading: 'Shaashadda hal player ku shaqaysiiyo pitch-kan',
       area: 'ilaa {area} m²',
       sign: 'Kaarka calaamadda · hal / laba midab, USB iyo Wi-Fi',
       signResolution: 'Calaamad {w} × {h} px = {px} pixels',
@@ -167,7 +167,7 @@ export const moduleText = defineSectionText({
     badge: { in_stock: 'Waa yaal', import_by_order: 'Dalab' },
     typicalNote: 'Qiyamyo caadi ah. Iftiinka, korontada iyo refresh rate-ka way kala duwan yihiin iibiyaha; waxaa lagu xaqiijiyaa xogta alaabta ee ugu dambaysa.',
     uses: {
-      boardroom: 'Qolalka shirarka', controlRoom: 'Qolalka xakamaynta', retail: 'Tukaamada', worship: 'Goobaha cibaadada',
+      boardroom: 'Qolalka shirarka', controlRoom: 'Qolalka xakamaynta', retail: 'Dukaamada', worship: 'Goobaha cibaadada',
       education: 'Waxbarasho', hospitality: 'Hoteelada', events: 'Munaasabado iyo riwaayado', studio: 'Istuudiyo iyo baahin',
       dooh: 'Boodhadhka (DOOH)', stadium: 'Garoomada', transport: 'Xarumaha gaadiidka', facade: 'Wejiga dhismayaasha', signage: 'Calaamadaha dukaanka iyo waddada'
     }

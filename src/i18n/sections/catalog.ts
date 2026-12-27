@@ -62,16 +62,16 @@ export const catalogText = defineSectionText({
       'nova-pitch-cob': {
         tagline: 'ከP2.5 በታች ፍሊፕ-ቺፕ COB ማይክሮ-LED · 10,000:1 ጥቁረት · ቀዝቃዛ ስክሪን',
         description: 'በፕሮጀክቱ ትክክለኛ ዝርዝር መሠረት በትዕዛዝ የሚመጣ። ያለ ወርቅ ሽቦ የሚሠራው ፍሊፕ-ቺፕ COB ቴክኖሎጂ ለወሳኝ የማዘዣ ክፍሎች እና ለሥራ አስፈጻሚ ቢሮዎች ከP2.5 በታች የፒች አማራጮችን ይሰጣል።',
-        highlights: ['በትክክለኛ መጠንዎ ተሠርቶ በአየር ጭነት ይመጣል', 'ፍሊፕ-ቺፕ COB: 10,000:1 ንፅፅር፣ እስከ P1.2 ሚ.ሜ ፒች', 'እንከን የለሽ 16:9 ካቢኔት 2K፣ 4K፣ 8K፣ 16K ማሳያዎችን ያለ ማዛባት ይፈጥራል', 'ከአቧራ እና እርጥበት የሚከላከል ሽፋን እና ነጸብራቅ የሚከላከል ገጽ']
+        highlights: ['በትክክለኛ መጠንዎ ተሠርቶ በአየር ጭነት ይመጣል', 'ፍሊፕ-ቺፕ COB: 10,000:1 ንፅፅር፣ እስከ P1.2 ሚ.ሜ ፒች', 'መደበኛ 2K እና 4K ጥራት የሚሰጥ 16:9 የካቢኔት ምጥጥን', 'ከአቧራ እና እርጥበት የሚከላከል ሽፋን እና ነጸብራቅ የሚከላከል ገጽ']
       },
       'matrix-xr': {
         tagline: '7,680Hz ሪፍሬሽ · 240fps የሹተር ማመሳሰል · DCI-P3 ቀለም',
-        description: 'ለካሜራ ውስጥ ምስላዊ ተፅዕኖዎች (ICVFX) በትዕዛዝ የሚመጡ የብሮድካስት እና የሲኒማ ደረጃ LED ፓነሎች። በRED/ARRI ካሜራዎች ላይ የሞዋሬ ንድፍን የሚያስወግድ ማት ሽፋን አላቸው።',
-        highlights: ['ከጣሪያ እና ከተጠማዘዘ ግድግዳ ጋር ብጁ ምናባዊ ስቱዲዮ ንድፍ', '240Hz የፍሬም ማመሳሰል ከGenlock እና Phase Offset ድጋፍ ጋር', 'ከBrompton Tessera SX40 እና NovaStar COEX ጋር ቀጥታ ውህደት', 'በዝቅተኛ ብሩህነት 16-ቢት ግሬስኬል ለሲኒማ HDR10+ ቅልመቶች']
+        description: 'ለካሜራ ውስጥ ምስላዊ ተፅዕኖዎች (ICVFX) በትዕዛዝ የሚመጡ የብሮድካስት እና የሲኒማ ደረጃ LED ፓነሎች። ማት ሽፋናቸው በሲኒማ ካሜራዎች ላይ የሚታየውን የሞዋሬ ንድፍ ለመቀነስ ይረዳል።',
+        highlights: ['ከጣሪያ እና ከተጠማዘዘ ግድግዳ ጋር ብጁ ምናባዊ ስቱዲዮ ንድፍ', '240Hz የፍሬም ማመሳሰል ከGenlock እና Phase Offset ድጋፍ ጋር', 'ከBrompton Tessera SX40 እና NovaStar COEX ጋር ቀጥታ ውህደት', 'በዝቅተኛ ብሩህነት ለስላሳ የቀለም ሽግግር የሚሰጥ ከፍተኛ ግሬስኬል']
       },
       'flex-form': {
         tagline: 'እስከ 120° የሚታጠፉ የማግኔት ሞጁሎች ለምሰሶዎች፣ ሞገዶች እና ክቦች',
-        description: 'ለሕንፃ ኩርባዎች የተዘጋጁ ተለዋዋጭ የሲሊኮን የማግኔት ሞጁሎች። የሕንፃ ምሰሶዎችን፣ ሞገዳማ ጣሪያዎችን እና ጎድጓዳ መተላለፊያዎችን ያለ ክፍተት ይሸፍናሉ።',
+        description: 'ለሕንፃ ኩርባዎች የተዘጋጁ ተለዋዋጭ የሲሊኮን የማግኔት ሞጁሎች። የሕንፃ ምሰሶዎችን፣ ሞገዳማ ጣሪያዎችን እና ጎድጓዳ መተላለፊያዎችን ይሸፍናሉ።',
         highlights: ['ከሕንፃ ኩርባ ንድፍዎ ጋር እንዲገጥም በትክክል ይሠራል', 'ሞጁሉ ሳይሰነጠቅ እስከ 120° ወደ ውጭ እና ወደ ውስጥ ይታጠፋል', 'ጠንካራ የኒዮዲሚየም ማግኔቶች በቅጽበት ለመገጣጠም እና ለመጠገን', 'ለቅንጦት ሱቆች፣ ለሙዚየሞች እና ለመኪና ማሳያ አዳራሾች ተመራጭ']
       }
     }
@@ -99,29 +99,29 @@ export const catalogText = defineSectionText({
       'nova-pitch-cob': {
         tagline: 'Flip-Chip COB Micro-LED P2.5 gadii · Gurraacha 10,000:1 · Iskiriinii qabbanaawaa',
         description: 'Akkaataa ibsa pirojektii sirrii ajajaan galfama. Teeknooloojiin Flip-Chip COB shiboo warqee malee hojjetu kutaa ajajaa murteessoo fi waajjira hoggantootaatiif pitch P2.5 gadii kenna.',
-        highlights: ['Akka hamma keessanii hojjetamee xiyyaaraan galfama', 'Flip-Chip COB: walfaallaa 10,000:1, pitch hanga P1.2mm', 'Kaabineetiin 16:9 agarsiisa 2K, 4K, 8K, 16K jallisuu malee uuma', 'Haguuggii awwaaraa fi jiidhina ittisu fi gubbaa calaqqee ittisu']
+        highlights: ['Akka hamma keessanii hojjetamee xiyyaaraan galfama', 'Flip-Chip COB: walfaallaa 10,000:1, pitch hanga P1.2mm', 'Kaabineetii 16:9 qulqullina idilee 2K fi 4K kennu', 'Haguuggii awwaaraa fi jiidhina ittisu fi gubbaa calaqqee ittisu']
       },
       'matrix-xr': {
         tagline: 'Refresh 7,680Hz · Walsimsiisa shutter 240fps · Halluu DCI-P3',
-        description: 'Paanaalii LED sadarkaa tamsaasaa fi siinamaa ajajaan galfaman dhiibbaa mul’ataa kaameraa keessaatiif (ICVFX). Haguuggii mat kan fakkii moiré kaameraa RED/ARRI irratti balleessu qabu.',
-        highlights: ['Saganteessa istuudiyoo fakkeessaa baaxii fi dallaa goommaa waliin', 'Walsimsiisa fireemii 240Hz deeggarsa Genlock fi Phase Offset waliin', 'Walitti makamuu kallattii Brompton Tessera SX40 fi NovaStar COEX waliin', 'Grayscale 16-bit ifa gadii irratti tartiiba HDR10+ siinamaatiif']
+        description: 'Paanaalii LED sadarkaa tamsaasaa fi siinamaa ajajaan galfaman dhiibbaa mul’ataa kaameraa keessaatiif (ICVFX). Haguuggiin mat isaanii fakkii moiré kaameraa siinamaa irratti hir’isuuf gargaara.',
+        highlights: ['Saganteessa istuudiyoo fakkeessaa baaxii fi dallaa goommaa waliin', 'Walsimsiisa fireemii 240Hz deeggarsa Genlock fi Phase Offset waliin', 'Walitti makamuu kallattii Brompton Tessera SX40 fi NovaStar COEX waliin', 'Grayscale olaanaa ifa gadii irratti ce’umsa halluu lallaafaaf']
       },
       'flex-form': {
         tagline: 'Moojulii maagneetii hanga 120° jallatan utubaa, dalgaa fi geengoof',
-        description: 'Moojulii maagneetii silikoonii jiidhaa goommii gamootiif qophaa’an. Utubaa gamoo, baaxii dalgaa fi karaa goommaa addaan citiinsa malee haguugu.',
+        description: 'Moojulii maagneetii silikoonii jiidhaa goommii gamootiif qophaa’an. Utubaa gamoo, baaxii dalgaa fi karaa goommaa haguugu.',
         highlights: ['Saganteessa goommii gamoo keessanii waliin akka walsimutti hojjetama', 'Moojuliin osoo hin cabin hanga 120° gara alaa fi keessaatti jallata', 'Maagneetiin neodymium cimaan battalumatti walitti qabuu fi suphuu dandeessisa', 'Suuqii qananii, muuziyeemii fi galma agarsiisa konkolaataatiif filatamaa']
       }
     }
   },
   ti: {
-    tabs: { cob: 'COB ማይክሮ-LED', dooh: 'ናይ ደገ DOOH', staging: 'መድረኽን ኪራይን', xr: 'XR ምናባዊ ስቱድዮ' },
+    tabs: { cob: 'COB ማይክሮ-LED', dooh: 'ናይ ደገ DOOH', staging: 'መድረኽን ክራይን', xr: 'XR ምናባዊ ስቱድዮ' },
     compareModel: 'ነዚ ሞዴል ጎኒ ንጎኒ ኣነጻጽሩ',
     modal: { brightness: 'ብርሃን', refresh: 'ሪፍሬሽ', weight: 'ክብደት', protection: 'ሓለዋ' },
     products: {
       'shield-gob': {
         tagline: 'ብኢፖክሲ ዝተሓለወ ገጽ · ግጭት ዝጻወር · ንብዙሕ ሰብ ዝሓልፎ ቦታታት',
-        description: 'ካብቶም ኣብ ክምችት ዘለዉ ንግዳውያን ስክሪናትና እቲ ዝበለጸ ተፈታዊ። ናይ ኦፕቲካል ኢፖክሲ Glue-On-Board ሽፋን ኣብ ድኳናት፣ ኣብያተ ትምህርትን ኣብያተ ክርስትያንን ዳዮዳት ካብ ሃንደበታዊ ግጭት፣ ርስሓትን ደሮናን ይከላኸል።',
-        highlights: ['ኣብ ኣዲስ ኣበባ ክምችት ስለ ዘሎ ብዘይ መደንጐዪ ምእታው ብቕልጡፍ ይልኣኽ', 'ሽፋን GOB: ግጭት ዝጻወር፣ ብቐሊሉ ዝጽረን ርስሓት ዝከላኸልን', '3,840Hz ሪፍሬሽ ብተሌፎን ንጹህ ስእልን ቪድዮን ንምልዓል', 'መቐበሊ ካርድታት NovaStar ተተኺሎም፣ ተስተኻኺሎምን ተፈቲኖምን ይመጹ']
+        description: 'ካብቶም ኣብ ክምችት ዘለዉ ንግዳውያን ስክሪናትና እቲ ዝበለጸ ተፈታዊ። ናይ ኦፕቲካል ኢፖክሲ Glue-On-Board ሽፋን ኣብ ድኳናት፣ ኣብያተ ትምህርትን ኣብያተ ክርስትያንን ዳዮዳት ካብ ሃንደበታዊ ግጭት፣ ርጥበትን ደሮናን ይከላኸል።',
+        highlights: ['ኣብ ኣዲስ ኣበባ ክምችት ስለ ዘሎ ብዘይ መደንጐዪ ምእታው ብቕልጡፍ ይልኣኽ', 'ሽፋን GOB: ግጭት ዝጻወር፣ ብቐሊሉ ዝጽረን ርጥበት ዝከላኸልን', '3,840Hz ሪፍሬሽ ብተሌፎን ንጹህ ስእልን ቪድዮን ንምልዓል', 'መቐበሊ ካርድታት NovaStar ተተኺሎም፣ ተስተኻኺሎምን ተፈቲኖምን ይመጹ']
       },
       'apex-rental': {
         tagline: 'ብቕልጡፍ ዝዕጸው ተኸላ ዑደት (-10° ክሳብ +10°) · ብቕርጺ ዝተሰርሐ ኣሉሚንየም',
@@ -129,23 +129,23 @@ export const catalogText = defineSectionText({
         highlights: ['ምስ ሳንዱቓት መጓዓዝያን በትሪ መንጠልጠሊን ኣብ ክምችት ይርከብ', 'ትኽክለኛ መዐጸዊ ኩርናዕ: -10°፣ -5°፣ 0°፣ +5°፣ +10°', 'ብማግኔት ዝሰርዕ ሞጁል ንቕልጡፍ ምግጣም ካቢኔት', 'ደረጃ ዑደት ደገ IP65 ማይ ዘይሰግሮ ምስ ውሽጣዊ መሕለፊ ገመድ']
       },
       'horizon-dooh': {
-        tagline: 'ልሙድ ካቢኔት 960×960 ሚ.ሜ · P4.0 ልዑል ጥራይ · ኣብ ቀጥታ ጸሓይ 5,000+ ኒት',
+        tagline: 'ልሙድ ካቢኔት 960×960 ሚ.ሜ · P4.0 ልዑል ጽሬት · ኣብ ቀጥታ ጸሓይ 5,000+ ኒት',
         description: 'መለክዒና ናይ ደገ ንግዳዊ ቪድዮ መንደቕ። ኣብ ልሙዳት 960×960 ሚ.ሜ ማይ ዘይሰግሮም ካቢኔታት P4.0 (ንነፍሲ ወከፍ ካቢኔት 240×240 px) ንንግዳውያን ቢልቦርድታት፣ ዙርያ ስታድዮምን ገጻት ህንጻን።',
         highlights: ['ልሙድ ካቢኔት 960×960 ሚ.ሜ ምስ P4.0 (ንካቢኔት 240×240 px)', 'ሞጁላትን ካቢኔታትን ኣብ ኣዲስ ኣበባ ክምችት፣ ኣብ 24–48 ሰዓት ይልኣኹ', '5,000–7,500 ኒት ብርሃን ኣብ ቀጥታ ጸሓይ ንምንባብ', 'ዝወሓደ ሓይሊ ዝጥቀሙ common-cathode ሞጁላት ይርከቡ']
       },
       'nova-pitch-cob': {
         tagline: 'ትሕቲ P2.5 ፍሊፕ-ቺፕ COB ማይክሮ-LED · 10,000:1 ጸሊም · ዝዝሕል ስክሪን',
         description: 'ብመሰረት ትኽክለኛ ዝርዝር ፕሮጀክት ብትእዛዝ ዝመጽእ። ብዘይ ናይ ወርቂ ገመድ ዝሰርሕ ፍሊፕ-ቺፕ COB ንወሰንቲ ክፍልታት ትእዛዝን ቤት ጽሕፈት ሓለፍትን ትሕቲ P2.5 ፒች ይህብ።',
-        highlights: ['ብትኽክለኛ ዓቐንኩም ተሰሪሑ ብነፋሪት ይመጽእ', 'ፍሊፕ-ቺፕ COB: 10,000:1 ፍልልይ ሕብሪ፣ ክሳብ P1.2 ሚ.ሜ ፒች', 'ዘይተቋረጸ 16:9 ካቢኔት 2K፣ 4K፣ 8K፣ 16K ምርኢታት ብዘይ ምዝባዕ ይፈጥር', 'ካብ ደሮናን ርስሓትን ዝከላኸል ሽፋንን ነጸብራቕ ዝከላኸል ገጽን']
+        highlights: ['ብትኽክለኛ ዓቐንኩም ተሰሪሑ ብነፋሪት ይመጽእ', 'ፍሊፕ-ቺፕ COB: 10,000:1 ፍልልይ ሕብሪ፣ ክሳብ P1.2 ሚ.ሜ ፒች', 'ልሙድ 2Kን 4Kን ጽሬት ዝህብ ምጥጣን ካቢኔት 16:9', 'ካብ ደሮናን ርጥበትን ዝከላኸል ሽፋንን ነጸብራቕ ዝከላኸል ገጽን']
       },
       'matrix-xr': {
         tagline: '7,680Hz ሪፍሬሽ · 240fps ምስምማዕ ሻተር · DCI-P3 ሕብሪ',
-        description: 'ንኣብ ውሽጢ ካሜራ ዝግበሩ ምስላዊ ጽልዋታት (ICVFX) ብትእዛዝ ዝመጽኡ ናይ ብሮድካስትን ሲነማን ደረጃ LED ፓነላት። ኣብ ካሜራታት RED/ARRI ንድፊ ሞዋሬ ዘጥፍእ ማት ሽፋን ኣለዎም።',
-        highlights: ['ምስ ናሕስን ዝተጠውየ መንደቕን ፍሉይ ንድፊ ምናባዊ ስቱድዮ', '240Hz ምስምማዕ ፍሬም ምስ ደገፍ Genlockን Phase Offsetን', 'ቀጥታዊ ምትእስሳር ምስ Brompton Tessera SX40ን NovaStar COEXን', 'ኣብ ትሑት ብርሃን 16-ቢት grayscale ንሲነማዊ HDR10+']
+        description: 'ንኣብ ውሽጢ ካሜራ ዝግበሩ ምስላዊ ጽልዋታት (ICVFX) ብትእዛዝ ዝመጽኡ ናይ ብሮድካስትን ሲነማን ደረጃ LED ፓነላት። ማት ሽፋኖም ኣብ ካሜራታት ሲነማ ንድፊ ሞዋሬ ንምንካይ ይሕግዝ።',
+        highlights: ['ምስ ናሕስን ዝተጠውየ መንደቕን ፍሉይ ንድፊ ምናባዊ ስቱድዮ', '240Hz ምስምማዕ ፍሬም ምስ ደገፍ Genlockን Phase Offsetን', 'ቀጥታዊ ምትእስሳር ምስ Brompton Tessera SX40ን NovaStar COEXን', 'ኣብ ትሑት ብርሃን ልሙጽ ምስግጋር ሕብሪ ዝህብ ልዑል grayscale']
       },
       'flex-form': {
         tagline: 'ክሳብ 120° ዝጥወዩ ናይ ማግኔት ሞጁላት ንዓንድታት፣ ማዕበላትን ክቢታትን',
-        description: 'ንጥውያት ህንጻ ዝተዳለዉ ተዓጻጻፍቲ ናይ ሲሊኮን ማግኔት ሞጁላት። ዓንድታት ህንጻ፣ ማዕበላዊ ናሕስን ጎድጓዳዊ መሕለፍታትን ብዘይ ክፍተት ይሽፍኑ።',
+        description: 'ንጥውያት ህንጻ ዝተዳለዉ ተዓጻጻፍቲ ናይ ሲሊኮን ማግኔት ሞጁላት። ዓንድታት ህንጻ፣ ማዕበላዊ ናሕስን ጎድጓዳዊ መሕለፍታትን ይሽፍኑ።',
         highlights: ['ምስ ንድፊ ጥውያት ህንጻኹም ክሰማማዕ ብትኽክል ይስራሕ', 'ሞጁል ከይተሰንጠቐ ክሳብ 120° ናብ ደገን ውሽጥን ይጥወ', 'ሓያላት ማግኔት ኒዮዲምየም ብቕጽበት ንምእሳርን ምዕራይን', 'ንቅንጡ ድኳናት፣ ቤተ መዘክራትን ኣዳራሻት መርኣዪ መካይንን ዝተመርጸ']
       }
     }
@@ -173,16 +173,16 @@ export const catalogText = defineSectionText({
       'nova-pitch-cob': {
         tagline: 'Flip-Chip COB Micro-LED ka yar P2.5 · Madow 10,000:1 · Shaashad qabow',
         description: 'Waxaa lagu keenaa dalab sida faahfaahinta saxda ah ee mashruuca. Tignoolajiyada Flip-Chip COB ee aan lahayn silig dahab ah waxay bixisaa pitch ka yar P2.5 qolalka amarka muhiimka ah iyo xafiisyada maamulka.',
-        highlights: ['Waxaa loo sameeyaa cabbirkaaga saxda ah, diyaaradna lagu keenaa', 'Flip-Chip COB: kala-duwanaansho 10,000:1, pitch ilaa P1.2mm', 'Kabinka 16:9 wuxuu abuuraa shaashado 2K, 4K, 8K, 16K iyadoo aan la qallooocin', 'Dahaar ka ilaaliya boodhka iyo qoyaanka iyo dusha iftiin-celinta diida']
+        highlights: ['Waxaa loo sameeyaa cabbirkaaga saxda ah, diyaaradna lagu keenaa', 'Flip-Chip COB: kala-duwanaansho 10,000:1, pitch ilaa P1.2mm', 'Saamiga kabinka 16:9 oo bixiya xallinta caadiga ah ee 2K iyo 4K', 'Dahaar ka ilaaliya boodhka iyo qoyaanka iyo dusha iftiin-celinta diida']
       },
       'matrix-xr': {
         tagline: 'Refresh 7,680Hz · Isku-dubbaridka shutter 240fps · Midabka DCI-P3',
-        description: 'Panel-yo LED ah oo heer baahin iyo shineemo ah oo dalab lagu keeno, saamaynta muuqaalka ee kamaradda gudaheeda (ICVFX). Waxay leeyihiin dahaar mat ah oo ka saara qaababka moiré kamaradaha RED/ARRI.',
-        highlights: ['Naqshad istuudiyo oo gaar ah oo leh saqaf iyo darbi qalloocan', 'Isku-dubbaridka fireemka 240Hz oo leh taageerada Genlock iyo Phase Offset', 'Isku-xidhka tooska ah ee Brompton Tessera SX40 iyo NovaStar COEX', 'Grayscale 16-bit oo iftiin hooseeya ah oo loogu talagalay HDR10+ shineemo']
+        description: 'Panel-yo LED ah oo heer baahin iyo shineemo ah oo dalab lagu keeno, saamaynta muuqaalka ee kamaradda gudaheeda (ICVFX). Dahaarka mat-ka ah wuxuu ka caawiyaa in la yareeyo qaababka moiré ee kamaradaha shineemada.',
+        highlights: ['Naqshad istuudiyo oo gaar ah oo leh saqaf iyo darbi qalloocan', 'Isku-dubbaridka fireemka 240Hz oo leh taageerada Genlock iyo Phase Offset', 'Isku-xidhka tooska ah ee Brompton Tessera SX40 iyo NovaStar COEX', 'Grayscale sare oo bixiya kala-gudub midab oo siman marka iftiinku hooseeyo']
       },
       'flex-form': {
         tagline: 'Module-yo magnet ah oo ilaa 120° foorarsada, tiirarka, mawjadaha iyo goobooyinka',
-        description: 'Module-yo silikoon ah oo magnet ah oo dabacsan oo loogu talagalay qalooca dhismayaasha. Waxay si siman u daboolaan tiirarka dhismayaasha, saqafyada mawjadaysan iyo marinnada godan.',
+        description: 'Module-yo silikoon ah oo magnet ah oo dabacsan oo loogu talagalay qalooca dhismayaasha. Waxay daboolaan tiirarka dhismayaasha, saqafyada mawjadaysan iyo marinnada godan.',
         highlights: ['Si sax ah ayaa loo sameeyaa si ay ugu habboonaato naqshadda qalooca dhismahaaga', 'Ilaa 120° ayuu dibadda iyo gudaha u foorarsadaa iyadoo module-ku aanu dillaacin', 'Magnet-yo neodymium ah oo xoog leh ayaa u oggolaada isku-xidh iyo dayactir degdeg ah', 'Caan ku ah dukaamada raaxada, matxafyada iyo hoolasha bandhigga baabuurta']
       }
     }
@@ -237,13 +237,13 @@ export const solutionsText = defineSectionText({
       },
       'outdoor-dooh': {
         title: 'ትላልቅ DOOH ቢልቦርዶች እና 3D ስክሪኖች', subtitle: 'ከፍተኛ ብሩህነት ያላቸው P3.9 እስከ P10 የውጭ ስክሪኖች በክምችት',
-        description: 'የውጭ የንግድ ስክሪኖች የቀን ብርሃንን የሚያሸንፍ ብሩህነት እና የኃይል ቁጠባ ይፈልጋሉ። ለቢልቦርዶች እና ለከተማ ሕንፃ ገጽታዎች ከክምችት በፍጥነት ይገጣጠማሉ።',
+        description: 'የውጭ የንግድ ስክሪኖች በቀን ብርሃን ለመነበብ ከፍተኛ ብሩህነት እና ተመጣጣኝ የኃይል አጠቃቀም ያስፈልጋቸዋል። ለቢልቦርዶች እና ለከተማ ሕንፃ ገጽታዎች ከክምችት በፍጥነት ይገጣጠማሉ።',
         availabilityNote: 'በክምችት: በ3–5 ቀን ተገጣጥሞ ይፈተናል',
         features: ['እስከ 7,500 ኒት ብሩህነት', 'ኃይል ቆጣቢ common-cathode አሰራር', 'IP65 ማዕበል እና የጨው ዝገትን የሚቋቋም', 'ለ3D ተፅዕኖዎች 90° የተጠማዘዙ የማዕዘን ሞጁሎች']
       },
       'xr-studios': {
         title: 'XR እና ምናባዊ ፕሮዳክሽን ስቱዲዮዎች', subtitle: 'በስቱዲዮ ዝርዝር የሚሠሩ የብሮድካስት ICVFX ስቱዲዮዎች',
-        description: 'የተጠማዘዙ የLED ግድግዳዎች እና የLED ጣሪያዎች ያሏቸው ከፍተኛ ደረጃ ምናባዊ ፕሮዳክሽን መድረኮች። በUnreal Engine ውስጥ ለቀጥታ ዳራዎች ከካሜራ ክትትል ጋር ይመሳሰላሉ።',
+        description: 'የተጠማዘዙ የLED ግድግዳዎች እና የLED ጣሪያዎች ያሏቸው ምናባዊ ፕሮዳክሽን መድረኮች። በUnreal Engine ውስጥ ለቀጥታ ዳራዎች ከካሜራ ክትትል ጋር ይመሳሰላሉ።',
         availabilityNote: 'በትዕዛዝ: የተሟላ የምህንድስና ሥራ',
         features: ['7,680Hz እጅግ ከፍተኛ ሪፍሬሽ ሬት', 'የBrompton Tessera SX40 እና NovaStar COEX ማመሳሰል', 'ከ1/8000 ሰከንድ የካሜራ ሹተር ጋር ተስማሚ', 'ሞዋሬን የሚከላከል ማት ገጽ']
       }
@@ -266,13 +266,13 @@ export const solutionsText = defineSectionText({
       },
       'outdoor-dooh': {
         title: 'Billboordii DOOH Gurguddaa fi Iskiriinii 3D', subtitle: 'Iskiriinii alaa P3.9 hanga P10 ifa olaanaa kuusaa keessa',
-        description: 'Iskiriiniin daldalaa alaa ifa aduu mo’atuu fi qusannaa humnaa barbaada. Billboordii fi fuula gamoo magaalaatiif kuusaa keessaa dafee walitti qabama.',
+        description: 'Iskiriiniin alaa guyyaa dubbifamuuf ifa olaanaa fi fayyadama humnaa madaalawaa barbaada. Billboordii fi fuula gamoo magaalaatiif kuusaa keessaa dafee walitti qabama.',
         availabilityNote: 'Kuusaa keessa: guyyaa 3–5 keessatti walitti qabamee qorama',
         features: ['Ifa hanga nits 7,500', 'Sirna common-cathode humna qusatu', 'IP65 bubbee fi daadhii soogiddaa dandamata', 'Moojulii golee 90° goommaa dhiibbaa 3D tiif']
       },
       'xr-studios': {
         title: 'Istuudiyoo XR fi Oomisha Fakkeessaa', subtitle: 'Istuudiyoo ICVFX tamsaasaa ibsa istuudiyootiin ijaaraman',
-        description: 'Waltajjii oomisha fakkeessaa sadarkaa olaanaa dallaa LED goommaa fi baaxii LED qaban. Unreal Engine keessatti duuba kallattiif hordoffii kaameraa waliin walsimu.',
+        description: 'Waltajjii oomisha fakkeessaa dallaa LED goommaa fi baaxii LED qaban. Unreal Engine keessatti duuba kallattiif hordoffii kaameraa waliin walsimu.',
         availabilityNote: 'Ajajaan: hojii injinariingii guutuu',
         features: ['Refresh baay’ee olaanaa 7,680Hz', 'Walsimsiisa Brompton Tessera SX40 fi NovaStar COEX', 'Shutter kaameraa 1/8000s waliin wal sima', 'Gubbaa mat moiré ittisu']
       }
@@ -282,8 +282,8 @@ export const solutionsText = defineSectionText({
     pitch: 'ፒች: {pitch}',
     solutions: {
       'commercial-retail': {
-        title: 'ንግዳውያን ድኳናትን ቦታታት ኣምልኾን', subtitle: 'ጽኑዓት P2.5+ GOB ምርኢታት፣ ኣብ ውሽጢ ሃገር ብቕልጡፍ ዝርከቡ',
-        description: 'ድኳናት፣ ማእከላት ዕዳጋን ቦታታት ኣምልኾን ንብዙሕ ሰብ ዝጻወሩ ብሩሃትን ጽልዋ ዘለዎምን ምርኢታት የድልዮም። DEMAQ Shield-GOB ብሽፋን ኢፖክሲ ግጭት ይጻወር፤ ኣብ ክምችት ስለ ዘሎ ብቕልጡፍ ይበጽሕ።',
+        title: 'ንግዳውያን ድኳናትን ቦታታት ኣምልኾን', subtitle: 'ጽኑዓት P2.5+ GOB መርኣዪታት፣ ኣብ ውሽጢ ሃገር ብቕልጡፍ ዝርከቡ',
+        description: 'ድኳናት፣ ማእከላት ዕዳጋን ቦታታት ኣምልኾን ንብዙሕ ሰብ ዝጻወሩ ብሩሃትን ጽልዋ ዘለዎምን መርኣዪታት የድልዮም። DEMAQ Shield-GOB ብሽፋን ኢፖክሲ ግጭት ይጻወር፤ ኣብ ክምችት ስለ ዘሎ ብቕልጡፍ ይበጽሕ።',
         availabilityNote: 'ኣብ ክምችት: ኣብ 24–48 ሰዓት ይልኣኽ',
         features: ['ገጽ GOB ግጭትን ምህራምን ይጻወር', 'ካብ ቅድሚት ብማግኔት ብቐሊሉ ዝዕረዩ ሞጁላት', 'ብቐሊሉ ዝጽረ፣ ደሮናን ማይን ዝጻወር', 'ልዑል ሪፍሬሽ ኣብ ስእሊ ተሌፎን ምብልጭላጭ የጥፍእ']
       },
@@ -295,13 +295,13 @@ export const solutionsText = defineSectionText({
       },
       'outdoor-dooh': {
         title: 'ዓበይቲ DOOH ቢልቦርድታትን 3D ስክሪናትን', subtitle: 'ልዑል ብርሃን ዘለዎም P3.9 ክሳብ P10 ናይ ደገ ስክሪናት ኣብ ክምችት',
-        description: 'ናይ ደገ ንግዳውያን ስክሪናት ብርሃን መዓልቲ ዝስዕር ብርሃንን ምቁጣብ ሓይልን የድልዮም። ንቢልቦርድታትን ገጻት ህንጻ ከተማን ካብ ክምችት ብቕልጡፍ ይእከቡ።',
+        description: 'ናይ ደገ ንግዳውያን ስክሪናት ኣብ ብርሃን መዓልቲ ክንበቡ ልዑል ብርሃንን ሚዛናዊ ኣጠቓቕማ ሓይልን የድልዮም። ንቢልቦርድታትን ገጻት ህንጻ ከተማን ካብ ክምችት ብቕልጡፍ ይግጠሙ።',
         availabilityNote: 'ኣብ ክምችት: ኣብ 3–5 መዓልቲ ተኣኪቡ ይፍተን',
         features: ['ክሳብ 7,500 ኒት ብርሃን', 'ሓይሊ ዝቍጥብ common-cathode ኣሰራርሓ', 'IP65 ህቦብላን ዝገት ጨውን ዝጻወር', 'ን 3D ጽልዋታት 90° ዝተጠውዩ ሞጁላት ኩርናዕ']
       },
       'xr-studios': {
         title: 'XRን ምናባዊ ፕሮዳክሽንን ስቱድዮታት', subtitle: 'ብዝርዝር ስቱድዮ ዝህነጹ ናይ ብሮድካስት ICVFX ስቱድዮታት',
-        description: 'ዝተጠውዩ መናድቕ LEDን ናሕሲ LEDን ዘለዎም ልዑል ደረጃ መድረኻት ምናባዊ ፕሮዳክሽን። ኣብ Unreal Engine ንቀጥታዊ ድሕረ-ባይታታት ምስ ክትትል ካሜራ ይሰማምዑ።',
+        description: 'ዝተጠውዩ መናድቕ LEDን ናሕሲ LEDን ዘለዎም መድረኻት ምናባዊ ፕሮዳክሽን። ኣብ Unreal Engine ንቀጥታዊ ድሕረ-ባይታታት ምስ ክትትል ካሜራ ይሰማምዑ።',
         availabilityNote: 'ብትእዛዝ: ምሉእ ስራሕ ምህንድስና',
         features: ['7,680Hz ኣዝዩ ልዑል ሪፍሬሽ', 'ምስምማዕ Brompton Tessera SX40ን NovaStar COEXን', 'ምስ 1/8000s ሻተር ካሜራ ዝሰማማዕ', 'ሞዋሬ ዝከላኸል ማት ገጽ']
       }
@@ -324,13 +324,13 @@ export const solutionsText = defineSectionText({
       },
       'outdoor-dooh': {
         title: 'Boodhadh DOOH Waaweyn iyo Shaashado 3D', subtitle: 'Shaashado dibadda ah oo P3.9 ilaa P10 ah oo iftiin sare leh, waa diyaar',
-        description: 'Shaashadaha ganacsiga dibadda waxay u baahan yihiin iftiin ka adkaada maalinta iyo koronto-badbaadin. Si dhakhso ah ayaa looga habeeyaa kaydka boodhadhka iyo wejiyada dhismayaasha magaalada.',
+        description: 'Shaashadaha ganacsiga dibadda waxay u baahan yihiin iftiin sare si maalintii loo akhriyo iyo isticmaal koronto oo macquul ah. Si dhakhso ah ayaa looga habeeyaa kaydka boodhadhka iyo wejiyada dhismayaasha magaalada.',
         availabilityNote: 'Waa diyaar: waxaa la habeeyaa laguna tijaabiyaa 3–5 maalmood',
         features: ['Iftiin ilaa 7,500 nits', 'Habka common-cathode ee koronto-badbaadinta', 'IP65 duufaanta iyo daxalka cusbada u adkaysta', 'Module-yo geesaha 90° qalloocan oo saamaynta 3D ah']
       },
       'xr-studios': {
         title: 'Istuudiyaha XR iyo Wax-soo-saarka Farsamada', subtitle: 'Istuudiyo ICVFX baahin oo loo dhisay sida faahfaahinta istuudiyaha',
-        description: 'Masraxyo wax-soo-saar farsamo oo heer sare ah oo leh darbiyo LED qalloocan iyo saqaf LED. Waxay la jaanqaadaan raadraaca kamaradda si loo helo asal toos ah oo Unreal Engine ah.',
+        description: 'Masraxyo wax-soo-saar virtual ah oo leh darbiyo LED qalloocan iyo saqaf LED. Waxay la jaanqaadaan raadraaca kamaradda si loo helo asal toos ah oo Unreal Engine ah.',
         availabilityNote: 'Dalab: injineernimo dhammaystiran',
         features: ['Refresh aad u sarreeya 7,680Hz', 'Isku-dubbaridka Brompton Tessera SX40 iyo NovaStar COEX', 'Ku habboon shutter kamarad 1/8000s', 'Dusha mat ee moiré-da diida']
       }

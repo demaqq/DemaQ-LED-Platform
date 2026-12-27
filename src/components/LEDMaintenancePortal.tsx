@@ -35,7 +35,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
     const file = e.target.files?.[0];
     if (file) {
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-        setSubmitError(m.readError);
+        setSubmitError(m.typeError);
         e.target.value = '';
         return;
       }

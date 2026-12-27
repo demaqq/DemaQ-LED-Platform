@@ -206,7 +206,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   const [proformaVatRate] = useState<number>(0.15);
   const [proformaDeliveryFee] = useState<number>(15000);
   const [proformaLaborFee] = useState<number>(25000);
-  const [copiedText, setCopiedText] = useState(false);
+  const [copyResult, setCopyResult] = useState<'copied' | 'failed' | null>(null);
 
   // Blog Editor State
   const [isEditingBlog, setIsEditingBlog] = useState(false);
@@ -940,9 +940,8 @@ Warranty, spare modules and calibration: as stated in the proforma.
 📞 Contact: +251 942 992 799 | contact@demaqdigital.com`;
 
     void copyText(text).then(ok => {
-      if (!ok) return;
-      setCopiedText(true);
-      setTimeout(() => setCopiedText(false), 2000);
+      setCopyResult(ok ? 'copied' : 'failed');
+      setTimeout(() => setCopyResult(null), 2000);
     });
 
     const cleanPhone = (inq.phone || '').replace(/[^\d]/g, '');
@@ -1568,7 +1567,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
                             className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
                           >
                             <MessageSquare className="w-4 h-4" />
-                            <span>{copiedText ? 'Copied!' : 'Send on WhatsApp'}</span>
+                            <span aria-live="polite">{copyResult === 'copied' ? 'Copied!' : copyResult === 'failed' ? 'Copy failed' : 'Send on WhatsApp'}</span>
                           </button>
                           <button
                             onClick={() => window.print()}
@@ -3546,7 +3545,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
                       className="px-3.5 sm:px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-md active:scale-95 transition-all cursor-pointer"
                     >
                       <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      <span>{copiedText ? 'Copied!' : 'WhatsApp Quote'}</span>
+                      <span aria-live="polite">{copyResult === 'copied' ? 'Copied!' : copyResult === 'failed' ? 'Copy failed' : 'WhatsApp Quote'}</span>
                     </button>
                     <button
                       type="button"

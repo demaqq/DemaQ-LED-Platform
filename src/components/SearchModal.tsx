@@ -147,12 +147,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       {
         id: 'tool-proforma-matrix',
         type: 'tool',
-        title: 'Commercial Proforma Specification & Direct Quotation Generator',
-        subtitle: 'Configure turnkey screen specifications, structure, and request official proforma invoice with 15% VAT via WhatsApp DM or Call',
+        title: 'Proforma builder',
+        subtitle: 'Enter your screen and contact details, preview the request, and send it on Telegram or WhatsApp',
         category: t.search?.categories?.tools || 'Engineering Tool',
-        tag: 'Official Proforma',
+        tag: 'Proforma',
         sectionId: 'proforma-matrix',
-        meta: 'proforma invoice quotation quote vat tax structure brackets installation direct dm call'
+        meta: 'proforma invoice quotation quote vat tax structure brackets installation telegram whatsapp'
       },
       {
         id: 'tool-module-guide',
