@@ -352,7 +352,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     </label>
                     <input id="rfq-dimensions-width-m"
                       type="number"
-                      step="0.1"
+                      step="any"
                       min="0.1"
                       max="100"
                       required
@@ -372,7 +372,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                     </label>
                     <input id="rfq-dimensions-height-m"
                       type="number"
-                      step="0.1"
+                      step="any"
                       min="0.1"
                       max="100"
                       required
