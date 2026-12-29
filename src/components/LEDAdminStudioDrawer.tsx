@@ -3300,6 +3300,15 @@ Warranty, spare modules and calibration: as stated in the proforma.
                         {req.description}
                       </div>
 
+                      {typeof req.imageAttachment === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(req.imageAttachment) && (
+                        <img
+                          src={req.imageAttachment}
+                          alt={`Photo sent with ticket ${req.id}`}
+                          loading="lazy"
+                          className={`max-h-56 max-w-full w-auto rounded-lg border object-contain ${isLight ? 'border-slate-200' : 'border-slate-800'}`}
+                        />
+                      )}
+
                       <div className="flex justify-end gap-2 pt-1">
                         <a
                           href={`https://wa.me/${(req.phone || '').replace(/[^\d]/g, '')}?text=${encodeURIComponent(`Hello ${req.clientName}, DemaQ Technical Service dispatch regarding ticket #${req.id} for your ${req.screenLocation} LED display.`)}`}
