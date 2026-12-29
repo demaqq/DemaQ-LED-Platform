@@ -23,20 +23,15 @@ export const OrderProgressTimeline: React.FC<OrderProgressTimelineProps> = ({ or
   // Determine current order progress stage based on order status or details
   const getOrderStage = (inq: LEDInquiry): { stage: OrderStage; progressPercent: number } => {
     switch (inq.status) {
+      // Progress comes only from the status DemaQ staff set in the dashboard; nothing is guessed.
       case 'new':
+        return { stage: 'processing', progressPercent: 10 };
       case 'engineering_review':
         return { stage: 'processing', progressPercent: 28 };
       case 'quotation_sent':
         return { stage: 'processing', progressPercent: 45 };
       case 'won':
-        // If series contains 'In-Stock' or location mentions Addis, fast track to Shipping/Installation
-        if (inq.details?.toLowerCase().includes('shipping') || inq.seriesInterest?.toLowerCase().includes('rental')) {
-          return { stage: 'shipping', progressPercent: 72 };
-        }
-        if (inq.details?.toLowerCase().includes('install') || inq.details?.toLowerCase().includes('mounted')) {
-          return { stage: 'installation', progressPercent: 88 };
-        }
-        return { stage: 'shipping', progressPercent: 65 };
+        return { stage: 'shipping', progressPercent: 60 };
       case 'closed':
         return { stage: 'completed', progressPercent: 100 };
       default:
@@ -56,9 +51,9 @@ export const OrderProgressTimeline: React.FC<OrderProgressTimelineProps> = ({ or
       percent: 30,
       description: 'Engineering verification, structural load checks & PCB module inspection.',
       substeps: [
-        { title: 'Inquiry & Specifications Verified', completed: true, timestamp: 'Oct 26, 09:30 AM' },
-        { title: 'Structural Steel & Electrical Calculation', completed: progressPercent >= 28, timestamp: 'Oct 26, 02:15 PM' },
-        { title: 'Power Supply & Receiving Card Pre-Testing', completed: progressPercent >= 45, timestamp: progressPercent >= 45 ? 'Oct 27, 11:00 AM' : 'Pending' },
+        { title: 'Request received', completed: true },
+        { title: 'Engineering review', completed: progressPercent >= 45 },
+        { title: 'Quotation sent', completed: progressPercent >= 45 },
       ]
     },
     {
@@ -69,9 +64,9 @@ export const OrderProgressTimeline: React.FC<OrderProgressTimelineProps> = ({ or
       percent: 65,
       description: 'Flightcase packaging, Addis Warehouse staging & site dispatch.',
       substeps: [
-        { title: 'Die-Cast Aluminum Cabinet Staging', completed: progressPercent >= 60, timestamp: progressPercent >= 60 ? 'Oct 27, 04:30 PM' : 'In Queue' },
-        { title: 'Flightcase Sealing & Transit Inspection', completed: progressPercent >= 68, timestamp: progressPercent >= 68 ? 'Oct 28, 08:00 AM' : 'Pending Dispatch' },
-        { title: 'En Route to Project Installation Site', completed: progressPercent >= 75, timestamp: 'Estimated Today' },
+        { title: 'Order confirmed', completed: progressPercent >= 60 },
+        { title: 'Hardware staging', completed: progressPercent >= 100 },
+        { title: 'Delivery to site', completed: progressPercent >= 100 },
       ]
     },
     {
@@ -82,9 +77,9 @@ export const OrderProgressTimeline: React.FC<OrderProgressTimelineProps> = ({ or
       percent: 90,
       description: 'Frame mounting, front-service module setup & NovaStar color calibration.',
       substeps: [
-        { title: 'Sub-Frame Mounting & Power Distribution', completed: progressPercent >= 85, timestamp: 'Scheduled' },
-        { title: 'Front Service Module Magnetic Assembly', completed: progressPercent >= 92, timestamp: 'Pending Setup' },
-        { title: 'NovaStar Photometer Calibration & 5-Yr Warranty', completed: progressPercent >= 100, timestamp: 'Final Step' },
+        { title: 'Frame mounting & power', completed: progressPercent >= 100 },
+        { title: 'Module assembly', completed: progressPercent >= 100 },
+        { title: 'Calibration & handover', completed: progressPercent >= 100 },
       ]
     }
   ];
@@ -103,15 +98,15 @@ export const OrderProgressTimeline: React.FC<OrderProgressTimelineProps> = ({ or
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5 text-cyan-500" />
-              <span>Real-Time Project Timeline</span>
+              <span>Project status</span>
             </span>
             {typeof navigator !== 'undefined' && !navigator.onLine ? (
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-bold flex items-center gap-1">
                 OFFLINE CACHED
               </span>
             ) : (
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold animate-pulse">
-                LIVE TRACKING
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-bold">
+                UPDATED BY DEMAQ
               </span>
             )}
           </div>
@@ -138,7 +133,7 @@ export const OrderProgressTimeline: React.FC<OrderProgressTimelineProps> = ({ or
       <div className="mb-6">
         <div className="flex items-center justify-between text-xs font-mono font-semibold mb-2 text-slate-700 dark:text-slate-300">
           <span>Phase Status: <strong className="text-cyan-600 dark:text-cyan-400 capitalize">{currentStage}</strong></span>
-          <span>Target Delivery: <strong className="text-emerald-600 dark:text-emerald-400">Within 24–48 Hours</strong></span>
+          <span>Dates are confirmed in your quotation</span>
         </div>
 
         <div className="w-full h-3 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden p-0.5 border border-slate-300 dark:border-slate-700/80">
@@ -231,7 +226,7 @@ export const OrderProgressTimeline: React.FC<OrderProgressTimelineProps> = ({ or
       <div className="pt-3 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-2 font-mono text-slate-600 dark:text-slate-400 text-[11px]">
           <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-          <span>Assigned DemaQ Field Engineers: Addis Ababa Staging Team</span>
+          <span>Each step is updated by the DemaQ team. Ask us on WhatsApp for details.</span>
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -244,7 +239,7 @@ export const OrderProgressTimeline: React.FC<OrderProgressTimelineProps> = ({ or
             className="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
           >
             <Clock className="w-3.5 h-3.5" />
-            <span>Chat Live with Dispatch</span>
+            <span>Ask for an update</span>
           </a>
         </div>
       </div>

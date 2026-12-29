@@ -927,19 +927,8 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                         <div className="grid grid-cols-1 gap-3">
                           {userQuotes.map((inq) => {
                             const badge = getInquiryStatusBadge(inq.status);
-                            // Determine stage progress %
-                            let progressPct = 30;
-                            if (inq.status === 'won') {
-                              if (inq.details?.toLowerCase().includes('install')) {
-                                progressPct = 88;
-                              } else {
-                                progressPct = 68;
-                              }
-                            } else if (inq.status === 'closed') {
-                              progressPct = 100;
-                            } else if (inq.status === 'quotation_sent') {
-                              progressPct = 45;
-                            }
+                            // Same steps as the detail timeline, taken only from the status staff set.
+                            const progressPct = ({ new: 10, engineering_review: 28, quotation_sent: 45, won: 60, closed: 100 } as const)[inq.status] ?? 10;
 
                             return (
                               <div
