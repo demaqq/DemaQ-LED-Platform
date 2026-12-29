@@ -1340,9 +1340,9 @@ Warranty, spare modules and calibration: as stated in the proforma.
                     isLight ? 'bg-amber-50/50 border-amber-200 text-slate-900' : 'bg-slate-950/80 border-slate-800 text-white'
                   }`}>
                     <div className={`text-[10px] font-mono uppercase mb-1 font-bold ${isLight ? 'text-amber-800' : 'text-slate-400'}`}>Alert Channels</div>
-                    <div className={`text-2xl font-bold font-mono ${isLight ? 'text-amber-950' : 'text-amber-400'}`}>3 / 3 Active</div>
+                    <div className={`text-2xl font-bold font-mono ${isLight ? 'text-amber-950' : 'text-amber-400'}`}>Not connected</div>
                     <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1 font-medium">
-                      <CheckCircle2 className="w-3 h-3" /> SMS · Email · WhatsApp
+                      <CheckCircle2 className="w-3 h-3" /> Preview only · nothing is sent
                     </div>
                     <div className={`absolute top-3 right-3 ${isLight ? 'text-amber-600/20' : 'text-amber-500/20'}`}>
                       <Bell className="w-8 h-8" />
@@ -1397,7 +1397,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
                       Proforma & Instant Alert Engine
                     </h4>
                     <p className={`text-xs mt-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                      When a client requests a quote, notifications are instantly pushed to WhatsApp ({alertSettings.adminWhatsapp}) and SMS ({alertSettings.adminPhone}).
+                      Automatic WhatsApp and SMS alerts are not connected yet. New quotes and repair tickets appear in this dashboard; check it regularly and reply with the WhatsApp links.
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -2977,10 +2977,10 @@ Warranty, spare modules and calibration: as stated in the proforma.
                     <div>
                       <h4 className={`text-base font-bold font-display flex items-center gap-2 ${isLight ? 'text-slate-900' : 'text-white'}`}>
                         <BellRing className="w-5 h-5 text-amber-500" />
-                        Live Multi-Channel Alert Gateway
+                        Alert Settings (not connected yet)
                       </h4>
                       <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                        Configure instant notifications whenever a client requests a quote, proforma, or maintenance technician.
+                        Saved in this browser only. No WhatsApp, SMS or email is sent until a notification service is connected to the server.
                       </p>
                     </div>
 
@@ -2996,7 +2996,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
                   {saveSuccess && (
                     <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs flex items-center gap-2 font-mono">
                       <CheckCircle2 className="w-4 h-4" />
-                      Alert settings updated and synchronized across all notification endpoints.
+                      Alert settings saved in this browser. No notifications are sent yet.
                     </div>
                   )}
 
@@ -3329,7 +3329,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
                 <div className={`flex items-center justify-between border-b pb-4 ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
                   <div>
                     <h4 className={`text-base font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>Company & Brand Customization</h4>
-                    <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Headquarters location, proforma contact, and hotline</p>
+                    <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Headquarters location, proforma contact, and hotline. Saved in this browser only: visitors keep seeing the built-in contact details.</p>
                   </div>
                   <button
                     type="submit"
