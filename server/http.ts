@@ -1,4 +1,20 @@
+import { isIPv6 } from 'node:net';
 import type express from 'express';
+
+/** One rate-limit key per client: an IPv6 customer controls a whole /64, so those addresses count as one. */
+export function clientKey(address: string | undefined): string {
+  if (!address) return 'unknown';
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(address);
+  if (mapped) return mapped[1];
+  if (!isIPv6(address)) return address;
+  const [head, tail] = address.split('%')[0].split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  // An IPv4-style ending such as ::1.2.3.4 fills two groups.
+  const groups = [...left, ...right].reduce((count, group) => count + (group.includes('.') ? 2 : 1), 0);
+  const full = tail === undefined ? left : [...left, ...Array<string>(Math.max(0, 8 - groups)).fill('0'), ...right];
+  return `${full.slice(0, 4).map(group => Number.parseInt(group, 16).toString(16)).join(':')}::/64`;
+}
 
 /** Fixed-window, in-process rate limiter. Per-instance only: pair with an edge limit (e.g. Cloud Armor). */
 export function createRateLimiter() {
@@ -15,7 +31,7 @@ export function createRateLimiter() {
   function limit(name: string, maxRequests: number, windowMs: number): express.RequestHandler {
     return (req, res, next) => {
       const now = Date.now();
-      const key = `${name}:${req.ip || req.socket.remoteAddress || 'unknown'}`;
+      const key = `${name}:${clientKey(req.ip || req.socket.remoteAddress)}`;
       let bucket = buckets.get(key);
 
       if (!bucket || bucket.resetAt <= now) {

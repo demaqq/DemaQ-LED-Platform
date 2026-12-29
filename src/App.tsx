@@ -51,6 +51,7 @@ import { DeferredSection, IdleMount } from './components/common/DeferredSection'
 import { scrollToSection } from './lib/sectionNavigation';
 import { whenIdle } from './lib/idle';
 import { safeStorage } from './lib/safeStorage';
+import { mergeCloudContent, storableContent } from './lib/publishedSync';
 
 // Firebase (~170 KB) is not needed for first paint; load it once the browser is idle.
 let firebaseModule: Promise<typeof import('./lib/firebase')> | undefined;
@@ -218,7 +219,7 @@ export default function App() {
   }, [config]);
 
   useEffect(() => {
-    safeStorage.setItem('demaq_blog_posts_v5', JSON.stringify(blogPosts));
+    safeStorage.setItem('demaq_blog_posts_v5', JSON.stringify(storableContent(blogPosts, initialBlogPosts)));
   }, [blogPosts]);
 
   useEffect(() => {
@@ -248,7 +249,7 @@ export default function App() {
   }, [isAdminAuthenticated]);
 
   useEffect(() => {
-    safeStorage.setItem('demaq_case_studies_v5', JSON.stringify(caseStudies));
+    safeStorage.setItem('demaq_case_studies_v5', JSON.stringify(storableContent(caseStudies, ledCaseStudies)));
   }, [caseStudies]);
 
   useEffect(() => {
@@ -273,20 +274,11 @@ export default function App() {
             where('published', '==', true),
             where('verifiedForPublication', '==', true)
           );
-      const unsubBlogs = onSnapshot(blogsQuery, (snap) => {
-        if (!snap.empty) {
-          const cloudBlogs: BlogPost[] = [];
-          snap.forEach((d) => cloudBlogs.push({ id: d.id, ...d.data() } as BlogPost));
-          setBlogPosts((prev) => {
-            const merged = [...cloudBlogs];
-            prev.forEach((p) => {
-              if (!merged.some((m) => m.id === p.id)) {
-                merged.push(p);
-              }
-            });
-            return merged;
-          });
-        }
+      const unsubBlogs = onSnapshot(blogsQuery, { includeMetadataChanges: true }, (snap) => {
+        // Offline, Firestore reports an empty or partial cached list: keep what the visitor already has.
+        if (snap.metadata.fromCache) return;
+        const cloudBlogs = snap.docs.map((d) => ({ ...d.data(), id: d.id } as BlogPost));
+        setBlogPosts((prev) => mergeCloudContent(cloudBlogs, prev, initialBlogPosts));
       }, (err) => console.warn('Firestore blogs listener notice:', err));
 
       const casesCollection = collection(db, 'caseStudies');
@@ -297,20 +289,11 @@ export default function App() {
             where('published', '==', true),
             where('verifiedForPublication', '==', true)
           );
-      const unsubCases = onSnapshot(casesQuery, (snap) => {
-        if (!snap.empty) {
-          const cloudCases: LEDCaseStudy[] = [];
-          snap.forEach((d) => cloudCases.push({ id: d.id, ...d.data() } as LEDCaseStudy));
-          setCaseStudies((prev) => {
-            const merged = [...cloudCases];
-            prev.forEach((c) => {
-              if (!merged.some((m) => m.id === c.id)) {
-                merged.push(c);
-              }
-            });
-            return merged;
-          });
-        }
+      const unsubCases = onSnapshot(casesQuery, { includeMetadataChanges: true }, (snap) => {
+        // Offline, Firestore reports an empty or partial cached list: keep what the visitor already has.
+        if (snap.metadata.fromCache) return;
+        const cloudCases = snap.docs.map((d) => ({ ...d.data(), id: d.id } as LEDCaseStudy));
+        setCaseStudies((prev) => mergeCloudContent(cloudCases, prev, ledCaseStudies));
       }, (err) => console.warn('Firestore case studies listener notice:', err));
 
       unsubscribe = () => {

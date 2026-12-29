@@ -57,6 +57,14 @@ const EMPTY_PROFILE: ClientProfile = {
   tinNumber: ''
 };
 
+/** Anyone can type any email into the public forms, so records matched by email alone are marked as such. */
+const SentWithoutSignIn = ({ record }: { record: LEDInquiry | MaintenanceRequest }) =>
+  (record as { ownerUid?: string | null }).ownerUid === null ? (
+    <span className="text-[10px] px-2 py-0.5 rounded border border-amber-500/50 text-amber-700 dark:text-amber-300" title="Sent with your email address, but without signing in. Contact us if you do not recognise it.">
+      Sent without sign-in
+    </span>
+  ) : null;
+
 interface LEDClientPortalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -277,6 +285,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
           await signInWithEmail(emailInput, passwordInput);
         }
         setAuthError(null);
+        setPasswordInput('');
       } catch (err: any) {
         console.warn('Auth notice:', err);
         const code = err?.code || '';
@@ -316,6 +325,11 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
     // drop it so the next person on a shared device does not see it.
     clearPersonalData();
     setProfileData({ ...EMPTY_PROFILE });
+    setEmailInput('');
+    setPasswordInput('');
+    setNameInput('');
+    setNewTicketLocation('');
+    setNewTicketDesc('');
   };
 
   // Filter User-Specific Quotes & Maintenance Tickets
@@ -953,6 +967,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                                     <div className="flex items-center gap-2">
                                       <span className="text-sm font-bold font-display">{inq.clientName}</span>
                                       <span className="text-xs text-slate-400">({inq.company})</span>
+                                      <SentWithoutSignIn record={inq} />
                                       <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 border border-cyan-800 text-cyan-300 font-bold">
                                         {inq.pixelPitch}
                                       </span>
@@ -1046,6 +1061,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                                   </span>
                                   <span className="text-slate-600">·</span>
                                   <span className="text-sm font-bold">{ticket.issueType}</span>
+                                  <SentWithoutSignIn record={ticket} />
                                 </div>
                                 <p className="text-xs text-slate-400 mt-1">
                                   {ticket.screenLocation} · Controller: {ticket.controllerBrand} · Pitch: {ticket.pixelPitch}
@@ -1242,6 +1258,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                           type="text"
                           required
                           value={profileData.fullName}
+                          maxLength={120}
                           onChange={(e) => setProfileData({ ...profileData, fullName: e.target.value })}
                           placeholder="e.g. Dawit Tadesse"
                           className={`w-full px-3.5 py-2.5 rounded-xl border focus:outline-none focus:border-cyan-500 ${
@@ -1258,6 +1275,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                           type="text"
                           required
                           value={profileData.company}
+                          maxLength={160}
                           onChange={(e) => setProfileData({ ...profileData, company: e.target.value })}
                           placeholder="e.g. Commercial Bank of Ethiopia / Bole Medhanealem"
                           className={`w-full px-3.5 py-2.5 rounded-xl border focus:outline-none focus:border-cyan-500 ${
@@ -1278,6 +1296,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                             type="tel"
                             required
                             value={profileData.phone}
+                            maxLength={40}
                             onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
                             placeholder="+251 911 234 567"
                             className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl border focus:outline-none focus:border-cyan-500 ${
@@ -1296,6 +1315,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                           <input
                             type="email"
                             value={profileData.email}
+                            maxLength={254}
                             onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
                             placeholder="director@enterprise.et"
                             className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl border focus:outline-none focus:border-cyan-500 ${
@@ -1360,6 +1380,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                           type="text"
                           required
                           value={profileData.installationAddress}
+                          maxLength={200}
                           onChange={(e) => setProfileData({ ...profileData, installationAddress: e.target.value })}
                           placeholder="e.g. Sarbet, near Vatican Embassy, Addis Ababa"
                           className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl border focus:outline-none focus:border-cyan-500 ${
@@ -1398,6 +1419,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                         <input id="portal-tax-identification-number-ti"
                           type="text"
                           value={profileData.tinNumber || ''}
+                          maxLength={40}
                           onChange={(e) => setProfileData({ ...profileData, tinNumber: e.target.value })}
                           placeholder="e.g. 0012345678 (for official VAT invoice)"
                           className={`w-full px-3.5 py-2.5 rounded-xl border focus:outline-none focus:border-cyan-500 ${

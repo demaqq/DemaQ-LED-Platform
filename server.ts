@@ -560,7 +560,7 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-app.all('/api/*', (_req, res) => {
+app.all(['/api', '/api/*'], (_req, res) => {
   res.status(404).json({ error: 'API route not found.' });
 });
 
@@ -581,10 +581,12 @@ async function mountFrontend() {
     }));
     app.get('*', (req, res) => {
       // A missing file (e.g. /logo.png) is a real 404, not the SPA shell.
-      if (path.extname(req.path)) {
+      if (path.extname(req.path) || req.path.split('/').some(part => part.startsWith('.'))) {
         res.status(404).type('text/plain').send('Not found');
         return;
       }
+      // The site is one page, so any other address shows it but tells search engines it does not exist.
+      if (req.path !== '/') res.status(404);
       res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(distPath, 'index.html'));
     });
