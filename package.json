@@ -42,6 +42,9 @@
     "vite": "^8.3.7",
     "vitest": "^5.1.0"
   },
+  "overrides": {
+    "@google-cloud/firestore": "^9.4.1"
+  },
   "engines": {
     "node": ">=22"
   }
