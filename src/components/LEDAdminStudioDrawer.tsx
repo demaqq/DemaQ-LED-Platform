@@ -968,12 +968,13 @@ Warranty, spare modules and calibration: as stated in the proforma.
           isLight ? 'bg-white border-slate-300 text-slate-900 shadow-2xl shadow-slate-900/20' : 'bg-slate-900 border-slate-800 text-slate-100'
         }`}>
           {/* Header with Live Status and Conditional Admin Controls */}
-          <div className={`px-6 py-4 border-b flex items-center justify-between transition-colors ${
+          <div className={`px-4 sm:px-6 py-4 border-b flex items-center justify-between gap-2 transition-colors ${
             isLight ? 'bg-slate-100/80 border-slate-300' : 'bg-slate-950 border-slate-800'
           }`}>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <DemaqLogo size="sm" showText={true} theme={theme} />
-              <div>
+              {/* The title block does not fit beside the controls on phones. */}
+              <div className="hidden sm:block min-w-0">
                 <div className="flex items-center gap-2">
                   <span className={`text-xs font-mono font-bold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                     Studio Administration
@@ -1019,6 +1020,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
                     onClick={handleSignOut}
                     className="p-1.5 text-slate-400 hover:text-rose-500 transition-colors ml-0.5 cursor-pointer flex items-center gap-1"
                     title="Lock Studio & Sign Out"
+                    aria-label="Logout"
                   >
                     <LogOut className="w-4 h-4 text-rose-400" />
                     <span className="text-[10px] font-mono hidden sm:inline">Logout</span>
