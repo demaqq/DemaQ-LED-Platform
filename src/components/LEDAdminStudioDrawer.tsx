@@ -886,6 +886,9 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   const totalInquiries = inquiries.length;
   const newInquiries = inquiries.filter(i => i.status === 'new').length;
   const urgentTickets = maintenanceRequests.filter(m => m.urgency.includes('Emergency') || m.urgency.includes('Urgent')).length;
+  const isLive = (item: { published?: boolean; verifiedForPublication?: boolean }) => item.published === true && item.verifiedForPublication === true;
+  const publishedBlogCount = blogPosts.filter(isLive).length;
+  const publishedCaseCount = caseStudies.filter(isLive).length;
 
   // Proforma Calculations for active inquiry
   const getProformaDetails = (inq: LEDInquiry) => {
@@ -1354,10 +1357,10 @@ Warranty, spare modules and calibration: as stated in the proforma.
                   }`}>
                     <div className={`text-[10px] font-mono uppercase mb-1 font-bold ${isLight ? 'text-emerald-800' : 'text-slate-400'}`}>Published Content</div>
                     <div className={`text-2xl font-bold font-mono ${isLight ? 'text-emerald-950' : 'text-emerald-400'}`}>
-                      {blogPosts.length + caseStudies.length}
+                      {publishedBlogCount + publishedCaseCount}
                     </div>
                     <div className={`text-[11px] mt-1 ${isLight ? 'text-slate-600' : 'text-slate-500'}`}>
-                      {blogPosts.length} Blogs · {caseStudies.length} Case Studies
+                      {publishedBlogCount} Blogs · {publishedCaseCount} Case Studies (drafts not counted)
                     </div>
                     <div className={`absolute top-3 right-3 ${isLight ? 'text-emerald-600/20' : 'text-emerald-500/20'}`}>
                       <FileText className="w-8 h-8" />

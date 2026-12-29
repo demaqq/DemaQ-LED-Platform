@@ -31,38 +31,28 @@ export const LEDAdminAnalyticsChart: React.FC<LEDAdminAnalyticsChartProps> = ({
   const [timeRange, setTimeRange] = useState<'6m' | '3m'>('6m');
   const [chartView, setChartView] = useState<'trends' | 'distribution' | 'bar_comparison'>('trends');
 
-  // Generate 6-month timeline data based on current date (October 2026 backwards)
-  const monthlyData = useMemo(() => {
-    const months = [
-      { name: 'May', fullName: 'May 2026', key: '2026-05', baseInq: 14, baseMaint: 6, estValM: 3.2 },
-      { name: 'Jun', fullName: 'Jun 2026', key: '2026-06', baseInq: 19, baseMaint: 9, estValM: 4.8 },
-      { name: 'Jul', fullName: 'Jul 2026', key: '2026-07', baseInq: 24, baseMaint: 11, estValM: 6.1 },
-      { name: 'Aug', fullName: 'Aug 2026', key: '2026-08', baseInq: 31, baseMaint: 15, estValM: 7.9 },
-      { name: 'Sep', fullName: 'Sep 2026', key: '2026-09', baseInq: 38, baseMaint: 18, estValM: 9.4 },
-      { name: 'Oct', fullName: 'Oct 2026', key: '2026-10', baseInq: Math.max(inquiries.length, 45), baseMaint: Math.max(maintenanceRequests.length, 22), estValM: 11.2 }
-    ];
-
-    const data = timeRange === '3m' ? months.slice(3) : months;
-
-    return data.map((m) => {
-      const inqCount = m.name === 'Oct' ? Math.max(m.baseInq, inquiries.length) : m.baseInq;
-      const maintCount = m.name === 'Oct' ? Math.max(m.baseMaint, maintenanceRequests.length) : m.baseMaint;
-      const totalVolume = inqCount + maintCount;
-      const conversionRate = Math.round(inqCount * 0.42);
-
+  // Monthly counts of the quote requests and repair tickets actually saved in Firestore,
+  // for the last six calendar months (nothing is padded or invented).
+  const allMonths = useMemo(() => {
+    const now = new Date();
+    const monthKey = (value: string | undefined) => (typeof value === 'string' ? value.slice(0, 7) : '');
+    return Array.from({ length: 6 }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const inquiriesInMonth = inquiries.filter((inq) => monthKey(inq.timestamp) === key).length;
+      const maintenanceInMonth = maintenanceRequests.filter((req) => monthKey(req.timestamp) === key).length;
       return {
-        month: m.name,
-        fullName: m.fullName,
-        inquiries: inqCount,
-        maintenance: maintCount,
-        total: totalVolume,
-        wonDeals: conversionRate,
-        estimatedValueM: m.estValM
+        month: date.toLocaleString('en-US', { month: 'short' }),
+        fullName: date.toLocaleString('en-US', { month: 'short', year: 'numeric' }),
+        inquiries: inquiriesInMonth,
+        maintenance: maintenanceInMonth,
+        total: inquiriesInMonth + maintenanceInMonth
       };
     });
-  }, [inquiries.length, maintenanceRequests.length, timeRange]);
+  }, [inquiries, maintenanceRequests]);
+  const monthlyData = timeRange === '3m' ? allMonths.slice(3) : allMonths;
 
-  // Pixel Pitch Distribution from actual inquiries + benchmark data
+  // Pixel pitch mix of the quote requests on file.
   const pitchDistribution = useMemo(() => {
     const pitchMap: Record<string, number> = {
       'P2.5 GOB': 0,
@@ -76,31 +66,33 @@ export const LEDAdminAnalyticsChart: React.FC<LEDAdminAnalyticsChartProps> = ({
     inquiries.forEach((inq) => {
       const p = inq.pixelPitch || '';
       if (p.includes('2.5')) pitchMap['P2.5 GOB'] += 1;
-      else if (p.includes('1.8') || p.includes('1.5') || p.includes('1.2')) pitchMap['P1.8 COB'] += 1;
+      else if (p.includes('1.2')) pitchMap['P1.2 Micro'] += 1;
+      else if (p.includes('1.8') || p.includes('1.5')) pitchMap['P1.8 COB'] += 1;
       else if (p.includes('3.9') || p.includes('Rental')) pitchMap['P3.9 Rental'] += 1;
       else if (p.includes('4') || p.includes('Outdoor') || p.includes('DOOH')) pitchMap['P4 Outdoor'] += 1;
       else pitchMap['Other'] += 1;
     });
-
-    // Baseline minimums for rich presentation
-    pitchMap['P2.5 GOB'] = Math.max(pitchMap['P2.5 GOB'], 16);
-    pitchMap['P1.8 COB'] = Math.max(pitchMap['P1.8 COB'], 12);
-    pitchMap['P3.9 Rental'] = Math.max(pitchMap['P3.9 Rental'], 9);
-    pitchMap['P4 Outdoor'] = Math.max(pitchMap['P4 Outdoor'], 7);
-    pitchMap['P1.2 Micro'] = Math.max(pitchMap['P1.2 Micro'], 4);
 
     return [
       { name: 'P2.5 GOB Shield', value: pitchMap['P2.5 GOB'], color: '#06b6d4' },
       { name: 'P1.8 Fine-Pitch COB', value: pitchMap['P1.8 COB'], color: '#3b82f6' },
       { name: 'P3.9 Rental / Stage', value: pitchMap['P3.9 Rental'], color: '#10b981' },
       { name: 'P4 Outdoor DOOH', value: pitchMap['P4 Outdoor'], color: '#f59e0b' },
-      { name: 'P1.2 Ultra Micro-LED', value: pitchMap['P1.2 Micro'], color: '#8b5cf6' }
+      { name: 'P1.2 Ultra Micro-LED', value: pitchMap['P1.2 Micro'], color: '#8b5cf6' },
+      { name: 'Other pitches', value: pitchMap['Other'], color: '#64748b' }
     ];
   }, [inquiries]);
 
   const total6MInquiries = monthlyData.reduce((acc, curr) => acc + curr.inquiries, 0);
   const total6MMaint = monthlyData.reduce((acc, curr) => acc + curr.maintenance, 0);
-  const growthRate = '+42.8%';
+  const wonCount = inquiries.filter((inq) => inq.status === 'won').length;
+  const openRepairs = maintenanceRequests.filter((req) => req.status !== 'resolved').length;
+  // Last three months against the three before them; hidden when there is nothing to compare.
+  const lastQuarter = allMonths.slice(3).reduce((acc, m) => acc + m.total, 0);
+  const previousQuarter = allMonths.slice(0, 3).reduce((acc, m) => acc + m.total, 0);
+  const growthRate = previousQuarter > 0
+    ? `${lastQuarter >= previousQuarter ? '+' : ''}${(((lastQuarter - previousQuarter) / previousQuarter) * 100).toFixed(1)}%`
+    : null;
 
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
@@ -151,15 +143,17 @@ export const LEDAdminAnalyticsChart: React.FC<LEDAdminAnalyticsChartProps> = ({
             <h4 className={`text-sm font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>
               6-Month Inquiry & Maintenance Trend Analytics
             </h4>
+            {growthRate && (
             <span className={`text-[10px] font-mono px-2 py-0.5 rounded border font-bold flex items-center gap-1 ${
               isLight ? 'bg-cyan-50 text-cyan-800 border-cyan-200' : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/20'
             }`}>
               <ArrowUpRight className="w-3 h-3 text-emerald-500" />
               {growthRate} QoQ
             </span>
+            )}
           </div>
           <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-            Real-time monthly volume comparison of RFQ quote inquiries vs on-site maintenance dispatch tickets
+            Quote requests and repair tickets saved each month
           </p>
         </div>
 
@@ -263,18 +257,18 @@ export const LEDAdminAnalyticsChart: React.FC<LEDAdminAnalyticsChartProps> = ({
 
         <div className={`p-3 rounded-xl border ${isLight ? 'bg-emerald-50/50 border-emerald-200/80 text-slate-800' : 'bg-slate-900/90 border-emerald-900/40 text-white'}`}>
           <div className={`text-[10px] font-mono uppercase flex items-center gap-1 font-bold ${isLight ? 'text-emerald-800' : 'text-emerald-400'}`}>
-            <TrendingUp className="w-3 h-3" /> Est. Pipeline (ETB)
+            <TrendingUp className="w-3 h-3" /> Won quotes
           </div>
-          <div className={`text-xl font-bold font-mono mt-1 ${isLight ? 'text-emerald-800' : 'text-emerald-300'}`}>42.8M ETB</div>
-          <div className={`text-[10px] font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Commercial & COB Projects</div>
+          <div className={`text-xl font-bold font-mono mt-1 ${isLight ? 'text-emerald-800' : 'text-emerald-300'}`}>{wonCount}</div>
+          <div className={`text-[10px] font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Marked won / invoiced</div>
         </div>
 
         <div className={`p-3 rounded-xl border ${isLight ? 'bg-purple-50/50 border-purple-200/80 text-slate-800' : 'bg-slate-900/90 border-purple-900/40 text-white'}`}>
           <div className={`text-[10px] font-mono uppercase flex items-center gap-1 font-bold ${isLight ? 'text-purple-800' : 'text-purple-400'}`}>
-            <Calendar className="w-3 h-3" /> Response SLA
+            <Calendar className="w-3 h-3" /> Open repairs
           </div>
-          <div className={`text-xl font-bold font-mono mt-1 ${isLight ? 'text-purple-900' : 'text-purple-300'}`}>&lt; 4 Hours</div>
-          <div className={`text-[10px] font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Addis Dispatch Guarantee</div>
+          <div className={`text-xl font-bold font-mono mt-1 ${isLight ? 'text-purple-900' : 'text-purple-300'}`}>{openRepairs}</div>
+          <div className={`text-[10px] font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Not yet resolved</div>
         </div>
       </div>
 
