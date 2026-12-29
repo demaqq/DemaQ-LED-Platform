@@ -1341,8 +1341,8 @@ Warranty, spare modules and calibration: as stated in the proforma.
                   }`}>
                     <div className={`text-[10px] font-mono uppercase mb-1 font-bold ${isLight ? 'text-amber-800' : 'text-slate-400'}`}>Alert Channels</div>
                     <div className={`text-2xl font-bold font-mono ${isLight ? 'text-amber-950' : 'text-amber-400'}`}>Not connected</div>
-                    <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1 font-medium">
-                      <CheckCircle2 className="w-3 h-3" /> Preview only · nothing is sent
+                    <div className="text-[11px] text-amber-800 dark:text-amber-400 mt-1 flex items-center gap-1 font-medium">
+                      <AlertCircle className="w-3 h-3" /> Preview only · nothing is sent
                     </div>
                     <div className={`absolute top-3 right-3 ${isLight ? 'text-amber-600/20' : 'text-amber-500/20'}`}>
                       <Bell className="w-8 h-8" />
