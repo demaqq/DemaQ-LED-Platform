@@ -933,7 +933,15 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                             return (
                               <div
                                 key={inq.id}
+                                role="button"
+                                tabIndex={0}
                                 onClick={() => setSelectedQuote(inq)}
+                                onKeyDown={(event) => {
+                                  if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault();
+                                    setSelectedQuote(inq);
+                                  }
+                                }}
                                 className={`p-4 rounded-xl border transition-all cursor-pointer space-y-3 ${
                                   isLight
                                     ? 'bg-white hover:bg-slate-50 border-slate-200 shadow-2xs hover:border-cyan-300'
