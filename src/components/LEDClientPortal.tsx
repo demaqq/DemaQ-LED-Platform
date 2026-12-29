@@ -296,10 +296,12 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
     setAuthLoading(true);
     setAuthError(null);
     try {
-      await signInGuest('Demo Client Â· Addis Ababa').catch(() => {});
+      await signInGuest('Demo Client · Addis Ababa');
     } catch (err: any) {
       console.warn('Auth notice:', err);
-      setAuthError(null);
+      setAuthError(err?.code === 'auth/operation-not-allowed'
+        ? 'Guest access is turned off. Please sign in with Google or email instead.'
+        : 'Guest access is unavailable right now. Please sign in with Google or email instead.');
     } finally {
       setAuthLoading(false);
     }
