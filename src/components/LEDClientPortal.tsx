@@ -42,8 +42,20 @@ import { Building2, Save } from 'lucide-react';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
 import { OrderProgressTimeline } from './OrderProgressTimeline';
-import { safeStorage } from '../lib/safeStorage';
+import { clearPersonalData, safeStorage } from '../lib/safeStorage';
 import { useDialog } from '../hooks/useDialog';
+
+const EMPTY_PROFILE: ClientProfile = {
+  fullName: '',
+  company: '',
+  phone: '+251 9',
+  email: '',
+  industry: 'House of Worship',
+  installationAddress: 'Bole Medhanealem, Addis Ababa',
+  mountingType: 'Wall Mounted',
+  preferredContact: 'WhatsApp',
+  tinNumber: ''
+};
 
 interface LEDClientPortalProps {
   isOpen: boolean;
@@ -127,17 +139,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
         return JSON.parse(saved);
       } catch (e) { /* fallback */ }
     }
-    return {
-      fullName: '',
-      company: '',
-      phone: '+251 9',
-      email: '',
-      industry: 'House of Worship',
-      installationAddress: 'Bole Medhanealem, Addis Ababa',
-      mountingType: 'Wall Mounted',
-      preferredContact: 'WhatsApp',
-      tinNumber: ''
-    };
+    return { ...EMPTY_PROFILE };
   });
   const [profileSavedNotice, setProfileSavedNotice] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -310,6 +312,10 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
   const handleSignOut = async () => {
     await logoutUser();
     setSelectedQuote(null);
+    // The profile copy in this browser belongs to the account that just signed out:
+    // drop it so the next person on a shared device does not see it.
+    clearPersonalData();
+    setProfileData({ ...EMPTY_PROFILE });
   };
 
   // Filter User-Specific Quotes & Maintenance Tickets
