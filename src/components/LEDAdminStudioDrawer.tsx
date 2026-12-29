@@ -2142,6 +2142,8 @@ Warranty, spare modules and calibration: as stated in the proforma.
                               </button>
                               <button
                                 onClick={() => onDeleteBlogPost(post.id)}
+                                aria-label="Delete article"
+                                title="Delete article"
                                 className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
                                   isLight ? 'hover:bg-rose-50 text-slate-400 hover:text-rose-600' : 'hover:bg-rose-950 text-slate-500 hover:text-rose-400'
                                 }`}
@@ -2518,6 +2520,8 @@ Warranty, spare modules and calibration: as stated in the proforma.
                               </button>
                               <button
                                 onClick={() => onDeleteCaseStudy(study.id)}
+                                aria-label="Delete case study"
+                                title="Delete case study"
                                 className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
                                   isLight ? 'hover:bg-rose-50 text-slate-400 hover:text-rose-600' : 'hover:bg-rose-950 text-slate-500 hover:text-rose-400'
                                 }`}
@@ -3269,6 +3273,8 @@ Warranty, spare modules and calibration: as stated in the proforma.
 
                           <button
                             onClick={() => onDeleteMaintenanceRequest(req.id)}
+                            aria-label="Delete repair ticket"
+                            title="Delete repair ticket"
                             className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
                               isLight ? 'hover:bg-rose-50 text-slate-400 hover:text-rose-600' : 'hover:bg-rose-950 text-slate-500 hover:text-rose-400'
                             }`}
