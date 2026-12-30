@@ -19,6 +19,16 @@ service firebase.storage {
             && request.resource.contentType.matches('image/(png|jpeg|webp)')));
     }
 
+    // Photos for blog articles and case studies, uploaded from the admin editors (4 MB, as the editor allows).
+    match /{folder}/{fileName} {
+      allow read: if folder in ['blog-images', 'case-study-images'];
+      allow write: if folder in ['blog-images', 'case-study-images']
+        && isAdmin()
+        && (request.resource == null
+          || (request.resource.size <= 4194304
+            && request.resource.contentType.matches('image/(png|jpeg|webp)')));
+    }
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

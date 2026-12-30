@@ -48,7 +48,8 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-50 p-4 sm:p-6 transition-all duration-300 pointer-events-none">
+    // z-40: dialogs (portal, admin, search, legal) are z-50 and must stay usable while the banner is up.
+    <div className="fixed bottom-0 inset-x-0 z-40 p-4 sm:p-6 transition-all duration-300 pointer-events-none">
       <div className={`max-w-4xl mx-auto rounded-2xl border p-5 shadow-2xl backdrop-blur-xl pointer-events-auto transition-all ${
         isLight
           ? 'bg-white/95 border-slate-300 text-slate-800 shadow-slate-300/50'

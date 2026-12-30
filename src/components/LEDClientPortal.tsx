@@ -42,8 +42,20 @@ import { Building2, Save } from 'lucide-react';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
 import { OrderProgressTimeline } from './OrderProgressTimeline';
-import { safeStorage } from '../lib/safeStorage';
+import { clearPersonalData, safeStorage } from '../lib/safeStorage';
 import { useDialog } from '../hooks/useDialog';
+
+const EMPTY_PROFILE: ClientProfile = {
+  fullName: '',
+  company: '',
+  phone: '+251 9',
+  email: '',
+  industry: 'House of Worship',
+  installationAddress: 'Bole Medhanealem, Addis Ababa',
+  mountingType: 'Wall Mounted',
+  preferredContact: 'WhatsApp',
+  tinNumber: ''
+};
 
 interface LEDClientPortalProps {
   isOpen: boolean;
@@ -127,17 +139,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
         return JSON.parse(saved);
       } catch (e) { /* fallback */ }
     }
-    return {
-      fullName: '',
-      company: '',
-      phone: '+251 9',
-      email: '',
-      industry: 'House of Worship',
-      installationAddress: 'Bole Medhanealem, Addis Ababa',
-      mountingType: 'Wall Mounted',
-      preferredContact: 'WhatsApp',
-      tinNumber: ''
-    };
+    return { ...EMPTY_PROFILE };
   });
   const [profileSavedNotice, setProfileSavedNotice] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
@@ -296,10 +298,12 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
     setAuthLoading(true);
     setAuthError(null);
     try {
-      await signInGuest('Demo Client Â· Addis Ababa').catch(() => {});
+      await signInGuest('Demo Client · Addis Ababa');
     } catch (err: any) {
       console.warn('Auth notice:', err);
-      setAuthError(null);
+      setAuthError(err?.code === 'auth/operation-not-allowed'
+        ? 'Guest access is turned off. Please sign in with Google or email instead.'
+        : 'Guest access is unavailable right now. Please sign in with Google or email instead.');
     } finally {
       setAuthLoading(false);
     }
@@ -308,6 +312,10 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
   const handleSignOut = async () => {
     await logoutUser();
     setSelectedQuote(null);
+    // The profile copy in this browser belongs to the account that just signed out:
+    // drop it so the next person on a shared device does not see it.
+    clearPersonalData();
+    setProfileData({ ...EMPTY_PROFILE });
   };
 
   // Filter User-Specific Quotes & Maintenance Tickets
@@ -919,24 +927,21 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                         <div className="grid grid-cols-1 gap-3">
                           {userQuotes.map((inq) => {
                             const badge = getInquiryStatusBadge(inq.status);
-                            // Determine stage progress %
-                            let progressPct = 30;
-                            if (inq.status === 'won') {
-                              if (inq.details?.toLowerCase().includes('install')) {
-                                progressPct = 88;
-                              } else {
-                                progressPct = 68;
-                              }
-                            } else if (inq.status === 'closed') {
-                              progressPct = 100;
-                            } else if (inq.status === 'quotation_sent') {
-                              progressPct = 45;
-                            }
+                            // Same steps as the detail timeline, taken only from the status staff set.
+                            const progressPct = ({ new: 10, engineering_review: 28, quotation_sent: 45, won: 60, closed: 100 } as const)[inq.status] ?? 10;
 
                             return (
                               <div
                                 key={inq.id}
+                                role="button"
+                                tabIndex={0}
                                 onClick={() => setSelectedQuote(inq)}
+                                onKeyDown={(event) => {
+                                  if (event.key === 'Enter' || event.key === ' ') {
+                                    event.preventDefault();
+                                    setSelectedQuote(inq);
+                                  }
+                                }}
                                 className={`p-4 rounded-xl border transition-all cursor-pointer space-y-3 ${
                                   isLight
                                     ? 'bg-white hover:bg-slate-50 border-slate-200 shadow-2xs hover:border-cyan-300'

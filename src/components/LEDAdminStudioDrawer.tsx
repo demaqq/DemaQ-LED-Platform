@@ -886,6 +886,9 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   const totalInquiries = inquiries.length;
   const newInquiries = inquiries.filter(i => i.status === 'new').length;
   const urgentTickets = maintenanceRequests.filter(m => m.urgency.includes('Emergency') || m.urgency.includes('Urgent')).length;
+  const isLive = (item: { published?: boolean; verifiedForPublication?: boolean }) => item.published === true && item.verifiedForPublication === true;
+  const publishedBlogCount = blogPosts.filter(isLive).length;
+  const publishedCaseCount = caseStudies.filter(isLive).length;
 
   // Proforma Calculations for active inquiry
   const getProformaDetails = (inq: LEDInquiry) => {
@@ -965,12 +968,13 @@ Warranty, spare modules and calibration: as stated in the proforma.
           isLight ? 'bg-white border-slate-300 text-slate-900 shadow-2xl shadow-slate-900/20' : 'bg-slate-900 border-slate-800 text-slate-100'
         }`}>
           {/* Header with Live Status and Conditional Admin Controls */}
-          <div className={`px-6 py-4 border-b flex items-center justify-between transition-colors ${
+          <div className={`px-4 sm:px-6 py-4 border-b flex items-center justify-between gap-2 transition-colors ${
             isLight ? 'bg-slate-100/80 border-slate-300' : 'bg-slate-950 border-slate-800'
           }`}>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <DemaqLogo size="sm" showText={true} theme={theme} />
-              <div>
+              {/* The title block does not fit beside the controls on phones. */}
+              <div className="hidden sm:block min-w-0">
                 <div className="flex items-center gap-2">
                   <span className={`text-xs font-mono font-bold ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                     Studio Administration
@@ -1016,6 +1020,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
                     onClick={handleSignOut}
                     className="p-1.5 text-slate-400 hover:text-rose-500 transition-colors ml-0.5 cursor-pointer flex items-center gap-1"
                     title="Lock Studio & Sign Out"
+                    aria-label="Logout"
                   >
                     <LogOut className="w-4 h-4 text-rose-400" />
                     <span className="text-[10px] font-mono hidden sm:inline">Logout</span>
@@ -1340,9 +1345,9 @@ Warranty, spare modules and calibration: as stated in the proforma.
                     isLight ? 'bg-amber-50/50 border-amber-200 text-slate-900' : 'bg-slate-950/80 border-slate-800 text-white'
                   }`}>
                     <div className={`text-[10px] font-mono uppercase mb-1 font-bold ${isLight ? 'text-amber-800' : 'text-slate-400'}`}>Alert Channels</div>
-                    <div className={`text-2xl font-bold font-mono ${isLight ? 'text-amber-950' : 'text-amber-400'}`}>3 / 3 Active</div>
-                    <div className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1 font-medium">
-                      <CheckCircle2 className="w-3 h-3" /> SMS · Email · WhatsApp
+                    <div className={`text-2xl font-bold font-mono ${isLight ? 'text-amber-950' : 'text-amber-400'}`}>Not connected</div>
+                    <div className="text-[11px] text-amber-800 dark:text-amber-400 mt-1 flex items-center gap-1 font-medium">
+                      <AlertCircle className="w-3 h-3" /> Preview only · nothing is sent
                     </div>
                     <div className={`absolute top-3 right-3 ${isLight ? 'text-amber-600/20' : 'text-amber-500/20'}`}>
                       <Bell className="w-8 h-8" />
@@ -1354,10 +1359,10 @@ Warranty, spare modules and calibration: as stated in the proforma.
                   }`}>
                     <div className={`text-[10px] font-mono uppercase mb-1 font-bold ${isLight ? 'text-emerald-800' : 'text-slate-400'}`}>Published Content</div>
                     <div className={`text-2xl font-bold font-mono ${isLight ? 'text-emerald-950' : 'text-emerald-400'}`}>
-                      {blogPosts.length + caseStudies.length}
+                      {publishedBlogCount + publishedCaseCount}
                     </div>
                     <div className={`text-[11px] mt-1 ${isLight ? 'text-slate-600' : 'text-slate-500'}`}>
-                      {blogPosts.length} Blogs · {caseStudies.length} Case Studies
+                      {publishedBlogCount} Blogs · {publishedCaseCount} Case Studies (drafts not counted)
                     </div>
                     <div className={`absolute top-3 right-3 ${isLight ? 'text-emerald-600/20' : 'text-emerald-500/20'}`}>
                       <FileText className="w-8 h-8" />
@@ -1397,7 +1402,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
                       Proforma & Instant Alert Engine
                     </h4>
                     <p className={`text-xs mt-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                      When a client requests a quote, notifications are instantly pushed to WhatsApp ({alertSettings.adminWhatsapp}) and SMS ({alertSettings.adminPhone}).
+                      Automatic WhatsApp and SMS alerts are not connected yet. New quotes and repair tickets appear in this dashboard; check it regularly and reply with the WhatsApp links.
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -2142,6 +2147,8 @@ Warranty, spare modules and calibration: as stated in the proforma.
                               </button>
                               <button
                                 onClick={() => onDeleteBlogPost(post.id)}
+                                aria-label="Delete article"
+                                title="Delete article"
                                 className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
                                   isLight ? 'hover:bg-rose-50 text-slate-400 hover:text-rose-600' : 'hover:bg-rose-950 text-slate-500 hover:text-rose-400'
                                 }`}
@@ -2518,6 +2525,8 @@ Warranty, spare modules and calibration: as stated in the proforma.
                               </button>
                               <button
                                 onClick={() => onDeleteCaseStudy(study.id)}
+                                aria-label="Delete case study"
+                                title="Delete case study"
                                 className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
                                   isLight ? 'hover:bg-rose-50 text-slate-400 hover:text-rose-600' : 'hover:bg-rose-950 text-slate-500 hover:text-rose-400'
                                 }`}
@@ -2977,10 +2986,10 @@ Warranty, spare modules and calibration: as stated in the proforma.
                     <div>
                       <h4 className={`text-base font-bold font-display flex items-center gap-2 ${isLight ? 'text-slate-900' : 'text-white'}`}>
                         <BellRing className="w-5 h-5 text-amber-500" />
-                        Live Multi-Channel Alert Gateway
+                        Alert Settings (not connected yet)
                       </h4>
                       <p className={`text-xs mt-0.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                        Configure instant notifications whenever a client requests a quote, proforma, or maintenance technician.
+                        Saved in this browser only. No WhatsApp, SMS or email is sent until a notification service is connected to the server.
                       </p>
                     </div>
 
@@ -2996,7 +3005,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
                   {saveSuccess && (
                     <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs flex items-center gap-2 font-mono">
                       <CheckCircle2 className="w-4 h-4" />
-                      Alert settings updated and synchronized across all notification endpoints.
+                      Alert settings saved in this browser. No notifications are sent yet.
                     </div>
                   )}
 
@@ -3269,6 +3278,8 @@ Warranty, spare modules and calibration: as stated in the proforma.
 
                           <button
                             onClick={() => onDeleteMaintenanceRequest(req.id)}
+                            aria-label="Delete repair ticket"
+                            title="Delete repair ticket"
                             className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
                               isLight ? 'hover:bg-rose-50 text-slate-400 hover:text-rose-600' : 'hover:bg-rose-950 text-slate-500 hover:text-rose-400'
                             }`}
@@ -3300,6 +3311,15 @@ Warranty, spare modules and calibration: as stated in the proforma.
                         {req.description}
                       </div>
 
+                      {typeof req.imageAttachment === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(req.imageAttachment) && (
+                        <img
+                          src={req.imageAttachment}
+                          alt={`Photo sent with ticket ${req.id}`}
+                          loading="lazy"
+                          className={`max-h-56 max-w-full w-auto rounded-lg border object-contain ${isLight ? 'border-slate-200' : 'border-slate-800'}`}
+                        />
+                      )}
+
                       <div className="flex justify-end gap-2 pt-1">
                         <a
                           href={`https://wa.me/${(req.phone || '').replace(/[^\d]/g, '')}?text=${encodeURIComponent(`Hello ${req.clientName}, DemaQ Technical Service dispatch regarding ticket #${req.id} for your ${req.screenLocation} LED display.`)}`}
@@ -3329,7 +3349,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
                 <div className={`flex items-center justify-between border-b pb-4 ${isLight ? 'border-slate-200' : 'border-slate-800'}`}>
                   <div>
                     <h4 className={`text-base font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>Company & Brand Customization</h4>
-                    <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Headquarters location, proforma contact, and hotline</p>
+                    <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Headquarters location, proforma contact, and hotline. Saved in this browser only: visitors keep seeing the built-in contact details.</p>
                   </div>
                   <button
                     type="submit"

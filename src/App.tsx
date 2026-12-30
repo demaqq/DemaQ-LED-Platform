@@ -385,6 +385,7 @@ export default function App() {
   };
 
   const handleDeleteInquiry = (id: string) => {
+    if (!window.confirm('Delete this quote request permanently? This cannot be undone.')) return;
     void loadFirebase().then(({ db, doc, deleteDoc }) => deleteDoc(doc(db, 'inquiries', id))).catch((error) => {
       console.error(`Unable to delete inquiry ${id}:`, error);
       setActiveToastAlert({
@@ -441,6 +442,7 @@ export default function App() {
   };
 
   const handleDeleteMaintenanceRequest = (id: string) => {
+    if (!window.confirm('Delete this repair ticket permanently? This cannot be undone.')) return;
     void loadFirebase().then(({ db, doc, deleteDoc }) => deleteDoc(doc(db, 'maintenanceRequests', id))).catch((error) => {
       console.error(`Unable to delete maintenance request ${id}:`, error);
       setActiveToastAlert({
@@ -462,6 +464,7 @@ export default function App() {
   };
 
   const handleDeleteBlogPost = (id: string) => {
+    if (!window.confirm('Delete this article permanently? This cannot be undone.')) return;
     void loadFirebase().then(({ db, doc, deleteDoc }) => deleteDoc(doc(db, 'blogs', id))).then(() => {
       setBlogPosts((prev) => prev.filter((p) => p.id !== id));
     }).catch((error) => {
@@ -479,6 +482,7 @@ export default function App() {
   };
 
   const handleDeleteCaseStudy = (id: string) => {
+    if (!window.confirm('Delete this case study permanently? This cannot be undone.')) return;
     void loadFirebase().then(({ db, doc, deleteDoc }) => deleteDoc(doc(db, 'caseStudies', id))).then(() => {
       setCaseStudies((prev) => prev.filter((c) => c.id !== id));
     }).catch((error) => {
