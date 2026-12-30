@@ -45,6 +45,7 @@ import { useSectionText } from '../i18n/sectionText';
 import { portalText } from '../i18n/sections/portal';
 import { OrderProgressTimeline } from './OrderProgressTimeline';
 import { clearPersonalData, safeStorage } from '../lib/safeStorage';
+import { saveProfileRemote, type ProfileSaveResult } from '../lib/profileSave';
 import { useDialog } from '../hooks/useDialog';
 
 const EMPTY_PROFILE: ClientProfile = {
@@ -152,8 +153,9 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
     }
     return { ...EMPTY_PROFILE };
   });
-  const [profileSavedNotice, setProfileSavedNotice] = useState(false);
+  const [profileSavedNotice, setProfileSavedNotice] = useState<ProfileSaveResult | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
+  const profileNoticeTimer = useRef<number | undefined>(undefined);
 
   // Track Firebase Auth state & Sync Profile
   useEffect(() => {
@@ -395,20 +397,22 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
     };
     safeStorage.setItem('demaq_client_profile_v1', JSON.stringify(updated));
 
+    // Offline, a Firestore write never settles on its own: time out instead of "Saving..." forever,
+    // and only say "saved" when the account really has it.
+    let result: ProfileSaveResult = 'saved';
     if (currentUser && !currentUser.isAnonymous) {
-      try {
-        await setDoc(doc(db, 'client_profiles', currentUser.uid), updated, { merge: true });
-      } catch (err) {
-        console.warn('Firestore profile save notice:', err);
-      }
+      result = await saveProfileRemote(() => setDoc(doc(db, 'client_profiles', currentUser.uid), updated, { merge: true }));
+      if (result !== 'saved') console.warn(`Firestore profile save ${result}`);
     }
     setSavingProfile(false);
-    setProfileSavedNotice(true);
-    setTimeout(() => setProfileSavedNotice(false), 3500);
+    setProfileSavedNotice(result);
+    window.clearTimeout(profileNoticeTimer.current);
+    profileNoticeTimer.current = window.setTimeout(() => setProfileSavedNotice(null), result === 'saved' ? 3500 : 8000);
   };
 
-  const handleLaunchFastRFQ = async () => {
-    await handleSaveProfile();
+  const handleLaunchFastRFQ = () => {
+    // The quote form reads the copy on this device, so it need not wait for the account save.
+    void handleSaveProfile();
     onClose();
     if (onNavigateToRFQ) {
       onNavigateToRFQ();
@@ -1243,10 +1247,19 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                       </p>
                     </div>
 
-                    {profileSavedNotice && (
-                      <div className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold flex items-center gap-1.5 animate-in fade-in">
+                    {profileSavedNotice === 'saved' && (
+                      <div role="status" className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold flex items-center gap-1.5 animate-in fade-in">
                         <Check className="w-4 h-4 text-emerald-400" />
                         <span>Saved for Fast RFQ!</span>
+                      </div>
+                    )}
+                    {profileSavedNotice && profileSavedNotice !== 'saved' && (
+                      <div role="status" className="px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold flex items-center gap-1.5 animate-in fade-in max-w-xs">
+                        <span>
+                          {profileSavedNotice === 'pending'
+                            ? 'Saved on this device. It will reach your account once you are back online.'
+                            : 'Saved on this device only. It could not be saved to your account; please try again.'}
+                        </span>
                       </div>
                     )}
                   </div>

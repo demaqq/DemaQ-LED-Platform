@@ -12,6 +12,7 @@ import {
   BlogPost, LEDCaseStudy, AdminAlertSettings, AlertNotification
 } from './types';
 import type { QuotePrefill } from './lib/proformaRequest';
+import { contactFromProfile, type QuoteContact } from './lib/profileSave';
 import {
   initialSiteConfig, ledProducts, ledSolutions, ledCaseStudies,
   blogPosts as initialBlogPosts,
@@ -177,6 +178,7 @@ export default function App() {
 
   const [quoteProduct, setQuoteProduct] = useState<ProductChoice>();
   const [quoteFormPrefill, setQuoteFormPrefill] = useState<QuotePrefill>();
+  const [quoteContact, setQuoteContact] = useState<QuoteContact | null>(null);
   const [isLegalOpen, setIsLegalOpen] = useState(false);
   const [legalInitialTab, setLegalInitialTab] = useState<LegalTab>('privacy');
   const [activeToastAlert, setActiveToastAlert] = useState<{
@@ -679,6 +681,7 @@ export default function App() {
             onCaptureInquiry={handleCaptureInquiry}
             productChoice={quoteProduct}
             prefill={quoteFormPrefill}
+            contact={quoteContact}
           />
         </DeferredSection>
       </main>
@@ -717,7 +720,11 @@ export default function App() {
           onClose={() => setIsPortalOpen(false)}
           inquiries={inquiries}
           maintenanceRequests={maintenanceRequests}
-          onNavigateToRFQ={() => handleNavigate('rfq')}
+          onNavigateToRFQ={() => {
+            // "Fast RFQ": carry the saved profile's contact details into the empty quote form boxes.
+            setQuoteContact(contactFromProfile(safeStorage.getItem('demaq_client_profile_v1')));
+            handleNavigate('rfq');
+          }}
           onRequestNewMaintenance={handleCaptureMaintenanceRequest}
         />
       )}
