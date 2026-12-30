@@ -350,7 +350,7 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
             <span className="px-3.5 py-1 rounded-full bg-slate-950/85 border border-slate-700/80 text-slate-200 text-[11px] font-mono shadow-lg backdrop-blur-md flex items-center gap-2">
               <span className="text-cyan-400 font-bold">{v.drag}</span>
-              <span className="text-slate-400">({sliderPosition}% reveal)</span>
+              <span className="text-slate-400">({Math.round(sliderPosition)}%)</span>
             </span>
           </div>
         </div>
@@ -378,17 +378,17 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
           </div>
 
           {/* Action Row */}
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-xs font-mono text-slate-600 dark:text-slate-400 font-medium">
               <Eye className="w-4 h-4 text-cyan-500" />
               <span>{v.imageryNote}</span>
             </div>
 
-            <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
               {onConfigureInCalculator && (
                 <button
                   onClick={() => onConfigureInCalculator(currentScenario)}
-                  className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  className={`flex-1 lg:flex-none px-4 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     isLight
                       ? 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-300'
                       : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700'
@@ -402,7 +402,7 @@ export const LEDVenueBeforeAfterVisualizer: React.FC<Props> = ({
               {onNavigateToRFQ && (
                 <button
                   onClick={() => onNavigateToRFQ(`${currentScenario.title} (planning example; final specifications to be confirmed)`)}
-                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer"
+                  className="flex-1 lg:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                 >
                   <span>{v.requestQuote}</span>
                   <ArrowRight className="w-3.5 h-3.5" />

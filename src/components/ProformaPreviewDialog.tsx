@@ -79,7 +79,7 @@ export const ProformaPreviewDialog: React.FC<Props> = ({ request, leadText, date
             {copyResult === 'copied' ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}
             <span aria-live="polite">{copyResult === 'copied' ? p.copied : copyResult === 'failed' ? p.copyFailed : p.copy}</span>
           </button>
-          <button type="button" className={tool} aria-label={p.printAria} onClick={printDocument}>
+          <button type="button" className={tool} title={p.printAria} onClick={printDocument}>
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{p.print}</span>
           </button>

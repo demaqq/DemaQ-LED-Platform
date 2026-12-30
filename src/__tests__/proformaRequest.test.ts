@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LED_MODULES } from '../data/ledModules';
 import {
-  isProformaSize, proformaMessage, proformaReference, quotePrefill, screenBuild, telegramLink, whatsappLink,
+  isProformaSize, proformaMessage, proformaReference, quotePrefill, quoteSpecFromText, screenBuild, telegramLink, whatsappLink,
   type ProformaRequest
 } from '../lib/proformaRequest';
 
@@ -13,7 +13,21 @@ const request: ProformaRequest = {
   clientName: 'አበበ & Co', phone: '+251 911 000 000', company: '', location: '', notes: ''
 };
 
+describe('quote pitch from a product name', () => {
+  it('uses the pitch in the name and never invents one', () => {
+    expect(quoteSpecFromText('P10 Outdoor SMD Module (SMD3535)')).toEqual({ pixelPitch: 'P10', availabilityRequirement: 'In-Stock Immediate (P2.5+)' });
+    expect(quoteSpecFromText('P2.6 / P3.9 Rental').pixelPitch).toBe('P2.6 / P3.9');
+    expect(quoteSpecFromText('DEMAQ Nova-Pitch Micro-LED & COB Series')).toEqual({ pixelPitch: 'To be confirmed', availabilityRequirement: 'Custom Import by Order (<P2.5 / COB)' });
+    expect(quoteSpecFromText('P1.8 Indoor SMD Module, IP65').availabilityRequirement).toContain('Custom Import');
+  });
+});
+
 describe('proforma request', () => {
+  it('names the P10 sign module apart from the P10 cabinet screen', () => {
+    const names = LED_MODULES.filter(item => item.id.startsWith('p10')).map(item => proformaMessage({ ...request, spec: item }, date).match(/Module: .*/)![0]);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
   it('rounds the screen up to whole cabinets', () => {
     expect(screenBuild(request.spec, 6.4, 3.6)).toMatchObject({ across: 10, down: 8, isCabinet: true, size: '6.4 × 3.84', pixelsW: 2560, pixelsH: 1536 });
     expect(screenBuild(spec('p1.2-cob'), 1.2, 0.675)).toMatchObject({ across: 2, down: 2, size: '1.2 × 0.675', pixelsW: 960, pixelsH: 540 });

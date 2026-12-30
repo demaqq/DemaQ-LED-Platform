@@ -14,7 +14,7 @@ import {
 
 interface LEDModuleGuideProps {
   onSelectForCalculator?: (series: string, specId: string) => void;
-  onNavigateToRFQ?: (series: string) => void;
+  onNavigateToRFQ?: (series: string, specId: string) => void;
 }
 
 const TECHNOLOGIES: readonly ModuleTechnology[] = ['SMD', 'GOB', 'COB', 'DIP'];
@@ -309,7 +309,7 @@ export const LEDModuleGuide: React.FC<LEDModuleGuideProps> = ({ onSelectForCalcu
             {onNavigateToRFQ && (
               <button
                 type="button"
-                onClick={() => onNavigateToRFQ(englishSummary(selected))}
+                onClick={() => onNavigateToRFQ(englishSummary(selected), selected.id)}
                 className={`flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-lg border text-xs font-semibold px-3 cursor-pointer ${
                   isLight ? 'bg-white hover:bg-slate-100 border-slate-300 text-slate-700' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
                 }`}

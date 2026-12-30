@@ -11,12 +11,14 @@ import { heroText } from '../i18n/sections/hero';
 interface HeroProps {
   config: SiteConfig;
   onExploreCalculator: () => void;
+  onRequestQuote: () => void;
   onSelectPortfolioForCalc?: (portfolio: PortfolioItem) => void;
 }
 
 export const Hero: React.FC<HeroProps> = ({
   config,
   onExploreCalculator,
+  onRequestQuote,
   onSelectPortfolioForCalc
 }) => {
   const { theme, t } = useApp();
@@ -59,6 +61,7 @@ export const Hero: React.FC<HeroProps> = ({
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <a
               href="#rfq"
+              onClick={(e) => { e.preventDefault(); onRequestQuote(); }}
               className="brand-gradient inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-bold text-slate-950 rounded-xl transition-opacity hover:opacity-90"
             >
               <span>{t.nav.rfq}</span>

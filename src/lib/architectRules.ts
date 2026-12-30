@@ -60,3 +60,16 @@ export function pickArchitectModule(venueType: string, ambientLight: string, clo
     packaging: 'Glue-On-Board (GOB Optical Epoxy Surface Protection)',
   };
 }
+
+/** A 16:9 screen about 40% as wide as the room, kept to 80% of the ceiling height. */
+export function planScreenSize(roomWidthM: number, roomHeightM: number): { widthM: number; heightM: number } {
+  const widest = Math.max(2.4, Math.min(10, roomWidthM * 0.4));
+  const widthM = Math.floor(Math.min(widest, roomHeightM * 0.8 * (16 / 9)) * 10 + 1e-6) / 10;
+  return { widthM, heightM: +(widthM * (9 / 16)).toFixed(2) };
+}
+
+/** Peak current per phase: 220 V single phase for small screens, 380 V three phase above 6 kW. */
+export function mainsLoad(peakKw: number): { threePhase: boolean; amps: number } {
+  const threePhase = peakKw > 6;
+  return { threePhase, amps: Math.ceil((peakKw * 1000) / (threePhase ? Math.sqrt(3) * 380 : 220)) };
+}

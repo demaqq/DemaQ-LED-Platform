@@ -363,6 +363,7 @@ const SERVICES_QUERY = /\b(services?|tools?|what can (?:you|this site|the websit
 const ARTICLES_QUERY = /\b(blog|articles?|posts?|news)\b|ብሎግ|ጽሑፍ|barreeffam|ጽሑፋት|maqaal/i;
 const PROJECTS_QUERY = /\b(portfolio|case stud(?:y|ies)|references?|past (?:projects?|work)|previous (?:projects?|work)|your (?:projects|clients|installations))\b|የሰራችሁት|ፕሮጀክቶቻችሁ|piroojektoota keessan|ፕሮጀክትታትኩም|mashaariicdiinna/i;
 const RENTAL_QUERY = /\b(rental|rent|hire|touring|tour)\b|ኪራይ|ክራይ|kiraa|kiro/i;
+// \b only knows Latin letters, so Ethiopic words in these patterns stay outside the \b(...)\b group.
 const PRICE_QUERY = /\b(price|pricing|prices|cost|costs|how much|quote|quotation|proforma)\b|ዋጋ|gatii|qiime|lacag/i;
 const PRODUCTS_QUERY = /\b(products?|series|what do you (?:sell|offer|supply)|catalog(?:ue)?)\b|ምርት|meeshaalee|ፍርያት|alaab/i;
 
@@ -476,19 +477,19 @@ export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en', 
   if (/\b(led business|business case|business model|sell(?:ing)?|sale|sales|resell(?:er|ing)?|profit|margin|payback|roi|return on investment|advertising revenue|rental business|customer journey|after[- ]sales)\b|ንግድ|ንግዲ|ሽያጭ|የንግድ ሞዴል|ganacsi\w*|iibin\w*|faayidaa daldalaa|daldala\w*/i.test(query)) {
     return { reply: copy.business, chips };
   }
-  if (/\b(price|pricing|cost|quote|quotation|proforma|ዋጋ|ግዢ|gatii|qiime|lacag)\b/i.test(query)) {
+  if (PRICE_QUERY.test(query) || query.includes('ግዢ')) {
     return { reply: copy.pricing, chips };
   }
-  if (/\b(repair|fix|broken|fault|dark module|dead pixel|maintenance|ጥገና|ብልሽት|suphaa|rakkoo|dayactir|cilad)\b/i.test(query)) {
+  if (/\b(repair|fix|broken|fault|dark module|dead pixel|maintenance|suphaa|rakkoo|dayactir|cilad)\b|ጥገና|ብልሽት/i.test(query)) {
     return { reply: copy.repair, chips };
   }
-  if (/\b(power|electric|watt|kva|amp|voltage|breaker|generator|humna|koronto|ኤሌክትሪክ|ጀነሬተር|ኃይል|korontada|koronto)\b/i.test(query)) {
+  if (/\b(power|electric|watt|kva|amp|voltage|breaker|generator|humna|koronto|korontada)\b|ኤሌክትሪክ|ጀነሬተር|ኃይል/i.test(query)) {
     return { reply: copy.power, chips };
   }
-  if (/\b(outdoor|outside|billboard|dooh|weatherproof|የውጭ|ውጭ|alatti|dibad|dibadda)\b/i.test(query)) {
+  if (/\b(outdoor|outside|billboard|dooh|weatherproof|alatti|dibad|dibadda)\b|የውጭ|ውጭ/i.test(query)) {
     return { reply: copy.outdoor, chips };
   }
-  if (/\b(camera|flicker|flickering|refresh|refresh rate|scanline|livestream|ካሜራ|ቪዲዮ|ሪፍሬሽ|kaamera|duub|kamarad|fiidiyow)\b/i.test(query)) {
+  if (/\b(camera|flicker|flickering|refresh|refresh rate|scanline|livestream|kaamera|duub|kamarad|fiidiyow)\b|ካሜራ|ሪፍሬሽ/i.test(query)) {
     return { reply: copy.camera, chips };
   }
   if (/\b(usb|flash drive|wi-?fi|hdmi|dvi|sdi|playback|play (?:videos?|content)|upload (?:videos?|content)|content schedul\w*|media player|4g)\b|ፍላሽ|ማጫወ|ተጻዋቲ|taphachiis|daar(?:o|aan)/i.test(query)) {
@@ -497,7 +498,7 @@ export function getExtensiveChatbotReply(userQuery: string, currentLang = 'en', 
   if (/\b(controllers?|processors?|novastar|colorlight|huidu|linsn|brompton|sender cards?|receiving cards?|vx\d+\w*|taurus|nova ?lct)\b|ኮንትሮለር|ቆጣጠሪ|መቆጻጸሪ|koontarool|to’annoo/i.test(query)) {
     return { reply: copy.controllers, chips };
   }
-  if (/\b(smd|cob|gob|compare|difference|technology|packaging|ንጽጽር|ልዩነት|teknoolojii|garaagarummaa|farqiga|teknoolajiyada)\b/i.test(query)) {
+  if (/\b(smd|cob|gob|compare|difference|technology|packaging|teknoolojii|garaagarummaa|farqiga|teknoolajiyada)\b|ንጽጽር|ልዩነት/i.test(query)) {
     return { reply: copy.technology, chips: [{ label: copy.guideChip, actionType: 'navigate', target: 'module-guide' }, ...chips] };
   }
 

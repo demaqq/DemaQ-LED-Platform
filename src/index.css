@@ -176,6 +176,11 @@
 }
 
 @layer base {
+  /* Keep a field the browser scrolls to (validation, Tab) clear of the sticky header. */
+  html {
+    scroll-padding-top: 140px;
+  }
+
   /* Slim, theme-aware scrollbars everywhere else (tables, modals, the page). Chrome 121+ and Firefox
      use the standard properties; Safari uses the ::-webkit-scrollbar rules. */
   * {

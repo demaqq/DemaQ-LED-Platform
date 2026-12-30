@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Cookie, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { safeStorage } from '../lib/safeStorage';
+import { useSectionText } from '../i18n/sectionText';
+import { cookieText } from '../i18n/sections/legal';
 
 interface CookieConsentBannerProps {
   onOpenPrivacyPolicy: () => void;
@@ -9,6 +11,7 @@ interface CookieConsentBannerProps {
 
 export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpenPrivacyPolicy }) => {
   const { theme } = useApp();
+  const c = useSectionText(cookieText);
   const isLight = theme === 'light';
   const [isVisible, setIsVisible] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
@@ -27,22 +30,32 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
     }
   }, []);
 
+  // The pressed button disappears with the banner; hand keyboard focus to the page instead of losing it.
+  const dismiss = () => {
+    setIsVisible(false);
+    const main = document.querySelector('main');
+    if (main) {
+      main.tabIndex = -1;
+      main.focus({ preventScroll: true });
+    }
+  };
+
   const handleAcceptAll = () => {
     const fullConsent = { essential: true, analytics: true, preferences: true, timestamp: new Date().toISOString() };
     safeStorage.setItem('demaq_cookie_consent_v1', JSON.stringify(fullConsent));
-    setIsVisible(false);
+    dismiss();
   };
 
   const handleEssentialOnly = () => {
     const essentialConsent = { essential: true, analytics: false, preferences: true, timestamp: new Date().toISOString() };
     safeStorage.setItem('demaq_cookie_consent_v1', JSON.stringify(essentialConsent));
-    setIsVisible(false);
+    dismiss();
   };
 
   const handleSaveCustom = () => {
     const customConsent = { ...preferences, timestamp: new Date().toISOString() };
     safeStorage.setItem('demaq_cookie_consent_v1', JSON.stringify(customConsent));
-    setIsVisible(false);
+    dismiss();
   };
 
   if (!isVisible) return null;
@@ -62,15 +75,15 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold tracking-tight">Privacy & Cookie Preferences</h3>
+                <h3 className="text-sm font-bold tracking-tight">{c.title}</h3>
               </div>
               <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                DemaQ Digital Solution uses essential local storage for language settings, theme preferences, and secure quotation data. We do not use intrusive third-party tracking pixels or sell your data.{' '}
+                {c.body}{' '}
                 <button
                   onClick={onOpenPrivacyPolicy}
                   className="text-cyan-600 dark:text-cyan-400 font-medium hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded"
                 >
-                  Read Privacy Policy
+                  {c.readPolicy}
                 </button>
               </p>
             </div>
@@ -85,7 +98,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
                   : 'border-slate-700 hover:bg-slate-800 text-slate-300'
               }`}
             >
-              Essential Only
+              {c.essentialOnly}
             </button>
             <button
               onClick={() => setShowCustomize(!showCustomize)}
@@ -95,14 +108,14 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
                   : 'border-slate-700 hover:bg-slate-800 text-slate-300'
               }`}
             >
-              {showCustomize ? 'Hide Settings' : 'Customize'}
+              {showCustomize ? c.hide : c.customize}
             </button>
             <button
               onClick={handleAcceptAll}
               className="px-4 py-2 text-xs font-bold rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white shadow-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 flex items-center gap-1.5"
             >
               <Check className="w-4 h-4" aria-hidden="true" />
-              Accept All
+              {c.acceptAll}
             </button>
           </div>
         </div>
@@ -112,11 +125,11 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
           <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3 animate-fadeIn">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
-                <span className="text-xs font-medium">Essential Storage (Required)</span>
+                <span className="text-xs font-medium">{c.essential}</span>
                 <input type="checkbox" checked disabled className="rounded text-cyan-600 focus:ring-cyan-500" />
               </label>
               <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 cursor-pointer">
-                <span className="text-xs font-medium">UI Preferences (Theme/Lang)</span>
+                <span className="text-xs font-medium">{c.preferences}</span>
                 <input
                   type="checkbox"
                   checked={preferences.preferences}
@@ -125,7 +138,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
                 />
               </label>
               <label className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 cursor-pointer">
-                <span className="text-xs font-medium">Performance Metrics</span>
+                <span className="text-xs font-medium">{c.metrics}</span>
                 <input
                   type="checkbox"
                   checked={preferences.analytics}
@@ -139,7 +152,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({ onOpen
                 onClick={handleSaveCustom}
                 className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white transition-all"
               >
-                Save Preferences
+                {c.save}
               </button>
             </div>
           </div>

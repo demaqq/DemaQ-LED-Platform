@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, ShieldCheck, FileText, RefreshCw, Cookie, Trash2, CheckCircle2, Building } from 'lucide-react';
+import { X, ShieldCheck, FileText, RefreshCw, Cookie, Trash2, Building } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { clearPersonalData } from '../lib/safeStorage';
+import { telegramLink, whatsappLink } from '../lib/proformaRequest';
+import { useSectionText } from '../i18n/sectionText';
+import { legalText } from '../i18n/sections/legal';
 import { useDialog } from '../hooks/useDialog';
 
 export type LegalTab = 'privacy' | 'terms' | 'refund' | 'cookies' | 'business' | 'deletion';
@@ -10,14 +13,17 @@ interface LegalComplianceModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialTab?: LegalTab;
+  contactEmail: string;
 }
 
 export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
   isOpen,
   onClose,
-  initialTab = 'privacy'
+  initialTab = 'privacy',
+  contactEmail
 }) => {
-  const { theme } = useApp();
+  const { theme, language } = useApp();
+  const l = useSectionText(legalText);
   const isLight = theme === 'light';
   const [activeTab, setActiveTab] = useState<LegalTab>(initialTab);
 
@@ -25,7 +31,11 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
   const [deletionEmail, setDeletionEmail] = useState('');
   const [deletionPhone, setDeletionPhone] = useState('');
   const [deletionReason, setDeletionReason] = useState('');
-  const [deletionSubmitted, setDeletionSubmitted] = useState(false);
+  const [requestReady, setRequestReady] = useState(false);
+  const [contactMissing, setContactMissing] = useState(false);
+  const [deviceCleared, setDeviceCleared] = useState(false);
+  const readyRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (requestReady) readyRef.current?.focus(); }, [requestReady]);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -36,14 +46,20 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
 
   if (!isOpen) return null;
 
+  // Nothing is stored here: the visitor sends this message to the team themselves.
+  const deletionMessage = [
+    'DATA DELETION REQUEST - DemaQ Digital Solution',
+    deletionEmail.trim() && `Email: ${deletionEmail.trim()}`,
+    deletionPhone.trim() && `Phone: ${deletionPhone.trim()}`,
+    deletionReason.trim() && `Details: ${deletionReason.trim()}`,
+    'Please delete my contact details, quote requests and repair requests.'
+  ].filter(Boolean).join('\n');
+
   const handleDeletionSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!deletionEmail && !deletionPhone) return;
-
-    // Clear local storage items associated with client user
-    clearPersonalData();
-    
-    setDeletionSubmitted(true);
+    const missing = !deletionEmail.trim() && !deletionPhone.trim();
+    setContactMissing(missing);
+    setRequestReady(!missing);
   };
 
   return (
@@ -68,14 +84,14 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
               <ShieldCheck className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <h2 id="legal-modal-title" className="text-base font-bold tracking-tight">Legal, Compliance & Data Governance</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">DemaQ Digital Solution PLC · Official Disclosure & Compliance Framework</p>
+              <h2 id="legal-modal-title" className="text-base font-bold tracking-tight">{l.title}</h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400">DemaQ Digital Solution PLC</p>
             </div>
           </div>
           <button
             onClick={onClose}
             className="p-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
-            aria-label="Close modal"
+            aria-label={l.close}
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -86,12 +102,12 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
           isLight ? 'border-slate-200 bg-slate-100/50' : 'border-slate-800 bg-slate-900/50'
         }`}>
           {[
-            { id: 'privacy', label: 'Privacy Policy', icon: ShieldCheck },
-            { id: 'terms', label: 'Terms of Service', icon: FileText },
-            { id: 'refund', label: 'Refund & Warranty', icon: RefreshCw },
-            { id: 'cookies', label: 'Cookie Policy', icon: Cookie },
-            { id: 'business', label: 'Business Details', icon: Building },
-            { id: 'deletion', label: 'Data Deletion (GDPR)', icon: Trash2 }
+            { id: 'privacy', label: l.tabs.privacy, icon: ShieldCheck },
+            { id: 'terms', label: l.tabs.terms, icon: FileText },
+            { id: 'refund', label: l.tabs.refund, icon: RefreshCw },
+            { id: 'cookies', label: l.tabs.cookies, icon: Cookie },
+            { id: 'business', label: l.tabs.business, icon: Building },
+            { id: 'deletion', label: l.tabs.deletion, icon: Trash2 }
           ].map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -101,8 +117,8 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
                 onClick={() => setActiveTab(tab.id as LegalTab)}
                 className={`py-3 px-3.5 text-xs font-semibold border-b-2 flex items-center gap-2 whitespace-nowrap transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ${
                   isActive
-                    ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400'
-                    : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                    ? 'border-cyan-500 text-cyan-700 dark:text-cyan-400'
+                    : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" aria-hidden="true" />
@@ -114,10 +130,14 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
 
         {/* Content Area */}
         <div className="p-6 overflow-y-auto space-y-6 text-xs leading-relaxed">
+          {language !== 'en' && activeTab !== 'deletion' && (
+            <p className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">{l.englishOnly}</p>
+          )}
+
           {/* Privacy Policy */}
           {activeTab === 'privacy' && (
             <div className="space-y-4">
-              <h3 className="text-sm font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">1. Privacy Policy & Data Protection Notice</h3>
+              <h3 className="text-sm font-bold text-cyan-700 dark:text-cyan-400 uppercase tracking-wider">1. Privacy Policy & Data Protection Notice</h3>
               <p>
                 DemaQ Digital Solution PLC (“DemaQ”, “we”, “our”) is committed to protecting your privacy in compliance with applicable Ethiopian digital commerce guidelines and global data protection standards (GDPR).
               </p>
@@ -131,12 +151,12 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
 
               <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs">1.2 Purpose of Data Processing</h4>
               <p className="text-slate-600 dark:text-slate-400">
-                Collected information is used exclusively to prepare engineering estimates, deliver proforma invoices, dispatch on-site technical support vans in Addis Ababa, and maintain client warranty logs.
+                Collected information is used exclusively to prepare engineering estimates, deliver proforma invoices, dispatch on-site technical support vans in Addis Ababa, and keep service records.
               </p>
 
               <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs">1.3 Data Security & Encryption</h4>
               <p className="text-slate-600 dark:text-slate-400">
-                All server communication is encrypted using HTTPS/TLS 1.3. Database records are stored securely in Google Cloud Firestore with role-based access control (RBAC) restricting document access exclusively to authorized DemaQ engineers.
+                Data is sent over encrypted HTTPS connections and stored in Google Cloud Firestore. Access rules limit each request to the signed-in customer who sent it and authorised DemaQ staff.
               </p>
             </div>
           )}
@@ -144,11 +164,11 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
           {/* Terms of Service */}
           {activeTab === 'terms' && (
             <div className="space-y-4">
-              <h3 className="text-sm font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">2. Terms of Service & Commercial Conditions</h3>
+              <h3 className="text-sm font-bold text-cyan-700 dark:text-cyan-400 uppercase tracking-wider">2. Terms of Service & Commercial Conditions</h3>
               
               <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs">2.1 Engineering Scope & Quotes</h4>
               <p className="text-slate-600 dark:text-slate-400">
-                Proforma quotes generated via this platform are planning estimates based on user-supplied parameters (dimensions, pixel pitch, cabinet count). Formal commercial binding contracts require an on-site physical structural/electrical inspection by a certified DemaQ engineer.
+                Proforma quotes generated via this platform are planning estimates based on user-supplied parameters (dimensions, pixel pitch, cabinet count). Formal commercial binding contracts require an on-site physical structural/electrical inspection by a DemaQ engineer.
               </p>
 
               <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs">2.2 User Requirements & Prerequisites</h4>
@@ -167,14 +187,12 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
           {/* Refund & Warranty */}
           {activeTab === 'refund' && (
             <div className="space-y-4">
-              <h3 className="text-sm font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">3. Refund, Return & Warranty Policy</h3>
+              <h3 className="text-sm font-bold text-cyan-700 dark:text-cyan-400 uppercase tracking-wider">3. Refund, Return & Warranty Policy</h3>
 
               <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs">3.1 Hardware Warranty Coverage</h4>
-              <ul className="list-disc pl-5 space-y-1 text-slate-600 dark:text-slate-400">
-                <li><strong>Shield-GOB Series:</strong> 3-Year Comprehensive Warranty covering module diodes, MeanWell power supplies, and NovaStar receiving cards.</li>
-                <li><strong>Nova-Pitch COB Series:</strong> 5-Year Factory Warranty covering Flip-Chip Micro-LED encapsulation and driver ICs.</li>
-                <li><strong>Horizon-DOOH Series:</strong> 3-Year Outdoor IP65 Warranty against water ingress and solar degradation.</li>
-              </ul>
+              <p className="text-slate-600 dark:text-slate-400">
+                Warranty length and what it covers depend on the product and manufacturer. The warranty that applies to your order is the one written in your quotation.
+              </p>
 
               <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs">3.2 Returns & Custom Orders</h4>
               <p className="text-slate-600 dark:text-slate-400">
@@ -186,7 +204,7 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
           {/* Cookie Policy */}
           {activeTab === 'cookies' && (
             <div className="space-y-4">
-              <h3 className="text-sm font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">4. Cookie & Local Storage Policy</h3>
+              <h3 className="text-sm font-bold text-cyan-700 dark:text-cyan-400 uppercase tracking-wider">4. Cookie & Local Storage Policy</h3>
               <p className="text-slate-600 dark:text-slate-400">
                 We use browser `localStorage` to deliver a seamless user experience. Here is an explicit audit of stored items:
               </p>
@@ -224,7 +242,7 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
           {/* Business Details */}
           {activeTab === 'business' && (
             <div className="space-y-4">
-              <h3 className="text-sm font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">5. Official Business Registration & Contact Details</h3>
+              <h3 className="text-sm font-bold text-cyan-700 dark:text-cyan-400 uppercase tracking-wider">5. Official Business Registration & Contact Details</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
                 <div className="space-y-2">
                   <div className="font-bold text-slate-800 dark:text-slate-200">Legal Business Entity:</div>
@@ -236,7 +254,7 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
                   <div className="font-bold text-slate-800 dark:text-slate-200">Headquarters Address:</div>
                   <p className="text-slate-600 dark:text-slate-400">Bole Road, Mega Building 4th Floor, Addis Ababa, Ethiopia</p>
                   <div className="font-bold text-slate-800 dark:text-slate-200">Direct Service & WhatsApp Line:</div>
-                  <p className="text-slate-600 dark:text-slate-400 font-mono">+251 942 992 799 / info@demaqdigital.com</p>
+                  <p className="text-slate-600 dark:text-slate-400 font-mono">+251 942 992 799 / {contactEmail}</p>
                 </div>
               </div>
 
@@ -250,26 +268,44 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
           {/* Data Deletion Request */}
           {activeTab === 'deletion' && (
             <div className="space-y-4">
-              <h3 className="text-sm font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">6. Right to be Forgotten & Data Deletion Request</h3>
+              <h3 className="text-sm font-bold text-cyan-700 dark:text-cyan-400 uppercase tracking-wider">{l.deletionTitle}</h3>
               <p className="text-slate-600 dark:text-slate-400">
-                Under GDPR and Ethiopian data privacy regulations, you have the absolute right to request complete erasure of your contact details, submitted inquiries, and maintenance records from our systems.
+                {l.deletionIntro}
               </p>
 
-              {deletionSubmitted ? (
-                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center gap-3">
-                  <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  <div>
-                    <div className="font-bold">Data Deletion Request Submitted</div>
-                    <div className="text-[11px]">Your local storage has been wiped. Any matching records in our Firestore database will be expunged within 24 hours.</div>
+              {requestReady ? (
+                <div className="space-y-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+                  <p ref={readyRef} tabIndex={-1} className="outline-none font-bold text-slate-800 dark:text-slate-200">{l.ready}</p>
+                  <pre className="whitespace-pre-wrap font-sans text-slate-600 dark:text-slate-400">{deletionMessage}</pre>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { label: 'WhatsApp', href: whatsappLink(deletionMessage) },
+                      { label: 'Telegram', href: telegramLink(deletionMessage) },
+                      { label: l.sendEmail, href: `mailto:${contactEmail}?subject=${encodeURIComponent('Data deletion request')}&body=${encodeURIComponent(deletionMessage)}` }
+                    ].map(link => (
+                      <a
+                        key={link.label}
+                        href={link.href}
+                        target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+                        rel="noopener noreferrer"
+                        className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs"
+                      >
+                        {link.label}
+                      </a>
+                    ))}
+                    <button type="button" onClick={() => setRequestReady(false)} className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold text-xs">
+                      {l.edit}
+                    </button>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleDeletionSubmit} className="space-y-3 p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
-                  <div className="font-bold text-slate-800 dark:text-slate-200">Submit Data Erasure Request:</div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input
                       type="email"
-                      placeholder="Your Email Address"
+                      aria-label={l.email}
+                      placeholder={l.email}
+                      maxLength={254}
                       value={deletionEmail}
                       onChange={(e) => setDeletionEmail(e.target.value)}
                       className={`p-2.5 rounded-xl border text-xs w-full focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
@@ -278,7 +314,10 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
                     />
                     <input
                       type="tel"
-                      placeholder="Your Phone Number"
+                      aria-label={l.phone}
+                      placeholder={l.phone}
+                      maxLength={40}
+                      pattern=".*[0-9].*"
                       value={deletionPhone}
                       onChange={(e) => setDeletionPhone(e.target.value)}
                       className={`p-2.5 rounded-xl border text-xs w-full focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
@@ -287,23 +326,36 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
                     />
                   </div>
                   <textarea
-                    placeholder="Optional details or specific inquiry ID to delete"
+                    aria-label={l.details}
+                    placeholder={l.details}
+                    maxLength={1000}
                     value={deletionReason}
                     onChange={(e) => setDeletionReason(e.target.value)}
                     rows={2}
                     className={`p-2.5 rounded-xl border text-xs w-full focus:outline-none focus:ring-2 focus:ring-cyan-500 ${
-                      isLight ? 'bg-white border-slate-300' : 'bg-slate-900 border-slate-700 text-white'
-                    }`}
+                        isLight ? 'bg-white border-slate-300' : 'bg-slate-900 border-slate-700 text-white'
+                      }`}
                   />
-                  <button
-                    type="submit"
-                    className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-xl text-xs transition-colors flex items-center gap-2"
-                  >
-                    <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    Wipe Local Storage & Request Firestore Erasure
+                  {contactMissing && <p role="alert" className="text-rose-700 dark:text-rose-400">{l.needContact}</p>}
+                  <button type="submit" className="px-4 py-2 bg-cyan-700 hover:bg-cyan-800 text-white font-bold rounded-xl text-xs transition-colors">
+                    {l.prepare}
                   </button>
                 </form>
               )}
+
+              <div className="space-y-2 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                <h4 className="font-bold text-slate-800 dark:text-slate-200">{l.deviceTitle}</h4>
+                <p className="text-slate-600 dark:text-slate-400">{l.deviceIntro}</p>
+                <button
+                  type="button"
+                  onClick={() => { clearPersonalData(); setDeviceCleared(true); }}
+                  className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold text-xs inline-flex items-center gap-2"
+                >
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  {l.clearDevice}
+                </button>
+                <p role="status" className="text-emerald-800 dark:text-emerald-400">{deviceCleared ? l.cleared : ''}</p>
+              </div>
             </div>
           )}
         </div>
@@ -312,14 +364,14 @@ export const LegalComplianceModal: React.FC<LegalComplianceModalProps> = ({
         <div className={`px-6 py-4 border-t flex items-center justify-between shrink-0 ${
           isLight ? 'border-slate-200 bg-slate-50' : 'border-slate-800 bg-slate-950'
         }`}>
-          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="text-[11px] text-slate-600 dark:text-slate-400">
             DemaQ Digital Solution PLC · Bole Road, Addis Ababa
           </div>
           <button
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white font-bold text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
           >
-            Close Disclosures
+            {l.close}
           </button>
         </div>
       </div>

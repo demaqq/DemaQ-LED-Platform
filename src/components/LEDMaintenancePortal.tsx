@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { MaintenanceRequest } from '../types';
 import { Wrench, Check, ShieldAlert, Image as ImageIcon, Send } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -20,36 +20,48 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [screenLocation] = useState('');
-  const [pixelPitch] = useState('P2.5 GOB');
+  const [screenLocation, setScreenLocation] = useState('');
+  const [pixelPitch, setPixelPitch] = useState('');
   const [controllerBrand, setControllerBrand] = useState<MaintenanceRequest['controllerBrand']>('NovaStar');
   const [issueType, setIssueType] = useState<MaintenanceRequest['issueType']>('Dead Pixels / Dark Modules');
   const [description, setDescription] = useState('');
   const [urgency, setUrgency] = useState<MaintenanceRequest['urgency']>('Urgent (Same Day)');
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const [ticketId, setTicketId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const input = e.target;
+    const file = input.files?.[0];
     if (file) {
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
         setSubmitError(m.typeError);
-        e.target.value = '';
+        input.value = '';
         return;
       }
       if (file.size > 500 * 1024) {
         setSubmitError(m.sizeError);
-        e.target.value = '';
+        input.value = '';
         return;
       }
 
       const reader = new FileReader();
       reader.onloadend = () => {
         if (typeof reader.result === 'string') {
-          setSubmitError(null);
-          setImagePreview(reader.result);
+          // Only attach files that really decode as an image.
+          const dataUrl = reader.result;
+          const probe = new Image();
+          probe.onload = () => {
+            setSubmitError(null);
+            setImagePreview(dataUrl);
+          };
+          probe.onerror = () => {
+            input.value = '';
+            setSubmitError(m.readError);
+          };
+          probe.src = dataUrl;
         } else {
           setSubmitError(m.readError);
         }
@@ -63,6 +75,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
     e.preventDefault();
     if (!clientName.trim() || !phone.trim()) return;
 
+    const reportedPitch = pixelPitch.trim().slice(0, 40) || 'Not provided';
     setIsSubmitting(true);
     setSubmitError(null);
     try {
@@ -71,11 +84,11 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
         company: (company.trim() || 'Commercial Venue').slice(0, 160),
         phone: phone.trim().slice(0, 40),
         email: email.trim().toLowerCase().slice(0, 254),
-        screenLocation: (screenLocation.trim() || 'Addis Ababa').slice(0, 200),
-        pixelPitch,
+        screenLocation: screenLocation.trim().slice(0, 200),
+        pixelPitch: reportedPitch,
         controllerBrand,
         issueType,
-        description: description.trim().slice(0, 4000) || `Reported ${issueType} on ${pixelPitch} screen with ${controllerBrand} processor.`,
+        description: description.trim().slice(0, 4000) || `Reported ${issueType} on screen (pitch: ${reportedPitch}) with ${controllerBrand} processor.`,
         urgency,
         ...(imagePreview ? { imageAttachment: imagePreview } : {})
       });
@@ -233,6 +246,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       required
                       value={phone}
                       maxLength={40}
+                      pattern=".*[0-9].*"
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+251 9..."
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -252,6 +266,45 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       maxLength={254}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@company.et"
+                      className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
+                        isLight
+                          ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-cyan-500'
+                          : 'bg-slate-900 border-slate-800 text-white focus:border-cyan-400'
+                      }`}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="maint-location" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                      {t.maintenance.screenLocation} *
+                    </label>
+                    <input id="maint-location"
+                      type="text"
+                      required
+                      value={screenLocation}
+                      maxLength={200}
+                      pattern=".*\S.*"
+                      onChange={(e) => setScreenLocation(e.target.value)}
+                      placeholder={m.locationPlaceholder}
+                      className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
+                        isLight
+                          ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-cyan-500'
+                          : 'bg-slate-900 border-slate-800 text-white focus:border-cyan-400'
+                      }`}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="maint-pitch" className={`block text-xs font-medium mb-1 ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
+                      {m.pitchLabel}
+                    </label>
+                    <input id="maint-pitch"
+                      type="text"
+                      value={pixelPitch}
+                      maxLength={40}
+                      onChange={(e) => setPixelPitch(e.target.value)}
+                      placeholder="P2.5, P4, P10"
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
                         isLight
                           ? 'bg-slate-50 border-slate-300 text-slate-900 focus:border-cyan-500'
@@ -362,20 +415,35 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                         <div className="text-[10px] text-slate-500">{m.fileHint}</div>
                       </div>
                     </div>
-                    <label className="px-3.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:opacity-80 text-xs font-semibold cursor-pointer transition-opacity">
+                    <label className="relative focus-within:ring-2 focus-within:ring-cyan-500 px-3.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:opacity-80 text-xs font-semibold cursor-pointer transition-opacity">
                       <span>{m.browse}</span>
                       <input
                         type="file"
-                            accept="image/jpeg,image/png,image/webp"
+                        ref={photoInputRef}
+                        accept="image/jpeg,image/png,image/webp"
                         onChange={handleImageChange}
-                        className="hidden"
+                        aria-label={t.maintenance.choosePhoto}
+                        className="sr-only"
                       />
                     </label>
                   </div>
 
                   {imagePreview && (
-                    <div className="mt-2 relative w-24 h-24 rounded-lg overflow-hidden border border-slate-300 dark:border-slate-700">
-                      <img src={imagePreview} alt={m.previewAlt} className="w-full h-full object-cover" />
+                    <div className="mt-2 flex items-center gap-3">
+                      <img src={imagePreview} alt={m.previewAlt} className="w-24 h-24 rounded-lg object-cover border border-slate-300 dark:border-slate-700" />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setImagePreview(null);
+                          if (photoInputRef.current) {
+                            photoInputRef.current.value = '';
+                            photoInputRef.current.focus();
+                          }
+                        }}
+                        className="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold cursor-pointer"
+                      >
+                        {m.removePhoto}
+                      </button>
                     </div>
                   )}
                 </div>
@@ -424,6 +492,7 @@ export const LEDMaintenancePortal: React.FC<LEDMaintenancePortalProps> = ({
                       setTicketId(null);
                       setClientName('');
                       setDescription('');
+                      setImagePreview(null);
                     }}
                     className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-semibold cursor-pointer"
                   >

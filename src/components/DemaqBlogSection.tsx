@@ -21,6 +21,7 @@ import { syncMarketTrendsToFirestore } from '../services/realtimeSyncService';
 import { LazyImage } from './common/LazyImage';
 import { resolveImageSrc } from '../lib/imageAssets';
 import { useSectionText } from '../i18n/sectionText';
+import { legalText } from '../i18n/sections/legal';
 import { contentText } from '../i18n/sections/content';
 import { ScrollStrip } from './common/ScrollStrip';
 import { useDialog } from '../hooks/useDialog';
@@ -72,6 +73,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
   const { theme, t, language } = useApp();
   const isLight = theme === 'light';
   const ct = useSectionText(contentText);
+  const lt = useSectionText(legalText);
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialog(dialogRef, selectedPost !== null, () => setSelectedPost(null));
@@ -220,7 +222,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
       )}
 
       {/* Category Pills Filter Bar */}
-      <ScrollStrip wrapperClassName="mb-8" className="flex items-center gap-2 py-1" activeKey={selectedCategory} ariaLabel="Article categories">
+      <ScrollStrip wrapperClassName="mb-8" className="flex items-center gap-2 py-1" activeKey={selectedCategory} ariaLabel={(t.blog?.categoryFilter || 'Category:').replace(/[:፡]\s*$/, '')}>
         <span className="text-xs font-mono text-slate-400 flex items-center gap-1 shrink-0 mr-1">
           <Filter className="w-3 h-3 text-cyan-500" />
           <span>{t.blog?.categoryFilter || 'Category:'}</span>
@@ -416,6 +418,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
           }`}>
             <button
               onClick={() => setSelectedPost(null)}
+              aria-label={lt.close}
               className={`absolute top-4 right-4 p-2 rounded-lg cursor-pointer ${
                 isLight ? 'hover:bg-slate-100 text-slate-500' : 'hover:bg-slate-800 text-slate-400'
               }`}

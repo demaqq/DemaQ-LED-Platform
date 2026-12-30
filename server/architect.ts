@@ -1,6 +1,6 @@
 import { clampNumber, pickEnum } from './validation';
 import { blocksToSpan, buildingBlockMm, exactPitchMm, leadTimeEnglish, moduleById, pitchCode, resolveAvailability } from '../src/data/ledModules';
-import { pickArchitectModule } from '../src/lib/architectRules';
+import { mainsLoad, pickArchitectModule, planScreenSize } from '../src/lib/architectRules';
 
 export const VENUE_TYPES = [
   'church', 'boardroom', 'retail', 'dooh', 'xrStudio', 'eventHall', 'club', 'lounge', 'restaurant', 'sportsbar'
@@ -114,7 +114,7 @@ export function selectControllers(totalPixels: number) {
 
 /** Deterministic planning estimate used when Gemini is unavailable or returns unusable output. */
 export function buildRuleBasedProposal(input: ArchitectInput): ArchitectProposal {
-  const { venueType, roomWidth: w, closestAudienceDist: dist, ambientLight } = input;
+  const { venueType, roomWidth: w, roomHeight, closestAudienceDist: dist, ambientLight } = input;
 
   const choice = pickArchitectModule(venueType, ambientLight, dist);
   const spec = moduleById(choice.specId)!;
@@ -125,8 +125,7 @@ export function buildRuleBasedProposal(input: ArchitectInput): ArchitectProposal
   const leadTime = leadTimeEnglish(availability, leadDays);
   const block = buildingBlockMm(spec);
 
-  const targetW = Math.max(2.4, Math.min(10.0, +(w * 0.4).toFixed(1)));
-  const targetH = +(targetW * (9 / 16)).toFixed(2);
+  const { widthM: targetW, heightM: targetH } = planScreenSize(w, roomHeight);
   const area = targetW * targetH;
   const resW = Math.round((targetW * 1000) / recPitch);
   const resH = Math.round((targetH * 1000) / recPitch);
@@ -135,6 +134,7 @@ export function buildRuleBasedProposal(input: ArchitectInput): ArchitectProposal
   const avgKw = +((area * spec.powerWPerM2.avg) / 1000).toFixed(2);
   const peakKw = +((area * spec.powerWPerM2.max) / 1000).toFixed(2);
   const { primary, ...controllerEcosystems } = selectControllers(totalPixels);
+  const mains = mainsLoad(peakKw);
 
   return {
     pitch: `${platform} (${pitchCode(spec)} ${spec.technology})`,
@@ -148,7 +148,7 @@ export function buildRuleBasedProposal(input: ArchitectInput): ArchitectProposal
     cabinets,
     avgKw,
     peakKw,
-    breakerAmps: peakKw > 6 ? '32A 3-Phase 380V/220V Grid' : '32A Single-Phase 220V Grid',
+    breakerAmps: `About ${mains.amps} A at peak, ${mains.threePhase ? '380 V three-phase' : '220 V single-phase'}; an electrician sizes the breaker`,
     controller: primary,
     controllerEcosystems,
     leadTime,

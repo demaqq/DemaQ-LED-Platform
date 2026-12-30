@@ -6,6 +6,7 @@ import { LazyImage } from './common/LazyImage';
 import { scrollToSection } from '../lib/sectionNavigation';
 import { useDialog } from '../hooks/useDialog';
 import { useSectionText } from '../i18n/sectionText';
+import { legalText } from '../i18n/sections/legal';
 import { catalogText } from '../i18n/sections/catalog';
 import { moduleText } from '../i18n/sections/modules';
 
@@ -29,6 +30,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
 }) => {
   const { theme, t } = useApp();
   const k = useSectionText(catalogText);
+  const lt = useSectionText(legalText);
   const mt = useSectionText(moduleText);
   // Translated tagline/description/highlights for a product; falls back to the English data.
   const productText = (product: LEDProduct) => (k.products as Record<string, { tagline: string; description: string; highlights: readonly string[] } | undefined>)[product.id]
@@ -292,6 +294,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
           }`}>
             <button
               onClick={() => setSelectedProduct(null)}
+              aria-label={lt.close}
               className={`absolute top-4 right-4 p-2 rounded-lg cursor-pointer ${
                 isLight ? 'hover:bg-slate-100 text-slate-500' : 'hover:bg-slate-800 text-slate-400'
               }`}
@@ -302,12 +305,12 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
             <div className="flex items-center gap-2 mb-2">
               <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase ${
                 selectedProduct.availability === 'in_stock'
-                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-cyan-500/20 text-cyan-600 dark:text-cyan-300'
+                  ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-400'
+                  : 'bg-cyan-500/20 text-cyan-800 dark:text-cyan-300'
               }`}>
                 {selectedProduct.availability === 'in_stock' ? t.catalog.inStockBadge : t.catalog.importBadge}
               </span>
-              <span className="text-xs font-mono text-cyan-500">
+              <span className="text-xs font-mono text-cyan-700 dark:text-cyan-400">
                 {selectedProduct.packagingTech}
               </span>
             </div>
@@ -315,7 +318,7 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
             <h3 className="text-2xl font-bold font-display text-slate-900 dark:text-white mb-2">
               {selectedProduct.seriesName}
             </h3>
-            <p className="text-sm text-cyan-600 dark:text-cyan-400 font-mono mb-4">{productText(selectedProduct).tagline}</p>
+            <p className="text-sm text-cyan-700 dark:text-cyan-400 font-mono mb-4">{productText(selectedProduct).tagline}</p>
             <p className={`text-xs sm:text-sm leading-relaxed mb-6 ${
               isLight ? 'text-slate-600' : 'text-slate-300'
             }`}>
@@ -326,23 +329,23 @@ export const LEDProductCatalog: React.FC<LEDProductCatalogProps> = ({
               isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-900 border-slate-800'
             }`}>
               <div>
-                <span className="text-slate-400 block text-[10px]">{k.modal.brightness}</span>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">{k.modal.brightness}</span>
                 <span className="font-bold">{formatNits(selectedProduct)}</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px]">{k.modal.refresh}</span>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">{k.modal.refresh}</span>
                 <span className="font-bold">{selectedProduct.refreshRateHz} Hz</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px]">{k.modal.weight}</span>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">{k.modal.weight}</span>
                 <span className="font-bold">{selectedProduct.weightPerCabinetKg} kg/panel</span>
               </div>
               <div>
-                <span className="text-slate-400 block text-[10px]">{k.modal.protection}</span>
+                <span className="text-slate-600 dark:text-slate-400 block text-[10px]">{k.modal.protection}</span>
                 <span className="font-bold">{selectedProduct.ipRating}</span>
               </div>
             </div>
-            <p className="-mt-4 mb-6 text-[11px] text-slate-500 dark:text-slate-400">{mt.typicalNote}</p>
+            <p className="-mt-4 mb-6 text-[11px] text-slate-600 dark:text-slate-400">{mt.typicalNote}</p>
 
             <div className="flex justify-end gap-3">
               <button

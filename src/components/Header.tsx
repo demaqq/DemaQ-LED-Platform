@@ -130,6 +130,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   // The tools panel closes on Escape or a click outside the header.
   const headerRef = useRef<HTMLElement>(null);
+  const langButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!toolsOpen) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setToolsOpen(false); };
@@ -309,7 +310,7 @@ export const Header: React.FC<HeaderProps> = ({
                 : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
             }`}
             title={h.searchHint}
-            aria-label={h.search}
+            aria-label={`${h.search} (⌘K)`}
           >
             <Search className="w-3.5 h-3.5 shrink-0" />
             <kbd className="hidden lg:inline-flex items-center px-1 py-0.2 rounded text-[9px] font-mono border bg-slate-200/60 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400">
@@ -318,7 +319,20 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {/* Language Switcher Dropdown */}
-          <div className="relative shrink-0" ref={langDropdownRef}>
+          <div
+            className="relative shrink-0"
+            ref={langDropdownRef}
+            onBlur={(e) => {
+              // A null target means a click on something unfocusable; the outside-click handler covers that.
+              if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setLangDropdownOpen(false);
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== 'Escape' || !langDropdownOpen) return;
+              e.stopPropagation();
+              setLangDropdownOpen(false);
+              langButtonRef.current?.focus();
+            }}
+          >
             <button
               onClick={(e) => {
                 e.stopPropagation();
@@ -330,9 +344,11 @@ export const Header: React.FC<HeaderProps> = ({
                   : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
               }`}
               title={h.changeLanguage}
-              aria-label={h.changeLanguage}
+              aria-label={`${currentLangObj.code.toUpperCase()} – ${h.changeLanguage}`}
+              aria-expanded={langDropdownOpen}
+              ref={langButtonRef}
             >
-              {currentLangObj.flag && <span className="text-sm">{currentLangObj.flag}</span>}
+              {currentLangObj.flag && <span className="hidden min-[385px]:inline text-sm">{currentLangObj.flag}</span>}
               <span className="font-mono uppercase text-[10px]">{currentLangObj.code}</span>
               <ChevronDown className={`w-2.5 h-2.5 transition-transform duration-200 opacity-60 ${langDropdownOpen ? 'rotate-180' : ''}`} />
             </button>
@@ -356,6 +372,7 @@ export const Header: React.FC<HeaderProps> = ({
                         e.stopPropagation();
                         setLanguage(item.code);
                         setLangDropdownOpen(false);
+                        langButtonRef.current?.focus();
                       }}
                       className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
                         language === item.code
@@ -405,7 +422,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Perfectly Aligned Direct RFQ CTA Button */}
           <button
             onClick={() => handleNavClick('rfq')}
-            className="brand-gradient h-8 sm:h-9 px-2.5 sm:px-4 rounded-xl text-slate-950 font-bold text-[11px] sm:text-xs hover:opacity-90 transition-opacity cursor-pointer shrink-0 inline-flex items-center justify-center gap-1 leading-none select-none"
+            className="brand-gradient h-8 sm:h-9 px-2 min-[385px]:px-2.5 sm:px-4 rounded-xl text-slate-950 font-bold text-[11px] sm:text-xs hover:opacity-90 transition-opacity cursor-pointer shrink-0 inline-flex items-center justify-center gap-1 leading-none select-none"
           >
             <span className="whitespace-nowrap">{t.nav?.rfq || 'Get Quote'}</span>
             <ArrowRight className="w-3 h-3 hidden sm:inline" />
@@ -442,6 +459,16 @@ export const Header: React.FC<HeaderProps> = ({
               );
             })}
           </ScrollStrip>
+          {/* Phones have no room for search in the top row */}
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label={h.search}
+            title={h.search}
+            className={`xs:hidden shrink-0 px-2.5 py-3 cursor-pointer ${isLight ? 'text-slate-700' : 'text-slate-200'}`}
+          >
+            <Search className="w-4 h-4" />
+          </button>
           <button
             type="button"
             onClick={() => setToolsOpen(open => !open)}

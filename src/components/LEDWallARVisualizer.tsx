@@ -2,8 +2,10 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Camera, Move, Download, Share2, RefreshCw, Sliders, ShieldCheck, AlertCircle, ArrowRight, Building2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { resolveImageSrc } from '../lib/imageAssets';
-import { useSectionText } from '../i18n/sectionText';
-import { arText } from '../i18n/sections/visualizers';
+import { fill, useSectionText } from '../i18n/sectionText';
+import { arText, pixelPitchText } from '../i18n/sections/visualizers';
+import { drawArSnapshot } from '../lib/arSnapshot';
+import { architectText } from '../i18n/sections/architect';
 import { blocksToSpan, buildingBlockMm, LED_MODULES, exactPitchMm, moduleById, pitchCode } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 import { moduleText } from '../i18n/sections/modules';
@@ -24,9 +26,15 @@ interface ARWallConfig {
 const AR_SPECS = LED_MODULES.slice().sort((a, b) =>
   exactPitchMm(a) - exactPitchMm(b) || a.environment.localeCompare(b.environment) || a.technology.localeCompare(b.technology));
 
-export const LEDWallARVisualizer: React.FC = () => {
+interface LEDWallARVisualizerProps {
+  onRequestQuote?: (series: string, choice: { specId: string; widthM: number; heightM: number }) => void;
+}
+
+export const LEDWallARVisualizer: React.FC<LEDWallARVisualizerProps> = ({ onRequestQuote }) => {
   const { theme, t } = useApp();
   const v = useSectionText(arText);
+  const pt = useSectionText(pixelPitchText);
+  const at = useSectionText(architectText);
   const mt = useSectionText(moduleText);
   const stock = useModuleStock();
   const isLight = theme === 'light';
@@ -64,6 +72,9 @@ export const LEDWallARVisualizer: React.FC = () => {
   // Camera stream ref
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const wallRef = useRef<HTMLDivElement | null>(null);
+  const roomImageRef = useRef<HTMLImageElement | null>(null);
   const [snapshotTaken, setSnapshotTaken] = useState(false);
 
   // Pitch calculation specs
@@ -83,8 +94,8 @@ export const LEDWallARVisualizer: React.FC = () => {
   const totalCabinets = cabinetsWide * cabinetsHigh;
 
   // Power load calculations
-  const avgPowerKW = ((areaM2 * 120) / 1000).toFixed(1);
-  const maxPowerKW = ((areaM2 * 320) / 1000).toFixed(1);
+  const avgPowerKW = ((areaM2 * arSpec.powerWPerM2.avg) / 1000).toFixed(1);
+  const maxPowerKW = ((areaM2 * arSpec.powerWPerM2.max) / 1000).toFixed(1);
 
   // Availability determination
   const isStock = arStock.availability === 'in_stock';
@@ -95,7 +106,8 @@ export const LEDWallARVisualizer: React.FC = () => {
     : { borderRadius: '0.5rem', transform: `translate(${wallPosition.x}px, ${wallPosition.y}px) perspective(900px) rotateX(${config.perspectiveTiltX + (config.shape === '3d' ? 8 : 0)}deg) rotateY(${config.perspectiveTiltY + (config.shape === '3d' ? -12 : 0)}deg) scale(${config.scalePercent / 100})` };
   const wallWidthPercent = config.shape === 'circular'
     ? Math.min(52, Math.max(28, config.widthM * 5))
-    : Math.min(85, Math.max(30, config.widthM * 9));
+    // Tall, narrow screens are limited by the frame height (the frame is about 16:9).
+    : Math.min(85, Math.max(30, config.widthM * 9), 85 / ((config.heightM / config.widthM) * (16 / 9)));
   const wallHeightPercent = config.shape === 'circular'
     ? wallWidthPercent
     : wallWidthPercent * (config.heightM / config.widthM);
@@ -169,9 +181,32 @@ export const LEDWallARVisualizer: React.FC = () => {
   };
 
   // Capture snapshot with composite dimensions HUD overlay
-  const handleTakeSnapshot = () => {
-    setSnapshotTaken(true);
-    setTimeout(() => setSnapshotTaken(false), 2000);
+  const handleTakeSnapshot = async () => {
+    const stage = stageRef.current;
+    const wall = wallRef.current;
+    const source = activeMode === 'camera_ar' ? videoRef.current : roomImageRef.current;
+    if (!stage || !wall || !source) return;
+    try {
+      const photo = await drawArSnapshot({
+        stage: stage.getBoundingClientRect(),
+        wall: wall.getBoundingClientRect(),
+        source,
+        circular: config.shape === 'circular',
+        contentType: config.contentType,
+        title: currentTheme.text,
+        caption: `${config.widthM} × ${config.heightM} m · ${pitchCode(arSpec)} ${arSpec.technology}`
+      });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(photo);
+      link.download = `demaq-ar-${config.widthM}x${config.heightM}m.png`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+      setSnapshotTaken(true);
+      window.setTimeout(() => setSnapshotTaken(false), 2000);
+    } catch (error) {
+      console.warn('Unable to save the AR photo:', error);
+      setCameraError(v.snapFailed);
+    }
   };
 
   // Content theme styles
@@ -299,9 +334,9 @@ export const LEDWallARVisualizer: React.FC = () => {
             </button>
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-mono">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
             {activeMode === 'virtual_room' && (
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1">
                 {(['church', 'boardroom', 'retail', 'outdoor'] as const).map(preset => (
                   <button
                     key={preset}
@@ -348,6 +383,7 @@ export const LEDWallARVisualizer: React.FC = () => {
           <div className="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden relative shadow-2xl flex flex-col">
             {/* Viewport Canvas Frame */}
             <div
+              ref={stageRef}
               className="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[560px] bg-slate-950 overflow-hidden cursor-move select-none"
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -367,6 +403,7 @@ export const LEDWallARVisualizer: React.FC = () => {
               ) : (
                 <div className="relative w-full h-full overflow-hidden">
                   <img
+                    ref={roomImageRef}
                     src={uploadedRoomUrl || resolveImageSrc(roomBackgrounds[roomPreset])}
                     alt={v.roomAlt}
                     referrerPolicy="no-referrer"
@@ -388,12 +425,13 @@ export const LEDWallARVisualizer: React.FC = () => {
 
               {/* THE VIRTUAL LED VIDEO WALL DISPLAY (AR OVERLAY) */}
               <div
+                ref={wallRef}
                 style={{
                   ...wallShapeStyle,
                   transformStyle: 'preserve-3d',
                   borderWidth: config.shape === '3d' || config.shape === 'curved' ? '6px' : '2px',
                   boxShadow: '0 24px 48px rgba(0,0,0,.58), 0 0 28px rgba(34,211,238,.24), inset 0 0 0 1px rgba(255,255,255,.28)',
-                  width: config.shape === 'circular' ? `${Math.min(52, Math.max(28, config.widthM * 5))}%` : `${Math.min(85, Math.max(30, config.widthM * 9))}%`,
+                  width: `${wallWidthPercent}%`,
                   aspectRatio: config.shape === 'circular' ? '1 / 1' : `${config.widthM} / ${config.heightM}`
                 }}
                 className={`absolute inset-0 m-auto overflow-hidden border-2 border-cyan-200/80 shadow-[0_18px_55px_rgba(0,0,0,0.55),0_0_28px_rgba(6,182,212,0.28)] ${isDragging ? 'cursor-grabbing' : 'cursor-grab transition-[transform,width,border-radius] duration-150'} group`}
@@ -401,14 +439,14 @@ export const LEDWallARVisualizer: React.FC = () => {
                 {screenArtwork}
                 {/* Simulated Screen Content Loop */}
                 <div
-                  className="relative z-[1] flex h-full w-full flex-col justify-between overflow-hidden p-4"
+                  className="relative z-[1] flex h-full w-full flex-col justify-between overflow-hidden p-1.5 sm:p-4"
                   style={{ opacity: config.brightnessPercent / 100, filter: config.environment === 'outdoor' ? 'saturate(1.2) brightness(1.18)' : 'saturate(1.08) brightness(0.94)' }}
                 >
                   {/* High-tech fine pixel matrix overlay grid */}
                   <div className="absolute inset-0 bg-[linear-gradient(to_right,#00000018_1px,transparent_1px),linear-gradient(to_bottom,#00000018_1px,transparent_1px)] bg-[size:4px_4px] pointer-events-none" />
 
                   {/* Top Bar of Screen */}
-                  <div className="flex justify-between items-center text-white/90 font-mono text-[10px] z-10">
+                  <div className="hidden sm:flex justify-between items-center text-white/90 font-mono text-[10px] z-10">
                     <span className="bg-black/60 px-2 py-0.5 rounded backdrop-blur-xs flex items-center gap-1 font-bold">
                       <span>DEMAQ LED · {pitchCode(arSpec)}</span>
                     </span>
@@ -419,16 +457,16 @@ export const LEDWallARVisualizer: React.FC = () => {
 
                   {/* Dynamic Motion Center Graphic */}
                   <div className="text-center z-10 space-y-1 my-auto">
-                    <div className={`text-base sm:text-2xl font-black font-display tracking-tight text-white drop-shadow-md`}>
+                    <div className={`text-xs sm:text-2xl leading-tight font-black font-display tracking-tight text-white drop-shadow-md`}>
                       {currentTheme.text}
                     </div>
-                    <div className="text-[11px] font-mono text-cyan-200/90 font-medium">
-                      {config.widthM}m (W) × {config.heightM}m (H) · {areaM2.toFixed(1)} m²
+                    <div className="text-[9px] sm:text-[11px] leading-tight font-mono text-cyan-200/90 font-medium">
+                      {config.widthM} × {config.heightM} m · {areaM2.toFixed(1)} m²
                     </div>
                   </div>
 
                   {/* Bottom Telemetry of Screen */}
-                  <div className="flex justify-between items-center text-[9px] font-mono text-white/80 z-10">
+                  <div className="hidden sm:flex justify-between items-center text-[9px] font-mono text-white/80 z-10">
                     <span className="bg-black/50 px-1.5 py-0.5 rounded">
                       NovaStar GenLock · 7,680Hz
                     </span>
@@ -545,7 +583,7 @@ export const LEDWallARVisualizer: React.FC = () => {
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-mono">
                   <span className={isLight ? 'text-slate-600' : 'text-slate-400'}>{v.screenWidth}</span>
-                  <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{config.widthM.toFixed(1)} meters ({(config.widthM * 3.28084).toFixed(1)} ft)</span>
+                  <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{fill(pt.distance, { m: config.widthM.toFixed(1), ft: (config.widthM * 3.28084).toFixed(1) })}</span>
                 </div>
                 <input
                   type="range"
@@ -563,7 +601,7 @@ export const LEDWallARVisualizer: React.FC = () => {
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs font-mono">
                   <span className={isLight ? 'text-slate-600' : 'text-slate-400'}>{v.screenHeight}</span>
-                  <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{config.heightM.toFixed(1)} meters ({(config.heightM * 3.28084).toFixed(1)} ft)</span>
+                  <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{fill(pt.distance, { m: config.heightM.toFixed(1), ft: (config.heightM * 3.28084).toFixed(1) })}</span>
                 </div>
                 <input
                   type="range"
@@ -650,12 +688,12 @@ export const LEDWallARVisualizer: React.FC = () => {
 
               <div className={`flex justify-between py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
                 <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{v.cabinets}</span>
-                <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{arCabinet.isCabinet ? `${totalCabinets} units` : `${totalCabinets} × ${arCabinet.widthMm}×${arCabinet.heightMm} mm`}</span>
+                <span className={`font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>{arCabinet.isCabinet ? `${totalCabinets}` : `${totalCabinets} × ${arCabinet.widthMm}×${arCabinet.heightMm} mm`}</span>
               </div>
 
               <div className={`flex justify-between py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
                 <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>{v.power}</span>
-                <span className={isLight ? 'text-slate-700' : 'text-slate-200'}>{avgPowerKW} kW (Avg) / {maxPowerKW} kW (Peak)</span>
+                <span className={isLight ? 'text-slate-700' : 'text-slate-200'}>{fill(at.power, { avg: avgPowerKW, peak: maxPowerKW })}</span>
               </div>
 
               <div className={`flex justify-between py-1.5 border-b ${isLight ? 'border-slate-100' : 'border-slate-900'}`}>
@@ -675,6 +713,11 @@ export const LEDWallARVisualizer: React.FC = () => {
               <div className="flex flex-col gap-1.5 mt-2">
                 <a
                   href="#rfq"
+                  onClick={(e) => {
+                    if (!onRequestQuote) return;
+                    e.preventDefault();
+                    onRequestQuote(`${pitchLabel} LED wall`, { specId: arSpec.id, widthM: config.widthM, heightM: config.heightM });
+                  }}
                   className="w-full py-2.5 px-4 bg-gradient-to-r from-cyan-400 to-amber-300 hover:opacity-90 text-slate-950 font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md text-xs font-sans"
                 >
                   <span>{v.requestQuote}</span>
