@@ -66,6 +66,7 @@ import { AdminCommandBar, type CommandResult } from './AdminCommandBar';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import { useDialog } from '../hooks/useDialog';
 import { copyText } from '../lib/clipboard';
+import { customerWhatsappLink } from '../lib/proformaRequest';
 
 const LEDAdminAnalyticsChart = lazy(() =>
   import('./LEDAdminAnalyticsChart').then(m => ({ default: m.LEDAdminAnalyticsChart }))
@@ -952,9 +953,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
       setTimeout(() => setCopyResult(null), 2000);
     });
 
-    const cleanPhone = (inq.phone || '').replace(/[^\d]/g, '');
-    const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    window.open(customerWhatsappLink(inq.phone, text), '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -3327,7 +3326,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
 
                       <div className="flex justify-end gap-2 pt-1">
                         <a
-                          href={`https://wa.me/${(req.phone || '').replace(/[^\d]/g, '')}?text=${encodeURIComponent(`Hello ${req.clientName}, DemaQ Technical Service dispatch regarding ticket #${req.id} for your ${req.screenLocation} LED display.`)}`}
+                          href={customerWhatsappLink(req.phone, `Hello ${req.clientName}, DemaQ Technical Service dispatch regarding ticket #${req.id} for your ${req.screenLocation} LED display.`)}
                           target="_blank"
                           rel="noreferrer"
                           className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1 transition-colors ${

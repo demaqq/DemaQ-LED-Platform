@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LED_MODULES } from '../data/ledModules';
 import {
-  isProformaSize, proformaMessage, proformaReference, quotePrefill, quoteSpecFromText, screenBuild, telegramLink, whatsappLink,
+  isProformaSize, proformaMessage, proformaReference, quotePrefill, quoteSpecFromText, screenBuild, telegramLink, whatsappLink, whatsappDigits, customerWhatsappLink,
   type ProformaRequest
 } from '../lib/proformaRequest';
 
@@ -70,5 +70,24 @@ describe('proforma request', () => {
 
   it('accepts only buildable sizes', () => {
     expect([0, 0.5, 50, 51, Number.NaN].map(isProformaSize)).toEqual([false, true, true, false, false]);
+  });
+});
+
+describe('whatsappDigits', () => {
+  it('adds the Ethiopian country code to numbers typed the local way', () => {
+    expect(whatsappDigits('0911 23 45 67')).toBe('251911234567');
+    expect(whatsappDigits('911234567')).toBe('251911234567');
+    expect(whatsappDigits('0711-234-567')).toBe('251711234567');
+  });
+
+  it('keeps international numbers as typed', () => {
+    expect(whatsappDigits('+251 942 992 799')).toBe('251942992799');
+    expect(whatsappDigits('00251942992799')).toBe('251942992799');
+    expect(whatsappDigits('+1 (415) 555-0100')).toBe('14155550100');
+  });
+
+  it('builds a wa.me link with the message encoded', () => {
+    expect(customerWhatsappLink('0911234567', 'Hi & bye')).toBe('https://wa.me/251911234567?text=Hi%20%26%20bye');
+    expect(whatsappDigits('')).toBe('');
   });
 });
