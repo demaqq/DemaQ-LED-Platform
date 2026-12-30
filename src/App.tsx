@@ -9,7 +9,7 @@ import { createRetrySafeSubmit } from './lib/retrySafeSubmit';
 import type { PublishedContent } from './data/siteKnowledge';
 import {
   SiteConfig, LEDInquiry, MaintenanceRequest, PortfolioItem,
-  BlogPost, LEDCaseStudy, AdminAlertSettings, AlertNotification
+  BlogPost, LEDCaseStudy, AdminAlertSettings
 } from './types';
 import type { QuotePrefill } from './lib/proformaRequest';
 import { contactFromProfile, type QuoteContact } from './lib/profileSave';
@@ -149,14 +149,6 @@ export default function App() {
     return initialAlertSettings;
   });
 
-  // 7. Alert Logs State
-  const [alertLogs, setAlertLogs] = useState<AlertNotification[]>(() => {
-    const saved = safeStorage.getItem('demaq_alert_logs_v4');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) { /* fallback */ }
-    }
-    return [];
-  });
 
   // UI Modals & Active Toast
   const [isAdminOpen, setIsAdminOpen] = useState(false);
@@ -272,9 +264,8 @@ export default function App() {
     safeStorage.setItem('demaq_alert_settings_v3', JSON.stringify(alertSettings));
   }, [alertSettings]);
 
-  useEffect(() => {
-    safeStorage.setItem('demaq_alert_logs_v4', JSON.stringify(alertLogs));
-  }, [alertLogs]);
+  // Nothing sends alerts, so there is no dispatch log; drop entries older builds may have left behind.
+  useEffect(() => { safeStorage.removeItem('demaq_alert_logs_v4'); }, []);
 
   // Real-time Firestore Sync Listeners
   useEffect(() => {
@@ -813,9 +804,7 @@ export default function App() {
           onDeleteCaseStudy={handleDeleteCaseStudy}
           alertSettings={alertSettings}
           onUpdateAlertSettings={setAlertSettings}
-          alertLogs={alertLogs}
           onTriggerTestAlert={handleTriggerTestAlert}
-          onClearAlertLogs={() => setAlertLogs([])}
         />
       )}
       </Suspense>

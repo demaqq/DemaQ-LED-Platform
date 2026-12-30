@@ -217,19 +217,6 @@ export interface AdminAlertSettings {
   autoReplyWhatsapp: boolean;
 }
 
-export interface AlertNotification {
-  id: string;
-  timestamp: string;
-  title: string;
-  channel: 'SMS' | 'Email' | 'WhatsApp';
-  recipient: string;
-  status: 'dispatched' | 'delivered' | 'failed';
-  inquiryType: 'RFQ / Proforma' | 'Wall Calculator Quote' | 'Maintenance Urgent Ticket';
-  clientName: string;
-  clientPhone: string;
-  summary: string;
-  payloadText: string;
-}
 
 
 
