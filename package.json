@@ -43,7 +43,8 @@
     "vitest": "^5.1.0"
   },
   "overrides": {
-    "@google-cloud/firestore": "^9.4.1"
+    "@google-cloud/firestore": "^9.4.1",
+    "ws": "^8.23.2"
   },
   "engines": {
     "node": ">=22"
