@@ -41,6 +41,8 @@ import { LEDInquiry, MaintenanceRequest, ClientProfile } from '../types';
 import { Building2, Save } from 'lucide-react';
 import { DemaqLogo } from './DemaqLogo';
 import { useApp } from '../context/AppContext';
+import { useSectionText } from '../i18n/sectionText';
+import { portalText } from '../i18n/sections/portal';
 import { OrderProgressTimeline } from './OrderProgressTimeline';
 import { clearPersonalData, safeStorage } from '../lib/safeStorage';
 import { useDialog } from '../hooks/useDialog';
@@ -56,6 +58,14 @@ const EMPTY_PROFILE: ClientProfile = {
   preferredContact: 'WhatsApp',
   tinNumber: ''
 };
+
+/** Anyone can type any email into the public forms, so records matched by email alone are marked as such. */
+const SentWithoutSignIn = ({ record }: { record: LEDInquiry | MaintenanceRequest }) =>
+  (record as { ownerUid?: string | null }).ownerUid === null ? (
+    <span className="text-[10px] px-2 py-0.5 rounded border border-amber-500/50 text-amber-700 dark:text-amber-300" title="Sent with your email address, but without signing in. Contact us if you do not recognise it.">
+      Sent without sign-in
+    </span>
+  ) : null;
 
 interface LEDClientPortalProps {
   isOpen: boolean;
@@ -79,6 +89,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialog(dialogRef, isOpen, onClose);
   const { theme } = useApp();
+  const pt = useSectionText(portalText);
   const isLight = theme === 'light';
 
   // Online / Offline Connectivity State for PWA Service Worker caching
@@ -124,7 +135,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
 
   // New Ticket Form State
   const [newTicketLocation, setNewTicketLocation] = useState('');
-  const [newTicketPitch, setNewTicketPitch] = useState('P2.5 GOB');
+  const [newTicketPitch, setNewTicketPitch] = useState('Other / Not Sure');
   const [newTicketController, setNewTicketController] = useState<'NovaStar' | 'Huidu' | 'Colorlight' | 'Linsn' | 'Brompton' | 'Other / Not Sure'>('NovaStar');
   const [newTicketIssue, setNewTicketIssue] = useState<'Dead Pixels / Dark Modules' | 'Sending Card / Signal Loss' | 'Power Supply Failure' | 'Flickering / Scan Lines' | 'Configuration / Software Setup' | 'Physical Damage'>('Dead Pixels / Dark Modules');
   const [newTicketUrgency] = useState<'Emergency (Within 4h)' | 'Urgent (Same Day)' | 'Standard (24-48h)'>('Urgent (Same Day)');
@@ -256,7 +267,8 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
       setAuthError(null);
     } catch (err: any) {
       console.warn('Client Portal Google sign-in notice:', err);
-      setAuthError(err?.message || 'Google sign-in failed. Please use Email/Password or Guest Access.');
+      const closedByVisitor = err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request';
+      setAuthError(closedByVisitor ? null : pt.errors.unavailable);
     } finally {
       setAuthLoading(false);
     }
@@ -265,7 +277,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailInput || !passwordInput) {
-      setAuthError('Please fill in email and password.');
+      setAuthError(pt.errors.missing);
       return;
     }
     setAuthLoading(true);
@@ -277,17 +289,18 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
           await signInWithEmail(emailInput, passwordInput);
         }
         setAuthError(null);
+        setPasswordInput('');
       } catch (err: any) {
         console.warn('Auth notice:', err);
         const code = err?.code || '';
         if (code === 'auth/operation-not-allowed') {
-          setAuthError('Email/password sign-in is disabled in Firebase. Enable "Email/Password" in Firebase Console → Authentication → Sign-in method, or use Guest Access.');
+          setAuthError(pt.errors.unavailable);
         } else if (code === 'auth/unauthorized-domain') {
-          setAuthError('This domain is not authorized. Add it in Firebase Console → Authentication → Settings → Authorized domains.');
+          setAuthError(pt.errors.unavailable);
         } else if (code === 'auth/invalid-credential' || code === 'auth/user-not-found' || code === 'auth/wrong-password') {
-          setAuthError('Invalid email or password. If you do not have an account, use "Sign Up" first.');
+          setAuthError(pt.errors.invalid);
         } else {
-          setAuthError(err?.message || 'Sign-in failed. Please check your credentials.');
+          setAuthError(pt.errors.failed);
         }
     } finally {
       setAuthLoading(false);
@@ -301,9 +314,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
       await signInGuest('Demo Client · Addis Ababa');
     } catch (err: any) {
       console.warn('Auth notice:', err);
-      setAuthError(err?.code === 'auth/operation-not-allowed'
-        ? 'Guest access is turned off. Please sign in with Google or email instead.'
-        : 'Guest access is unavailable right now. Please sign in with Google or email instead.');
+      setAuthError(pt.errors.guest);
     } finally {
       setAuthLoading(false);
     }
@@ -316,6 +327,11 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
     // drop it so the next person on a shared device does not see it.
     clearPersonalData();
     setProfileData({ ...EMPTY_PROFILE });
+    setEmailInput('');
+    setPasswordInput('');
+    setNameInput('');
+    setNewTicketLocation('');
+    setNewTicketDesc('');
   };
 
   // Filter User-Specific Quotes & Maintenance Tickets
@@ -348,7 +364,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
         company: (profileData.company || 'Private / Enterprise').slice(0, 160),
         phone: (profileData.phone?.trim() || 'Via Client Portal').slice(0, 40),
         email: currentUser?.email?.toLowerCase() || emailInput.trim().toLowerCase(),
-        screenLocation: (newTicketLocation.trim() || 'Addis Ababa').slice(0, 200),
+        screenLocation: newTicketLocation.trim().slice(0, 200),
         pixelPitch: newTicketPitch,
         controllerBrand: newTicketController,
         issueType: newTicketIssue,
@@ -517,22 +533,22 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-base font-bold font-display truncate">
-                  DemaQ Secure Client Portal
+                  {pt.title}
                 </h3>
                 {isOnline ? (
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 border border-emerald-500/20 font-bold flex items-center gap-1 shrink-0">
                     <Wifi className="w-3 h-3 text-emerald-500" />
-                    ONLINE SYNC
+                    {pt.online}
                   </span>
                 ) : (
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold flex items-center gap-1 shrink-0">
                     <WifiOff className="w-3 h-3 text-amber-500" />
-                    OFFLINE CACHED
+                    {pt.offline}
                   </span>
                 )}
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400 font-mono truncate">
-                Track your quotes, screen projects and repair requests
+                {pt.subtitle}
               </p>
             </div>
           </div>
@@ -545,7 +561,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                   ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-700'
                   : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'
               }`}
-              aria-label="Close Portal"
+              aria-label={pt.close}
             >
               <X className="w-5 h-5" />
             </button>
@@ -558,12 +574,9 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
             <div className="flex items-center gap-2">
               <WifiOff className="w-4 h-4 text-amber-500 shrink-0" />
               <span>
-                <strong className="font-semibold">Offline Access Active:</strong> Project timelines, active proforma quotes, and maintenance history are cached locally via Service Worker.
+                {pt.offlineNote}
               </span>
             </div>
-            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-800 dark:text-amber-300 font-bold shrink-0">
-              PWA Workbox Cache
-            </span>
           </div>
         )}
 
@@ -579,10 +592,10 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
             </div>
 
             <h4 className="text-xl font-bold text-center mb-1 font-display">
-              {authMode === 'signin' ? 'Sign in to Client Portal' : 'Create Client Account'}
+              {authMode === 'signin' ? pt.signInTitle : pt.signUpTitle}
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-400 text-center mb-6">
-              See your quotes, screen project details and repair requests in one place.
+              {pt.intro}
             </p>
 
             {authError && (
@@ -620,12 +633,12 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                 />
               </svg>
-              <span>{authLoading ? 'Signing in...' : 'Continue with Google Account'}</span>
+              <span>{authLoading ? pt.signingIn : pt.google}</span>
             </button>
 
             <div className="w-full flex items-center gap-3 my-2">
               <div className="flex-1 h-px bg-slate-800" />
-              <span className="text-[11px] font-mono text-slate-500 uppercase">Or with Email</span>
+              <span className="text-[11px] font-mono text-slate-500 uppercase">{pt.orEmail}</span>
               <div className="flex-1 h-px bg-slate-800" />
             </div>
 
@@ -633,12 +646,12 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
             <form onSubmit={handleEmailAuth} className="w-full space-y-3 mt-2">
               {authMode === 'signup' && (
                 <div>
-                  <label htmlFor="portal-your-full-name-organization" className="block text-[11px] font-mono text-slate-400 mb-1">Your Full Name / Organization</label>
+                  <label htmlFor="portal-your-full-name-organization" className="block text-[11px] font-mono text-slate-400 mb-1">{pt.name}</label>
                   <input id="portal-your-full-name-organization"
                     type="text"
                     value={nameInput}
                     onChange={(e) => setNameInput(e.target.value)}
-                    placeholder="e.g. Millennium Hall Operations"
+                    placeholder={pt.namePlaceholder}
                     className={`w-full px-3.5 py-2 rounded-xl text-xs border focus:outline-none focus:border-cyan-500 ${
                       isLight ? 'bg-slate-50 border-slate-300' : 'bg-slate-950 border-slate-800 text-white'
                     }`}
@@ -647,11 +660,13 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
               )}
 
               <div>
-                <label className="block text-[11px] font-mono text-slate-600 dark:text-slate-400 mb-1">Work Email</label>
+                <label htmlFor="portal-email" className="block text-[11px] font-mono text-slate-600 dark:text-slate-400 mb-1">{pt.email}</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                   <input
+                    id="portal-email"
                     type="email"
+                    autoComplete="email"
                     required
                     value={emailInput}
                     onChange={(e) => setEmailInput(e.target.value)}
@@ -664,11 +679,13 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono text-slate-600 dark:text-slate-400 mb-1">Password</label>
+                <label htmlFor="portal-password" className="block text-[11px] font-mono text-slate-600 dark:text-slate-400 mb-1">{pt.password}</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 absolute left-3 top-2.5 text-slate-500" />
                   <input
+                    id="portal-password"
                     type="password"
+                    autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'}
                     required
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
@@ -685,7 +702,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                 disabled={authLoading}
                 className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-700 to-blue-700 hover:from-cyan-800 hover:to-blue-800 text-white font-bold text-xs shadow-md transition-all cursor-pointer"
               >
-                {authLoading ? 'Processing...' : authMode === 'signin' ? 'Sign In' : 'Create Account'}
+                {authLoading ? pt.processing : authMode === 'signin' ? pt.signIn : pt.createAccount}
               </button>
             </form>
 
@@ -698,14 +715,14 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                 }}
                 className="hover:text-cyan-700 dark:hover:text-cyan-400 underline cursor-pointer"
               >
-                {authMode === 'signin' ? "Don't have an account? Sign Up" : 'Already registered? Sign In'}
+                {authMode === 'signin' ? pt.toSignUp : pt.toSignIn}
               </button>
 
               <button
                 onClick={handleDemoSignIn}
                 className="text-cyan-700 dark:text-cyan-400 hover:underline font-mono text-[11px] cursor-pointer"
               >
-                Demo / Guest Access →
+                {pt.guest}
               </button>
             </div>
           </div>
@@ -953,6 +970,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                                     <div className="flex items-center gap-2">
                                       <span className="text-sm font-bold font-display">{inq.clientName}</span>
                                       <span className="text-xs text-slate-400">({inq.company})</span>
+                                      <SentWithoutSignIn record={inq} />
                                       <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 border border-cyan-800 text-cyan-300 font-bold">
                                         {inq.pixelPitch}
                                       </span>
@@ -1046,6 +1064,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                                   </span>
                                   <span className="text-slate-600">·</span>
                                   <span className="text-sm font-bold">{ticket.issueType}</span>
+                                  <SentWithoutSignIn record={ticket} />
                                 </div>
                                 <p className="text-xs text-slate-400 mt-1">
                                   {ticket.screenLocation} · Controller: {ticket.controllerBrand} · Pitch: {ticket.pixelPitch}
@@ -1104,6 +1123,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                             type="text"
                             required
                             value={newTicketLocation}
+                            pattern=".*\S.*"
                             onChange={(e) => setNewTicketLocation(e.target.value)}
                             placeholder="e.g. Millennium Hall Main Stage"
                             className={`w-full px-3 py-2 rounded-xl text-xs border focus:outline-none focus:border-cyan-500 ${
@@ -1242,6 +1262,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                           type="text"
                           required
                           value={profileData.fullName}
+                          maxLength={120}
                           onChange={(e) => setProfileData({ ...profileData, fullName: e.target.value })}
                           placeholder="e.g. Dawit Tadesse"
                           className={`w-full px-3.5 py-2.5 rounded-xl border focus:outline-none focus:border-cyan-500 ${
@@ -1258,6 +1279,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                           type="text"
                           required
                           value={profileData.company}
+                          maxLength={160}
                           onChange={(e) => setProfileData({ ...profileData, company: e.target.value })}
                           placeholder="e.g. Commercial Bank of Ethiopia / Bole Medhanealem"
                           className={`w-full px-3.5 py-2.5 rounded-xl border focus:outline-none focus:border-cyan-500 ${
@@ -1278,6 +1300,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                             type="tel"
                             required
                             value={profileData.phone}
+                            maxLength={40}
                             onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
                             placeholder="+251 911 234 567"
                             className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl border focus:outline-none focus:border-cyan-500 ${
@@ -1296,6 +1319,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                           <input
                             type="email"
                             value={profileData.email}
+                            maxLength={254}
                             onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
                             placeholder="director@enterprise.et"
                             className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl border focus:outline-none focus:border-cyan-500 ${
@@ -1360,6 +1384,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                           type="text"
                           required
                           value={profileData.installationAddress}
+                          maxLength={200}
                           onChange={(e) => setProfileData({ ...profileData, installationAddress: e.target.value })}
                           placeholder="e.g. Sarbet, near Vatican Embassy, Addis Ababa"
                           className={`w-full pl-9 pr-3.5 py-2.5 rounded-xl border focus:outline-none focus:border-cyan-500 ${
@@ -1398,6 +1423,7 @@ export const LEDClientPortal: React.FC<LEDClientPortalProps> = ({
                         <input id="portal-tax-identification-number-ti"
                           type="text"
                           value={profileData.tinNumber || ''}
+                          maxLength={40}
                           onChange={(e) => setProfileData({ ...profileData, tinNumber: e.target.value })}
                           placeholder="e.g. 0012345678 (for official VAT invoice)"
                           className={`w-full px-3.5 py-2.5 rounded-xl border focus:outline-none focus:border-cyan-500 ${

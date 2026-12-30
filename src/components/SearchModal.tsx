@@ -4,6 +4,13 @@ import { useApp } from '../context/AppContext';
 import { ledProducts, ledSolutions, ledCaseStudies, blogPosts, supportedControllers } from '../data/mockData';
 import { ScrollStrip } from './common/ScrollStrip';
 import { useDialog } from '../hooks/useDialog';
+import { fill, resolveSectionText, useSectionText } from '../i18n/sectionText';
+import { catalogText, solutionsText } from '../i18n/sections/catalog';
+import { proformaText } from '../i18n/sections/forms';
+import { moduleGuideText } from '../i18n/sections/moduleGuide';
+import { searchText } from '../i18n/sections/search';
+import { sectorsText } from '../i18n/sections/sectors';
+import { venueText } from '../i18n/sections/venue';
 
 export interface SearchResultItem {
   id: string;
@@ -28,7 +35,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   onClose,
   onNavigate
 }) => {
-  const { theme, t } = useApp();
+  const { theme, t, language } = useApp();
+  const s = useSectionText(searchText);
   const isLight = theme === 'light';
 
   const [query, setQuery] = useState('');
@@ -51,6 +59,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   // Global index of searchable elements
   const allItems: SearchResultItem[] = useMemo(() => {
     const items: SearchResultItem[] = [];
+    const catalog = resolveSectionText(catalogText, language);
+    const solutionCopy = resolveSectionText(solutionsText, language);
+    const sectors = resolveSectionText(sectorsText, language);
+    const venue = resolveSectionText(venueText, language);
+    const proforma = resolveSectionText(proformaText, language);
+    const guide = resolveSectionText(moduleGuideText, language);
 
     // 1. Engineering Tools
     items.push(
@@ -60,9 +74,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         title: t.nav?.aiArchitect || 'AI Venue Architect & Screen Planner',
         subtitle: t.aiArchitect?.subtitle || 'DemaQ display proposal, pixel pitch selection & electrical load calculation',
         category: t.search?.categories?.tools || 'Engineering Tool',
-        tag: 'DemaQ AI',
         sectionId: 'ai-architect',
-        meta: 'church boardroom retail dooh club lounge restaurant sportsbar pitch resolution cabinets power'
+        meta: 'ai planner demaq church boardroom retail dooh club lounge restaurant sportsbar pitch resolution cabinets power'
       },
       {
         id: 'tool-comparison',
@@ -70,9 +83,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         title: t.nav?.comparison || 'Side-by-Side Display Model Comparison Matrix',
         subtitle: t.comparison?.subtitle || 'Compare LED screen series across physical pitch, impact resistance, refresh rate & controllers',
         category: t.search?.categories?.tools || 'Engineering Tool',
-        tag: 'Matrix',
         sectionId: 'comparison-matrix',
-        meta: 'compare specs contrast nits brightness weight fixed rental novastar huidu colorlight linsn'
+        meta: 'matrix compare specs contrast nits brightness weight fixed rental novastar huidu colorlight linsn'
       },
       {
         id: 'tool-calculator',
@@ -80,9 +92,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         title: t.nav?.calculator || 'Interactive LED Video Wall Calculator',
         subtitle: t.calc?.subtitle || 'Real-time cabinet & 32x16cm modular sizing, pixel resolution, power load & BOM',
         category: t.search?.categories?.tools || 'Engineering Tool',
-        tag: 'Calculator',
         sectionId: 'calculator',
-        meta: 'width height aspect ratio 16:9 modular 32x16cm power watts amps weight'
+        meta: 'calculator width height aspect ratio 16:9 modular 32x16cm power watts amps weight'
       },
       {
         id: 'tool-ar-visualizer',
@@ -90,9 +101,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         title: t.nav?.arVisualizer || 'AR Camera Tool & 3D Spatial Room Visualizer',
         subtitle: t.ar?.subtitle || 'Preview your screen on real walls using phone camera or 3D room presets',
         category: t.search?.categories?.tools || 'Engineering Tool',
-        tag: 'AR / 3D',
         sectionId: 'ar-visualizer',
-        meta: 'augmented reality camera mobile preview mockup'
+        meta: 'ar / 3d augmented reality camera mobile preview mockup'
       },
       {
         id: 'tool-distance',
@@ -100,9 +110,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         title: t.nav?.distanceVisualizer || 'Pixel Pitch vs. Retinal Distance Visualizer',
         subtitle: t.distance?.subtitle || 'Acuity simulator calculating optimal audience viewing distance for 20/20 vision',
         category: t.search?.categories?.tools || 'Engineering Tool',
-        tag: 'Simulator',
         sectionId: 'pixel-pitch-visualizer',
-        meta: 'meters feet human eye optical acuity'
+        meta: 'simulator meters feet human eye optical acuity'
       },
       {
         id: 'tool-maintenance',
@@ -110,9 +119,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         title: t.nav?.maintenance || 'LED Screen Maintenance & Repair Portal',
         subtitle: t.maintenance?.subtitle || 'Emergency diagnosis, module repair, NovaStar/Huidu card replacement & nationwide service',
         category: t.search?.categories?.tools || 'Engineering Tool',
-        tag: 'Rapid Support',
         sectionId: 'maintenance',
-        meta: 'dead pixels power supply burning failure fix quote ethiopia'
+        meta: 'repair maintenance dead pixels power supply burning failure fix quote ethiopia'
       },
       {
         id: 'tool-rfq',
@@ -120,49 +128,44 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         title: t.nav?.rfq || 'Official LED Video Wall Request for Quotation (RFQ)',
         subtitle: t.rfq?.subtitle || 'Itemized pro-forma invoice with sending controllers, steel frame & nationwide delivery',
         category: t.search?.categories?.tools || 'Engineering Tool',
-        tag: 'Pro-Forma',
         sectionId: 'rfq',
-        meta: 'quote invoice price etb usd bank formal contract'
+        meta: 'pro-forma quote invoice price etb usd bank formal contract'
       },
       {
         id: 'tool-sector-journeys',
         type: 'tool',
-        title: 'Industry Sector Journeys & Tailored Blueprints',
-        subtitle: 'Churches, Banks, Control Rooms, DOOH Billboards, Stage Rentals & Malls with Addis Ababa power & structure specs',
+        title: sectors.title,
+        subtitle: sectors.intro,
         category: t.search?.categories?.tools || 'Engineering Tool',
-        tag: 'Sector Blueprints',
         sectionId: 'sector-journeys',
-        meta: 'church sanctuary bank boardroom control room dooh outdoor stage rental concert mall retail'
+        meta: 'sector blueprints church sanctuary bank boardroom control room dooh outdoor stage rental concert mall retail'
       },
       {
         id: 'tool-venue-visualizer',
         type: 'tool',
-        title: 'Before vs. After Interactive Venue Visualizer',
-        subtitle: 'Interactive comparison slider: Dim washed-out projectors vs. DemaQ 4K Armored GOB / COB displays',
+        title: venue.title,
+        subtitle: venue.intro,
         category: t.search?.categories?.tools || 'Engineering Tool',
-        tag: 'Interactive Slider',
         sectionId: 'venue-visualizer',
-        meta: 'before after slider projector vs led sanctuary altar boardroom mall tv studio contrast nits'
+        meta: 'interactive slider before after slider projector vs led sanctuary altar boardroom mall tv studio contrast nits'
       },
       {
         id: 'tool-proforma-matrix',
         type: 'tool',
-        title: 'Proforma builder',
-        subtitle: 'Enter your screen and contact details, preview the request, and send it on Telegram or WhatsApp',
+        title: proforma.title,
+        subtitle: proforma.intro,
         category: t.search?.categories?.tools || 'Engineering Tool',
-        tag: 'Proforma',
         sectionId: 'proforma-matrix',
-        meta: 'proforma invoice quotation quote vat tax structure brackets installation telegram whatsapp'
+        meta: 'proforma proforma invoice quotation quote vat tax structure brackets installation telegram whatsapp'
       },
       {
         id: 'tool-module-guide',
         type: 'tool',
-        title: 'Module Guide: SMD, GOB & COB from P1.2 to P10',
-        subtitle: 'Pitch × technology matrix with typical specs, stock status and viewing distance',
+        title: guide.title,
+        subtitle: guide.intro,
         category: t.search?.categories?.tools || 'Engineering Tool',
-        tag: 'Module Guide',
         sectionId: 'module-guide',
-        meta: 'module smd gob cob mip p1.2 p1.5 p1.8 p2 p2.5 p3 p4 p5 p6 p8 p10 pitch scan nits cabinet rental outdoor indoor stock'
+        meta: 'module guide module smd gob cob mip p1.2 p1.5 p1.8 p2 p2.5 p3 p4 p5 p6 p8 p10 pitch scan nits cabinet rental outdoor indoor stock'
       },
       {
         id: 'tool-tech-guide',
@@ -170,9 +173,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         title: t.nav?.techGuide || 'GOB, COB and SMD compared',
         subtitle: t.tech?.subtitle || 'Detailed guide on optical epoxy durability, flip-chip micro-LED and traditional SMD',
         category: t.search?.categories?.tools || 'Engineering Tool',
-        tag: 'Hardware Guide',
         sectionId: 'technology-guide',
-        meta: 'gob cob smd glue on board impact resistant dust proof'
+        meta: 'hardware guide gob cob smd glue on board impact resistant dust proof'
       }
     );
 
@@ -182,7 +184,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         id: `prod-${p.id}`,
         type: 'product',
         title: p.seriesName,
-        subtitle: `${p.tagline} · ${p.pixelPitches.join(', ')} · ${p.brightnessRangeNits ? p.brightnessRangeNits.join('–') : p.brightnessNits} nits · ${p.packagingTech}`,
+        subtitle: `${(catalog.products as Record<string, { tagline: string } | undefined>)[p.id]?.tagline ?? p.tagline} · ${p.pixelPitches.join(', ')} · ${p.brightnessRangeNits ? p.brightnessRangeNits.join('–') : p.brightnessNits} nits · ${p.packagingTech}`,
         category: t.search?.categories?.products || 'Hardware Product',
         tag: p.availability === 'in_stock' ? (t.catalog?.inStockBadge || 'IN-STOCK ADDIS') : (t.catalog?.importBadge || 'IMPORT BY ORDER'),
         sectionId: 'products',
@@ -192,16 +194,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     });
 
     // 3. Turnkey Solutions
-    ledSolutions.forEach((s) => {
+    ledSolutions.forEach((sol) => {
+      const copy = (solutionCopy.solutions as Record<string, { title: string; subtitle: string; description: string; availabilityNote: string } | undefined>)[sol.id] ?? sol;
+      // The availability note carries the stock wording in the visitor's language.
+      const pitch = sol.recommendedPitch.replace(/\s*\([^)]*\)/, '');
       items.push({
-        id: `sol-${s.id}`,
+        id: `sol-${sol.id}`,
         type: 'solution',
-        title: s.title,
-        subtitle: `${s.subtitle} · Recommended Pitch: ${s.recommendedPitch} · ${s.availabilityNote}`,
+        title: copy.title,
+        subtitle: `${copy.subtitle} · ${fill(s.pitch, { pitch })} · ${copy.availabilityNote}`,
         category: t.search?.categories?.solutions || 'Turnkey Solution',
-        tag: s.recommendedPitch,
+        tag: pitch,
         sectionId: 'solutions',
-        meta: `${s.title} ${s.subtitle} ${s.description} ${s.features.join(' ')}`
+        meta: `${sol.title} ${sol.subtitle} ${sol.description} ${sol.features.join(' ')} ${copy.description}`
       });
     });
 
@@ -211,7 +216,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         id: `cs-${cs.id}`,
         type: 'case_study',
         title: `${cs.projectName} (${cs.client})`,
-        subtitle: `${cs.location} · Pitch: ${cs.pitch} · Area: ${cs.totalArea} · ${cs.resolution}`,
+        subtitle: `${cs.location} · ${cs.pitch} · ${cs.totalArea} · ${cs.resolution}`,
         category: t.search?.categories?.caseStudies || 'Case Study',
         tag: cs.category,
         sectionId: 'case-studies',
@@ -238,9 +243,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       items.push({
         id: `ctrl-${ctrl.name}`,
         type: 'controller',
-        title: `${ctrl.name} Video Processors & Sending Cards`,
+        title: fill(s.controllers, { brand: ctrl.name }),
         subtitle: `${ctrl.tagline} · ${ctrl.description}`,
-        category: t.nav?.controllers || 'Controller Ecosystem',
+        category: s.controllerCategory,
         tag: ctrl.logoText,
         sectionId: 'controllers',
         meta: `${ctrl.name} ${ctrl.tagline} ${ctrl.description} novastar huidu colorlight linsn brompton`
@@ -248,21 +253,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     });
 
     return items;
-  }, [t]);
+  }, [t, language, s]);
 
   // Quick Chips
-  const quickChips = [
-    { label: 'P2.5 GOB (In-Stock Addis)', query: 'P2.5 GOB' },
-    { label: 'COB Micro-LED (<P2.5)', query: 'COB' },
-    { label: 'Outdoor DOOH Billboard', query: 'DOOH' },
-    { label: 'Stage Rental P2.6 / P3.9', query: 'Rental' },
-    { label: 'NovaStar Controllers', query: 'NovaStar' },
-    { label: 'Wall Calculator', query: 'Calculator' },
-    { label: 'AI Venue Architect', query: 'AI' },
-    { label: 'AR Camera Tool', query: 'AR' },
-    { label: 'Emergency Repair (4h)', query: 'Repair' },
-    { label: 'Church Sanctuary LED', query: 'Church' },
-  ];
+  const chipQueries = ['P2.5 GOB', 'COB', 'DOOH', 'Rental', 'NovaStar', 'Calculator', 'AI', 'AR', 'Repair', 'Church'];
+  const quickChips = s.chips.map((label, i) => ({ label, query: chipQueries[i] }));
 
   // Filtering
   const filteredResults = useMemo(() => {
@@ -292,7 +287,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
     return list.filter((item) => {
       const haystack = `${item.title} ${item.subtitle} ${item.category} ${item.tag || ''} ${item.meta || ''}`.toLowerCase();
-      return searchWords.every((word) => haystack.includes(word));
+      return searchWords.every((word) =>
+        // "AR" and "AI" sit inside many longer words, so two letters must match a whole word.
+        /^[a-z]{2}$/.test(word) ? new RegExp(`\\b${word}\\b`).test(haystack) : haystack.includes(word));
     });
   }, [allItems, activeCategory, query]);
 
@@ -352,7 +349,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Search the site"
+        aria-label={s.dialog}
         tabIndex={-1}
         className={`outline-none w-full max-w-3xl rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in zoom-in-95 duration-200 transition-colors ${
           isLight
@@ -370,7 +367,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           <input
             ref={inputRef}
             data-autofocus
-            aria-label="Search"
+            aria-label={s.dialog}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -386,7 +383,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                 inputRef.current?.focus();
               }}
               className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-              title="Clear input"
+              title={s.clear}
+              aria-label={s.clear}
             >
               <X className="w-4 h-4" />
             </button>
@@ -399,7 +397,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         </div>
 
         {/* Category Filters Row */}
-        <ScrollStrip activeKey={activeCategory} ariaLabel="Search categories" className="px-4 sm:px-5 py-2.5 flex items-center gap-1.5 text-xs font-semibold" wrapperClassName={`border-b ${
+        <ScrollStrip activeKey={activeCategory} ariaLabel={s.categories} className="px-4 sm:px-5 py-2.5 flex items-center gap-1.5 text-xs font-semibold" wrapperClassName={`border-b ${
           isLight ? 'bg-slate-100/70 border-slate-200' : 'bg-slate-900/40 border-slate-800/80'
         }`}>
           {[
@@ -435,7 +433,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           <div className={`px-4 sm:px-5 py-3 border-b ${
             isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-900/20 border-slate-800/60'
           }`}>
-            <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <div className="text-[11px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
               <span>{t.search?.quickChipsTitle || 'Suggested Quick Searches:'}</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
@@ -530,7 +528,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0 text-xs font-mono">
-                    <span className="hidden sm:inline text-slate-400 text-[11px]">{item.category}</span>
+                    <span className="hidden sm:inline text-slate-600 dark:text-slate-400 text-[11px]">{item.category}</span>
                     <ChevronRight className={`w-4 h-4 transition-transform ${
                       isSelected ? 'text-cyan-500 translate-x-0.5' : 'text-slate-400'
                     }`} />
@@ -552,15 +550,15 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             <span className="hidden sm:inline text-slate-300 dark:text-slate-700">|</span>
             <span className="hidden sm:inline">
               <kbd className="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px]">↑</kbd>{' '}
-              <kbd className="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px]">↓</kbd> to navigate
+              <kbd className="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px]">↓</kbd> {s.navigate}
             </span>
             <span className="hidden sm:inline">
-              <kbd className="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px]">↵</kbd> to select
+              <kbd className="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px]">↵</kbd> {s.select}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <span className="text-cyan-700 dark:text-cyan-400 font-semibold">DemaQ Search Hub</span>
+            <span className="text-cyan-700 dark:text-cyan-400 font-semibold">DemaQ</span>
           </div>
         </div>
       </div>

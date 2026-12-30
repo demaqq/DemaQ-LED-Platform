@@ -7,6 +7,7 @@ import { LED_PLAYERS, type PlayerBrand, type PlayerRole } from '../data/ledPlaye
 import { CABINET_FORMATS, exactPitchMm, grayscaleLabel, moduleById, pitchCode, type LEDModuleSpec, type ModuleTechnology } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 import { moduleText } from '../i18n/sections/modules';
+import { comparisonValuesText } from '../i18n/sections/planning';
 
 export type ComparisonCategory = 'fixed' | 'rental' | 'systems';
 
@@ -19,7 +20,6 @@ export interface DisplaySpecModel {
   pitch: string;
   pixelDensity: string;
   packaging: string;
-  scanMode: string;
   refreshRate: string;
   contrast: string;
   brightness: string;
@@ -60,19 +60,12 @@ interface ModelEntry {
   isPopular?: boolean;
 }
 
-const TECH_LABEL: Record<ModuleTechnology, string> = {
-  SMD: 'SMD (surface-mount LEDs)',
-  GOB: 'GOB (glue-coated SMD)',
-  COB: 'COB (flip-chip chip-on-board)',
-  DIP: 'DIP (through-hole lamps, sign modules)'
-};
-
 /** Typical native contrast by packaging; matte-black COB and glue-coated GOB beat bare SMD. */
 const TYPICAL_CONTRAST: Record<ModuleTechnology, string> = {
-  SMD: '4,000 : 1 typical',
-  GOB: '5,000 : 1 typical',
-  COB: '10,000 : 1 typical',
-  DIP: 'Not rated (text signs)'
+  SMD: '4,000 : 1',
+  GOB: '5,000 : 1',
+  COB: '10,000 : 1',
+  DIP: ''
 };
 
 const num = (value: number) => value.toLocaleString('en-US');
@@ -93,13 +86,10 @@ function buildModel(entry: ModelEntry, categoryType: DisplaySpecModel['categoryT
     categoryType,
     pitch: `${code} (${mm} mm)`,
     pixelDensity: `${num(Math.round(1e6 / (mm * mm)))} px / m²`,
-    packaging: categoryType === 'rental'
-      ? `${TECH_LABEL[spec.technology]} · ${cabinets} ${CABINET_FORMATS[spec.cabinets[0]].material.toLowerCase()}`
-      : `${TECH_LABEL[spec.technology]} · ${spec.ledPackage}`,
-    scanMode: `${spec.scan} scan · ${grayscaleLabel(spec)} grayscale typical`,
-    refreshRate: `${spec.refreshHz.map(hz => `${num(hz)} Hz`).join(' / ')} typical`,
+    packaging: categoryType === 'rental' ? cabinets : spec.ledPackage,
+    refreshRate: spec.refreshHz.map(hz => `${num(hz)} Hz`).join(' / '),
     contrast: TYPICAL_CONTRAST[spec.technology],
-    brightness: `${num(lo)} – ${num(hi)} nits typical`,
+    brightness: `${num(lo)} – ${num(hi)} nits`,
     protection: spec.ipRating,
     impactResistance: entry.impactResistance,
     powerAvg: `${spec.powerWPerM2.avg} W / m²`,
@@ -305,7 +295,7 @@ const SYSTEM_ECOSYSTEMS: SystemEcosystemModel[] = [
 
 interface LEDDisplayComparisonToolProps {
   onSelectForCalculator?: (pitchSeries: string, specId?: string) => void;
-  onNavigateToRFQ?: (seriesName: string) => void;
+  onNavigateToRFQ?: (seriesName: string, specId?: string) => void;
 }
 
 export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> = ({
@@ -315,6 +305,11 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
   const { theme, t } = useApp();
   const c = useSectionText(comparisonText);
   const tr = (text: string) => (c.phrases as Record<string, string>)[text] ?? text;
+  const x = useSectionText(comparisonValuesText);
+  const typical = (value: string) => fill(x.typical, { value });
+  const resistance = (text: string) => (x.resistance as Record<string, string>)[text] ?? text;
+  const packaging = (m: DisplaySpecModel) =>
+    `${x.tech[m.spec.technology]} · ${m.packaging}${m.categoryType === 'rental' ? ` ${x.touringFrame}` : ''}`;
   const stock = useModuleStock();
   const mt = useSectionText(moduleText);
   const isLight = theme === 'light';
@@ -559,7 +554,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                     <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.packaging}</td>
                     {activeFixedList.map((m) => (
                       <td key={m.id} className={`p-4 font-medium ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
-                        {m.packaging}
+                        {packaging(m)}
                       </td>
                     ))}
                   </tr>
@@ -568,8 +563,8 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                     <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.scanRefresh}</td>
                     {activeFixedList.map((m) => (
                       <td key={m.id} className="p-4">
-                        <div className="font-mono font-bold text-slate-900 dark:text-white">{m.refreshRate}</div>
-                        <div className="text-[11px] text-slate-500 font-mono">{m.scanMode}</div>
+                        <div className="font-mono font-bold text-slate-900 dark:text-white">{typical(m.refreshRate)}</div>
+                        <div className="text-[11px] text-slate-500 font-mono">{fill(x.scan, { scan: m.spec.scan, gray: grayscaleLabel(m.spec) })}</div>
                       </td>
                     ))}
                   </tr>
@@ -578,8 +573,8 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                     <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.contrastBrightness}</td>
                     {activeFixedList.map((m) => (
                       <td key={m.id} className="p-4">
-                        <div className="font-mono font-bold text-amber-600 dark:text-amber-400">{m.brightness}</div>
-                        <div className="text-[11px] font-mono text-slate-500">Contrast: {m.contrast}</div>
+                        <div className="font-mono font-bold text-amber-600 dark:text-amber-400">{typical(m.brightness)}</div>
+                        <div className="text-[11px] font-mono text-slate-500">{fill(x.contrast, { value: m.contrast ? typical(m.contrast) : x.notRated })}</div>
                       </td>
                     ))}
                   </tr>
@@ -590,7 +585,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                       <td key={m.id} className="p-4">
                         <span className={`font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>{m.protection}</span>
                         <span className={`block text-[11px] mt-0.5 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                          {m.impactResistance}
+                          {resistance(m.impactResistance)}
                         </span>
                       </td>
                     ))}
@@ -600,8 +595,8 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                     <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.power}</td>
                     {activeFixedList.map((m) => (
                       <td key={m.id} className={`p-4 font-mono ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
-                        <div>Avg: {m.powerAvg}</div>
-                        <div className="text-[11px] text-slate-500">Peak: {m.powerPeak}</div>
+                        <div>{fill(x.average, { value: m.powerAvg })}</div>
+                        <div className="text-[11px] text-slate-500">{fill(x.peak, { value: m.powerPeak })}</div>
                       </td>
                     ))}
                   </tr>
@@ -646,7 +641,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                           )}
                           {onNavigateToRFQ && (
                             <button
-                              onClick={() => onNavigateToRFQ(m.name)}
+                              onClick={() => onNavigateToRFQ(m.name, m.id)}
                               className={`w-full py-1.5 px-3 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer text-center ${
                                 isLight
                                   ? 'bg-white hover:bg-slate-100 border-slate-300 text-slate-700'
@@ -753,7 +748,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                     <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.rigging}</td>
                     {activeRentalList.map((m) => (
                       <td key={m.id} className={`p-4 font-medium ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
-                        {m.packaging}
+                        {packaging(m)}
                       </td>
                     ))}
                   </tr>
@@ -762,8 +757,8 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                     <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.cameraSync}</td>
                     {activeRentalList.map((m) => (
                       <td key={m.id} className="p-4">
-                        <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{m.refreshRate}</div>
-                        <div className="text-[11px] text-slate-500 font-mono">{m.scanMode}</div>
+                        <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{typical(m.refreshRate)}</div>
+                        <div className="text-[11px] text-slate-500 font-mono">{fill(x.scan, { scan: m.spec.scan, gray: grayscaleLabel(m.spec) })}</div>
                       </td>
                     ))}
                   </tr>
@@ -772,7 +767,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                     <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.weatherproofing}</td>
                     {activeRentalList.map((m) => (
                       <td key={m.id} className="p-4">
-                        <div className="font-mono font-bold text-amber-600 dark:text-amber-400">{m.brightness}</div>
+                        <div className="font-mono font-bold text-amber-600 dark:text-amber-400">{typical(m.brightness)}</div>
                         <div className="text-[11px] font-semibold text-cyan-600 dark:text-cyan-300">{m.protection}</div>
                       </td>
                     ))}
@@ -782,7 +777,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                     <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.touring}</td>
                     {activeRentalList.map((m) => (
                       <td key={m.id} className={`p-4 text-[11px] ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
-                        {m.impactResistance}
+                        {resistance(m.impactResistance)}
                       </td>
                     ))}
                   </tr>
@@ -791,8 +786,8 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                     <td className={`p-4 font-semibold ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{c.rows.power}</td>
                     {activeRentalList.map((m) => (
                       <td key={m.id} className={`p-4 font-mono ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
-                        <div>Avg: {m.powerAvg}</div>
-                        <div className="text-[11px] text-slate-500">Peak: {m.powerPeak}</div>
+                        <div>{fill(x.average, { value: m.powerAvg })}</div>
+                        <div className="text-[11px] text-slate-500">{fill(x.peak, { value: m.powerPeak })}</div>
                       </td>
                     ))}
                   </tr>
@@ -821,7 +816,7 @@ export const LEDDisplayComparisonTool: React.FC<LEDDisplayComparisonToolProps> =
                           )}
                           {onNavigateToRFQ && (
                             <button
-                              onClick={() => onNavigateToRFQ(m.name)}
+                              onClick={() => onNavigateToRFQ(m.name, m.id)}
                               className={`w-full py-1.5 px-3 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer text-center ${
                                 isLight
                                   ? 'bg-white hover:bg-slate-100 border-slate-300 text-slate-700'

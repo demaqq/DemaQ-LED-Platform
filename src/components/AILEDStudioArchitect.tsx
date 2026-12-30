@@ -20,7 +20,8 @@ import {
 import { useApp } from '../context/AppContext';
 import { fill, useSectionText } from '../i18n/sectionText';
 import { architectText } from '../i18n/sections/architect';
-import { pickArchitectModule } from '../lib/architectRules';
+import { plannerText } from '../i18n/sections/planning';
+import { mainsLoad, pickArchitectModule, planScreenSize } from '../lib/architectRules';
 import { blocksToSpan, buildingBlockMm, exactPitchMm, moduleById, pitchCode } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 
@@ -49,6 +50,8 @@ interface AIProposal {
   avgKw: number;
   peakKw: number;
   breakerAmps: string;
+  /** Catalog module, known only for proposals worked out here. */
+  specId?: string;
   controller: string;
   controllerEcosystems?: {
     novastar: string;
@@ -62,7 +65,7 @@ interface AIProposal {
 
 interface AILEDStudioArchitectProps {
   onLoadIntoCalculator?: (width: number, height: number, pitchSeries: string) => void;
-  onNavigateToRFQ?: (details: string) => void;
+  onNavigateToRFQ?: (details: string, choice: { specId?: string; widthM: number; heightM: number }) => void;
 }
 
 export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
@@ -71,6 +74,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
 }) => {
   const { theme, t, language } = useApp();
   const a = useSectionText(architectText);
+  const p = useSectionText(plannerText);
   const stock = useModuleStock();
   const isLight = theme === 'light';
 
@@ -83,33 +87,10 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedBrand, setSelectedBrand] = useState<'novastar' | 'huidu' | 'colorlight' | 'linsn'>('novastar');
 
-  // Active Proposal
-  const [proposal, setProposal] = useState<AIProposal | null>(() => {
-    // Initial benchmark: 4.8m x 2.88m P2.5 GOB = 2,211,840 pixels (NovaStar VX400 2.6M capacity)
-    return {
-      pitch: 'DEMAQ Shield-GOB P2.5 (In-Stock Ethiopia)',
-      pitchMm: 2.5,
-      packaging: 'Glue-On-Board (GOB Optical Polyurethane Epoxy Armor)',
-      widthM: 4.8,
-      heightM: 2.88,
-      resW: 1920,
-      resH: 1152,
-      totalPixels: 2211840,
-      cabinets: 48,
-      avgKw: 1.66,
-      peakKw: 4.42,
-      breakerAmps: '32A Single-Phase (or 16A 3-Phase 380V/220V)',
-      controller: 'NovaStar VX400 All-in-One Controller (2.6M px capacity, 4x Gigabit RJ45)',
-      controllerEcosystems: {
-        novastar: 'NovaStar VX400 (2.6M px, 4x Gigabit RJ45 Ports, Dual Layers)',
-        huidu: 'Huidu HD-VP620 (2.6M px, 4x Gigabit RJ45 Ports, Audio Input)',
-        colorlight: 'Colorlight X4e (2.6M px, 4x Gigabit RJ45 Ports, DVI/HDMI Loop)',
-        linsn: 'Linsn X200 (2.3M px, 4x Gigabit RJ45 Ports, Hardware Scaling)'
-      },
-      leadTime: 'In-Stock Ethiopia Warehouse (24–48h Dispatch)',
-      reasoning: 'At 3.5m closest viewing distance, P2.5 keeps individual pixels from being visible, and the GOB epoxy surface protects the LEDs against accidental knocks during events.'
-    };
-  });
+  // A proposal written by the AI service, else one worked out here from these inputs so it
+  // follows the visitor's language and the current stock list.
+  const [aiProposal, setAiProposal] = useState<AIProposal | null>(null);
+  const [localInputs, setLocalInputs] = useState({ venueType: 'church' as VenueType, ambientLight: 'ambientMed', roomWidth: 12, roomHeight: 6, distance: 3.5 });
 
   // Helper to compute dynamic multi-brand controllers based on pixel capacity
   const getControllerEcosystems = (pixels: number) => {
@@ -175,7 +156,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
   // Diagnostics state
   const [glitchDesc, setGlitchDesc] = useState('');
   const [isDiagnosing, setIsDiagnosing] = useState(false);
-  const [diagnosisResult, setDiagnosisResult] = useState<string | null>(null);
+  const [diagnosisResult, setDiagnosisResult] = useState<{ text: string } | { kind: keyof typeof p.diagnosis } | null>(null);
 
   const handleGenerateProposal = async () => {
     setIsGenerating(true);
@@ -196,19 +177,19 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
 
       if (res.ok) {
         const data = await res.json();
-        if (data.proposal) {
-          const p = data.proposal;
-          if (!p.controllerEcosystems && p.totalPixels) {
-            const eco = getControllerEcosystems(p.totalPixels);
-            p.controllerEcosystems = {
+        if (data.proposal && data.source !== 'demaq_engineering_rules') {
+          const next = data.proposal;
+          if (!next.controllerEcosystems && next.totalPixels) {
+            const eco = getControllerEcosystems(next.totalPixels);
+            next.controllerEcosystems = {
               novastar: eco.novastar,
               huidu: eco.huidu,
               colorlight: eco.colorlight,
               linsn: eco.linsn
             };
-            p.controller = eco.primary;
+            next.controller = eco.primary;
           }
-          setProposal(p);
+          setAiProposal(next);
           setIsGenerating(false);
           return;
         }
@@ -217,59 +198,48 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
       console.warn('AI Architect API call fallback:', e);
     }
 
-    // Local Mathematical & Engineering Rules Algorithm Fallback
-    setTimeout(() => {
-      // Pick a catalog module from the venue and the closest viewer distance (≈1 m per mm of pitch).
-      const { specId, platform, packaging } = pickArchitectModule(venueType, ambientLight, closestAudienceDist);
-
-      const spec = moduleById(specId)!;
-      const recPitch = exactPitchMm(spec);
-      const leadTime = stock(spec).leadText;
-
-      const targetW = Math.max(2.4, Math.min(10.0, +(roomWidth * 0.4).toFixed(1)));
-      const targetH = +(targetW * (9 / 16)).toFixed(2);
-      const area = targetW * targetH;
-
-      const resW = Math.round((targetW * 1000) / recPitch);
-      const resH = Math.round((targetH * 1000) / recPitch);
-      const totalPixels = resW * resH;
-
-      const cabinet = buildingBlockMm(spec);
-      const cabinets = blocksToSpan(targetW, cabinet.widthMm) * blocksToSpan(targetH, cabinet.heightMm);
-
-      const avgKw = +((area * spec.powerWPerM2.avg) / 1000).toFixed(2);
-      const peakKw = +((area * spec.powerWPerM2.max) / 1000).toFixed(2);
-      const breakerAmps = peakKw > 6 ? '32A 3-Phase 380V/220V Grid' : '32A Single-Phase 220V Grid';
-
-      const eco = getControllerEcosystems(totalPixels);
-
-      setProposal({
-        pitch: `${platform} (Pitch: ${pitchCode(spec)} ${spec.technology})`,
-        pitchMm: recPitch,
-        packaging: `${packaging} · ${spec.ledPackage} · ${spec.ipRating}`,
-        widthM: targetW,
-        heightM: targetH,
-        resW,
-        resH,
-        totalPixels,
-        cabinets,
-        avgKw,
-        peakKw,
-        breakerAmps,
-        controller: eco.primary,
-        controllerEcosystems: {
-          novastar: eco.novastar,
-          huidu: eco.huidu,
-          colorlight: eco.colorlight,
-          linsn: eco.linsn
-        },
-        leadTime,
-        reasoning: `Based on an audience distance of ${closestAudienceDist}m in a ${roomWidth}m wide ${venueType}, a ${targetW}m × ${targetH}m screen keeps individual pixels from being visible at that distance. ${packaging} suits the venue; final specifications are confirmed on site.`
-      });
-
-      setIsGenerating(false);
-    }, 600);
+    setLocalInputs({ venueType, ambientLight, roomWidth, roomHeight, distance: closestAudienceDist });
+    setAiProposal(null);
+    setIsGenerating(false);
   };
+
+  const buildLocalProposal = ({ venueType, ambientLight, roomWidth, roomHeight, distance }: typeof localInputs): AIProposal => {
+    // Pick a catalog module from the venue and the closest viewer distance (≈1 m per mm of pitch).
+    const { specId, platform } = pickArchitectModule(venueType, ambientLight, distance);
+    const spec = moduleById(specId)!;
+    const pitchMm = exactPitchMm(spec);
+    const pitch = `${pitchCode(spec)} ${spec.technology}`;
+
+    const { widthM, heightM } = planScreenSize(roomWidth, roomHeight);
+    const area = widthM * heightM;
+    const resW = Math.round((widthM * 1000) / pitchMm);
+    const resH = Math.round((heightM * 1000) / pitchMm);
+    const cabinet = buildingBlockMm(spec);
+    const peakKw = +((area * spec.powerWPerM2.max) / 1000).toFixed(2);
+    const mains = mainsLoad(peakKw);
+    const { primary, ...controllerEcosystems } = getControllerEcosystems(resW * resH);
+
+    return {
+      specId,
+      pitch: `${platform.replace(/\s*\([^)]*\)/, '')} (${pitch})`,
+      pitchMm,
+      packaging: `${p.surface[spec.technology === 'DIP' ? 'SMD' : spec.technology]} · ${spec.ledPackage} · ${spec.ipRating}`,
+      widthM,
+      heightM,
+      resW,
+      resH,
+      totalPixels: resW * resH,
+      cabinets: blocksToSpan(widthM, cabinet.widthMm) * blocksToSpan(heightM, cabinet.heightMm),
+      avgKw: +((area * spec.powerWPerM2.avg) / 1000).toFixed(2),
+      peakKw,
+      breakerAmps: fill(mains.threePhase ? p.breakerThree : p.breakerSingle, { amps: mains.amps }),
+      controller: primary,
+      controllerEcosystems,
+      leadTime: stock(spec).leadText,
+      reasoning: fill(p.reasoning, { distance, pitch, width: widthM, height: heightM, room: roomWidth })
+    };
+  };
+  const proposal = aiProposal ?? buildLocalProposal(localInputs);
 
   const handleRunDiagnosis = async () => {
     if (!glitchDesc.trim()) return;
@@ -284,27 +254,24 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
 
       if (res.ok) {
         const data = await res.json();
-        setDiagnosisResult(data.diagnosis);
-        setIsDiagnosing(false);
-        return;
+        if (data.diagnosis && data.source !== 'demaq_diagnostic_engine') {
+          setDiagnosisResult({ text: data.diagnosis });
+          setIsDiagnosing(false);
+          return;
+        }
       }
     } catch (e) {
       console.warn('AI Diagnose API fallback:', e);
     }
 
-    setTimeout(() => {
-      const lower = glitchDesc.toLowerCase();
-      let steps = '';
-      if (lower.includes('line') || lower.includes('green') || lower.includes('horizontal') || lower.includes('vertical')) {
-        steps = `Likely causes of lines on the screen (general guidance, not a confirmed diagnosis):\n1. Common causes: a shifted or oxidised ribbon (data) cable between the receiving card and the module, or a driver IC fault on the module itself.\n2. Safe steps: isolate mains power first. Unclip the ribbon cable, check the contacts, and reseat it. If the line stays in the same place, swap that module with a known-good one; if the line moves with the module, the module needs repair or replacement.\n3. Power: a weak 5V supply can also cause faults. Live voltage checks should only be done by a qualified technician; never work on the mains side of a power supply.`;
-      } else if (lower.includes('dark') || lower.includes('black') || lower.includes('off') || lower.includes('dead')) {
-        steps = `Likely causes of dark or dead modules (general guidance, not a confirmed diagnosis):\n1. Common causes: a loose 5V power lead to the module, a failed power supply, or a broken data link in the cascade chain.\n2. Checks: see whether neighbouring modules on the same chain are lit. If a whole row or block is dark, check the receiving card's status light and its power and network cables. Isolate mains power before opening a cabinet.\n3. DemaQ service: if a component needs soldering or a module must be replaced, send a repair request or call/WhatsApp +251 942 992 799.`;
-      } else {
-        steps = `General checks (guidance, not a confirmed diagnosis):\n1. Configuration: confirm the controller software sees every receiving card and that the correct configuration (mapping) file is loaded.\n2. Cabling: use shielded network cables and keep them away from motors, lift equipment and generator lines, which can cause interference.\n3. Support: send a photo or short video through the repair request form, or call/WhatsApp +251 942 992 799.`;
-      }
-      setDiagnosisResult(steps);
-      setIsDiagnosing(false);
-    }, 500);
+    const lower = glitchDesc.toLowerCase();
+    const mentions = (words: string[]) => words.some(word => lower.includes(word));
+    setDiagnosisResult({
+      kind: mentions(['line', 'green', 'horizontal', 'vertical', 'መስመር', 'sarar', 'xariiq']) ? 'lines'
+        : mentions(['dark', 'black', 'off', 'dead', 'ጨለ', 'ጥቁር', 'ጸልሚ', 'ጸሊም', 'dukkan', 'gurraach', 'madow', 'mugdi']) ? 'dark'
+        : 'general'
+    });
+    setIsDiagnosing(false);
   };
 
   return (
@@ -560,7 +527,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
 
                   <div className={`p-3 rounded-xl border col-span-2 ${isLight ? 'bg-white border-slate-300 shadow-xs' : 'bg-slate-950/60 border-slate-800'}`}>
                     <span className="text-[10px] font-mono text-slate-600 dark:text-slate-400 block font-medium">{a.encapsulation}</span>
-                    <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate block">
+                    <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white block">
                       {proposal.packaging}
                     </span>
                     <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-medium block mt-0.5">
@@ -683,7 +650,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
 
                   {onNavigateToRFQ && (
                     <button
-                      onClick={() => onNavigateToRFQ(`AI Blueprint: ${proposal.widthM}x${proposal.heightM}m (${proposal.pitch}), ${proposal.resW}x${proposal.resH}px, Controller: ${proposal.controller}`)}
+                      onClick={() => onNavigateToRFQ(`AI Blueprint: ${proposal.widthM}x${proposal.heightM}m (${proposal.pitch}), ${proposal.resW}x${proposal.resH}px, Controller: ${proposal.controller}`, { specId: proposal.specId, widthM: proposal.widthM, heightM: proposal.heightM })}
                       className={`px-4 py-2.5 rounded-xl border font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer ${
                         isLight
                           ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-800'
@@ -713,13 +680,14 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                 {t.aiArchitect.diagnosticsDesc}
               </p>
 
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
+                  aria-label={t.aiArchitect.diagnosticsTitle}
                   value={glitchDesc}
                   onChange={(e) => setGlitchDesc(e.target.value)}
                   placeholder={t.aiArchitect.diagnosticsInputPlaceholder}
-                  className={`flex-1 p-2.5 rounded-xl text-xs border focus:outline-none ${
+                  className={`flex-1 min-w-0 p-2.5 rounded-xl text-xs border focus:outline-none ${
                     isLight
                       ? 'bg-slate-50 border-slate-300 text-slate-800'
                       : 'bg-slate-950 border-slate-700 text-slate-200'
@@ -738,7 +706,7 @@ export const AILEDStudioArchitect: React.FC<AILEDStudioArchitectProps> = ({
                 <div className={`mt-3 p-3.5 rounded-xl border text-xs leading-relaxed whitespace-pre-wrap ${
                   isLight ? 'bg-amber-50/70 border-amber-200 text-slate-800' : 'bg-amber-950/20 border-amber-800/40 text-amber-200'
                 }`}>
-                  {diagnosisResult}
+                  {'text' in diagnosisResult ? diagnosisResult.text : p.diagnosis[diagnosisResult.kind]}
                 </div>
               )}
             </div>

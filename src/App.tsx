@@ -48,9 +48,11 @@ import { LegalTab } from './components/LegalComplianceModal';
 import { BellRing, X, ArrowRight } from 'lucide-react';
 import { isAdminUser } from './lib/adminAccess';
 import { DeferredSection, IdleMount } from './components/common/DeferredSection';
+import type { ProductChoice } from './components/LEDRFQSection';
 import { scrollToSection } from './lib/sectionNavigation';
 import { whenIdle } from './lib/idle';
 import { safeStorage } from './lib/safeStorage';
+import { mergeCloudContent, storableContent } from './lib/publishedSync';
 
 // Firebase (~170 KB) is not needed for first paint; load it once the browser is idle.
 let firebaseModule: Promise<typeof import('./lib/firebase')> | undefined;
@@ -58,6 +60,12 @@ const loadFirebase = () => (firebaseModule ??= whenIdle().then(() => import('./l
 
 const seededBlogPostIds = new Set(initialBlogPosts.map((post) => post.id));
 const seededCaseStudyIds = new Set(ledCaseStudies.map((study) => study.id));
+
+/** Reads a size such as "8m × 3.5m (28 m²)". */
+const readScreenSize = (text: string): { widthM?: number; heightM?: number } => {
+  const match = text.match(/(\d+(?:\.\d+)?)\s*m\b[^×]*×\s*(\d+(?:\.\d+)?)\s*m/i);
+  return match ? { widthM: Number(match[1]), heightM: Number(match[2]) } : {};
+};
 
 export default function App() {
   // 1. Config State
@@ -167,7 +175,7 @@ export default function App() {
     return () => { active = false; unsubscribe(); };
   }, []);
 
-  const [prefilledSeries, setPrefilledSeries] = useState<string>('');
+  const [quoteProduct, setQuoteProduct] = useState<ProductChoice>();
   const [quoteFormPrefill, setQuoteFormPrefill] = useState<QuotePrefill>();
   const [isLegalOpen, setIsLegalOpen] = useState(false);
   const [legalInitialTab, setLegalInitialTab] = useState<LegalTab>('privacy');
@@ -190,6 +198,8 @@ export default function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        // The proforma preview is a native modal: search would open behind it, out of reach.
+        if (document.querySelector('dialog[open]')) return;
         setIsSearchOpen((prev) => !prev);
       }
     };
@@ -201,6 +211,9 @@ export default function App() {
       if (window.location.hash === '#portal' || window.location.hash === '#quotes' || window.location.hash === '#tickets' || window.location.search.includes('portal=true')) {
         setIsPortalOpen(true);
       }
+      // Shared links such as /#proforma-matrix: sections load late, so the browser cannot scroll there itself.
+      const sectionId = window.location.hash.slice(1);
+      if (sectionId && document.querySelector('main')?.querySelector(`#${CSS.escape(sectionId)}`)) scrollToSection(sectionId);
     };
 
     checkHash();
@@ -218,7 +231,7 @@ export default function App() {
   }, [config]);
 
   useEffect(() => {
-    safeStorage.setItem('demaq_blog_posts_v5', JSON.stringify(blogPosts));
+    safeStorage.setItem('demaq_blog_posts_v5', JSON.stringify(storableContent(blogPosts, initialBlogPosts)));
   }, [blogPosts]);
 
   useEffect(() => {
@@ -248,7 +261,7 @@ export default function App() {
   }, [isAdminAuthenticated]);
 
   useEffect(() => {
-    safeStorage.setItem('demaq_case_studies_v5', JSON.stringify(caseStudies));
+    safeStorage.setItem('demaq_case_studies_v5', JSON.stringify(storableContent(caseStudies, ledCaseStudies)));
   }, [caseStudies]);
 
   useEffect(() => {
@@ -273,20 +286,11 @@ export default function App() {
             where('published', '==', true),
             where('verifiedForPublication', '==', true)
           );
-      const unsubBlogs = onSnapshot(blogsQuery, (snap) => {
-        if (!snap.empty) {
-          const cloudBlogs: BlogPost[] = [];
-          snap.forEach((d) => cloudBlogs.push({ id: d.id, ...d.data() } as BlogPost));
-          setBlogPosts((prev) => {
-            const merged = [...cloudBlogs];
-            prev.forEach((p) => {
-              if (!merged.some((m) => m.id === p.id)) {
-                merged.push(p);
-              }
-            });
-            return merged;
-          });
-        }
+      const unsubBlogs = onSnapshot(blogsQuery, { includeMetadataChanges: true }, (snap) => {
+        // Offline, Firestore reports an empty or partial cached list: keep what the visitor already has.
+        if (snap.metadata.fromCache) return;
+        const cloudBlogs = snap.docs.map((d) => ({ ...d.data(), id: d.id } as BlogPost));
+        setBlogPosts((prev) => mergeCloudContent(cloudBlogs, prev, initialBlogPosts));
       }, (err) => console.warn('Firestore blogs listener notice:', err));
 
       const casesCollection = collection(db, 'caseStudies');
@@ -297,20 +301,11 @@ export default function App() {
             where('published', '==', true),
             where('verifiedForPublication', '==', true)
           );
-      const unsubCases = onSnapshot(casesQuery, (snap) => {
-        if (!snap.empty) {
-          const cloudCases: LEDCaseStudy[] = [];
-          snap.forEach((d) => cloudCases.push({ id: d.id, ...d.data() } as LEDCaseStudy));
-          setCaseStudies((prev) => {
-            const merged = [...cloudCases];
-            prev.forEach((c) => {
-              if (!merged.some((m) => m.id === c.id)) {
-                merged.push(c);
-              }
-            });
-            return merged;
-          });
-        }
+      const unsubCases = onSnapshot(casesQuery, { includeMetadataChanges: true }, (snap) => {
+        // Offline, Firestore reports an empty or partial cached list: keep what the visitor already has.
+        if (snap.metadata.fromCache) return;
+        const cloudCases = snap.docs.map((d) => ({ ...d.data(), id: d.id } as LEDCaseStudy));
+        setCaseStudies((prev) => mergeCloudContent(cloudCases, prev, ledCaseStudies));
       }, (err) => console.warn('Firestore case studies listener notice:', err));
 
       unsubscribe = () => {
@@ -349,7 +344,11 @@ export default function App() {
     });
   };
 
-  const handleNavigate = (sectionId: string) => scrollToSection(sectionId);
+  const handleNavigate = (sectionId: string) => {
+    // Keep the section in the address, so it can be shared and Back returns to the previous one.
+    if (window.location.hash !== `#${sectionId}`) window.history.pushState(null, '', `#${sectionId}`);
+    scrollToSection(sectionId);
+  };
 
   const [submitInquiry] = useState(() => createRetrySafeSubmit<LEDInquiry>(SUBMIT_TIMEOUT_MS, 'Quote request'));
   const [submitRepair] = useState(() => createRetrySafeSubmit<MaintenanceRequest>(SUBMIT_TIMEOUT_MS, 'Repair request'));
@@ -503,18 +502,17 @@ export default function App() {
     handleNavigate('calculator');
   };
 
-  const handleSelectForRFQ = (seriesName: string) => {
-    setPrefilledSeries(seriesName);
+  const handleSelectForRFQ = (seriesName: string, choice: Omit<ProductChoice, 'series'> = {}) => {
+    const product = ledProducts.find(item => item.seriesName === seriesName);
+    setQuoteProduct({ series: seriesName, ...(product && { inStock: product.availability === 'in_stock' }), ...choice });
     handleNavigate('rfq');
   };
 
   const handleSelectPortfolioForCalc = (portfolio: PortfolioItem) => {
-    const dimensions = portfolio.screenSize.match(/(\d+(?:\.\d+)?)\s*m\b[^×]*×\s*(\d+(?:\.\d+)?)\s*m/i);
     const pitch = portfolio.pitch.match(/P\s*\d+(?:\.\d+)?/i)?.[0];
     setCalculatorSelection({
       series: portfolio.pitch,
-      widthM: dimensions ? Number(dimensions[1]) : undefined,
-      heightM: dimensions ? Number(dimensions[2]) : undefined,
+      ...readScreenSize(portfolio.screenSize),
       pitch
     });
     handleNavigate('calculator');
@@ -550,11 +548,12 @@ export default function App() {
         onOpenSearch={() => setIsSearchOpen(true)}
       />
 
-      <main className="flex-1 pt-[112px] sm:pt-[122px] relative z-1">
+      <main className="outline-none flex-1 pt-[112px] sm:pt-[122px] relative z-1">
         {/* Dominant Mobile-First Hero with Embedded Portfolios & Live Specs */}
         <Hero
           config={config}
           onExploreCalculator={() => handleNavigate('calculator')}
+          onRequestQuote={() => handleNavigate('rfq')}
           onSelectPortfolioForCalc={handleSelectPortfolioForCalc}
         />
 
@@ -572,7 +571,7 @@ export default function App() {
               setCalculatorSelection({ series, specId });
               handleNavigate('calculator');
             }}
-            onNavigateToRFQ={handleSelectForRFQ}
+            onNavigateToRFQ={(series, specId) => handleSelectForRFQ(series, { specId })}
           />
         </DeferredSection>
 
@@ -603,10 +602,7 @@ export default function App() {
               setCalculatorSelection({ series: pitch, widthM: w, heightM: h, pitch });
               handleNavigate('calculator');
             }}
-            onNavigateToRFQ={(details) => {
-              setPrefilledSeries(details);
-              handleNavigate('rfq');
-            }}
+            onNavigateToRFQ={handleSelectForRFQ}
           />
         </DeferredSection>
 
@@ -616,10 +612,7 @@ export default function App() {
               setCalculatorSelection({ series, specId });
               handleNavigate('calculator');
             }}
-            onNavigateToRFQ={(series) => {
-              setPrefilledSeries(series);
-              handleNavigate('rfq');
-            }}
+            onNavigateToRFQ={(series, specId) => handleSelectForRFQ(series, { specId })}
           />
         </DeferredSection>
 
@@ -633,11 +626,9 @@ export default function App() {
 
         <DeferredSection id="sector-journeys" minHeight={1340}>
           <LEDSectorJourneys
-            onSelectSectorForRFQ={(sectorName, specs) => {
-              setPrefilledSeries(`${sectorName} — ${specs}`);
-              handleNavigate('rfq');
-            }}
-            onSelectSectorForCalc={() => {
+            onSelectSectorForRFQ={(sectorName, specs) => handleSelectForRFQ(`${sectorName} — ${specs}`, readScreenSize(specs))}
+            onSelectSectorForCalc={(pitch, dimensions) => {
+              setCalculatorSelection({ series: pitch, pitch, ...readScreenSize(dimensions) });
               handleNavigate('calculator');
             }}
           />
@@ -648,7 +639,7 @@ export default function App() {
         </DeferredSection>
 
         <DeferredSection id="ar-visualizer" minHeight={1300}>
-          <LEDWallARVisualizer />
+          <LEDWallARVisualizer onRequestQuote={handleSelectForRFQ} />
         </DeferredSection>
 
         <DeferredSection id="venue-visualizer" minHeight={1300}>
@@ -656,10 +647,7 @@ export default function App() {
             onConfigureInCalculator={() => {
               handleNavigate('calculator');
             }}
-            onNavigateToRFQ={(details) => {
-              setPrefilledSeries(details);
-              handleNavigate('rfq');
-            }}
+            onNavigateToRFQ={(details) => handleSelectForRFQ(details)}
           />
         </DeferredSection>
 
@@ -689,7 +677,7 @@ export default function App() {
           <LEDRFQSection
             config={config}
             onCaptureInquiry={handleCaptureInquiry}
-            prefilledSeries={prefilledSeries}
+            productChoice={quoteProduct}
             prefill={quoteFormPrefill}
           />
         </DeferredSection>
@@ -741,6 +729,7 @@ export default function App() {
         <LegalComplianceModal
           isOpen={isLegalOpen}
           initialTab={legalInitialTab}
+          contactEmail={config.contactEmail}
           onClose={() => setIsLegalOpen(false)}
         />
       )}

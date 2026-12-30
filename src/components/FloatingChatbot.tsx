@@ -37,6 +37,14 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
   const panelRef = useRef<HTMLDivElement>(null);
   useDialog(panelRef, isOpen, () => setIsOpen(false), { modal: false });
 
+  // The launcher is removed while the panel is open, so give it focus back when it returns.
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const wasOpenRef = useRef(false);
+  useEffect(() => {
+    if (wasOpenRef.current && !isOpen) launcherRef.current?.focus({ preventScroll: true });
+    wasOpenRef.current = isOpen;
+  }, [isOpen]);
+
   // Show the full label near the top of the page; collapse to the round logo once the visitor
   // scrolls into the content so the launcher stops covering text in the bottom-right corner.
   const [compact, setCompact] = useState(false);
@@ -123,7 +131,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
       id: 'm1',
       sender: 'bot',
       text: getGreeting(activeLang),
-      timestamp: 'Just now',
+      timestamp: '',
       actionChips: getInitialChips(activeLang)
     }
   ]);
@@ -147,7 +155,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
           id: 'm1',
           sender: 'bot',
           text: getGreeting(newLang),
-          timestamp: 'Just now',
+          timestamp: '',
           actionChips: getInitialChips(newLang)
         }];
       }
@@ -170,7 +178,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
         id: `m-reset-${Date.now()}`,
         sender: 'bot',
         text: getGreeting(activeLang),
-        timestamp: 'Just now',
+        timestamp: '',
         actionChips: getInitialChips(activeLang)
       }
     ]);
@@ -189,6 +197,8 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
       window.open(chip.target, '_blank', 'noopener,noreferrer');
     } else if (chip.actionType === 'navigate') {
       scrollToSection(chip.target);
+      // On a phone the chat covers the section it just opened.
+      if (window.matchMedia('(max-width: 639px)').matches) setIsOpen(false);
     }
   };
 
@@ -365,9 +375,10 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
       {/* Floating Launcher Button */}
       {!isOpen && (
         <button
+          ref={launcherRef}
           onClick={() => setIsOpen(true)}
-          className="relative group p-0 bg-transparent border-0 cursor-pointer focus:outline-none"
-          aria-label={t.chatbot.openChat}
+          className="relative group p-0 bg-transparent border-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 rounded-2xl"
+          aria-label={`${t.chatbot.title} AI ${t.chatbot.subtitle} – ${t.chatbot.openChat}`}
         >
           {/* Button Surface */}
           <div
@@ -386,11 +397,11 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
               <div className="text-xs font-bold font-display flex items-center gap-1.5 leading-tight">
                 <span>{t.chatbot.title}</span>
                 <span className="text-[9px] px-1.5 py-0.2 rounded font-mono font-bold bg-cyan-500/20 text-cyan-600 dark:text-cyan-300">
-                  {(t.chatbot as Record<string, string>).badge || 'AI'}
+                  AI
                 </span>
               </div>
               <div className="text-[10px] text-slate-500 dark:text-slate-400 font-sans leading-tight">
-                {(t.chatbot as Record<string, string>).subtitle || 'Engineering Consultant'}
+                {t.chatbot.subtitle}
               </div>
             </div>
           </div>
@@ -402,7 +413,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
         <div
           ref={panelRef}
           role="dialog"
-          aria-label="DemaQ Bot chat"
+          aria-label={t.chatbot.title}
           tabIndex={-1}
           className={`outline-none fixed inset-x-3 bottom-3 sm:static sm:w-[420px] h-[580px] max-h-[88vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden border z-50 animate-in fade-in slide-in-from-bottom-4 duration-200 ${
             isLight
@@ -425,7 +436,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
                   <span>{t.chatbot?.title || 'Demaq Engineering Assistant'}</span>
                 </div>
                 <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
-                  {(t.chatbot as Record<string, string>).subtitle || 'Engineering Consultant'}
+                  {t.chatbot.subtitle}
                 </div>
               </div>
             </div>
@@ -450,6 +461,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
                   isLight ? 'hover:bg-slate-200' : 'hover:bg-slate-800'
                 }`}
                 title={t.chatbot.directWhatsApp}
+                aria-label={t.chatbot.directWhatsApp}
               >
                 <Phone className="w-3.5 h-3.5" />
               </a>
@@ -522,7 +534,7 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
                 </div>
 
                 <span className="text-[9px] text-slate-600 dark:text-slate-400 font-mono mt-1 px-1">
-                  {msg.timestamp}
+                  {msg.timestamp || t.chatbot.justNow}
                 </span>
 
                 {/* Quick Action Chips */}

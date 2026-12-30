@@ -3,7 +3,7 @@ import path from 'path';
 import { describe, expect, it } from 'vitest';
 import { buildRuleBasedProposal, normalizeModelProposal, parseArchitectInput, selectControllers } from './architect';
 import { CONTENT_IMAGES, getContentImage } from './content';
-import { buildContentSecurityPolicy, createRateLimiter } from './http';
+import { buildContentSecurityPolicy, clientKey, createRateLimiter } from './http';
 import { clampNumber, cleanText, extractJsonObject, sanitizeHistory, toLanguage } from './validation';
 import { generateWithFallback } from './gemini';
 
@@ -145,5 +145,17 @@ describe('Gemini model fallback', () => {
 
     const broken = { models: { generateContent: async () => { throw new Error('down'); } } };
     await expect(generateWithFallback(broken as never, { contents: 'hi' }, ['primary', 'lite'])).rejects.toThrow('down');
+  });
+});
+
+describe('rate limit key', () => {
+  it('treats one IPv6 /64 as one client and leaves IPv4 alone', () => {
+    expect(clientKey('2001:db8:1:2::1')).toBe(clientKey('2001:0db8:0001:0002:ffff:abcd:0:9'));
+    expect(clientKey('2001:db8:1:2::1')).not.toBe(clientKey('2001:db8:1:3::1'));
+    expect(clientKey('2001:db8::1')).toBe('2001:db8:0:0::/64');
+    expect(clientKey('::1')).toBe('0:0:0:0::/64');
+    expect(clientKey('203.0.113.7')).toBe('203.0.113.7');
+    expect(clientKey('::ffff:203.0.113.7')).toBe('203.0.113.7');
+    expect(clientKey(undefined)).toBe('unknown');
   });
 });

@@ -205,7 +205,7 @@ export const SECTOR_JOURNEYS: SectorJourney[] = [
 
 interface Props {
   onSelectSectorForRFQ?: (sectorName: string, specs: string) => void;
-  onSelectSectorForCalc?: (pitch: string, areaM2: number) => void;
+  onSelectSectorForCalc?: (pitch: string, dimensions: string) => void;
 }
 
 export const LEDSectorJourneys: React.FC<Props> = ({
@@ -438,7 +438,7 @@ export const LEDSectorJourneys: React.FC<Props> = ({
           </div>
 
           {/* Turnkey Quotation & Quick Actions */}
-          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row items-center justify-between gap-6">
             <div>
               <span className="text-xs font-mono text-slate-400 uppercase block">
                 {fill(S.quotationTitle, { dims: sector.turnkeyQuotation.sampleDimensions })}
@@ -451,22 +451,22 @@ export const LEDSectorJourneys: React.FC<Props> = ({
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+            <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
               <a
                 href={`https://wa.me/251942992799?text=${encodeURIComponent(
                   `Hello DemaQ, I would like to request an official turnkey quote for a ${sector.name} video wall (${sector.turnkeyQuotation.sampleDimensions}, ${sector.keySpecs.recommendedPitch}).`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 md:flex-none px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                className="flex-1 lg:flex-none px-4 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
               >
                 <span>{S.whatsapp}</span>
               </a>
 
               {onSelectSectorForCalc && (
                 <button
-                  onClick={() => onSelectSectorForCalc(sector.keySpecs.recommendedPitch, 24)}
-                  className={`flex-1 md:flex-none px-4 py-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                  onClick={() => onSelectSectorForCalc(sector.keySpecs.recommendedPitch, sector.turnkeyQuotation.sampleDimensions)}
+                  className={`flex-1 lg:flex-none px-4 py-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                     isLight
                       ? 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-300'
                       : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700'
@@ -480,7 +480,7 @@ export const LEDSectorJourneys: React.FC<Props> = ({
               {onSelectSectorForRFQ && (
                 <button
                   onClick={() => onSelectSectorForRFQ(sector.name, `${sector.keySpecs.recommendedPitch} - ${sector.turnkeyQuotation.sampleDimensions}`)}
-                  className="flex-1 md:flex-none px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer"
+                  className="flex-1 lg:flex-none px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-700 to-teal-700 hover:from-cyan-800 hover:to-teal-800 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                 >
                   <span>{fill(S.request, { name: view.shortTitle })}</span>
                   <ArrowRight className="w-3.5 h-3.5" />

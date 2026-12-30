@@ -44,7 +44,7 @@ export const ARCHITECT_OUTPUT_SHAPE = `Generate a JSON object with this exact sh
   "cabinets": number,
   "avgKw": number,
   "peakKw": number,
-  "breakerAmps": "string (e.g. 32A Single-Phase or 16A 3-Phase 380V/220V)",
+  "breakerAmps": "string (peak current worked out from peakKw, and that an electrician sizes the breaker)",
   "controller": "string (Controller recommendation matched to exact pixel count)",
   "controllerEcosystems": {
     "novastar": "string (e.g. NovaStar VX600 - 3.9M px, 6x Gigabit RJ45)",

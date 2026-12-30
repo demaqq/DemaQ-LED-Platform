@@ -18,6 +18,7 @@ import { syncMarketTrendsToFirestore } from '../services/realtimeSyncService';
 import { LazyImage } from './common/LazyImage';
 import { portfolioItems } from '../data/mockData';
 import { useSectionText } from '../i18n/sectionText';
+import { legalText } from '../i18n/sections/legal';
 import { heroText } from '../i18n/sections/hero';
 import { contentText } from '../i18n/sections/content';
 import { useDialog } from '../hooks/useDialog';
@@ -31,6 +32,7 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies, isA
   const { theme, t, language } = useApp();
   const isLight = theme === 'light';
   const ct = useSectionText(contentText);
+  const lt = useSectionText(legalText);
   const h = useSectionText(heroText);
   const [activeModalCase, setActiveModalCase] = useState<LEDCaseStudy | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -286,6 +288,7 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies, isA
           }`}>
             <button
               onClick={() => setActiveModalCase(null)}
+              aria-label={lt.close}
               className={`absolute top-4 right-4 p-2 rounded-lg cursor-pointer ${
                 isLight ? 'hover:bg-slate-100 text-slate-500' : 'hover:bg-slate-800 text-slate-400'
               }`}

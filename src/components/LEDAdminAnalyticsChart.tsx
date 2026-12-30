@@ -35,10 +35,12 @@ export const LEDAdminAnalyticsChart: React.FC<LEDAdminAnalyticsChartProps> = ({
   // for the last six calendar months (nothing is padded or invented).
   const allMonths = useMemo(() => {
     const now = new Date();
-    const monthKey = (value: string | undefined) => (typeof value === 'string' ? value.slice(0, 7) : '');
+    // Timestamps are saved in UTC; count them in the month they fell in on the admin's own clock.
+    const keyOf = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    const monthKey = (value: string | undefined) => (value ? keyOf(new Date(value)) : '');
     return Array.from({ length: 6 }, (_, index) => {
       const date = new Date(now.getFullYear(), now.getMonth() - 5 + index, 1);
-      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const key = keyOf(date);
       const inquiriesInMonth = inquiries.filter((inq) => monthKey(inq.timestamp) === key).length;
       const maintenanceInMonth = maintenanceRequests.filter((req) => monthKey(req.timestamp) === key).length;
       return {

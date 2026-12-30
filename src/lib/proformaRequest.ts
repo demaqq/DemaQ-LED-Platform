@@ -1,4 +1,4 @@
-import { blocksToSpan, buildingBlockMm, exactPitchMm, pitchCode, type LEDModuleSpec } from '../data/ledModules';
+import { COLOUR_ENGLISH, blocksToSpan, buildingBlockMm, exactPitchMm, isSignModule, moduleColour, pitchCode, type LEDModuleSpec } from '../data/ledModules';
 import type { LEDInquiry } from '../types';
 
 /** The company line. Telegram and WhatsApp both open a direct chat with this number. */
@@ -32,7 +32,7 @@ export function screenBuild(spec: LEDModuleSpec, widthM: number, heightM: number
 }
 
 export const moduleName = (spec: LEDModuleSpec) =>
-  `${pitchCode(spec)} ${spec.technology} ${spec.environment === 'outdoor' ? 'Outdoor' : 'Indoor'}`;
+  `${pitchCode(spec)} ${spec.technology} ${spec.environment === 'outdoor' ? 'Outdoor' : 'Indoor'}${isSignModule(spec) ? ` ${COLOUR_ENGLISH[moduleColour(spec)]} Sign` : ''}`;
 
 export interface ProformaRequest {
   spec: LEDModuleSpec;
@@ -92,9 +92,26 @@ export function proformaMessage(request: ProformaRequest, date: Date, { bold = f
   ].filter((part): part is string => part !== null).join('\n');
 }
 
+/** The stock category the quote form and Firestore rules use. */
+export const stockRequirement = (inStock: boolean): LEDInquiry['availabilityRequirement'] =>
+  inStock ? 'In-Stock Immediate (P2.5+)' : 'Custom Import by Order (<P2.5 / COB)';
+
 export type QuotePrefill = Pick<LEDInquiry,
   'clientName' | 'phone' | 'company' | 'projectLocation' | 'seriesInterest' | 'pixelPitch' |
   'availabilityRequirement' | 'dimensionsWidthM' | 'dimensionsHeightM' | 'details'>;
+
+/**
+ * Pitch and stock category for a quote that only names a product. The pitch is taken from the
+ * text ("P10 Outdoor SMD Module", "P2.6 / P3.9"), never guessed when the name has none.
+ */
+export function quoteSpecFromText(series: string): Pick<LEDInquiry, 'pixelPitch' | 'availabilityRequirement'> {
+  const pitches = [...new Set([...series.matchAll(/\bP\s?(\d+(?:\.\d+)?)/g)].map(match => match[1]))];
+  const imported = /\bCOB\b|\bXR\b/.test(series) || pitches.some(pitch => Number(pitch) < 2.5);
+  return {
+    pixelPitch: pitches.slice(0, 4).map(pitch => `P${pitch}`).join(' / ') || 'To be confirmed',
+    availabilityRequirement: stockRequirement(!imported)
+  };
+}
 
 /** The same request as values for the website's quote form. */
 export const quotePrefill = (request: ProformaRequest): QuotePrefill => ({
@@ -104,7 +121,7 @@ export const quotePrefill = (request: ProformaRequest): QuotePrefill => ({
   projectLocation: request.location.trim(),
   seriesInterest: `${moduleName(request.spec)} (${request.spec.ledPackage})`,
   pixelPitch: `P${exactPitchMm(request.spec)}`,
-  availabilityRequirement: request.inStock ? 'In-Stock Immediate (P2.5+)' : 'Custom Import by Order (<P2.5 / COB)',
+  availabilityRequirement: stockRequirement(request.inStock),
   dimensionsWidthM: request.widthM,
   dimensionsHeightM: request.heightM,
   details: [

@@ -76,7 +76,7 @@ export const LEDSolutionsSection: React.FC<LEDSolutionsSectionProps> = ({
 
                   <div className="absolute bottom-3 left-4 flex flex-wrap items-center gap-2">
                     <span className="text-xs font-mono text-cyan-300 px-2.5 py-0.5 bg-slate-950/85 backdrop-blur-md rounded-lg border border-slate-800">
-                      {fill(so.pitch, { pitch: sol.recommendedPitch })}
+                      {fill(so.pitch, { pitch: sol.recommendedPitch.replace(/\s*\([^)]*\)/, '') })}
                     </span>
                     <span className="text-[11px] font-mono text-emerald-300 px-2 py-0.5 bg-emerald-950/80 backdrop-blur-md rounded-lg border border-emerald-800">
                       {solutionText(sol).availabilityNote}

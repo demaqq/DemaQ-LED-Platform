@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Eye, Sliders, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { LED_MODULES, exactPitchMm, pitchCode } from '../data/ledModules';
+import { LED_MODULES, exactPitchMm, isSignModule, pitchCode } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 import { moduleText } from '../i18n/sections/modules';
 import { fill, useSectionText } from '../i18n/sectionText';
@@ -164,7 +164,7 @@ export const LEDProformaCurrencyMatrix: React.FC<Props> = ({ onTransferToRFQ }) 
               <select aria-label={p.pitchAria} value={spec.id} onChange={e => setSelectedSpecId(e.target.value)} className={`${field} cursor-pointer`}>
                 {PROFORMA_SPECS.map(item => (
                   <option key={item.id} value={item.id}>
-                    {pitchCode(item)} — {item.technology} · {mt.env[item.environment]} · {item.ledPackage} ({stock(item).availability === 'in_stock' ? p.inStock : p.customImport})
+                    {pitchCode(item)} — {item.technology} · {mt.env[item.environment]} · {item.ledPackage}{isSignModule(item) ? ` · ${mt.signModule}` : ''} ({stock(item).availability === 'in_stock' ? p.inStock : p.customImport})
                   </option>
                 ))}
               </select>

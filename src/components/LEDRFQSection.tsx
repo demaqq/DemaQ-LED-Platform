@@ -1,22 +1,38 @@
 import React, { useState } from 'react';
 import { LEDInquiry, SiteConfig } from '../types';
-import type { QuotePrefill } from '../lib/proformaRequest';
+import { quoteSpecFromText, stockRequirement, type QuotePrefill } from '../lib/proformaRequest';
+import { exactPitchMm, moduleById } from '../data/ledModules';
+import { useModuleStock } from '../hooks/useModuleStock';
 import { Mail, Phone, MapPin, Send, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { useSectionText } from '../i18n/sectionText';
 import { rfqText } from '../i18n/sections/forms';
 
+export interface ProductChoice {
+  series: string;
+  /** Catalog module, when the visitor picked an exact one. */
+  specId?: string;
+  /** Stock status of a product series that names no pitch. */
+  inStock?: boolean;
+  widthM?: number;
+  heightM?: number;
+}
+
+const DEFAULT_SIZE = { widthM: 4.8, heightM: 2.7 };
+
 interface LEDRFQSectionProps {
   config: SiteConfig;
   onCaptureInquiry: (inquiry: Omit<LEDInquiry, 'id' | 'timestamp' | 'status'>) => Promise<void>;
-  prefilledSeries?: string;
+  /** The product a "Request a quote" button was pressed for, new on every press. */
+  productChoice?: ProductChoice;
   /** A complete request handed over from the proforma builder. */
   prefill?: QuotePrefill;
 }
 
-export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureInquiry, prefilledSeries, prefill }) => {
+export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureInquiry, productChoice, prefill }) => {
   const { theme, t } = useApp();
   const r = useSectionText(rfqText);
+  const stock = useModuleStock();
   const isLight = theme === 'light';
 
   const [clientName, setClientName] = useState('');
@@ -24,11 +40,9 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [application] = useState('Commercial Retail / Houses of Worship');
-  const [seriesInterest, setSeriesInterest] = useState(prefilledSeries || 'DEMAQ Shield-GOB Commercial Series');
-  const [pixelPitch, setPixelPitch] = useState('P2.5');
-  const [availabilityRequirement, setAvailabilityRequirement] = useState<LEDInquiry['availabilityRequirement']>('In-Stock Immediate (P2.5+)');
-  const [widthM, setWidthM] = useState<number>(4.8);
-  const [heightM, setHeightM] = useState<number>(2.7);
+  const [seriesInterest, setSeriesInterest] = useState(productChoice?.series || 'DEMAQ Shield-GOB Commercial Series');
+  const [widthM, setWidthM] = useState<number>(productChoice?.widthM ?? DEFAULT_SIZE.widthM);
+  const [heightM, setHeightM] = useState<number>(productChoice?.heightM ?? DEFAULT_SIZE.heightM);
   const [installationType, setInstallationType] = useState<LEDInquiry['installationType']>('Wall Mounted');
   const [projectLocation, setProjectLocation] = useState('');
   const [budgetRange] = useState('Official Quotation upon Request');
@@ -38,19 +52,22 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
   const [submitError, setSubmitError] = useState<string | null>(null);
 
 
-
+  // A new object arrives on every "Request a quote" click, so picking the same product again works too.
   React.useEffect(() => {
-    if (prefilledSeries) {
-      setSeriesInterest(prefilledSeries);
-      if (prefilledSeries.includes('COB') || prefilledSeries.includes('XR') || prefilledSeries.includes('Nova')) {
-        setAvailabilityRequirement('Custom Import by Order (<P2.5 / COB)');
-        setPixelPitch('P1.25');
-      } else {
-        setAvailabilityRequirement('In-Stock Immediate (P2.5+)');
-        setPixelPitch('P2.5');
-      }
+    if (!productChoice) return;
+    setSeriesInterest(productChoice.series.slice(0, 160));
+    if (productChoice.widthM && productChoice.heightM) {
+      setWidthM(productChoice.widthM);
+      setHeightM(productChoice.heightM);
+    } else if (prefill && widthM === prefill.dimensionsWidthM && heightM === prefill.dimensionsHeightM) {
+      // The size came from an earlier proforma for another screen.
+      setWidthM(DEFAULT_SIZE.widthM);
+      setHeightM(DEFAULT_SIZE.heightM);
     }
-  }, [prefilledSeries]);
+    if (prefill && details === prefill.details) setDetails('');
+    setSubmitted(false);
+    setSubmitError(null);
+  }, [productChoice]);
 
   React.useEffect(() => {
     if (!prefill) return;
@@ -59,8 +76,6 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
     setCompany(prefill.company);
     setProjectLocation(prefill.projectLocation);
     setSeriesInterest(prefill.seriesInterest);
-    setPixelPitch(prefill.pixelPitch);
-    setAvailabilityRequirement(prefill.availabilityRequirement);
     setWidthM(prefill.dimensionsWidthM);
     setHeightM(prefill.dimensionsHeightM);
     setDetails(prefill.details);
@@ -77,6 +92,15 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
       return;
     }
 
+    // Use the exact module when it is known; otherwise read the pitch from the platform field.
+    const chosen = productChoice && productChoice.series.slice(0, 160) === seriesInterest ? productChoice : undefined;
+    const chosenSpec = chosen?.specId ? moduleById(chosen.specId) : undefined;
+    const { pixelPitch, availabilityRequirement } = chosenSpec
+      ? { pixelPitch: `P${exactPitchMm(chosenSpec)}`, availabilityRequirement: stockRequirement(stock(chosenSpec).availability === 'in_stock') }
+      : prefill && prefill.seriesInterest === seriesInterest
+      ? prefill
+      : { ...quoteSpecFromText(seriesInterest), ...(chosen?.inStock !== undefined && { availabilityRequirement: stockRequirement(chosen.inStock) }) };
+
     setIsSubmitting(true);
     setSubmitError(null);
     try {
@@ -92,9 +116,9 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
         dimensionsWidthM: widthM,
         dimensionsHeightM: heightM,
         installationType,
-        projectLocation: (projectLocation.trim() || 'Addis Ababa').slice(0, 200),
+        projectLocation: projectLocation.trim().slice(0, 200),
         budgetRange,
-        details: (details.trim() || `Quotation for ${widthM}m x ${heightM}m ${seriesInterest.trim()} (${pixelPitch}). Installation Site: ${projectLocation.trim() || 'Addis Ababa'}. Mount: ${installationType}. Requirement: ${availabilityRequirement}.`).slice(0, 4000)
+        details: (details.trim() || `Quotation for ${widthM}m x ${heightM}m ${seriesInterest.trim()} (${pixelPitch}). Installation Site: ${projectLocation.trim()}. Mount: ${installationType}. Requirement: ${availabilityRequirement}.`).slice(0, 4000)
       });
       setSubmitted(true);
     } catch (error) {
@@ -259,6 +283,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       required
                       value={phone}
                       maxLength={40}
+                      pattern=".*[0-9].*"
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+251 9..."
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${
@@ -298,6 +323,7 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
                       required
                       value={projectLocation}
                       maxLength={200}
+                      pattern=".*\S.*"
                       onChange={(e) => setProjectLocation(e.target.value)}
                       placeholder={r.venuePlaceholder}
                       className={`w-full px-3.5 py-2.5 text-xs rounded-xl border focus:outline-none transition-colors ${

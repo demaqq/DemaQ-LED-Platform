@@ -209,6 +209,9 @@ export const rfqText = defineSectionText({
 
 export const maintenanceFormText = defineSectionText({
   en: {
+    pitchLabel: 'Pixel pitch, if you know it',
+    locationPlaceholder: 'e.g. Piassa, Hawassa',
+    removePhoto: 'Remove photo',
     tag: 'Diagnostic & Field Engineering Service',
     sizeError: 'Choose an image smaller than 500 KB so it can be attached to your request.',
     readError: 'We could not read that image. Please choose another file.',
@@ -227,6 +230,9 @@ export const maintenanceFormText = defineSectionText({
     submitAnother: 'Submit Another Ticket'
   },
   am: {
+    pitchLabel: 'የፒክስል ርቀት (ካወቁት)',
+    locationPlaceholder: 'ለምሳሌ ፒያሳ፣ ሐዋሳ',
+    removePhoto: 'ፎቶውን አስወግድ',
     tag: 'የምርመራ እና የመስክ ምህንድስና አገልግሎት',
     sizeError: 'ከጥያቄዎ ጋር እንዲያያዝ ከ500 KB ያነሰ ምስል ይምረጡ።',
     readError: 'ያንን ምስል ማንበብ አልቻልንም። እባክዎ ሌላ ፋይል ይምረጡ።',
@@ -245,6 +251,9 @@ export const maintenanceFormText = defineSectionText({
     submitAnother: 'ሌላ ትኬት ያስገቡ'
   },
   om: {
+    pitchLabel: 'Pixel pitch, yoo beekte',
+    locationPlaceholder: 'fkn. Piyaasaa, Hawaasaa',
+    removePhoto: 'Suuraa haqi',
     tag: 'Tajaajila qorannoo fi injinariingii dirree',
     sizeError: 'Gaaffii keetti akka maxxanu suuraa 500 KB gadi ta’e filadhu.',
     readError: 'Suuraa sana dubbisuu hin dandeenye. Maaloo faayilii biraa filadhu.',
@@ -263,6 +272,9 @@ export const maintenanceFormText = defineSectionText({
     submitAnother: 'Tikeetii biraa ergi'
   },
   ti: {
+    pitchLabel: 'ፒክስል ፒች (እንተ ፈሊጥኩምዎ)',
+    locationPlaceholder: 'ንኣብነት ፒያሳ፣ ሃዋሳ',
+    removePhoto: 'ስእሊ ኣውጽእ',
     tag: 'ኣገልግሎት መርመራን ምህንድስና መስክን',
     sizeError: 'ምስ ሕቶኹም ክተሓሓዝ ካብ 500 KB ዝነኣሰ ስእሊ ምረጹ።',
     readError: 'ነቲ ስእሊ ከነንብቦ ኣይከኣልናን። በጃኹም ካልእ ፋይል ምረጹ።',
@@ -281,6 +293,9 @@ export const maintenanceFormText = defineSectionText({
     submitAnother: 'ካልእ ቲኬት ስደዱ'
   },
   so: {
+    pitchLabel: 'Pixel pitch, haddii aad taqaan',
+    locationPlaceholder: 'tusaale Piassa, Hawassa',
+    removePhoto: 'Ka saar sawirka',
     tag: 'Adeegga baaritaanka iyo injineeriyada goobta',
     sizeError: 'Dooro sawir ka yar 500 KB si loogu lifaaqo codsigaaga.',
     readError: 'Ma akhriyi karin sawirkaas. Fadlan dooro fayl kale.',
