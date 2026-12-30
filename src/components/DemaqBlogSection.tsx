@@ -25,6 +25,7 @@ import { legalText } from '../i18n/sections/legal';
 import { contentText } from '../i18n/sections/content';
 import { ScrollStrip } from './common/ScrollStrip';
 import { useDialog } from '../hooks/useDialog';
+import { isPublicContent } from '../lib/publishedSync';
 
 // Helper to render markdown links [text](url) and bold text within article bodies
 const renderFormattedContent = (content: string) => {
@@ -82,11 +83,7 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
   const [isRefreshingLive, setIsRefreshingLive] = useState(false);
   const [liveRefreshNotice, setLiveRefreshNotice] = useState<string | null>(null);
   const visiblePosts = useMemo(
-    () => isAdmin ? posts : posts.filter(post =>
-      post.published === true &&
-      post.verifiedForPublication === true &&
-      (!post.automated || post.grounded === true)
-    ),
+    () => isAdmin ? posts : posts.filter(isPublicContent),
     [isAdmin, posts]
   );
 

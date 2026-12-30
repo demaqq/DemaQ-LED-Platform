@@ -22,6 +22,7 @@ import { legalText } from '../i18n/sections/legal';
 import { heroText } from '../i18n/sections/hero';
 import { contentText } from '../i18n/sections/content';
 import { useDialog } from '../hooks/useDialog';
+import { isPublicContent } from '../lib/publishedSync';
 
 interface LEDCaseStudiesProps {
   caseStudies: LEDCaseStudy[];
@@ -39,13 +40,7 @@ export const LEDCaseStudies: React.FC<LEDCaseStudiesProps> = ({ caseStudies, isA
   useDialog(dialogRef, activeModalCase !== null, () => setActiveModalCase(null));
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
-  const visibleCaseStudies = caseStudies.filter(study =>
-    isAdmin || (
-      study.published === true &&
-      study.verifiedForPublication === true &&
-      (!study.automated || study.grounded === true)
-    )
-  );
+  const visibleCaseStudies = isAdmin ? caseStudies : caseStudies.filter(isPublicContent);
 
   const handleSyncBenchmarks = async () => {
     setIsSyncing(true);

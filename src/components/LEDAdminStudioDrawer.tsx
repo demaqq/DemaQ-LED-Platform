@@ -67,6 +67,7 @@ import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import { useDialog } from '../hooks/useDialog';
 import { copyText } from '../lib/clipboard';
 import { customerWhatsappLink } from '../lib/proformaRequest';
+import { isPublicContent } from '../lib/publishedSync';
 
 const LEDAdminAnalyticsChart = lazy(() =>
   import('./LEDAdminAnalyticsChart').then(m => ({ default: m.LEDAdminAnalyticsChart }))
@@ -892,9 +893,9 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   const totalInquiries = inquiries.length;
   const newInquiries = inquiries.filter(i => i.status === 'new').length;
   const urgentTickets = maintenanceRequests.filter(m => m.urgency.includes('Emergency') || m.urgency.includes('Urgent')).length;
-  const isLive = (item: { published?: boolean; verifiedForPublication?: boolean }) => item.published === true && item.verifiedForPublication === true;
-  const publishedBlogCount = blogPosts.filter(isLive).length;
-  const publishedCaseCount = caseStudies.filter(isLive).length;
+  // Counts what visitors actually see (an AI draft without search sources stays hidden even when published).
+  const publishedBlogCount = blogPosts.filter(isPublicContent).length;
+  const publishedCaseCount = caseStudies.filter(isPublicContent).length;
 
   // Proforma Calculations for active inquiry
   const getProformaDetails = (inq: LEDInquiry) => {

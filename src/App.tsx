@@ -53,7 +53,7 @@ import type { ProductChoice } from './components/LEDRFQSection';
 import { scrollToSection } from './lib/sectionNavigation';
 import { whenIdle } from './lib/idle';
 import { safeStorage } from './lib/safeStorage';
-import { mergeCloudContent, storableContent } from './lib/publishedSync';
+import { isPublicContent, mergeCloudContent, storableContent } from './lib/publishedSync';
 
 // Firebase (~170 KB) is not needed for first paint; load it once the browser is idle.
 let firebaseModule: Promise<typeof import('./lib/firebase')> | undefined;
@@ -133,11 +133,9 @@ export default function App() {
 
   // Published, verified content the chatbot may mention.
   const publishedContent = useMemo<PublishedContent>(() => {
-    const isPublic = (item: { published?: boolean; verifiedForPublication?: boolean; automated?: boolean; grounded?: boolean }) =>
-      item.published === true && item.verifiedForPublication === true && (!item.automated || item.grounded === true);
     return {
-      blogs: blogPosts.filter(isPublic).map(p => ({ title: p.title, excerpt: p.excerpt, category: p.category, date: p.date })),
-      caseStudies: caseStudies.filter(isPublic).map(c => ({ projectName: c.projectName, client: c.client, location: c.location, pitch: c.pitch, screenDimensions: c.screenDimensions }))
+      blogs: blogPosts.filter(isPublicContent).map(p => ({ title: p.title, excerpt: p.excerpt, category: p.category, date: p.date })),
+      caseStudies: caseStudies.filter(isPublicContent).map(c => ({ projectName: c.projectName, client: c.client, location: c.location, pitch: c.pitch, screenDimensions: c.screenDimensions }))
     };
   }, [blogPosts, caseStudies]);
 
