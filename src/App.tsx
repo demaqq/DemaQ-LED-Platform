@@ -51,6 +51,7 @@ import { isAdminUser } from './lib/adminAccess';
 import { DeferredSection, IdleMount } from './components/common/DeferredSection';
 import type { ProductChoice } from './components/LEDRFQSection';
 import { scrollToSection } from './lib/sectionNavigation';
+import { parseRoutePath } from './lib/seo';
 import { whenIdle } from './lib/idle';
 import { safeStorage } from './lib/safeStorage';
 import { isPublicContent, mergeCloudContent, storableContent } from './lib/publishedSync';
@@ -217,6 +218,9 @@ export default function App() {
     };
 
     checkHash();
+    // Search pages such as /products open at their section.
+    const routeSection = parseRoutePath(window.location.pathname)?.sectionId;
+    if (!window.location.hash && routeSection) scrollToSection(routeSection);
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('hashchange', checkHash);
     return () => {

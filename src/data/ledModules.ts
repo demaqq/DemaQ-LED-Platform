@@ -1,4 +1,4 @@
-import type { AvailabilityStatus } from '../types';
+import type { AvailabilityStatus } from '../types.ts';
 
 /**
  * Single source of truth for LED module and cabinet specifications (P1.2 – P10).
