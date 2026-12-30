@@ -149,7 +149,6 @@ export default function App() {
     return initialAlertSettings;
   });
 
-
   // UI Modals & Active Toast
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [adminInitialTab, setAdminInitialTab] = useState<'overview' | 'automation'>('overview');
