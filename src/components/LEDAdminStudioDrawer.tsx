@@ -842,6 +842,11 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     setImage: (url: string) => void,
   ) => {
     if (!file) return;
+    // Storage rules take only these types; say so instead of a generic "upload failed".
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setAutoErrorNotice('Choose a PNG, JPEG or WebP image.');
+      return;
+    }
     if (file.size > 4 * 1024 * 1024) {
       setAutoErrorNotice('Choose an image smaller than 4 MB.');
       return;
