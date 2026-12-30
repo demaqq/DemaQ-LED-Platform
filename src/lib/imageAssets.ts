@@ -55,10 +55,3 @@ export function resolveImageSrcSet(src: string): string | undefined {
   if (!stem || !variants?.length || !imagesByStem.has(stem)) return undefined;
   return [...variants.map(v => `${v.url} ${v.width}w`), `${imagesByStem.get(stem)} ${ORIGINAL_WIDTH}w`].join(', ');
 }
-
-/** The smallest generated variant at least `minWidth` wide (for thumbnails), else the original. */
-export function resolveImageVariant(src: string, minWidth: number): string {
-  const stem = bundledStem(src);
-  const variant = stem ? variantsByStem.get(stem)?.find(v => v.width >= minWidth) : undefined;
-  return variant?.url ?? resolveImageSrc(src);
-}
