@@ -9,9 +9,10 @@ import { createRetrySafeSubmit } from './lib/retrySafeSubmit';
 import type { PublishedContent } from './data/siteKnowledge';
 import {
   SiteConfig, LEDInquiry, MaintenanceRequest, PortfolioItem,
-  BlogPost, LEDCaseStudy, AdminAlertSettings, AlertNotification
+  BlogPost, LEDCaseStudy, AdminAlertSettings
 } from './types';
 import type { QuotePrefill } from './lib/proformaRequest';
+import { contactFromProfile, type QuoteContact } from './lib/profileSave';
 import {
   initialSiteConfig, ledProducts, ledSolutions, ledCaseStudies,
   blogPosts as initialBlogPosts,
@@ -50,9 +51,10 @@ import { isAdminUser } from './lib/adminAccess';
 import { DeferredSection, IdleMount } from './components/common/DeferredSection';
 import type { ProductChoice } from './components/LEDRFQSection';
 import { scrollToSection } from './lib/sectionNavigation';
+import { parseRoutePath } from './lib/seo';
 import { whenIdle } from './lib/idle';
 import { safeStorage } from './lib/safeStorage';
-import { mergeCloudContent, storableContent } from './lib/publishedSync';
+import { isPublicContent, mergeCloudContent, storableContent } from './lib/publishedSync';
 
 // Firebase (~170 KB) is not needed for first paint; load it once the browser is idle.
 let firebaseModule: Promise<typeof import('./lib/firebase')> | undefined;
@@ -132,11 +134,9 @@ export default function App() {
 
   // Published, verified content the chatbot may mention.
   const publishedContent = useMemo<PublishedContent>(() => {
-    const isPublic = (item: { published?: boolean; verifiedForPublication?: boolean; automated?: boolean; grounded?: boolean }) =>
-      item.published === true && item.verifiedForPublication === true && (!item.automated || item.grounded === true);
     return {
-      blogs: blogPosts.filter(isPublic).map(p => ({ title: p.title, excerpt: p.excerpt, category: p.category, date: p.date })),
-      caseStudies: caseStudies.filter(isPublic).map(c => ({ projectName: c.projectName, client: c.client, location: c.location, pitch: c.pitch, screenDimensions: c.screenDimensions }))
+      blogs: blogPosts.filter(isPublicContent).map(p => ({ title: p.title, excerpt: p.excerpt, category: p.category, date: p.date })),
+      caseStudies: caseStudies.filter(isPublicContent).map(c => ({ projectName: c.projectName, client: c.client, location: c.location, pitch: c.pitch, screenDimensions: c.screenDimensions }))
     };
   }, [blogPosts, caseStudies]);
 
@@ -147,15 +147,6 @@ export default function App() {
       try { return JSON.parse(saved); } catch (e) { /* fallback */ }
     }
     return initialAlertSettings;
-  });
-
-  // 7. Alert Logs State
-  const [alertLogs, setAlertLogs] = useState<AlertNotification[]>(() => {
-    const saved = safeStorage.getItem('demaq_alert_logs_v4');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) { /* fallback */ }
-    }
-    return [];
   });
 
   // UI Modals & Active Toast
@@ -177,6 +168,7 @@ export default function App() {
 
   const [quoteProduct, setQuoteProduct] = useState<ProductChoice>();
   const [quoteFormPrefill, setQuoteFormPrefill] = useState<QuotePrefill>();
+  const [quoteContact, setQuoteContact] = useState<QuoteContact | null>(null);
   const [isLegalOpen, setIsLegalOpen] = useState(false);
   const [legalInitialTab, setLegalInitialTab] = useState<LegalTab>('privacy');
   const [activeToastAlert, setActiveToastAlert] = useState<{
@@ -217,6 +209,9 @@ export default function App() {
     };
 
     checkHash();
+    // Search pages such as /products open at their section.
+    const routeSection = parseRoutePath(window.location.pathname)?.sectionId;
+    if (!window.location.hash && routeSection) scrollToSection(routeSection);
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('hashchange', checkHash);
     return () => {
@@ -268,9 +263,8 @@ export default function App() {
     safeStorage.setItem('demaq_alert_settings_v3', JSON.stringify(alertSettings));
   }, [alertSettings]);
 
-  useEffect(() => {
-    safeStorage.setItem('demaq_alert_logs_v4', JSON.stringify(alertLogs));
-  }, [alertLogs]);
+  // Nothing sends alerts, so there is no dispatch log; drop entries older builds may have left behind.
+  useEffect(() => { safeStorage.removeItem('demaq_alert_logs_v4'); }, []);
 
   // Real-time Firestore Sync Listeners
   useEffect(() => {
@@ -679,6 +673,7 @@ export default function App() {
             onCaptureInquiry={handleCaptureInquiry}
             productChoice={quoteProduct}
             prefill={quoteFormPrefill}
+            contact={quoteContact}
           />
         </DeferredSection>
       </main>
@@ -717,7 +712,11 @@ export default function App() {
           onClose={() => setIsPortalOpen(false)}
           inquiries={inquiries}
           maintenanceRequests={maintenanceRequests}
-          onNavigateToRFQ={() => handleNavigate('rfq')}
+          onNavigateToRFQ={() => {
+            // "Fast RFQ": carry the saved profile's contact details into the empty quote form boxes.
+            setQuoteContact(contactFromProfile(safeStorage.getItem('demaq_client_profile_v1')));
+            handleNavigate('rfq');
+          }}
           onRequestNewMaintenance={handleCaptureMaintenanceRequest}
         />
       )}
@@ -804,9 +803,7 @@ export default function App() {
           onDeleteCaseStudy={handleDeleteCaseStudy}
           alertSettings={alertSettings}
           onUpdateAlertSettings={setAlertSettings}
-          alertLogs={alertLogs}
           onTriggerTestAlert={handleTriggerTestAlert}
-          onClearAlertLogs={() => setAlertLogs([])}
         />
       )}
       </Suspense>

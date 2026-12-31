@@ -194,7 +194,8 @@ export const FloatingChatbot: React.FC<FloatingChatbotProps> = ({ config, publis
     if (chip.actionType === 'prompt') {
       handleSend(chip.target);
     } else if (chip.actionType === 'external') {
-      window.open(chip.target, '_blank', 'noopener,noreferrer');
+      // Chips arrive from /api/chat; only open plain https links.
+      if (/^https:\/\//i.test(chip.target)) window.open(chip.target, '_blank', 'noopener,noreferrer');
     } else if (chip.actionType === 'navigate') {
       scrollToSection(chip.target);
       // On a phone the chat covers the section it just opened.

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { LEDInquiry, SiteConfig } from '../types';
 import { quoteSpecFromText, stockRequirement, type QuotePrefill } from '../lib/proformaRequest';
+import type { QuoteContact } from '../lib/profileSave';
 import { exactPitchMm, moduleById } from '../data/ledModules';
 import { useModuleStock } from '../hooks/useModuleStock';
 import { Mail, Phone, MapPin, Send, Check } from 'lucide-react';
@@ -27,9 +28,11 @@ interface LEDRFQSectionProps {
   productChoice?: ProductChoice;
   /** A complete request handed over from the proforma builder. */
   prefill?: QuotePrefill;
+  /** Contact details from the client portal profile; they only fill boxes the visitor left empty. */
+  contact?: QuoteContact | null;
 }
 
-export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureInquiry, productChoice, prefill }) => {
+export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureInquiry, productChoice, prefill, contact }) => {
   const { theme, t } = useApp();
   const r = useSectionText(rfqText);
   const stock = useModuleStock();
@@ -82,6 +85,17 @@ export const LEDRFQSection: React.FC<LEDRFQSectionProps> = ({ config, onCaptureI
     setSubmitted(false);
     setSubmitError(null);
   }, [prefill]);
+
+  React.useEffect(() => {
+    if (!contact) return;
+    const fill = (value: string) => (current: string) => (current.trim() ? current : value);
+    setClientName(fill(contact.clientName));
+    setCompany(fill(contact.company));
+    setPhone(fill(contact.phone));
+    setEmail(fill(contact.email));
+    setProjectLocation(fill(contact.projectLocation));
+    setSubmitted(false);
+  }, [contact]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

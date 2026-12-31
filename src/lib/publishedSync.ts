@@ -2,9 +2,13 @@ interface ContentItem {
   id: string;
   published?: boolean;
   verifiedForPublication?: boolean;
+  automated?: boolean;
+  grounded?: boolean;
 }
 
-const isPublic = (item: ContentItem) => item.published === true && item.verifiedForPublication === true;
+/** What visitors may see: published, verified by an admin and, for AI drafts, backed by search sources. */
+export const isPublicContent = (item: Omit<ContentItem, 'id'>): boolean =>
+  item.published === true && item.verifiedForPublication === true && (!item.automated || item.grounded === true);
 
 /**
  * Firestore holds the full list, so an article missing from it was deleted or unpublished and must go.
@@ -19,7 +23,7 @@ export function mergeCloudContent<T extends ContentItem>(cloud: T[], previous: T
 /** What may be kept in this browser: public articles and the untouched starter drafts, never an admin's own drafts. */
 export function storableContent<T extends ContentItem>(items: T[], starters: readonly T[]): T[] {
   return items.flatMap(item => {
-    if (isPublic(item)) return [item];
+    if (isPublicContent(item)) return [item];
     const starter = starters.find(entry => entry.id === item.id);
     return starter ? [starter] : [];
   });

@@ -2,8 +2,8 @@ import {
   LEDProduct, LEDSolution, LEDCaseStudy,
   SiteConfig, PortfolioItem, BlogPost,
   AdminAlertSettings
-} from '../types';
-import { CABINET_FORMATS, exactPitchMm, moduleById, pitchCode } from './ledModules';
+} from '../types.ts';
+import { CABINET_FORMATS, exactPitchMm, moduleById, pitchCode } from './ledModules.ts';
 
 /** Spec fields of a product series, read from the module catalog so every tool quotes the same figures. */
 const fromCatalog = (moduleIds: readonly string[]) => {

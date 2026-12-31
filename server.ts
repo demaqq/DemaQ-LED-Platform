@@ -18,6 +18,7 @@ import { generateWithFallback as generateWithModels } from './server/gemini';
 import { ARCHITECT_OUTPUT_SHAPE, BLOG_SYSTEM_INSTRUCTION, buildChatSystemInstruction } from './server/prompts';
 import { createPublishedContentCache, fetchPublishedContent } from './server/publishedContent';
 import { caseNotesPrompt, normalizeCaseNotesDraft } from './server/caseNotes';
+import { parseRoutePath } from './src/lib/seo';
 
 dotenv.config({ quiet: true });
 
@@ -75,6 +76,7 @@ app.use(compression({
 app.use('/api', express.json({ limit: '64kb' }));
 app.use('/api', (_req, res, next) => {
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex');
   next();
 });
 
@@ -575,6 +577,8 @@ async function mountFrontend() {
     }));
     app.use(express.static(distPath, {
       index: false,
+      // Folders such as /am/products hold a search page; the route handler below sends it.
+      redirect: false,
       setHeaders: (res, filePath) => {
         res.setHeader('Cache-Control', filePath.endsWith('.html') ? 'no-cache' : 'public, max-age=3600');
       }
@@ -585,9 +589,24 @@ async function mountFrontend() {
         res.status(404).type('text/plain').send('Not found');
         return;
       }
-      // The site is one page, so any other address shows it but tells search engines it does not exist.
-      if (req.path !== '/') res.status(404);
+      // The portal and admin open over the page from ?portal=true / ?admin=true: keep those out of search.
+      if ('admin' in req.query || 'portal' in req.query) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       res.setHeader('Cache-Control', 'no-cache');
+      const route = parseRoutePath(req.path);
+      if (route && route.canonicalPath !== req.path) {
+        // /products/ and /en/products are the same page as /products.
+        const query = req.originalUrl.indexOf('?');
+        res.redirect(301, route.canonicalPath + (query === -1 ? '' : req.originalUrl.slice(query)));
+        return;
+      }
+      if (route) {
+        // Each search page (/products, /am/products, ...) has its own built HTML with its title and language.
+        const file = route.canonicalPath === '/' ? 'index.html' : path.join(route.canonicalPath.slice(1), 'index.html');
+        res.sendFile(path.join(distPath, file));
+        return;
+      }
+      // Any other address shows the page but tells search engines it does not exist.
+      res.status(404).setHeader('X-Robots-Tag', 'noindex');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   };

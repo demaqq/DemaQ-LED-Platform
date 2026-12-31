@@ -46,6 +46,9 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://localhost:8080/api/health && break; sleep 1; done
           curl -fsS http://localhost:8080/api/health | grep -q '"status":"ok"'
           curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
+          curl -fsS http://localhost:8080/am/products | grep -q '<html lang="am"'
+          curl -fsS http://localhost:8080/sitemap.xml | grep -q 'hreflang="x-default"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/not-a-page)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/does-not-exist)" = 404
           curl -fsS -X POST http://localhost:8080/api/ai-architect -H 'content-type: application/json' -d '{"closestAudienceDist":4}' | grep -q '"proposal"'
       - name: Container logs

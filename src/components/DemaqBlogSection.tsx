@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { blogPosts as defaultBlogPosts } from '../data/mockData';
 import { BlogPost } from '../types';
 import {
@@ -25,6 +25,8 @@ import { legalText } from '../i18n/sections/legal';
 import { contentText } from '../i18n/sections/content';
 import { ScrollStrip } from './common/ScrollStrip';
 import { useDialog } from '../hooks/useDialog';
+import { isPublicContent } from '../lib/publishedSync';
+import { blogStructuredData, setStructuredDataScript } from '../lib/seo';
 
 // Helper to render markdown links [text](url) and bold text within article bodies
 const renderFormattedContent = (content: string) => {
@@ -82,13 +84,15 @@ export const DemaqBlogSection: React.FC<DemaqBlogSectionProps> = ({ posts = defa
   const [isRefreshingLive, setIsRefreshingLive] = useState(false);
   const [liveRefreshNotice, setLiveRefreshNotice] = useState<string | null>(null);
   const visiblePosts = useMemo(
-    () => isAdmin ? posts : posts.filter(post =>
-      post.published === true &&
-      post.verifiedForPublication === true &&
-      (!post.automated || post.grounded === true)
-    ),
+    () => isAdmin ? posts : posts.filter(isPublicContent),
     [isAdmin, posts]
   );
+
+  // Search engines read the published articles from Blog / BlogPosting data (never admin drafts).
+  useEffect(() => {
+    setStructuredDataScript('demaq-blog-jsonld', blogStructuredData(posts.filter(isPublicContent), resolveImageSrc));
+    return () => setStructuredDataScript('demaq-blog-jsonld', null);
+  }, [posts]);
 
   // Extract unique categories plus standard ones
   const categories = useMemo(() => {

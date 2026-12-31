@@ -6,7 +6,6 @@ import {
   BlogPost,
   LEDCaseStudy,
   AdminAlertSettings,
-  AlertNotification,
   BlogCategory
 } from '../types';
 import {
@@ -66,6 +65,8 @@ import { AdminCommandBar, type CommandResult } from './AdminCommandBar';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import { useDialog } from '../hooks/useDialog';
 import { copyText } from '../lib/clipboard';
+import { customerWhatsappLink } from '../lib/proformaRequest';
+import { isPublicContent } from '../lib/publishedSync';
 
 const LEDAdminAnalyticsChart = lazy(() =>
   import('./LEDAdminAnalyticsChart').then(m => ({ default: m.LEDAdminAnalyticsChart }))
@@ -93,9 +94,7 @@ interface LEDAdminStudioDrawerProps {
   onDeleteCaseStudy: (id: string) => void;
   alertSettings: AdminAlertSettings;
   onUpdateAlertSettings: (settings: AdminAlertSettings) => void;
-  alertLogs: AlertNotification[];
   onTriggerTestAlert: (channel: 'All' | 'SMS' | 'WhatsApp' | 'Email') => void;
-  onClearAlertLogs: () => void;
 }
 
 export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
@@ -120,9 +119,7 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   onDeleteCaseStudy,
   alertSettings,
   onUpdateAlertSettings,
-  alertLogs,
   onTriggerTestAlert,
-  onClearAlertLogs
 }) => {
   const dialogRef = useRef<HTMLDivElement>(null);
   useDialog(dialogRef, isOpen, onClose);
@@ -842,6 +839,11 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
     setImage: (url: string) => void,
   ) => {
     if (!file) return;
+    // Storage rules take only these types; say so instead of a generic "upload failed".
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setAutoErrorNotice('Choose a PNG, JPEG or WebP image.');
+      return;
+    }
     if (file.size > 4 * 1024 * 1024) {
       setAutoErrorNotice('Choose an image smaller than 4 MB.');
       return;
@@ -886,9 +888,9 @@ export const LEDAdminStudioDrawer: React.FC<LEDAdminStudioDrawerProps> = ({
   const totalInquiries = inquiries.length;
   const newInquiries = inquiries.filter(i => i.status === 'new').length;
   const urgentTickets = maintenanceRequests.filter(m => m.urgency.includes('Emergency') || m.urgency.includes('Urgent')).length;
-  const isLive = (item: { published?: boolean; verifiedForPublication?: boolean }) => item.published === true && item.verifiedForPublication === true;
-  const publishedBlogCount = blogPosts.filter(isLive).length;
-  const publishedCaseCount = caseStudies.filter(isLive).length;
+  // Counts what visitors actually see (an AI draft without search sources stays hidden even when published).
+  const publishedBlogCount = blogPosts.filter(isPublicContent).length;
+  const publishedCaseCount = caseStudies.filter(isPublicContent).length;
 
   // Proforma Calculations for active inquiry
   const getProformaDetails = (inq: LEDInquiry) => {
@@ -947,9 +949,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
       setTimeout(() => setCopyResult(null), 2000);
     });
 
-    const cleanPhone = (inq.phone || '').replace(/[^\d]/g, '');
-    const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    window.open(customerWhatsappLink(inq.phone, text), '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -1284,11 +1284,6 @@ Warranty, spare modules and calibration: as stated in the proforma.
             >
               <Bell className="w-3.5 h-3.5" />
               <span>Instant Alerts</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                isLight ? 'bg-amber-100 text-amber-800' : 'bg-amber-900/60 text-amber-300'
-              }`}>
-                {alertLogs.length}
-              </span>
             </button>
 
             <button
@@ -3128,79 +3123,26 @@ Warranty, spare modules and calibration: as stated in the proforma.
                   </div>
                 </form>
 
-                {/* Live Alert Log */}
-                <div className={`p-6 rounded-2xl border space-y-4 transition-colors ${
+                {/* Notification preview: nothing is sent yet, so there is no dispatch log. */}
+                <div className={`p-6 rounded-2xl border transition-colors ${
                   isLight ? 'bg-white border-slate-200 shadow-2xs' : 'bg-slate-950 border-slate-800'
                 }`}>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-3">
                     <div>
-                      <h4 className={`text-sm font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>Alert Dispatch History & Logs</h4>
-                      <p className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Real-time trace of outgoing SMS, WhatsApp & Email messages</p>
+                      <h4 className={`text-sm font-bold font-display ${isLight ? 'text-slate-900' : 'text-white'}`}>Notification preview</h4>
+                      <p className={`text-xs font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>No WhatsApp, SMS or email alerts are sent yet, so there is no dispatch history.</p>
                     </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => onTriggerTestAlert('All')}
-                        className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
-                          isLight
-                            ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-                            : 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20'
-                        }`}
-                      >
-                        <BellRing className="w-3.5 h-3.5" />
-                        Send Test Broadcast
-                      </button>
-                      {alertLogs.length > 0 && (
-                        <button
-                          onClick={onClearAlertLogs}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-mono border cursor-pointer transition-colors ${
-                            isLight
-                              ? 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-300'
-                              : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border-slate-800'
-                          }`}
-                        >
-                          Clear Logs
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    {alertLogs.map((log) => (
-                      <div
-                        key={log.id}
-                        className={`p-4 rounded-xl border text-xs space-y-2 transition-colors ${
-                          isLight ? 'bg-slate-50 border-slate-200' : 'bg-slate-900/70 border-slate-800'
-                        }`}
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
-                            <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
-                              log.channel === 'WhatsApp'
-                                ? isLight ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-emerald-950 text-emerald-300 border border-emerald-700'
-                                : log.channel === 'SMS'
-                                ? isLight ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-amber-950 text-amber-300 border border-amber-700'
-                                : isLight ? 'bg-blue-100 text-blue-800 border border-blue-300' : 'bg-blue-950 text-blue-300 border border-blue-700'
-                            }`}>
-                              {log.channel}
-                            </span>
-                            <strong className={isLight ? 'text-slate-900' : 'text-white'}>{log.title}</strong>
-                            <span className={`font-mono ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>→ {log.recipient}</span>
-                          </div>
-
-                          <div className="flex items-center gap-2 font-mono text-[11px]">
-                            <span className={isLight ? 'text-slate-500' : 'text-slate-500'}>{log.timestamp}</span>
-                            <span className="text-emerald-600 dark:text-emerald-400 font-bold">● {log.status}</span>
-                          </div>
-                        </div>
-
-                        <div className={`p-3 rounded-lg border text-[11px] font-mono whitespace-pre-line ${
-                          isLight ? 'bg-white border-slate-200 text-slate-700' : 'bg-slate-950 border-slate-800 text-slate-300'
-                        }`}>
-                          {log.payloadText}
-                        </div>
-                      </div>
-                    ))}
+                    <button
+                      onClick={() => onTriggerTestAlert('All')}
+                      className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+                        isLight
+                          ? 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                          : 'bg-amber-500/10 text-amber-300 border-amber-500/30 hover:bg-amber-500/20'
+                      }`}
+                    >
+                      <BellRing className="w-3.5 h-3.5" />
+                      Show Preview
+                    </button>
                   </div>
                 </div>
               </div>
@@ -3322,7 +3264,7 @@ Warranty, spare modules and calibration: as stated in the proforma.
 
                       <div className="flex justify-end gap-2 pt-1">
                         <a
-                          href={`https://wa.me/${(req.phone || '').replace(/[^\d]/g, '')}?text=${encodeURIComponent(`Hello ${req.clientName}, DemaQ Technical Service dispatch regarding ticket #${req.id} for your ${req.screenLocation} LED display.`)}`}
+                          href={customerWhatsappLink(req.phone, `Hello ${req.clientName}, DemaQ Technical Service dispatch regarding ticket #${req.id} for your ${req.screenLocation} LED display.`)}
                           target="_blank"
                           rel="noreferrer"
                           className={`px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1 transition-colors ${

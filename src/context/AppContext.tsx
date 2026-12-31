@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useRef } from 'r
 import { Language, translations } from '../i18n/translations';
 import { safeStorage } from '../lib/safeStorage';
 import { whenIdle } from '../lib/idle';
+import { parseRoutePath, syncPageToLanguage } from '../lib/seo';
 import { sanitizeStockOverrides, type StockOverrides } from '../data/ledModules';
 
 export type Theme = 'dark' | 'light';
@@ -49,6 +50,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // 1. Language state with persistence
   const [language, setLanguageState] = useState<Language>(() => {
+    // An address such as /am/products names its language; it wins over the saved choice.
+    const route = typeof window === 'undefined' ? null : parseRoutePath(window.location.pathname);
+    if (route?.explicitLanguage) return route.language;
     const saved = safeStorage.getItem('demaq_language');
     if (saved && ['en', 'am', 'om', 'ti', 'so'].includes(saved)) {
       return saved as Language;
@@ -148,6 +152,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     document.documentElement.lang = language;
     document.documentElement.dir = 'ltr';
     safeStorage.setItem('demaq_language', language);
+    syncPageToLanguage(language);
   }, [language]);
 
   const currentTranslations = translations[language];

@@ -2,7 +2,8 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+import { renderRouteHtml, seoPages, sitemapXml } from './src/lib/seo.ts';
 
 const vendorChunks: Array<[name: string, pattern: RegExp]> = [
   ['vendor-react', /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/],
@@ -10,8 +11,31 @@ const vendorChunks: Array<[name: string, pattern: RegExp]> = [
   ['vendor-icons', /[\\/]node_modules[\\/]lucide-react[\\/]/]
 ];
 
+/**
+ * Writes one index.html per search page (/products, /am/products, ...) with that page's title,
+ * description, hreflang links and JSON-LD, plus sitemap.xml. The dev server gets the English home head.
+ */
+function seoPagesPlugin(): Plugin {
+  return {
+    name: 'demaq-seo-pages',
+    enforce: 'post',
+    transformIndexHtml: { order: 'post', handler: html => renderRouteHtml(html, 'en', '') },
+    generateBundle(_options, bundle) {
+      const index = bundle['index.html'];
+      if (!index || index.type !== 'asset') this.error('index.html was not in the bundle');
+      const html = String(index.source);
+      for (const page of seoPages()) {
+        const source = renderRouteHtml(html, page.language, page.slug);
+        if (page.fileName === 'index.html') index.source = source;
+        else this.emitFile({ type: 'asset', fileName: page.fileName, source });
+      }
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml() });
+    }
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), seoPagesPlugin()],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, '.'),

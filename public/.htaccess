@@ -5,6 +5,13 @@
   RewriteEngine On
   RewriteBase /
 
+  # Search pages live in folders (/am/products/index.html) but their address has no trailing slash.
+  DirectorySlash Off
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^(.+)/$ /$1 [R=301,L]
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+  RewriteRule ^(.+)$ /$1/index.html [L]
+
   # Serve existing files and directories directly
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
@@ -36,6 +43,7 @@
 # 4. Security Headers
 <IfModule mod_headers.c>
   Header set X-Content-Type-Options "nosniff"
-  Header set X-XSS-Protection "1; mode=block"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=()"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
