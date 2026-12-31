@@ -184,30 +184,6 @@ export interface LEDInquiry {
   status: 'new' | 'engineering_review' | 'quotation_sent' | 'won' | 'closed';
 }
 
-export interface LEDWallCalcResult {
-  widthM: number;
-  heightM: number;
-  cabinetsWide: number;
-  cabinetsHigh: number;
-  totalCabinets: number;
-  resolutionW: number;
-  resolutionH: number;
-  totalPixels: number;
-  actualWidthM: number;
-  actualHeightM: number;
-  actualAreaM2: number;
-  aspectRatio: string;
-  isStandard16_9: boolean;
-  totalWeightKg: number;
-  powerMaxKW: number;
-  powerAvgKW: number;
-  minViewingDistM: number;
-  optViewingDistM: number;
-  availability: AvailabilityStatus;
-  leadTime: string;
-  estimatedPriceMin: number;
-  estimatedPriceMax: number;
-}
 
 export interface SiteConfig {
   brandName: string;
@@ -241,53 +217,8 @@ export interface AdminAlertSettings {
   autoReplyWhatsapp: boolean;
 }
 
-export interface AlertNotification {
-  id: string;
-  timestamp: string;
-  title: string;
-  channel: 'SMS' | 'Email' | 'WhatsApp';
-  recipient: string;
-  status: 'dispatched' | 'delivered' | 'failed';
-  inquiryType: 'RFQ / Proforma' | 'Wall Calculator Quote' | 'Maintenance Urgent Ticket';
-  clientName: string;
-  clientPhone: string;
-  summary: string;
-  payloadText: string;
-}
 
-export interface ProformaItem {
-  id: string;
-  description: string;
-  quantity: number;
-  unit: string;
-  unitPriceETB: number;
-  totalETB: number;
-}
 
-export interface ProformaQuote {
-  proformaNumber: string;
-  date: string;
-  validUntil: string;
-  clientName: string;
-  company: string;
-  phone: string;
-  email: string;
-  location: string;
-  items: ProformaItem[];
-  subtotalETB: number;
-  vatRate: number; // e.g. 0.15 for 15% VAT
-  vatAmountETB: number;
-  grandTotalETB: number;
-  leadTime: string;
-  paymentTerms: string;
-  warranty: string;
-  bankDetails: {
-    bankName: string;
-    accountName: string;
-    accountNumber: string;
-    telebirrMerchant?: string;
-  };
-}
 
 export interface ClientProfile {
   fullName: string;

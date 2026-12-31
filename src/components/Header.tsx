@@ -27,6 +27,7 @@ import type { User } from '../lib/firebase';
 import { isAdminUser } from '../lib/adminAccess';
 
 import { whenIdle } from '../lib/idle';
+import { routePath, routeSlugForSection } from '../lib/seo';
 import { ScrollStrip } from './common/ScrollStrip';
 import { useSectionText } from '../i18n/sectionText';
 import { headerText } from '../i18n/sections/header';
@@ -177,6 +178,17 @@ export const Header: React.FC<HeaderProps> = ({
     scrollLockTimer.current = window.setTimeout(() => { scrollLockRef.current = false; }, 800);
     setLangDropdownOpen(false);
     setToolsOpen(false);
+  };
+
+  // Real links, so search engines can follow them to each section's own page (/products, /am/blog, ...).
+  const sectionHref = (id: string) => {
+    const slug = routeSlugForSection(id);
+    return slug ? routePath(language, slug) : `#${id}`;
+  };
+  const followNavLink = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    handleNavClick(id);
   };
 
   const currentLangObj = SUPPORTED_LANGUAGES.find((l) => l.code === language) || SUPPORTED_LANGUAGES[0];
@@ -420,13 +432,14 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {/* Perfectly Aligned Direct RFQ CTA Button */}
-          <button
-            onClick={() => handleNavClick('rfq')}
+          <a
+            href={sectionHref('rfq')}
+            onClick={(e) => followNavLink(e, 'rfq')}
             className="brand-gradient h-8 sm:h-9 px-2 min-[385px]:px-2.5 sm:px-4 rounded-xl text-slate-950 font-bold text-[11px] sm:text-xs hover:opacity-90 transition-opacity cursor-pointer shrink-0 inline-flex items-center justify-center gap-1 leading-none select-none"
           >
             <span className="whitespace-nowrap">{t.nav?.rfq || 'Get Quote'}</span>
             <ArrowRight className="w-3 h-3 hidden sm:inline" />
-          </button>
+          </a>
         </div>
       </div>
 
@@ -442,20 +455,21 @@ export const Header: React.FC<HeaderProps> = ({
             {NAV_ITEMS.map((item) => {
               const isActive = activeNavId === item.id;
               return (
-                <button
+                <a
                   key={item.id}
+                  href={sectionHref(item.id)}
                   data-nav-id={item.id}
                   data-strip-active={isActive}
-                  onClick={() => handleNavClick(item.id)}
+                  onClick={(e) => followNavLink(e, item.id)}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`px-3 py-2.5 whitespace-nowrap text-[13px] font-medium shrink-0 border-b-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-500 ${
+                  className={`inline-block px-3 py-2.5 whitespace-nowrap text-[13px] font-medium shrink-0 border-b-2 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-cyan-500 ${
                     isActive
                       ? isLight ? 'border-cyan-600 text-slate-950' : 'border-cyan-400 text-white'
                       : isLight ? 'border-transparent text-slate-600 hover:text-slate-950' : 'border-transparent text-slate-400 hover:text-white'
                   }`}
                 >
                   {item.label}
-                </button>
+                </a>
               );
             })}
           </ScrollStrip>

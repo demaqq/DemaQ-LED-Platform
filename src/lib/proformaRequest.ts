@@ -8,6 +8,23 @@ export const whatsappLink = (text: string) => `https://wa.me/${COMPANY_PHONE_DIG
 /** Opens the chat with the message as an unsent draft (https://core.telegram.org/api/links#phone-number-links). */
 export const telegramLink = (text: string) => `https://t.me/+${COMPANY_PHONE_DIGITS}?text=${encodeURIComponent(text)}`;
 
+/**
+ * A customer's phone number as WhatsApp's wa.me link needs it: country code and digits only.
+ * Ethiopian numbers are often typed the local way (0911 23 45 67, or 911 23 45 67); wa.me cannot
+ * open those, so they get the 251 country code. Other numbers keep their digits as typed.
+ */
+export function whatsappDigits(phone: string): string {
+  let digits = (phone || '').replace(/\D/g, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (/^0[79]\d{8}$/.test(digits)) return `251${digits.slice(1)}`;
+  if (/^[79]\d{8}$/.test(digits)) return `251${digits}`;
+  return digits;
+}
+
+/** A WhatsApp chat with a customer, with the message filled in as a draft. */
+export const customerWhatsappLink = (phone: string, text: string) =>
+  `https://wa.me/${whatsappDigits(phone)}?text=${encodeURIComponent(text)}`;
+
 export const PROFORMA_SIZE = { min: 0.5, max: 50 } as const;
 export const isProformaSize = (metres: number) => metres >= PROFORMA_SIZE.min && metres <= PROFORMA_SIZE.max;
 
